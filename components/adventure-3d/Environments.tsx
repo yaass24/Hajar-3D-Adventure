@@ -909,6 +909,7 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
   const S = FESTIVAL_GATE.screen;
   return <group>
     <StageGround color="#E9D9BC" proposed="#EADCC2" repeat={20} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 30]} receiveShadow><planeGeometry args={[140, 80]} /><meshStandardMaterial color="#DCCBAA" roughness={1} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 1]} receiveShadow><planeGeometry args={[3, 22]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, 18.9]} receiveShadow><planeGeometry args={[3, 13.8]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
     <group position={[S.x, 0, OUTDOOR_GATE_Z.exhibition + S.z]} rotation={[0, 0.16, 0]}>

@@ -56,7 +56,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
     map: { position: [0, 8, 18], target: [0, 2.5, -3], fov: 38 },
   },
   exhibition: {
-    overview: { position: [3, 7.5, 37], target: [0, 3.6, 15], fov: 78 },
+    overview: { position: [3, 7, 33], target: [0, 3.8, 15], fov: 78 },
     detail: { position: [0, 2.4, -2.6], target: [0, 1.4, -10.5], fov: 52 },
     map: { position: [0, 7, 33], target: [0, 4.4, 14], fov: 40 },
   },
