@@ -35,6 +35,8 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'room', name: 'غرفة النوافذ', kind: 'checkpoint', x: 0, z: -14 },
   ],
   market: [
+    // Al-Amiriya School beside the gate
+    { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },
     { id: 'dates', name: 'دكان التمور', kind: 'stall', x: -7, z: 7 },
     { id: 'paste', name: 'دكان العجوة', kind: 'stall', x: 7, z: 2 },
     { id: 'syrup', name: 'دكان الدبس', kind: 'stall', x: -7, z: -4 },

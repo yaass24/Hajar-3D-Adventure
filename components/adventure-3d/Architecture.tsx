@@ -178,7 +178,7 @@ function proposedRockGeometry(seed: number, h: number, r: number, cap: number) {
   const colors = new Float32Array(p.count * 3);
   const lobes = 2 + Math.floor(hash(seed, 3) * 2.5);
   const phase = hash(seed, 4) * Math.PI * 2;
-  const lean = (hash(seed, 2) - 0.5) * 0.18;
+  const lean = (hash(seed, 2) - 0.5) * 0.3;
   const crownR = Math.min(cap, r * 1.05);
   const deep = new THREE.Color('#A86E3E'), mid = new THREE.Color('#D2A066'), pale = new THREE.Color('#EBCB98');
   const c = new THREE.Color();
@@ -190,15 +190,21 @@ function proposedRockGeometry(seed: number, h: number, r: number, cap: number) {
     if (t < 0.1) prof *= 0.86 + t * 1.4;
     const crown = t > 0.82 ? Math.sqrt(Math.max(0, 1 - ((t - 0.82) / 0.18) ** 2)) : 1;
     const flute = 0.075 * Math.sin(ang * 5 + seed + t * 1.5) + 0.04 * Math.sin(ang * 11 + t * 7 + seed * 2);
-    const asym = 0.14 * Math.sin(ang * 2 + seed) + 0.06 * Math.sin(ang * 3 - seed);
+    // lumpy, wind-scooped masses: bulges that vary around the rock as well as up it
+    const lump = 0.13 * Math.sin(ang * 3 + t * 6.5 + seed) * Math.sin(t * 9 + ang * 2 - seed)
+      + 0.08 * Math.sin(ang * 4 - t * 11 + seed * 1.3);
+    const asym = 0.16 * Math.sin(ang * 2 + seed) + 0.07 * Math.sin(ang * 3 - seed) + lump;
     const radius = (t > 0.82 ? crownR : r) * prof * (1 + flute + asym) * crown;
     const nx = rr < 1e-5 ? 0 : x / rr, nz = rr < 1e-5 ? 0 : z / rr;
     p.setXYZ(i, nx * radius + lean * y, Math.min(y, h), nz * radius * 0.92);
     // colour: crevices (low flute) darker, lobe tops paler, base warmer
-    const cav = (flute + 0.115) / 0.23;
+    const cav = (flute + lump * 0.6 + 0.2) / 0.4;
+    // undersides of each bulge sit in shadow, like the overhanging lobes in the cave photos
+    const slope = Math.cos(t * Math.PI * lobes + phase) * lobes;
+    const under = slope < 0 ? Math.min(0.3, -slope * 0.05) : 0;
     const lobeTop = 0.5 + 0.5 * Math.sin(t * Math.PI * lobes + phase + 0.6);
     c.copy(mid).lerp(pale, Math.max(0, Math.min(1, lobeTop * 0.55 + cav * 0.35)));
-    c.lerp(deep, Math.max(0, 0.42 - cav * 0.5) + (t < 0.12 ? 0.18 : 0));
+    c.lerp(deep, Math.max(0, 0.42 - cav * 0.5) + under + (t < 0.12 ? 0.18 : 0));
     const streak = Math.sin(ang * 17 + seed * 3) > 0.86 ? 0.9 : 1;
     c.multiplyScalar(streak * (0.96 + hash(Math.round(ang * 20), Math.round(t * 30) + seed) * 0.07));
     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;

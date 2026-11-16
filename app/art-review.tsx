@@ -42,7 +42,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   },
   market: {
     overview: { position: [-1, 8.5, 27.6], target: [-1, 4.3, OUTDOOR_GATE_Z.market], fov: 86 },
-    detail: { position: [-3.2, 2.1, 9.4], target: [-8.8, 1.3, 5.6], fov: 52 },
+    detail: { position: [-1.5, 3.2, 22.5], target: [-10.5, 3.2, 16.6], fov: 60 },
     map: { position: [0, 4.2, 16], target: [0, 3.3, -5], fov: 38 },
   },
   uqair: {

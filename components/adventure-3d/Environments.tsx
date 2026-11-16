@@ -562,7 +562,8 @@ function MarketWorld({ completed }: { completed: string[] }) {
   return <group>
     <StageGround color="#C6BDAA" proposed="#D0C8B8" repeat={18} />
     <MarketEntrance />
-    {[-10.4, 10.4].map((x, i) => <group key={`souk-entry-palm-${i}`} position={[x, 0, 17]} scale={0.58}>
+    <AmiriyaSchool />
+    {[[-7.6, 18.6], [10.4, 17]].map(([x, z], i) => <group key={`souk-entry-palm-${i}`} position={[x, 0, z]} scale={0.58}>
       <Palm3D height={5.4} seed={76 + i} sway lush />
     </group>)}
     {Array.from({ length: 11 }, (_, i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 12 - i * 3]} receiveShadow>
@@ -574,6 +575,50 @@ function MarketWorld({ completed }: { completed: string[] }) {
     <pointLight position={[0, 4.2, -11]} intensity={4.5} distance={15} color="#EEE8D9" />
     {completed.includes('bisht') ? <GoldPlaque position={[11.7, 3.4, -10]} rotY={-Math.PI / 2} scale={0.7} /> : null}
   </group>;
+}
+
+/**
+ * Al-Amiriya School (Hofuf) beside the Qaisariya gate: white two-storey block, projecting entrance
+ * bay with scalloped arches below and a balustraded balcony above, tall timber-shuttered windows.
+ * The facade faces +x toward the souk forecourt.
+ */
+function AmiriyaSchool() {
+  const school = useMerged(k => {
+    const white = '#F6F3EC', shade = '#E7E2D8', wood = '#6B3F24';
+    const X = -11.4, Z = 16.6, W = 5.4, D = 3.2, H = 6.6;
+    k.box(D, H, W, white, [X, H / 2, Z]);
+    k.box(D + 0.12, 0.22, W + 0.12, shade, [X, H + 0.11, Z]);
+    for (let i = 0; i < 9; i++) k.box(D * 0.12, 0.28, 0.3, white, [X + D / 2 - 0.08, H + 0.36, Z - W / 2 + 0.3 + i * (W - 0.6) / 8]);
+    k.box(0.06, 0.12, W, shade, [X + D / 2 + 0.02, H / 2, Z]);
+    // tall shuttered windows on both floors, either side of the entrance bay
+    [-1, 1].forEach(side => [0.85, 4.15].forEach(y => {
+      const z = Z + side * 1.95;
+      k.box(0.08, 1.75, 0.82, '#EDE8DE', [X + D / 2 + 0.02, y + 0.88, z]);
+      k.box(0.1, 1.55, 0.66, wood, [X + D / 2 + 0.05, y + 0.85, z]);
+      for (let j = 0; j < 6; j++) k.box(0.12, 0.03, 0.62, '#4E2C17', [X + D / 2 + 0.1, y + 0.2 + j * 0.25, z]);
+    }));
+    // projecting entrance bay: two-storey loggia
+    const bx = X + D / 2 + 0.9, bw = 2.6;
+    k.add(archWallGeometry(bw, 3.0, 0.3, [{ x: 0, w: 1.6, h: 2.5 }], true), white, [bx, 0, Z], [0, Math.PI / 2, 0]);
+    [-1, 1].forEach(s => k.add(archWallGeometry(1.8, 3.0, 0.25, [{ x: 0, w: 1.0, h: 2.3 }], true), white, [bx - 0.9, 0, Z + s * bw / 2], [0, 0, 0]));
+    // scalloped trim over the ground-floor arch
+    for (let i = 0; i < 7; i++) {
+      const a = Math.PI * (i + 0.5) / 7;
+      k.sphere(0.12, white, [bx + 0.18, 1.65 + Math.sin(a) * 0.95, Z + Math.cos(a) * 0.8], [0.5, 1, 1], 8);
+    }
+    k.box(1.9, 0.18, bw + 0.2, shade, [bx - 0.9, 3.08, Z]);
+    // balcony: balustrade + upper arches
+    for (let i = 0; i < 12; i++) k.cyl(0.04, 0.05, 0.62, white, [bx + 0.05, 3.48, Z - bw / 2 + 0.2 + i * (bw - 0.4) / 11], [0, 0, 0], 6);
+    k.box(0.16, 0.08, bw, shade, [bx + 0.05, 3.82, Z]);
+    k.add(archWallGeometry(bw, 2.7, 0.24, [{ x: -0.62, w: 1.0, h: 2.0 }, { x: 0.62, w: 1.0, h: 2.0 }], true), white, [bx, 3.17, Z], [0, Math.PI / 2, 0]);
+    k.box(1.9, 0.2, bw + 0.2, shade, [bx - 0.9, 5.95, Z]);
+    k.box(1.1, 2.3, 1.2, '#6B4A33', [X + D / 2 + 0.03, 1.15, Z]);
+    k.box(1.8, 0.12, bw - 0.3, '#7A5A3A', [bx - 0.9, 5.82, Z]);
+    // small plaza paving and benches in front
+    k.box(5.6, 0.04, 7.4, '#DDD3C3', [X + 3.6, 0.02, Z]);
+    [-1, 1].forEach(s => { k.box(0.5, 0.42, 1.4, '#E5DED0', [X + 4.6, 0.21, Z + s * 2.6]); });
+  }, []);
+  return <Surface geometry={school} weather={WEATHER.palace} roughness={0.9} />;
 }
 
 /* ---------------- Date syrup factory ---------------- */
