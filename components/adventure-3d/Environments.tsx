@@ -305,8 +305,9 @@ function PalaceWorld({ completed, captureFocus = false }: { completed: string[];
     // raised drum + tall white plaster dome (reference: broad, slightly pointed, finial) so it clears the gate
     k.cyl(1.95, 2.0, 1.5, PLASTER, [domeX, 4.35, 7], [0, 0, 0], 28);
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; k.at([domeX + Math.sin(a) * 1.97, 4.1, 7 + Math.cos(a) * 1.97], a, () => k.add(archPanelGeometry(0.34, 0.75, 0.05), '#6E5440', [0, 0, 0])); }
-    k.add(latheGeometry([[0.001, 0], [2.0, 0], [1.98, 0.5], [1.82, 1.3], [1.45, 2.05], [0.9, 2.6], [0.35, 2.88], [0.001, 2.95]], 28), '#F8F7F1', [domeX, 5.1, 7]);
-    k.cyl(0.05, 0.05, 0.5, '#8A6A3E', [domeX, 8.25, 7], [0, 0, 0], 6); k.sphere(0.11, '#B08A4A', [domeX, 8.4, 7], 1, 8);
+    // broad, slightly flattened hemispherical dome like the Al-Quba mosque photo
+    k.add(latheGeometry([[0.001, 0], [2.1, 0], [2.08, 0.4], [1.96, 0.85], [1.72, 1.3], [1.36, 1.68], [0.9, 1.94], [0.45, 2.06], [0.001, 2.1]], 32), '#EEE9DE', [domeX, 5.1, 7]);
+    k.cyl(0.04, 0.04, 0.35, '#5E7A4A', [domeX, 7.35, 7], [0, 0, 0], 6); k.sphere(0.09, '#5E7A4A', [domeX, 7.55, 7], 1, 8);
     // small corner domelets
     [[-8.1, 4.5], [-8.1, 9.5]].forEach(([x, z]) => k.add(new THREE.SphereGeometry(0.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), '#F8F4EC', [mx(x), 3.6, z]));
     // tall slim minaret: white shaft, carved honey band, dark timber gallery, white spire

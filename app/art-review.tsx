@@ -19,12 +19,12 @@ import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey }
  * Query: ?stage=oasis|qarah|palace|market|factory|exhibition&look=current|proposed&view=overview|detail&capture=1
  */
 type StageKey = 'oasis' | WorldKey;
-type ViewKey = 'overview' | 'detail' | 'map';
+type ViewKey = 'overview' | 'detail' | 'map' | 'start';
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
 const STAGES: [StageKey, string][] = [
   ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'],
 ];
-const ART_REVIEW_CAMERAS: Record<StageKey, Record<ViewKey, Cam>> = {
+const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam>> = {
   oasis: {
     overview: { position: [-0.6, 7, 16.5], target: [-0.6, 1, 3.5], fov: 62 },
     detail: { position: [-1.2, 2.6, 5.2], target: [2.2, 1.2, -1.5], fov: 54 },
@@ -79,12 +79,16 @@ export default function ArtReview() {
   if (params.closeup === 'lineup') return <Lineup />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
   const look: Finish = params.look === 'current' ? 'current' : 'proposed';
-  const view: ViewKey = params.view === 'detail' || params.view === 'map' ? params.view : 'overview';
+  const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
   const capture = params.capture === '1';
   const set = (next: { look?: Finish; view?: ViewKey; stage?: StageKey }) =>
     router.setParams({ look: next.look ?? look, view: next.view ?? view, stage: next.stage ?? stage });
-  const cam = ART_REVIEW_CAMERAS[stage][view];
+  // 'start' frames the scene like the follow camera at the stage's spawn point.
+  const spawn = stage === 'oasis' ? { x: PLAYER_START.x, z: PLAYER_START.z } : WORLD_STARTS[stage];
+  const cam: Cam = view === 'start'
+    ? { position: [spawn.x, 3.3, spawn.z + 5.6], target: [spawn.x, 1.7, spawn.z - 6], fov: 56 }
+    : ART_REVIEW_CAMERAS[stage][view as Exclude<ViewKey, 'start'>];
   const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;
   const bottom = (Platform.OS === 'web' ? 34 : insets.bottom) + 10;
   const title = STAGES.find(([k]) => k === stage)?.[1] ?? '';
@@ -99,7 +103,7 @@ export default function ArtReview() {
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
           layout={exhibitionPreview ? 'podium' : null}
           decoration={exhibitionPreview ? 'heritage' : null} selected={null} />
-        {view === 'overview' ? <>
+        {view === 'overview' || view === 'start' ? <>
           {/* identical static figures in both looks; models unchanged */}
           <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><Saud3D costume={costumeForLevel(stage)} /></group>
           <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>
@@ -158,7 +162,7 @@ function Lineup() {
   const npcs = ['grandfather', 'mother', 'friend', 'nokhatha', 'girl', 'elder', 'host'] as const;
   return <View style={s.root} testID="art-review-lineup">
     <Canvas dpr={1} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} frameloop="always"
-      camera={{ position: [0, 2.2, 9.5], fov: 34, near: 0.1, far: 50 }}
+      camera={{ position: [0, 2.4, 13], fov: 40, near: 0.1, far: 60 }}
       onCreated={({ camera }) => { camera.lookAt(0, 1.0, 0); camera.updateProjectionMatrix(); }}>
       <color attach="background" args={['#F6EFE2']} />
       <hemisphereLight args={['#FFFFFF', '#C9B48E', 1.5]} />

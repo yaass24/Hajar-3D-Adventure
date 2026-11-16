@@ -11,7 +11,9 @@ export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
 export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
 export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
-  qarah: WORLD_START, palace: WORLD_START,
+  qarah: WORLD_START,
+  // Start outside the palace so the dome, minaret and gate are seen together before entering.
+  palace: { x: -1.5, z: 16.5, yaw: Math.PI },
   market: { x: 0, z: 17, yaw: Math.PI },
   uqair: { x: 3, z: 8, yaw: 2.85 },
   factory: { x: 0, z: 17, yaw: Math.PI },

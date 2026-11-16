@@ -47,11 +47,11 @@ function patternTexture(kind: Pattern) {
       c = Math.floor(x / 5) % 3 === 0 ? [32, 78, 160] : Math.floor(x / 5) % 3 === 1 ? [246, 246, 242] : [92, 136, 204];
     } else if (kind === 'nakhool-head') {
       // Blocky bark: offset brick rows like the low-poly trunk on the character art.
-      const row = Math.floor(y / 10), off = row % 2 ? 8 : 0;
-      const col = Math.floor((x + off) / 16);
-      const seam = y % 10 === 0 || (x + off) % 16 === 0;
-      const tone = (col * 5 + row * 3) % 3;
-      c = seam ? [112, 66, 32] : tone === 0 ? [184, 124, 68] : tone === 1 ? [166, 108, 56] : [198, 140, 80];
+      const row = Math.floor(y / 16), off = row % 2 ? 16 : 0;
+      const col = Math.floor((x + off) / 32);
+      const seam = y % 16 === 0 || (x + off) % 32 === 0;
+      const tone = (col + row) % 2;
+      c = seam ? [138, 86, 44] : tone === 0 ? [186, 126, 70] : [172, 114, 60];
     } else if (kind === 'nakhool-body') {
       const band = Math.floor(y / 8) % 2 === 0;
       c = band ? [150, 96, 44] : [226, 176, 64];
@@ -306,7 +306,7 @@ export function Saud3D({ costume = MAIN_MENU_COSTUME, walking = false, action = 
       <Arm side={1} refObj={rig.right} sleeve={o.bisht ? '#141414' : robe} cuff={o.bisht ? GOLD : undefined} short={o.shortSleeves} />
       <Face ears={o.headwear === 'kufi' || o.headwear === 'crochet-cap'} />
       {o.headwear === 'ghutra' ? <Ghutra color={o.headwearColor} agal={o.agal} /> : null}
-      {o.headwear === 'light-drape' ? <Ghutra color={o.headwearColor} agal={false} band="#8A6A44" /> : null}
+      {o.headwear === 'light-drape' ? <Ghutra color={o.headwearColor} agal={false} /> : null}
       {o.headwear === 'farmer-shemagh' ? <Turban tex={shemagh} /> : null}
       {o.headwear === 'kufi' ? <><Hair /><Cap color={o.headwearColor} height={0.13} /></> : null}
       {o.headwear === 'crochet-cap' ? <><Hair /><Cap tex={crochet} height={0.15} /></> : null}
@@ -327,14 +327,14 @@ function Hair({ color = '#1F1712' }: { color?: string }) {
 export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
   const root = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), other = useRef<THREE.Group>(null);
   const lf = useRef<THREE.Group>(null), rf = useRef<THREE.Group>(null);
-  const bark = usePattern('nakhool-head', [4, 3]);
+  const bark = usePattern('nakhool-head', [2, 1.5]);
   const trunk = useMemo(() => roundedBox(0.5, 0.86, 0.44, 0.2, 7), []);
   const face = useMemo(() => roundedBox(0.36, 0.34, 0.06, 0.03, 3), []);
   useEffect(() => () => { trunk.dispose(); face.dispose(); }, [trunk, face]);
   const fronds = useMemo(() => {
     const list: { a: number; tilt: number; len: number; dark: boolean }[] = [];
-    for (let i = 0; i < 11; i++) list.push({ a: i * Math.PI * 2 / 11, tilt: 0.95 + (i % 3) * 0.18, len: 0.42 + (i % 2) * 0.08, dark: i % 2 === 1 });
-    for (let i = 0; i < 6; i++) list.push({ a: i * Math.PI * 2 / 6 + 0.25, tilt: 0.45, len: 0.36, dark: i % 2 === 0 });
+    for (let i = 0; i < 9; i++) list.push({ a: i * Math.PI * 2 / 9, tilt: 1.15 + (i % 3) * 0.14, len: 0.5 + (i % 2) * 0.08, dark: i % 2 === 1 });
+    for (let i = 0; i < 5; i++) list.push({ a: i * Math.PI * 2 / 5 + 0.3, tilt: 0.55, len: 0.42, dark: i % 2 === 0 });
     return list;
   }, []);
   useFrame(({ clock }) => {
@@ -371,7 +371,7 @@ export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: b
       <group position={[0, cy + 0.4, 0]}>
         {fronds.map((f, i) => <group key={i} rotation={[0, f.a, 0]}>
           <group rotation={[f.tilt, 0, 0]}>
-            <mesh position={[0, f.len / 2, 0]} scale={[1, 1, 0.3]}><coneGeometry args={[0.1, f.len, 5]} /><meshStandardMaterial color={f.dark ? '#5FA032' : '#8CC63F'} roughness={0.7} flatShading /></mesh>
+            <mesh position={[0, f.len / 2, 0]} rotation={[0, Math.PI / 4, 0]} scale={[1.7, 1, 0.22]}><coneGeometry args={[0.12, f.len, 4]} /><meshStandardMaterial color={f.dark ? '#5FA032' : '#8CC63F'} roughness={0.7} flatShading side={THREE.DoubleSide} /></mesh>
           </group>
         </group>)}
       </group>
@@ -442,9 +442,9 @@ function MotherHead() {
 
 function GirlHair({ cap }: { cap: THREE.Texture | null }) {
   return <group>
-    <mesh position={[0, HEAD_Y + 0.02, -0.03]} scale={[1.08, 1.05, 1.06]}><sphereGeometry args={[HEAD_R, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55]} /><meshStandardMaterial color="#14100D" roughness={0.7} /></mesh>
-    <mesh position={[0, HEAD_Y - 0.3, -0.08]}><cylinderGeometry args={[HEAD_R * 1.02, HEAD_R * 1.12, 0.62, 24, 1, true, Math.PI * 0.3, Math.PI * 1.4]} /><meshStandardMaterial color="#14100D" roughness={0.7} side={THREE.DoubleSide} /></mesh>
-    <group position={[0, HEAD_Y + 0.15, 0]}>
+    <mesh geometry={HEAD_GEO} position={[0, HEAD_Y + 0.12, -0.04]} scale={[1.08, 0.62, 1.08]}><meshStandardMaterial color="#14100D" roughness={0.7} /></mesh>
+    <mesh position={[0, HEAD_Y - 0.25, -0.06]}><boxGeometry args={[HEAD_W + 0.1, 0.72, 0.42]} /><meshStandardMaterial color="#14100D" roughness={0.7} /></mesh>
+    <group position={[0, HEAD_Y + 0.27, -0.03]}>
       <mesh><cylinderGeometry args={[HEAD_R * 0.86, HEAD_R * 0.92, 0.12, 24]} /><meshStandardMaterial map={cap} roughness={0.85} /></mesh>
       <mesh position={[0, 0.06, 0]} scale={[1, 0.3, 1]}><sphereGeometry args={[HEAD_R * 0.86, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial map={cap} roughness={0.85} /></mesh>
     </group>

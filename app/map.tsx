@@ -39,7 +39,7 @@ export default function MapScreen() {
   }
   const current = STAGES.find((s) => isUnlocked(s.id) && !isCompleted(s.id));
   // Bring the next playable stage into view instead of always opening at the oasis.
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const currentIndex = current ? STAGES.indexOf(current) : -1;
   useEffect(() => {
     if (currentIndex < 2) return;
