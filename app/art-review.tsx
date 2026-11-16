@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas } from '@/components/oasis-3d/runtime';
-import { Nakhool3D, Person3D } from '@/components/oasis-3d/models';
+import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { OasisScene, EnginePosition } from '@/components/oasis-3d/OasisScene';
 import { Finish, FinishProvider, StageEnvironment } from '@/components/adventure-3d/Environments';
 import { OUTDOOR_GATE_Z, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
@@ -76,6 +76,7 @@ export default function ArtReview() {
   const params = useLocalSearchParams<{ look?: string; view?: string; stage?: string; capture?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
   const insets = useSafeAreaInsets();
   const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
+  if (params.closeup === 'lineup') return <Lineup />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
   const look: Finish = params.look === 'current' ? 'current' : 'proposed';
   const view: ViewKey = params.view === 'detail' || params.view === 'map' ? params.view : 'overview';
@@ -100,8 +101,8 @@ export default function ArtReview() {
           decoration={exhibitionPreview ? 'heritage' : null} selected={null} />
         {view === 'overview' ? <>
           {/* identical static figures in both looks; models unchanged */}
-          <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><Person3D playerOutfit costume={costumeForLevel(stage)} /></group>
-          <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><Nakhool3D walking={false} /></group>
+          <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><Saud3D costume={costumeForLevel(stage)} /></group>
+          <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>
         </> : null}
       </FinishProvider>}
     </Canvas>
@@ -147,7 +148,25 @@ function PlayerCloseup({ action, side, costume }: { action?: string; side?: stri
       <hemisphereLight args={['#D9E4E2', '#6F7448', 1.55]} />
       <directionalLight position={[-3, 6, 4]} intensity={2.6} color="#FFE6C2" />
       <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[3, 24]} /><meshStandardMaterial color="#DCC9A5" /></mesh>
-      <Person3D playerOutfit costume={costume} walking={action === 'walk'} action={act} dates={3} />
+      <Saud3D costume={costume} walking={action === 'walk'} action={act} />
+    </Canvas>
+  </View>;
+}
+
+/** Every character side by side for visual review against the character sheet. */
+function Lineup() {
+  const npcs = ['grandfather', 'mother', 'friend', 'nokhatha', 'girl', 'elder', 'host'] as const;
+  return <View style={s.root} testID="art-review-lineup">
+    <Canvas dpr={1} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} frameloop="always"
+      camera={{ position: [0, 2.2, 9.5], fov: 34, near: 0.1, far: 50 }}
+      onCreated={({ camera }) => { camera.lookAt(0, 1.0, 0); camera.updateProjectionMatrix(); }}>
+      <color attach="background" args={['#F6EFE2']} />
+      <hemisphereLight args={['#FFFFFF', '#C9B48E', 1.5]} />
+      <directionalLight position={[-3, 6, 6]} intensity={2.4} color="#FFF1DC" castShadow />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[30, 30]} /><meshStandardMaterial color="#EADFC9" /></mesh>
+      <group position={[-1.2, 0, 2.2]} scale={1.25}><Saud3D costume="formal" action="wave" /></group>
+      <group position={[0.4, 0, 2.2]} scale={1.25}><NakhoolChibi3D pose="wave" /></group>
+      {npcs.map((k, i) => <group key={k} position={[-3.6 + i * 1.2, 0, -0.6]}><Npc3D kind={k} /></group>)}
     </Canvas>
   </View>;
 }

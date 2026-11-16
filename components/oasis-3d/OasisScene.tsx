@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from './runtime';
 import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
-import { Basket3D, Citrus3D, DateCluster, Nakhool3D, Palm3D, Person3D } from './models';
+import { Basket3D, Citrus3D, DateCluster, Palm3D } from './models';
+import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { HasawiRice3D } from './HasawiRice3D';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
@@ -182,7 +183,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     </group>
     <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
     {showActors ? <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group> : null}
-    {showActors ? <group ref={companion}><Nakhool3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group> : null}
+    {showActors ? <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group> : null}
     {showActors ? <FlyingFruit event={harvest} engine={engine} /> : null}
     <Fence />
   </>;
@@ -196,7 +197,7 @@ function AnimatedFarmer({ motion }: { motion: React.RefObject<FarmerMotion> }) {
     fruit.current.visible = motion.current.action === 'harvest' && t > 0.3;
     fruit.current.position.set(0.27 * (1 - t), 1.5 - t * 0.55, 0.46 - t * 0.1);
   });
-  return <group><Person3D farmer walking={motion.current.action === 'walk'} action={motion.current.action === 'harvest' ? 'harvest' : motion.current.action === 'talk' ? 'talk' : 'idle'} />
+  return <group><Npc3D kind="farmer" walking={motion.current.action === 'walk'} action={motion.current.action === 'harvest' ? 'harvest' : motion.current.action === 'talk' ? 'talk' : 'idle'} />
     <mesh ref={fruit}><sphereGeometry args={[0.09, 10, 8]} /><meshStandardMaterial color="#78AA3E" roughness={0.55} /></mesh>
   </group>;
 }
@@ -214,7 +215,7 @@ function OrchardPaths() {
 
 function AnimatedPlayer({ walking, harvest, dates, limes }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number }) {
   // The small UI heartbeat updates walking props; all articulation itself runs in useFrame.
-  return <Person3D playerOutfit costume={costumeForLevel('oasis')} walking={walking.current} harvest={harvest?.at ?? 0} dates={dates} limes={limes} />;
+  return <Saud3D costume={costumeForLevel('oasis')} walking={walking.current} action={harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle'} dates={dates} limes={limes} />;
 }
 
 function FlyingFruit({ event, engine }: { event: OasisSceneProps['harvest']; engine: OasisSceneProps['engine'] }) {

@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
-import { Person3D, Nakhool3D } from '@/components/oasis-3d/models';
+import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
 import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_OFFSET, UQAIR_RETURN_VOYAGE_SECONDS, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
@@ -237,41 +237,26 @@ function WorldScene(props: WorldViewProps) {
     <group ref={companion}><CompanionActor moving={motion} celebrating={stage === 'uqair' ? completed.includes('return') : completed.length >= objects.length} pointing={!!selected} /></group>
     {stage === 'palace' ? <group ref={guide}><GuideActor moving={motion} /></group> : null}
     {captain ? <group position={[captain.x, 0, captain.z]} rotation={[0, Math.atan2(props.engine.current.x - captain.x, props.engine.current.z - captain.z), 0]}><NakhudaActor talking={selected === 'meet' || selected === 'return'} /></group> : null}
-    {stage === 'market' ? <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Person3D action="craft" /></group> : null}
+    {stage === 'market' ? <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="craftsman" action="craft" /></group> : null}
     {stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map((n, i) => <group key={n.id} position={[n.x, 0, n.z]} rotation={[0, i % 2 ? 0.5 : -0.5, 0]}>
-      <Person3D action="talk" /><mesh position={[0, 1.08, -0.03]}><cylinderGeometry args={[0.28, 0.28, 0.56, 14]} /><meshStandardMaterial color={['#6E4865', '#496D74', '#B87546'][i]} /></mesh>
+      <Npc3D kind={(['mother', 'girl', 'friend'] as const)[i % 3]} action="talk" />
     </group>) : null}
     {visibleObjects.filter(n => !completed.includes(n.id)).map(n => <QuestMarker key={n.id} x={n.x} z={n.z} active={n.id === selected} />)}
   </>;
 }
 function PlayerActor({ moving, stage }: { moving: React.RefObject<{ player: boolean }>; stage: WorldKey }) {
   // Heartbeat re-renders update props; limb animation remains frame-driven.
-  return <Person3D playerOutfit costume={costumeForLevel(stage)} walking={moving.current.player} />;
+  return <Saud3D costume={costumeForLevel(stage)} walking={moving.current.player} />;
 }
 function CompanionActor({ moving, celebrating, pointing }: { moving: React.RefObject<{ companion: boolean }>; celebrating: boolean; pointing: boolean }) {
-  return <Nakhool3D walking={moving.current.companion} pose={celebrating ? 'celebrate' : pointing ? 'point' : 'idle'} />;
+  return <NakhoolChibi3D walking={moving.current.companion} pose={celebrating ? 'celebrate' : pointing ? 'point' : 'idle'} />;
 }
 function NakhudaActor({ talking }: { talking: boolean }) {
-  return <group>
-    <Person3D playerOutfit costume="nakhuda" action={talking ? 'talk' : 'idle'} />
-    <mesh position={[0, 1.48, 0.205]} scale={[1.05, 0.52, 0.62]}>
-      <sphereGeometry args={[0.09, 8, 6]} />
-      <meshStandardMaterial color="#3A2C23" roughness={1} />
-    </mesh>
-  </group>;
+  return <Npc3D kind="nokhatha" action={talking ? 'talk' : 'idle'} />;
 }
 function GuideActor({ moving }: { moving: React.RefObject<{ guide: boolean }> }) {
-  return <group>
-    <Person3D walking={moving.current.guide} />
-    <mesh position={[0, 1, 0]}><cylinderGeometry args={[0.29, 0.36, 0.82, 20, 1, true, 0.45, Math.PI * 1.7]} /><meshStandardMaterial color="#372D24" side={THREE.DoubleSide} /></mesh>
-    <mesh position={[0, 1.8, -0.015]} scale={[1.1, 0.45, 1.15]}><sphereGeometry args={[0.24, 16, 10]} /><meshStandardMaterial color="#FFFAED" /></mesh>
-    {[-1, 1].map(side => <mesh key={side} position={[side * 0.2, 1.56, -0.06]} scale={[0.24, 0.9, 0.6]}><sphereGeometry args={[0.22, 12, 8]} /><meshStandardMaterial color="#FFF9EC" /></mesh>)}
-    <mesh position={[0, 1.81, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.195, 0.018, 6, 20]} /><meshStandardMaterial color="#34271C" /></mesh>
-    <mesh position={[0, 1.51, 0.17]} scale={[0.8, 0.8, 0.3]}><sphereGeometry args={[0.14, 12, 8]} /><meshStandardMaterial color="#D6CBB7" /></mesh>
-    <mesh position={[0.39, 0.55, 0.06]} rotation={[0.12, 0, -0.06]}><cylinderGeometry args={[0.023, 0.025, 1.1, 8]} /><meshStandardMaterial color="#856036" /></mesh>
-  </group>;
+  return <Npc3D kind="grandfather" walking={moving.current.guide} />;
 }
-
 function uqairTargetsFor(done: string[]) {
   const discoveries = ['customs', 'khan', 'fardah'];
   const crates = ['crate1', 'crate2', 'crate3'];

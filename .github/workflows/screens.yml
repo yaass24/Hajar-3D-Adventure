@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Typecheck (report only)
+        run: mkdir -p shots && (npx tsc --noEmit -p tsconfig.json > shots/typecheck.txt 2>&1 || true)
       - run: npx expo export --platform web --output-dir dist
       - run: npm install --no-save --legacy-peer-deps puppeteer@24
       - run: node tools/screens.mjs dist shots

@@ -33,7 +33,7 @@ await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.log('pageerror', e.message));
 const stages = (process.env.STAGES ?? 'oasis,qarah,palace,market,uqair,factory,exhibition').split(',');
 const views = (process.env.VIEWS ?? 'overview,detail').split(',');
-const shots = [['home', `${BASE}/`]];
+const shots = [['home', `${BASE}/`], ['lineup', `${BASE}/art-review?closeup=lineup`], ['saud-explorer', `${BASE}/art-review?closeup=player&costume=explorer`]];
 for (const s of stages) for (const v of views) shots.push([`${s}-${v}`, `${BASE}/art-review?stage=${s}&view=${v}&capture=1`]);
 for (const [name, url] of shots) {
   await page.goto(`http://localhost:8080${url}`, { waitUntil: 'networkidle0', timeout: 120000 });
