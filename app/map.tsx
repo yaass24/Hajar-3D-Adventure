@@ -114,7 +114,7 @@ const s = StyleSheet.create({
   island: { width: '100%', height: IMG_H, borderRadius: 26, overflow: 'hidden', borderWidth: 2.5, borderColor: P.cream, backgroundColor: P.sandDeep, shadowColor: P.oasisGreen, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   islandCurrent: { borderColor: P.oasisGreen, borderWidth: 3.5, shadowOpacity: 0.32, shadowRadius: 14 },
   islandDone: { borderColor: P.gold, borderWidth: 3 },
-  lockVeil: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(41,77,59,0.28)', alignItems: 'center', justifyContent: 'center' },
+  lockVeil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(41,77,59,0.28)', alignItems: 'center', justifyContent: 'center' },
   lockBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(29,58,43,0.85)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,252,246,0.7)' },
   englishBadge: { position: 'absolute', top: 8, left: 8, maxWidth: '82%', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10, backgroundColor: 'rgba(37,65,42,0.9)' },
   englishBadgeText: { color: P.cream, fontSize: 10, lineHeight: 14, writingDirection: 'rtl', textAlign: 'right' },
