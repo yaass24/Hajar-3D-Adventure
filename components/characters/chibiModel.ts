@@ -35,7 +35,7 @@ export interface ChibiModel {
   dispose(): void;
 }
 
-const SKIN = '#EDB98E';
+const SKIN = '#F3BC8C';
 const SKIN_LIGHT = '#F6CBA6';
 const GOLD = '#D9A93F';
 const GOLD_DEEP = '#A9781F';
@@ -45,7 +45,9 @@ const TAU = Math.PI * 2;
 
 type V3 = [number, number, number];
 const HEAD_Y = 1.375;
-const HEAD_SCALE = 0.9;
+const HEAD_SCALE = 0.85;
+/** Skin is partly self-lit so faces stay clean and even, like the character sheet. */
+const SKIN_GLOW = 0.22;
 /** The torso is modelled at chunky proportions, then stretched to the sheet's taller, slimmer build. */
 const BODY: V3 = [0.93, 1.075, 0.93];
 const HEAD: [number, number, number] = [0.365, 0.335, 0.345];
@@ -74,7 +76,7 @@ function patternTexture(kind: Pattern, repeat: [number, number]) {
     } else if (kind === 'stripes-blue') {
       c = Math.floor(x / 8) % 2 === 0 ? [32, 78, 160] : [246, 246, 242];
     } else if (kind === 'nakhool-body') {
-      c = y % 16 < 5 ? [240, 190, 60] : [158, 98, 46];
+      c = y % 16 < 6 ? [242, 196, 64] : [170, 106, 50];
     } else if (kind === 'girl-dress') {
       const cx = x % 16, cy = y % 16;
       const cross = (Math.abs(cx - cy) < 1.6 || Math.abs(cx + cy - 15) < 1.6) && cx > 3 && cx < 12 && cy > 3 && cy < 12;
@@ -252,6 +254,24 @@ function leafGeo(steps = 4, droop = 0.38) {
   return g;
 }
 
+/** Thick, bevelled, saw-edged leaf along +z that droops with length: the moulded-toy leaf of the sheet. */
+function chunkyLeaf(length: number, width: number, droop: number) {
+  const shape = new THREE.Shape(), n = 7;
+  const w = (t: number, i: number) => Math.sin(Math.PI * (0.1 + 0.9 * t)) * width * (i % 2 ? 1 : 0.66);
+  shape.moveTo(0, 0);
+  for (let i = 1; i <= n; i++) shape.lineTo(w(i / n, i), (i / n) * length);
+  for (let i = n - 1; i >= 0; i--) shape.lineTo(-w(i / n, i), (i / n) * length);
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, steps: 1 });
+  g.rotateX(Math.PI / 2);
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const t = pos.getZ(i) / length;
+    pos.setY(i, pos.getY(i) - droop * length * t * t - Math.abs(pos.getX(i)) * 0.3 + 0.05);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 const MOUTH = (() => {
   const s = new THREE.Shape();
   s.moveTo(-0.072, 0.012);
@@ -366,19 +386,18 @@ function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
   for (const s of [-1, 1]) {
     const eye = place(k.group(head), onHead(s * 19, niqab ? 6 : 3, lift));
     const size = niqab ? 0.7 : 1;
-    k.add(eye, new THREE.SphereGeometry(0.062, 20, 14), ink, [0, 0, 0], undefined, [0.84 * size, 1.1 * size, 0.36]);
-    k.add(eye, new THREE.SphereGeometry(0.019 * size, 12, 8), white, [-0.018 * size, 0.03 * size, 0.022]);
-    k.add(eye, new THREE.SphereGeometry(0.008 * size, 8, 6), white, [0.02 * size, -0.026 * size, 0.022]);
+    k.add(eye, new THREE.SphereGeometry(0.05, 20, 14), ink, [0, 0, 0], undefined, [0.9 * size, 1.06 * size, 0.4]);
+    k.add(eye, new THREE.SphereGeometry(0.016 * size, 12, 8), white, [-0.014 * size, 0.022 * size, 0.02]);
     if (niqab) continue;
     const brow = place(k.group(head), onHead(s * 19, 21, 0.002));
-    k.add(brow, new THREE.SphereGeometry(0.058, 14, 8), k.mat(l.brows ?? '#4A3020', { rough: 0.9 }), undefined, [0, 0, s * -0.14], [1, 0.26, 0.3]);
+    k.add(brow, new THREE.SphereGeometry(0.044, 14, 8), k.mat(l.brows ?? '#4A3020', { rough: 0.9 }), undefined, [0, 0, s * -0.12], [1, 0.24, 0.3]);
     const cheek = place(k.group(head), onHead(s * 36, -11, 0.004));
-    k.add(cheek, new THREE.CircleGeometry(0.058, 20), k.mat('#F0826E', { opacity: 0.42, rough: 1 }), undefined, undefined, [1, 0.7, 1]);
+    k.add(cheek, new THREE.CircleGeometry(0.058, 20), k.mat('#F0826E', { opacity: 0.3, rough: 1 }), undefined, undefined, [1, 0.7, 1]);
   }
   if (niqab) return;
-  k.add(place(k.group(head), onHead(0, -7, 0.004)), new THREE.SphereGeometry(0.034, 14, 10), k.mat(SKIN_LIGHT, { rough: 0.6 }), undefined, undefined, [1, 0.85, 0.8]);
+  k.add(place(k.group(head), onHead(0, -7, 0.004)), new THREE.SphereGeometry(0.034, 14, 10), k.mat(SKIN_LIGHT, { rough: 0.6, glow: SKIN_GLOW }), undefined, undefined, [1, 0.85, 0.8]);
   if (l.ears) for (const s of [-1, 1]) {
-    k.add(place(k.group(head), onHead(s * 90, -3, -0.005)), new THREE.SphereGeometry(0.075, 14, 10), k.mat(l.skin ?? SKIN), undefined, undefined, [0.8, 1, 0.42]);
+    k.add(place(k.group(head), onHead(s * 90, -3, -0.005)), new THREE.SphereGeometry(0.075, 14, 10), k.mat(l.skin ?? SKIN, { glow: SKIN_GLOW }), undefined, undefined, [0.8, 1, 0.42]);
   }
   if (l.beard) {
     const beard = k.mat(l.beard, { rough: 1, double: true, glow: 0.12 });
@@ -391,7 +410,7 @@ function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
     k.add(m, new THREE.SphereGeometry(0.052, 14, 8), k.mat(l.mustache, { rough: 1 }), undefined, [0, 0, s * -0.3], [1.25, 0.42, 0.5]);
   }
   const mouth = place(k.group(head), onHead(0, l.beard ? -25 : l.stubble ? -21 : -20, l.beard ? 0.05 : l.stubble ? 0.02 : 0.006));
-  mouth.scale.setScalar(l.beard ? 0.82 : l.mustache ? 0.74 : 0.84);
+  mouth.scale.setScalar(l.beard ? 0.8 : l.mustache ? 0.66 : 0.7);
   k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
   k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
 }
@@ -405,18 +424,18 @@ function buildHeadwear(k: Kit, head: THREE.Group, l: HumanLook) {
     k.add(head, backPatch(78, 40, 98), hair, undefined, undefined, shell(1.03));
   };
   if (h.kind === 'ghutra') {
-    const cloth = k.mat(h.color, { rough: 0.92, double: true, vertexColors: true, glow: 0.2 });
-    const plain = k.mat(h.color, { rough: 0.92, double: true, glow: 0.2 });
+    const cloth = k.mat(h.color, { rough: 0.92, double: true, vertexColors: true, glow: 0.34 });
+    const plain = k.mat(h.color, { rough: 0.92, double: true, glow: 0.34 });
     k.add(head, patch(0, 360, 0, 62, 32, 10), plain, [0, 0, -0.008], undefined, shell(1.075));
     k.add(head, backPatch(60, 52, 112), plain, [0, 0, -0.008], undefined, shell(1.075));
     // folded edge across the forehead
-    k.add(head, patch(-62, 62, 46, 63, 20, 4), plain, [0, 0, -0.004], undefined, shell(1.105));
+    k.add(head, patch(-64, 64, 42, 64, 22, 5), plain, [0, 0, -0.002], undefined, shell(1.135));
     // cloth falling over the shoulders and down the back
-    k.add(head, lathe([[0.425, -0.6], [0.432, -0.42], [0.405, -0.2], [0.372, 0.06]], { gap: 0.98, ripple: 0.035, folds: 9, shade: 0.86, segs: 30 }), cloth);
+    k.add(head, lathe([[0.43, -0.8], [0.448, -0.52], [0.415, -0.2], [0.372, 0.06]], { gap: 0.94, ripple: 0.03, folds: 9, shade: 0.88, segs: 36 }), cloth);
     if (h.agal) {
       const cord = k.mat('#15120F', { rough: 0.5 });
-      k.add(head, new THREE.TorusGeometry(0.292, 0.036, 10, 32), cord, [0, 0.252, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
-      k.add(head, new THREE.TorusGeometry(0.238, 0.034, 10, 32), cord, [0, 0.305, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
+      k.add(head, new THREE.TorusGeometry(0.29, 0.047, 12, 36), cord, [0, 0.258, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
+      k.add(head, new THREE.TorusGeometry(0.268, 0.045, 12, 36), cord, [0, 0.342, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
     }
     if (h.band) k.add(head, new THREE.TorusGeometry(0.29, 0.04, 10, 32), k.mat(h.band, { rough: 0.85 }), [0, 0.255, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1.5]);
   } else if (h.kind === 'turban') {
@@ -455,7 +474,7 @@ export function buildHuman(l: HumanLook): ChibiModel {
   const root = k.group(group);
   if (l.scale) group.scale.setScalar(l.scale);
   const f = l.flare ?? 0.335;
-  const skin = k.mat(l.skin ?? SKIN);
+  const skin = k.mat(l.skin ?? SKIN, { glow: SKIN_GLOW });
 
   // feet
   const feet = [-1, 1].map(s => {
@@ -476,7 +495,7 @@ export function buildHuman(l: HumanLook): ChibiModel {
   const torso = k.group(root, undefined, undefined, BODY);
   const robeTex = l.robePattern ? k.tex(l.robePattern, [7, 5]) : undefined;
   const body: [number, number][] = [[f, 0.1], [f - 0.014, 0.18], [0.295, 0.44], [0.268, 0.68], [0.262, 0.84], [0.236, 0.94], [0.15, 1.0], [0.07, 1.03]];
-  k.add(torso, lathe(body, { closeBottom: true, ripple: 0.022, folds: 7, shade: 0.8, steps: 22, segs: 44 }), k.mat(l.robe, { rough: 0.9, map: robeTex, vertexColors: true }));
+  k.add(torso, lathe(body, { closeBottom: true, ripple: 0.022, folds: 7, shade: 0.8, steps: 22, segs: 44 }), k.mat(l.robe, { rough: 0.9, map: robeTex, vertexColors: true, glow: 0.12 }));
   if (l.placket && !l.bisht) k.add(torso, new THREE.CapsuleGeometry(0.014, 0.2, 4, 8), k.mat('#DAD4C6', { rough: 0.9 }), [0, 0.8, 0.262], [0.04, 0, 0]);
   if (l.wrap) {
     const wrap = k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.wrap, [10, 3]), vertexColors: true });
@@ -487,7 +506,7 @@ export function buildHuman(l: HumanLook): ChibiModel {
   if (l.apron) k.add(torso, lathe([[0.322, 0.28], [0.3, 0.5], [0.282, 0.7], [0.276, 0.82]], { arc: [-0.62, 1.24], shade: 0.88, segs: 12 }), k.mat(l.apron, { rough: 0.9, double: true, vertexColors: true }));
   if (l.vest) k.add(torso, lathe([[0.304, 0.5], [0.284, 0.7], [0.277, 0.86], [0.25, 0.95], [0.17, 1.005]], { gap: 0.4, shade: 0.86 }), k.mat(l.vest, { rough: 0.85, double: true, vertexColors: true }));
   if (l.sash) k.add(torso, new THREE.TorusGeometry(0.292, 0.03, 10, 40), k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.sash, [16, 1]) }), [0, 0.75, 0], [Math.PI / 2, 0.62, 0], [1, 0.95, 3.4]);
-  if (l.collar) {
+  if (l.collar || l.placket) {
     k.add(torso, new THREE.TorusGeometry(0.135, 0.028, 8, 24), k.mat(l.robe, { rough: 0.9 }), [0, 1.0, 0.01], [Math.PI / 2 + 0.2, 0, 0]);
     [0.9, 0.82, 0.74].forEach(y => k.add(torso, new THREE.SphereGeometry(0.014, 8, 6), k.mat('#C9C2B2', { rough: 0.6 }), [0, y, 0.272 - (0.9 - y) * 0.02]));
   }
@@ -583,61 +602,73 @@ export function buildHuman(l: HumanLook): ChibiModel {
 
 export function buildNakhool(): ChibiModel {
   const k = new Kit(), group = new THREE.Group();
-  group.scale.setScalar(0.86);
+  group.scale.setScalar(0.9);
   const root = k.group(group);
-  const tan = k.mat('#E6B07A'), tanDeep = k.mat('#D29A60');
-  const R: [number, number, number] = [0.3, 0.275, 0.28];
+  const tan = k.mat('#F1B27C', { glow: SKIN_GLOW }), bark = '#B0703A', barkDeep = '#955A2A';
+  const R: [number, number, number] = [0.3, 0.285, 0.285];
 
   const feet = [-1, 1].map(s => {
-    const pivot = k.group(root, [s * 0.1, 0.24, 0.01]);
-    k.add(pivot, new THREE.CapsuleGeometry(0.06, 0.1, 6, 12), tan, [0, -0.1, 0]);
-    k.add(pivot, new THREE.SphereGeometry(0.075, 14, 10), tanDeep, [0, -0.205, 0.04], undefined, [1, 0.5, 1.35]);
+    const pivot = k.group(root, [s * 0.1, 0.26, 0.01]);
+    k.add(pivot, new THREE.CapsuleGeometry(0.066, 0.1, 6, 14), tan, [0, -0.1, 0]);
+    k.add(pivot, new THREE.SphereGeometry(0.09, 16, 10), k.mat('#3A2A1C', { rough: 0.8 }), [0, -0.235, 0.05], undefined, [1, 0.26, 1.5]);
+    k.add(pivot, new THREE.SphereGeometry(0.074, 16, 12), tan, [0, -0.2, 0.055], undefined, [1, 0.6, 1.3]);
+    k.add(pivot, new THREE.TorusGeometry(0.07, 0.02, 8, 16, Math.PI), k.mat('#7A4A26', { rough: 0.8 }), [0, -0.205, 0.08], undefined, [1, 0.85, 1]);
     return pivot;
   });
 
-  // striped tunic and shorts
-  const stripes = k.mat('#FFFFFF', { rough: 0.8, map: k.tex('nakhool-body', [1, 3]), vertexColors: true });
-  k.add(root, lathe([[0.19, 0.22], [0.235, 0.3], [0.24, 0.46], [0.21, 0.62], [0.12, 0.7]], { closeBottom: true, shade: 0.84, segs: 28 }), stripes);
+  // striped tunic over brown shorts with a yellow hem
+  k.add(root, lathe([[0.2, 0.2], [0.22, 0.26], [0.215, 0.36]], { closeBottom: true, shade: 0.9, segs: 28 }), k.mat(bark, { rough: 0.85, vertexColors: true }));
+  k.add(root, new THREE.TorusGeometry(0.212, 0.022, 8, 28), k.mat('#F2C744', { rough: 0.6 }), [0, 0.225, 0], [Math.PI / 2, 0, 0]);
+  const stripes = k.mat('#FFFFFF', { rough: 0.8, map: k.tex('nakhool-body', [1, 1.5]), vertexColors: true });
+  k.add(root, lathe([[0.215, 0.33], [0.25, 0.4], [0.25, 0.52], [0.215, 0.64], [0.12, 0.71]], { closeBottom: true, shade: 0.9, segs: 32 }), stripes);
 
   const arms = [-1, 1].map(s => {
-    const arm = k.group(root, [s * 0.2, 0.6, 0]);
-    k.add(arm, new THREE.CapsuleGeometry(0.055, 0.16, 6, 12), tan, [s * 0.034, -0.12, 0], [0, 0, s * 0.25]);
-    k.add(arm, new THREE.SphereGeometry(0.062, 14, 10), tan, [s * 0.07, -0.25, 0]);
+    const arm = k.group(root, [s * 0.215, 0.62, 0]);
+    k.add(arm, new THREE.CapsuleGeometry(0.058, 0.17, 6, 14), tan, [s * 0.04, -0.12, 0], [0, 0, s * 0.3]);
+    k.add(arm, new THREE.SphereGeometry(0.068, 16, 12), tan, [s * 0.082, -0.255, 0]);
     return arm;
   });
 
-  const head = k.group(root, [0, 0.92, 0]);
-  k.add(head, new THREE.SphereGeometry(1, 28, 20), tan, undefined, undefined, R);
-  // blocky bark framing the face like hair
-  const bark = k.mat('#A5683A', { rough: 0.95, flat: true, double: true });
-  k.add(head, patch(0, 360, 0, 58, 10, 3), bark, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
-  k.add(head, patch(66, 294, 50, 122, 8, 4), bark, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
+  const head = k.group(root, [0, 0.95, 0]);
+  k.add(head, new THREE.SphereGeometry(1, 32, 24), tan, undefined, undefined, R);
+  // bark "hair" with a stepped, pixel-like hairline
+  const hair = k.mat(bark, { rough: 0.9, double: true });
+  k.add(head, patch(0, 360, 0, 56, 28, 8), hair, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
+  k.add(head, patch(62, 298, 50, 128, 28, 10), hair, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
+  const block = k.geo(new THREE.BoxGeometry(0.075, 0.075, 0.045));
+  const hairline: [number, number][] = [[-58, 14], [-52, -8], [-60, -30], [58, 14], [52, -8], [60, -30], [-36, 32], [-12, 38], [12, 38], [36, 32], [-24, 26], [24, 26], [-50, -50], [50, -50]];
+  hairline.forEach(([yaw, pitch], i) => {
+    const m = new THREE.Mesh(block, k.mat(i % 2 ? bark : barkDeep, { rough: 0.9 }));
+    place(m, onHead(yaw, pitch, 0.018, R)); m.castShadow = true; head.add(m);
+  });
   const ink = k.mat(INK, { rough: 0.25 }), white = k.mat('#FFFFFF', { basic: true });
   for (const s of [-1, 1]) {
-    const eye = place(k.group(head), onHead(s * 20, 0, 0, R));
-    k.add(eye, new THREE.SphereGeometry(0.05, 18, 12), ink, undefined, undefined, [0.84, 1.1, 0.36]);
-    k.add(eye, new THREE.SphereGeometry(0.015, 10, 8), white, [-0.014, 0.024, 0.018]);
-    k.add(place(k.group(head), onHead(s * 38, -14, 0.004, R)), new THREE.CircleGeometry(0.046, 18), k.mat('#F0826E', { opacity: 0.45, rough: 1 }), undefined, undefined, [1, 0.7, 1]);
+    const eye = place(k.group(head), onHead(s * 19, 0, 0, R));
+    k.add(eye, new THREE.SphereGeometry(0.044, 18, 12), ink, undefined, undefined, [0.9, 1.06, 0.4]);
+    k.add(eye, new THREE.SphereGeometry(0.014, 10, 8), white, [-0.012, 0.02, 0.018]);
+    k.add(place(k.group(head), onHead(s * 36, -15, 0.004, R)), new THREE.CircleGeometry(0.042, 18), k.mat('#F0826E', { opacity: 0.3, rough: 1 }), undefined, undefined, [1, 0.7, 1]);
   }
   const mouth = place(k.group(head), onHead(0, -22, 0.006, R));
-  mouth.scale.setScalar(0.66);
+  mouth.scale.setScalar(0.56);
   k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
   k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
 
-  // drooping palm fronds as hair
-  const leaves = k.group(head, [0, 0.22, -0.02]);
-  const frond = k.geo(leafGeo());
-  // [count, lift above horizontal, length, width, yaw offset]
-  const rings: [number, number, number, number, number][] = [[9, 0.12, 0.46, 0.34, 0.35], [7, 0.62, 0.4, 0.3, 0], [4, 1.15, 0.32, 0.24, 0.1]];
-  const greens = ['#7DBE35', '#96CE48', '#69AC2C'];
+  // mop of thick palm leaves
+  const leaves = k.group(head, [0, 0.2, -0.02]);
+  // [count, lift above horizontal, length, half-width, droop, yaw offset]
+  const rings: [number, number, number, number, number, number][] = [[9, -0.1, 0.48, 0.15, 0.55, 0.35], [7, 0.5, 0.44, 0.14, 0.5, 0], [5, 1.05, 0.34, 0.12, 0.3, 0.3]];
+  const greens = ['#7DBE35', '#96CE48', '#6BAF2D'];
   let n = 0;
-  for (const [count, lift, len, width, offset] of rings) for (let i = 0; i < count; i++, n++) {
-    const spin = k.group(leaves, undefined, [0, i * TAU / count + offset, 0]);
-    const m = new THREE.Mesh(frond, k.mat(greens[n % 3], { rough: 0.7, flat: true, double: true, glow: 0.18 }));
-    const yaw = i * TAU / count + offset;
-    // fronds over the face lift higher so the eyes stay clear
-    m.rotation.set(-lift - (i % 2) * 0.08 - Math.max(0, Math.cos(yaw)) * 0.5, 0, 0); m.scale.set(width, len, len); m.castShadow = true;
-    spin.add(m);
+  for (const [count, lift, len, width, droop, offset] of rings) {
+    const leaf = k.geo(chunkyLeaf(len, width, droop));
+    for (let i = 0; i < count; i++, n++) {
+      const yaw = i * TAU / count + offset;
+      const m = new THREE.Mesh(leaf, k.mat(greens[n % 3], { rough: 0.65, glow: 0.14 }));
+      m.rotation.order = 'YXZ';
+      // leaves over the face lift higher so the eyes stay clear
+      m.rotation.set(-lift - Math.max(0, Math.cos(yaw)) * 0.75, yaw, 0); m.castShadow = true;
+      leaves.add(m);
+    }
   }
 
   const [other, arm] = arms, [lf, rf] = feet;
