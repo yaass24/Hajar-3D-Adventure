@@ -35,6 +35,11 @@ const stages = (process.env.STAGES ?? 'oasis,exhibition,uqair').split(',');
 const views = (process.env.VIEWS ?? 'start,overview').split(',');
 const shots = [['lineup', `${BASE}/art-review?closeup=lineup`], ['lineup-side', `${BASE}/art-review?closeup=lineup&action=0.7`], ['lineup-back', `${BASE}/art-review?closeup=lineup&action=3.14`], ['saud-explorer', `${BASE}/art-review?closeup=player&costume=explorer`]];
 for (const s of stages) for (const v of views) shots.push([`${s}-${v}`, `${BASE}/art-review?stage=${s}&view=${v}&capture=1`]);
+// Home screen, plus the browser-tab title so a missing page title is caught.
+await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
+await new Promise(r => setTimeout(r, 6000));
+await page.screenshot({ path: path.join(out, 'home.png') });
+fs.writeFileSync(path.join(out, 'title.txt'), `${await page.title()}\n`);
 for (const [name, url] of shots) {
   await page.goto(`http://localhost:8080${url}`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 9000));
