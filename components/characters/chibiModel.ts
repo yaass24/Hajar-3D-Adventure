@@ -53,23 +53,24 @@ const SHOULDER_Y = 0.9;
 
 /* ---------------- textures ---------------- */
 
-type Pattern = 'gingham-blue' | 'gingham-red' | 'shemagh' | 'crochet' | 'stripes-blue' | 'nakhool-body' | 'girl-dress' | 'girl-cap';
+type Pattern = 'gingham-blue' | 'gingham-red' | 'gingham-brown' | 'shemagh' | 'crochet' | 'stripes-blue' | 'nakhool-body' | 'girl-dress' | 'girl-cap';
 
 function patternTexture(kind: Pattern, repeat: [number, number]) {
   const size = 64, data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let c: number[];
-    if (kind === 'gingham-blue' || kind === 'gingham-red') {
+    if (kind === 'gingham-blue' || kind === 'gingham-red' || kind === 'gingham-brown') {
       const a = Math.floor(x / 8) % 2 === 0, b = Math.floor(y / 8) % 2 === 0;
-      const deep = kind === 'gingham-blue' ? [38, 84, 168] : [176, 40, 40];
-      const mid = kind === 'gingham-blue' ? [128, 160, 214] : [214, 128, 120];
-      c = a && b ? deep : a || b ? mid : [246, 246, 242];
+      const deep = kind === 'gingham-blue' ? [38, 84, 168] : kind === 'gingham-red' ? [176, 40, 40] : [112, 78, 44];
+      const mid = kind === 'gingham-blue' ? [128, 160, 214] : kind === 'gingham-red' ? [214, 128, 120] : [178, 148, 108];
+      c = a && b ? deep : a || b ? mid : kind === 'gingham-brown' ? [236, 224, 200] : [246, 246, 242];
     } else if (kind === 'shemagh') {
       const a = Math.floor(x / 8) % 2 === 0, b = Math.floor(y / 8) % 2 === 0;
       c = a && b ? [196, 42, 42] : a !== b ? [226, 150, 146] : [250, 246, 238];
     } else if (kind === 'crochet') {
-      const dot = (x % 8 - 4) ** 2 + (y % 8 - 4) ** 2 < 5;
-      c = dot ? [34, 30, 28] : [250, 249, 244];
+      // openwork cap: staggered rows of bold dots
+      const row = Math.floor(y / 16), ox = (x + (row % 2) * 8) % 16 - 8, oy = y % 16 - 8;
+      c = ox * ox + oy * oy < 17 ? [30, 27, 25] : [250, 249, 244];
     } else if (kind === 'stripes-blue') {
       c = Math.floor(x / 8) % 2 === 0 ? [32, 78, 160] : [246, 246, 242];
     } else if (kind === 'nakhool-body') {
@@ -284,6 +285,10 @@ interface HumanLook {
   bisht?: string; sleeve: string; shortSleeves?: boolean; satchel?: boolean; cane?: boolean;
   head: Headwear; hair?: string;
   beard?: string; mustache?: string; brows?: string; ears?: boolean;
+  skin?: string;
+  /** Short cropped beard (stubble) instead of a full one. */
+  stubble?: string;
+  collar?: boolean; ropeBelt?: boolean; sickle?: boolean;
   shoes?: 'sandals' | 'closed'; shoeColor?: string;
 }
 
@@ -323,12 +328,14 @@ export function npcLook(kind: NpcKind): HumanLook {
       head: { kind: 'ghutra', color: '#FAFAF6', agal: false, band: '#8A5A2E' }, mustache: '#1E1712',
     };
     case 'nokhatha': return {
-      robe: white, placket: true, sleeve: white, shortSleeves: true, wrap: 'gingham-blue', sash: 'stripes-blue',
-      head: { kind: 'cap', color: '#FAF9F4', pattern: 'crochet' }, hair: '#1F1712', ears: true, beard: '#1E1712', mustache: '#1E1712',
+      robe: white, placket: true, collar: true, sleeve: white, shortSleeves: true, wrap: 'gingham-blue', sash: 'stripes-blue',
+      head: { kind: 'cap', color: '#FAF9F4', pattern: 'crochet' }, hair: '#1B1512', ears: true, beard: '#1B1512', mustache: '#1B1512',
+      skin: '#DFA77A', brows: '#1B1512',
     };
     case 'farmer': return {
-      robe: '#EAE1D0', placket: true, sleeve: '#EAE1D0', shortSleeves: true, wrap: 'gingham-blue',
-      head: { kind: 'turban', color: '#F4EFE4' }, hair: '#1F1712', ears: true, mustache: '#2A1E16',
+      robe: '#EFE6D2', placket: true, collar: true, sleeve: '#EFE6D2', shortSleeves: true, wrap: 'gingham-brown', ropeBelt: true, sickle: true,
+      head: { kind: 'turban', color: '#F6F1E6' }, hair: '#2A2420', ears: true, mustache: '#4A423C', stubble: '#8C8279',
+      skin: '#D49B6C', brows: '#3A322C',
     };
     case 'friend': return {
       scale: 0.88, robe: white, placket: true, sleeve: white, vest: '#2E8B3E',
@@ -371,19 +378,20 @@ function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
   if (niqab) return;
   k.add(place(k.group(head), onHead(0, -7, 0.004)), new THREE.SphereGeometry(0.034, 14, 10), k.mat(SKIN_LIGHT, { rough: 0.6 }), undefined, undefined, [1, 0.85, 0.8]);
   if (l.ears) for (const s of [-1, 1]) {
-    k.add(place(k.group(head), onHead(s * 90, -3, -0.005)), new THREE.SphereGeometry(0.075, 14, 10), k.mat(SKIN), undefined, undefined, [0.8, 1, 0.42]);
+    k.add(place(k.group(head), onHead(s * 90, -3, -0.005)), new THREE.SphereGeometry(0.075, 14, 10), k.mat(l.skin ?? SKIN), undefined, undefined, [0.8, 1, 0.42]);
   }
   if (l.beard) {
     const beard = k.mat(l.beard, { rough: 1, double: true, glow: 0.12 });
-    k.add(head, patch(-96, 96, 112, 180, 28, 10), beard, undefined, undefined, [HEAD[0] * 1.05, HEAD[1] * 1.12, HEAD[2] * 1.07]);
-    k.add(head, new THREE.SphereGeometry(0.17, 20, 14), k.mat(l.beard, { rough: 1, glow: 0.12 }), [0, -0.27, 0.13], undefined, [1.3, 0.9, 0.95]);
+    k.add(head, patch(-100, 100, 111, 180, 30, 12), beard, undefined, undefined, [HEAD[0] * 1.045, HEAD[1] * 1.1, HEAD[2] * 1.06]);
+    k.add(head, new THREE.SphereGeometry(0.17, 22, 16), k.mat(l.beard, { rough: 1, glow: 0.12 }), [0, -0.265, 0.12], undefined, [1.35, 0.8, 0.95]);
   }
+  if (l.stubble && !l.beard) k.add(head, patch(-88, 88, 108, 180, 28, 10), k.mat(l.stubble, { rough: 1, double: true, opacity: 0.3 }), undefined, undefined, [HEAD[0] * 1.012, HEAD[1] * 1.014, HEAD[2] * 1.012]);
   if (l.mustache) for (const s of [-1, 1]) {
-    const m = place(k.group(head), onHead(s * 8, -15, l.beard ? 0.03 : 0.012));
+    const m = place(k.group(head), onHead(s * 8, -15, l.beard ? 0.04 : l.stubble ? 0.022 : 0.012));
     k.add(m, new THREE.SphereGeometry(0.052, 14, 8), k.mat(l.mustache, { rough: 1 }), undefined, [0, 0, s * -0.3], [1.25, 0.42, 0.5]);
   }
-  const mouth = place(k.group(head), onHead(0, l.beard ? -23 : -20, l.beard ? 0.05 : 0.006));
-  mouth.scale.setScalar(l.beard ? 0.6 : l.mustache ? 0.72 : 0.84);
+  const mouth = place(k.group(head), onHead(0, l.beard ? -25 : l.stubble ? -21 : -20, l.beard ? 0.05 : l.stubble ? 0.02 : 0.006));
+  mouth.scale.setScalar(l.beard ? 0.82 : l.mustache ? 0.74 : 0.84);
   k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
   k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
 }
@@ -394,7 +402,7 @@ function buildHeadwear(k: Kit, head: THREE.Group, l: HumanLook) {
   const hairBack = () => {
     const hair = k.mat(l.hair ?? '#1F1712', { rough: 0.85, double: true });
     k.add(head, patch(0, 360, 0, 52, 28, 8), hair, undefined, undefined, shell(1.03));
-    k.add(head, backPatch(74, 40, 104), hair, undefined, undefined, shell(1.03));
+    k.add(head, backPatch(78, 40, 98), hair, undefined, undefined, shell(1.03));
   };
   if (h.kind === 'ghutra') {
     const cloth = k.mat(h.color, { rough: 0.92, double: true, vertexColors: true, glow: 0.2 });
@@ -414,14 +422,18 @@ function buildHeadwear(k: Kit, head: THREE.Group, l: HumanLook) {
   } else if (h.kind === 'turban') {
     hairBack();
     const tex = h.pattern ? k.tex(h.pattern, [6, 2]) : undefined;
-    const cloth = k.mat(h.color ?? '#FFFFFF', { rough: 0.95, map: tex });
-    k.add(head, new THREE.TorusGeometry(0.285, 0.115, 14, 32), cloth, [0, 0.215, -0.01], [Math.PI / 2 - 0.08, 0, 0], [1, c / a, 0.82]);
-    k.add(head, new THREE.SphereGeometry(0.29, 24, 12, 0, TAU, 0, Math.PI / 2), cloth, [0, 0.24, -0.01], undefined, [1, 0.5, c / a]);
-    k.add(head, new THREE.SphereGeometry(0.12, 16, 10), cloth, [0.2, 0.1, -0.29], [0.3, 0, -0.4], [0.6, 1.5, 0.45]);
+    const cloth = k.mat(h.color ?? '#FFFFFF', { rough: 0.95, map: tex, glow: tex ? 0 : 0.14 });
+    const fold = tex ? cloth : k.mat('#E6DDCB', { rough: 0.95, glow: 0.1 });
+    // three wraps wound at slightly different angles, a soft crown, and the loose end down the back
+    k.add(head, new THREE.TorusGeometry(0.3, 0.085, 12, 32), cloth, [0, 0.165, -0.01], [Math.PI / 2 + 0.1, 0, 0.05], [1, c / a, 0.95]);
+    k.add(head, new THREE.TorusGeometry(0.272, 0.08, 12, 32), fold, [0.01, 0.245, -0.005], [Math.PI / 2 - 0.13, 0, -0.07], [1, c / a, 0.95]);
+    k.add(head, new THREE.TorusGeometry(0.215, 0.078, 12, 32), cloth, [0, 0.315, -0.01], [Math.PI / 2 + 0.07, 0, 0.1], [1, c / a, 0.95]);
+    k.add(head, new THREE.SphereGeometry(0.2, 22, 12), fold, [0, 0.33, -0.01], undefined, [1, 0.5, c / a]);
+    k.add(head, new THREE.SphereGeometry(0.13, 16, 12), cloth, [0.17, -0.06, -0.31], [0.2, 0.3, -0.15], [0.62, 1.9, 0.26]);
   } else if (h.kind === 'cap') {
     hairBack();
-    const tex = h.pattern ? k.tex(h.pattern, [10, 2]) : undefined;
-    k.add(head, lathe([[0.338, 0.13], [0.332, 0.24], [0.275, 0.325], [0.13, 0.362], [0.0005, 0.368]], { zScale: c / a, segs: 32 }), k.mat(h.color, { rough: 0.9, map: tex }));
+    const tex = h.pattern ? k.tex(h.pattern, [7, 1.5]) : undefined;
+    k.add(head, lathe([[0.342, 0.12], [0.34, 0.24], [0.29, 0.34], [0.14, 0.386], [0.0005, 0.392]], { zScale: c / a, segs: 32 }), k.mat(h.color, { rough: 0.9, map: tex, glow: 0.1 }));
     if (h.band) k.add(head, new THREE.TorusGeometry(0.338, 0.026, 8, 32), k.mat(h.band, { rough: 0.9 }), [0, 0.14, 0], [Math.PI / 2, 0, 0], [1, c / a, 1]);
   } else if (h.kind === 'girl') {
     const hair = k.mat(l.hair ?? '#14100D', { rough: 0.6, double: true });
@@ -443,7 +455,7 @@ export function buildHuman(l: HumanLook): ChibiModel {
   const root = k.group(group);
   if (l.scale) group.scale.setScalar(l.scale);
   const f = l.flare ?? 0.335;
-  const skin = k.mat(SKIN);
+  const skin = k.mat(l.skin ?? SKIN);
 
   // feet
   const feet = [-1, 1].map(s => {
@@ -469,12 +481,26 @@ export function buildHuman(l: HumanLook): ChibiModel {
   if (l.wrap) {
     const wrap = k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.wrap, [10, 3]), vertexColors: true });
     k.add(torso, lathe([[f + 0.012, 0.095], [f, 0.18], [0.308, 0.44], [0.292, 0.58]], { ripple: 0.022, folds: 7, shade: 0.82, segs: 32 }), wrap);
-    k.add(torso, new THREE.TorusGeometry(0.288, 0.02, 8, 32), k.mat(l.wrap === 'gingham-red' ? '#B83A38' : '#3A62B0', { rough: 0.9 }), [0, 0.585, 0], [Math.PI / 2, 0, 0]);
+    k.add(torso, new THREE.TorusGeometry(0.288, 0.02, 8, 32), k.mat(l.wrap === 'gingham-red' ? '#B83A38' : l.wrap === 'gingham-brown' ? '#7A5630' : '#3A62B0', { rough: 0.9 }), [0, 0.585, 0], [Math.PI / 2, 0, 0]);
   }
   if (l.belt) k.add(torso, new THREE.TorusGeometry(0.274, 0.022, 8, 32), k.mat(l.belt, { rough: 0.7 }), [0, 0.62, 0], [Math.PI / 2, 0, 0], [1, 1, 1.5]);
   if (l.apron) k.add(torso, lathe([[0.322, 0.28], [0.3, 0.5], [0.282, 0.7], [0.276, 0.82]], { arc: [-0.62, 1.24], shade: 0.88, segs: 12 }), k.mat(l.apron, { rough: 0.9, double: true, vertexColors: true }));
   if (l.vest) k.add(torso, lathe([[0.304, 0.5], [0.284, 0.7], [0.277, 0.86], [0.25, 0.95], [0.17, 1.005]], { gap: 0.4, shade: 0.86 }), k.mat(l.vest, { rough: 0.85, double: true, vertexColors: true }));
-  if (l.sash) k.add(torso, new THREE.TorusGeometry(0.3, 0.045, 10, 32), k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.sash, [14, 1]) }), [0, 0.74, 0], [Math.PI / 2, 0.62, 0], [1, 0.95, 0.9]);
+  if (l.sash) k.add(torso, new THREE.TorusGeometry(0.292, 0.03, 10, 40), k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.sash, [16, 1]) }), [0, 0.75, 0], [Math.PI / 2, 0.62, 0], [1, 0.95, 3.4]);
+  if (l.collar) {
+    k.add(torso, new THREE.TorusGeometry(0.135, 0.028, 8, 24), k.mat(l.robe, { rough: 0.9 }), [0, 1.0, 0.01], [Math.PI / 2 + 0.2, 0, 0]);
+    [0.9, 0.82, 0.74].forEach(y => k.add(torso, new THREE.SphereGeometry(0.014, 8, 6), k.mat('#C9C2B2', { rough: 0.6 }), [0, y, 0.272 - (0.9 - y) * 0.02]));
+  }
+  if (l.ropeBelt) {
+    k.add(torso, new THREE.TorusGeometry(0.292, 0.022, 8, 32), k.mat('#B8935A', { rough: 0.95 }), [0, 0.6, 0], [Math.PI / 2, 0, 0]);
+    k.add(torso, new THREE.CapsuleGeometry(0.018, 0.14, 4, 8), k.mat('#B8935A', { rough: 0.95 }), [0.1, 0.52, 0.29], [0.1, 0, 0.2]);
+  }
+  if (l.sickle) {
+    // date-harvest sickle tucked into the belt
+    const tool = k.group(torso, [-0.2, 0.62, 0.22], [0.15, 0.5, 0.25]);
+    k.add(tool, new THREE.CylinderGeometry(0.02, 0.022, 0.2, 8), k.mat('#7A4E2A', { rough: 0.8 }), [0, -0.04, 0]);
+    k.add(tool, new THREE.TorusGeometry(0.11, 0.014, 6, 16, Math.PI * 1.05), k.mat('#B9BCC0', { rough: 0.35, metal: 0.7 }), [0.1, 0.07, 0], [0, 0, Math.PI * 0.05], [1, 1, 0.5]);
+  }
   if (l.bisht) {
     const gap = 0.46, strip = 0.1;
     const cloak: [number, number][] = [[f + 0.04, 0.13], [f + 0.024, 0.22], [0.328, 0.46], [0.297, 0.7], [0.288, 0.86], [0.26, 0.955], [0.172, 1.012]];
