@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "هجر | HAJAR",
+    "slug": "hajar",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "hajar",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#F3E6CC"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hajar.landmarkquest",
+      "buildNumber": "1"
+    },
+    "android": {
+      "package": "com.hajar.landmarkquest",
+      "versionCode": 1
+    },
+    "web": {
+      "favicon": "./assets/images/web-icons/icon-512.png",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "تستخدم هجر موقعك عند طلبك لإظهاره على الخريطة وحساب المسافة المباشرة إلى المعالم فقط.",
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true,
+      "baseUrl": "/Hajar-3D-Adventure"
+    }
+  }
+}

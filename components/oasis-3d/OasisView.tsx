@@ -1,0 +1,40 @@
+import React, { Component } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { Canvas } from './runtime';
+import { OasisScene, OasisSceneProps } from './OasisScene';
+import { GameButton, T } from '@/components/ui';
+import { CAMERA_FOLLOW_PROFILES, createFollowCameraState, followCameraPose } from '@/constants/cameraFollow';
+import { ENTRANCE_CAMERA } from '@/constants/oasisWorld';
+import { CameraMode, profileForCameraMode } from '@/constants/cameraFollow';
+
+class RenderBoundary extends Component<{ children: React.ReactNode; onRetry: () => void; onFailure: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFailure(); }
+  render() {
+    return this.state.failed ? <View style={s.error}>
+      <T weight="bold" style={{ textAlign: 'center' }}>تعذر تشغيل المشهد ثلاثي الأبعاد على هذا الجهاز. لم يُحذف تقدمك.</T>
+      <GameButton label="إعادة محاولة المشهد" testID="oasis-render-retry" onPress={() => { this.setState({ failed: false }); this.props.onRetry(); }} />
+    </View> : this.props.children;
+  }
+}
+
+export function OasisView(props: OasisSceneProps & { onRetry: () => void; onReady: () => void; onFailure: () => void; cameraMode?: CameraMode }) {
+  const profile = profileForCameraMode(CAMERA_FOLLOW_PROFILES.oasis, props.cameraMode ?? 'follow');
+  const initial = followCameraPose(
+    props.engine.current,
+    createFollowCameraState(props.engine.current.yaw, props.orbit?.current ?? 0, profile),
+    profile,
+  );
+  return <View style={StyleSheet.absoluteFill} testID="oasis-3d-scene">
+    <RenderBoundary onRetry={props.onRetry} onFailure={props.onFailure}>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Canvas shadows frameloop={props.active ? 'always' : 'demand'} dpr={1} gl={{ antialias: false }} onCreated={props.onReady}
+          camera={{ position: initial.position, fov: ENTRANCE_CAMERA.fov, near: 0.1, far: 100 }}>
+          <OasisScene {...props} />
+        </Canvas>
+      </View>
+    </RenderBoundary>
+  </View>;
+}
+const s = StyleSheet.create({ error: { flex: 1, justifyContent: 'center', padding: 24, gap: 20, backgroundColor: '#F3E6CC' } });

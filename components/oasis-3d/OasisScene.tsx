@@ -1,0 +1,252 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame, useThree } from './runtime';
+import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
+import { Basket3D, Citrus3D, DateCluster, Nakhool3D, Palm3D, Person3D } from './models';
+import { makeTexture } from './materials';
+import { HasawiRice3D } from './HasawiRice3D';
+import { AlAsfarLake3D } from './AlAsfarLake3D';
+import { SkyDome } from '@/components/adventure-3d/SkyDome';
+import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
+import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera } from '@/constants/cameraFollow';
+import { costumeForLevel } from '@/constants/playerCostumes';
+import {
+  BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_BASKETS, LIME_FARM_LABEL, LIME_TREES,
+  NAME_STONE, RICE_SIGN, Vec2, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
+} from '@/constants/oasisWorld';
+
+export interface EnginePosition extends Vec2 { yaw: number }
+export interface HarvestEvent { at: number; kind: 'date' | 'lime'; source: { x: number; y: number; z: number } }
+export interface OasisSceneProps {
+  engine: React.RefObject<EnginePosition>;
+  input: React.RefObject<{ x: number; y: number }>;
+  orbit?: React.RefObject<number>;
+  active: boolean;
+  picked: string[];
+  limes: string[];
+  harvest: HarvestEvent | null;
+  onPosition: (position: EnginePosition) => void;
+  onFarmLabel?: (point: { x: number; y: number; visible: boolean }) => void;
+  onFarmerPosition?: (point: Vec2) => void;
+  /** Surface/lighting finish. Gameplay default is the approved 'proposed'; 'current' is the original (art review). */
+  finish?: 'current' | 'proposed';
+  /** Art review only: hold the camera at a fixed pose instead of following the player. */
+  fixedCamera?: { position: [number, number, number]; target: [number, number, number] };
+  cameraMode?: CameraMode;
+  /** Art review only: omit animated characters from clean landscape map previews. */
+  showActors?: boolean;
+}
+
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true }: OasisSceneProps) {
+  const pr = finish === 'proposed';
+  const player = useRef<THREE.Group>(null), companion = useRef<THREE.Group>(null);
+  const farmer = useRef<THREE.Group>(null), farmerMotion = useRef<FarmerMotion>(farmerStart());
+  const following = useRef<Vec2>(companionStart(engine.current));
+  const trail = useRef<Vec2[]>([]);
+  const timer = useRef(0), walking = useRef(false);
+  const { camera, size, scene } = useThree();
+  const profile = useMemo(() => profileForCameraMode(CAMERA_FOLLOW_PROFILES.oasis, cameraMode), [cameraMode]);
+  const cameraFollow = useRef<FollowCameraState>(createFollowCameraState(engine.current.yaw, orbit?.current ?? 0, profile));
+  const cameraOccluders = useRef<THREE.Object3D[]>([]);
+  const cameraRaycaster = useRef(new THREE.Raycaster());
+  const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
+  const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
+  const cameraInitialized = useRef(false);
+  const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
+  const sand = useMemo(() => makeTexture('sand'), []);
+  const backdrop = useMemo(() => {
+    const r = mulberry32(195);
+    return Array.from({ length: 16 }, (_, i) => ({ x: i % 2 ? -15 - r() * 3 : 16 + r() * 4, z: 5 - i * 2.5, h: 6 + r() * 3 }));
+  }, []);
+  useEffect(() => () => sand.dispose(), [sand]);
+  useEffect(() => {
+    scene.traverse(object => {
+      if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) object.castShadow = true;
+    });
+  }, [scene]);
+  useEffect(() => {
+    cameraOccluders.current = collectCameraOccluders(scene, [player.current, companion.current, farmer.current]);
+    return () => { cameraOccluders.current = []; };
+  }, [scene, picked.length, limes.length]);
+  useEffect(() => {
+    if (!fixedCamera) return;
+    camera.position.set(...fixedCamera.position);
+    cameraAim.current.set(...fixedCamera.target);
+    cameraInitialized.current = true;
+    camera.lookAt(cameraAim.current);
+  }, [camera, fixedCamera]);
+  useFrame((_, delta) => {
+    const dt = Math.min(0.05, delta);
+    const pos = engine.current;
+    const a = cameraFollow.current.azimuth;
+    const velocity = active ? inputToVelocity(input.current.x * Math.cos(a) + input.current.y * Math.sin(a), -input.current.x * Math.sin(a) + input.current.y * Math.cos(a)) : { vx: 0, vz: 0, mag: 0 };
+    walking.current = velocity.mag > 0;
+    if (active && walking.current) {
+      const next = moveWithCollision(pos, velocity.vx * dt, velocity.vz * dt, 0.38, [{ ...farmerMotion.current, r: 0.4 }]);
+      if (Math.hypot(next.x - pos.x, next.z - pos.z) > 0.0001) {
+        const last = trail.current.at(-1);
+        if (!last || Math.hypot(last.x - pos.x, last.z - pos.z) > 0.4) trail.current.push({ x: pos.x, z: pos.z });
+      }
+      pos.x = next.x; pos.z = next.z;
+      pos.yaw = dampAngle(pos.yaw, Math.atan2(velocity.vx, velocity.vz), dt * 12);
+    }
+    if (player.current) {
+      player.current.position.set(pos.x, 0, pos.z);
+      player.current.rotation.y = pos.yaw;
+      player.current.visible = cameraMode !== 'first-person';
+    }
+    farmerMotion.current = advanceFarmer(farmerMotion.current, dt, pos, active);
+    if (farmer.current) { farmer.current.position.set(farmerMotion.current.x, 0, farmerMotion.current.z); farmer.current.rotation.y = farmerMotion.current.yaw; }
+    if (active && trail.current.length > 3) {
+      const target = trail.current[0], f = following.current;
+      const dx = target.x - f.x, dz = target.z - f.z, distance = Math.hypot(dx, dz);
+      if (distance < 0.17) trail.current.shift();
+      else {
+        const step = Math.min(distance, 3.6 * dt), next = moveWithCollision(f, dx / distance * step, dz / distance * step, 0.3);
+        following.current = next;
+        if (companion.current) companion.current.rotation.y = dampAngle(companion.current.rotation.y, Math.atan2(dx, dz), dt * 10);
+      }
+      if (trail.current.length > 80) trail.current.splice(0, trail.current.length - 80);
+    }
+    if (companion.current) companion.current.position.set(following.current.x, 0, following.current.z);
+    if (!fixedCamera) {
+      cameraCheck.current -= dt;
+      if (cameraCheck.current <= 0) {
+        cameraCheck.current = profile.checkInterval;
+        const wanted = followCameraPose(pos, { ...cameraFollow.current, distance: profile.distance }, profile);
+        cameraDestination.current.set(...wanted.position);
+        rayOrigin.current.set(pos.x, profile.targetHeight, pos.z);
+        obstructionDistance.current = cameraObstructionDistance(
+          cameraRaycaster.current, rayOrigin.current, cameraDestination.current,
+          profile.distance, cameraOccluders.current,
+        );
+      }
+      cameraFollow.current = stepFollowCamera(cameraFollow.current, pos.yaw, orbit?.current ?? 0, dt, obstructionDistance.current, profile);
+      const pose = cameraMode === 'first-person'
+        ? firstPersonCameraPose(pos)
+        : followCameraPose(pos, cameraFollow.current, profile);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        const fov = cameraMode === 'first-person' ? 70 : ENTRANCE_CAMERA.fov;
+        if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+      }
+      cameraDestination.current.set(...pose.position);
+      cameraAimDestination.current.set(...pose.target);
+      if (!cameraInitialized.current) {
+        camera.position.copy(cameraDestination.current);
+        cameraAim.current.copy(cameraAimDestination.current);
+        cameraInitialized.current = true;
+      } else {
+        camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
+        cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
+      }
+      camera.lookAt(cameraAim.current);
+    }
+    if (active || timer.current === 0) {
+      timer.current += dt;
+      if (timer.current > 0.15) {
+        timer.current = 0; onPosition({ ...pos }); onFarmerPosition?.({ x: farmerMotion.current.x, z: farmerMotion.current.z });
+        const point = new THREE.Vector3(LIME_FARM_LABEL.x, LIME_FARM_LABEL.y, LIME_FARM_LABEL.z).project(camera);
+        onFarmLabel?.({ x: (point.x + 1) * size.width / 2, y: (1 - point.y) * size.height / 2, visible: point.z > -1 && point.z < 1 && Math.abs(point.x) < 0.95 && Math.abs(point.y) < 0.85 && Math.hypot(pos.x - FARMER.x, pos.z - FARMER.z) < 15 });
+      }
+    }
+  });
+  return <>
+    <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 24, 66]} />
+    <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
+    <hemisphereLight args={pr ? ['#D9E4E2', '#6F7448', 1.55] : ['#FFF3DB', '#7A8253', 2]} />
+    <directionalLight position={pr ? [-8, 11, 6] : [-7, 14, 5]} intensity={pr ? 2.7 : 2.3} color={pr ? '#FFE6C2' : '#FFE4B0'} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={14} shadow-camera-bottom={-24} shadow-normalBias={0.08} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -10]} receiveShadow><planeGeometry args={[100, 100]} /><meshStandardMaterial map={sand} roughness={1} /></mesh>
+    <OrchardPaths />
+    <AlAsfarLake3D />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.01, -10]}><planeGeometry args={[CHANNEL.x1 - CHANNEL.x0, 40]} /><meshStandardMaterial color={pr ? '#5C978E' : '#6BABA1'} metalness={0.15} roughness={pr ? 0.16 : 0.22} /></mesh>
+    {[CHANNEL.x0 - 0.12, CHANNEL.x1 + 0.12].map(x => <mesh key={x} position={[x, 0.05, -10]}><boxGeometry args={[0.2, 0.18, 40]} /><meshStandardMaterial color={pr ? '#A9946C' : '#B9A57D'} roughness={1} /></mesh>)}
+    {[BRIDGE, ENTRANCE_BRIDGE].map((bridge, i) => <group key={i} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.16, (bridge.z0 + bridge.z1) / 2]}>
+      <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#9A7851" /></mesh>
+      {Array.from({ length: 7 }, (_, j) => <mesh key={j} position={[0, 0.09, (j / 6 - 0.5) * (bridge.z1 - bridge.z0 - 0.12)]}><boxGeometry args={[1.65, 0.025, 0.12]} /><meshStandardMaterial color="#B79462" /></mesh>)}
+    </group>)}
+    {HARVEST_PALMS.map((p, i) => <group key={p.id} position={[p.x, 0, p.z]}>
+      <Palm3D height={p.height} seed={p.rot} sway lush />
+      {BUNCHES.filter(b => b.palm === p.id && !picked.includes(b.id)).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0.03, 0]}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>
+    </group>)}
+    {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={i} sway lush /></group>)}
+    {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.height} seed={i * 0.8} sway lush /></group>)}
+    {LIME_TREES.map((t, i) => <group key={t.id} position={[t.x, 0, t.z]}><Citrus3D seed={i + 30} fruitCount={Math.max(2, 14 - limes.filter(id => id.startsWith(t.id)).length * 5)} /></group>)}
+    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
+    {showActors ? <group ref={farmer} position={[FARMER.x, 0, FARMER.z]}><AnimatedFarmer motion={farmerMotion} /></group> : null}
+    {LIME_BASKETS.map((basket, i) => <group key={`lime-basket-${i}`} position={[basket.x, 0.12, basket.z]} scale={1.5}><Basket3D limes count={basket.count} /></group>)}
+    <HasawiRice3D />
+    <group position={[RICE_SIGN.x, 0, RICE_SIGN.z]} rotation={[0, RICE_SIGN.yaw, 0]}>
+      <mesh position={[0, 0.45, 0]}><cylinderGeometry args={[0.045, 0.06, 0.9, 6]} /><meshStandardMaterial color="#8A6A42" /></mesh>
+      <mesh position={[0, 0.95, 0]} rotation={[-0.3, 0, 0]}><boxGeometry args={[0.8, 0.5, 0.06]} /><meshStandardMaterial color="#DED2B4" /></mesh>
+    </group>
+    <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
+    {showActors ? <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group> : null}
+    {showActors ? <group ref={companion}><Nakhool3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group> : null}
+    {showActors ? <FlyingFruit event={harvest} engine={engine} /> : null}
+    <Fence />
+  </>;
+}
+
+function AnimatedFarmer({ motion }: { motion: React.RefObject<FarmerMotion> }) {
+  const fruit = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (!fruit.current) return;
+    const t = (clock.elapsedTime % 2.5) / 2.5;
+    fruit.current.visible = motion.current.action === 'harvest' && t > 0.3;
+    fruit.current.position.set(0.27 * (1 - t), 1.5 - t * 0.55, 0.46 - t * 0.1);
+  });
+  return <group><Person3D farmer walking={motion.current.action === 'walk'} action={motion.current.action === 'harvest' ? 'harvest' : motion.current.action === 'talk' ? 'talk' : 'idle'} />
+    <mesh ref={fruit}><sphereGeometry args={[0.09, 10, 8]} /><meshStandardMaterial color="#78AA3E" roughness={0.55} /></mesh>
+  </group>;
+}
+
+function OrchardPaths() {
+  const segments = [
+    [-0.6, 7.8, -0.6, 3.8, 1.8], [-0.6, 3.8, -3.4, 2.6, 1.5],
+    [-0.6, 3.8, 2.5, 4.0, 1.7], [3.8, 4.0, 6.4, 3.3, 1.65],
+    [6.4, 3.3, 7.4, -2.8, 1.5], [7.4, -2.8, 7.5, -8.5, 1.45],
+  ];
+  return <group>{segments.map(([x1, z1, x2, z2, width], i) => <mesh key={i} position={[(x1 + x2) / 2, -0.008, (z1 + z2) / 2]} rotation={[0, Math.atan2(x2 - x1, z2 - z1), 0]} receiveShadow>
+    <boxGeometry args={[width, 0.02, Math.hypot(x2 - x1, z2 - z1) + 0.4]} /><meshStandardMaterial color="#DCC9A5" roughness={1} />
+  </mesh>)}</group>;
+}
+
+function AnimatedPlayer({ walking, harvest, dates, limes }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number }) {
+  // The small UI heartbeat updates walking props; all articulation itself runs in useFrame.
+  return <Person3D playerOutfit costume={costumeForLevel('oasis')} walking={walking.current} harvest={harvest?.at ?? 0} dates={dates} limes={limes} />;
+}
+
+function FlyingFruit({ event, engine }: { event: OasisSceneProps['harvest']; engine: OasisSceneProps['engine'] }) {
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (!mesh.current || !event) return;
+    const t = Math.min(1, (Date.now() / 1000 - event.at) / 0.9);
+    mesh.current.visible = t < 1;
+    const p = engine.current, side = event.kind === 'lime' ? 0.38 : -0.38;
+    const toX = p.x + Math.cos(p.yaw) * side + Math.sin(p.yaw) * 0.05;
+    const toZ = p.z - Math.sin(p.yaw) * side + Math.cos(p.yaw) * 0.05;
+    mesh.current.position.set(
+      THREE.MathUtils.lerp(event.source.x, toX, t),
+      THREE.MathUtils.lerp(event.source.y, 0.72, t) + Math.sin(t * Math.PI) * 0.3,
+      THREE.MathUtils.lerp(event.source.z, toZ, t),
+    );
+    mesh.current.scale.setScalar(event.kind === 'lime' ? 0.09 : 0.07);
+  });
+  return <mesh ref={mesh} visible={false}><sphereGeometry args={[1, 10, 8]} /><meshStandardMaterial color={event?.kind === 'lime' ? '#608B2E' : '#985522'} /></mesh>;
+}
+
+function Fence() {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    const obj = new THREE.Object3D();
+    for (let i = 0; i < 86; i++) {
+      obj.position.set(16.6, 0.6, -61 + i * 0.73); obj.scale.set(0.06, 1.2, 0.06); obj.updateMatrix(); mesh.current?.setMatrixAt(i, obj.matrix);
+    }
+    for (let i = 0; i < 18; i++) {
+      obj.position.set(8.2 + i * 0.48, 0.6, 1.8); obj.updateMatrix(); mesh.current?.setMatrixAt(i + 86, obj.matrix);
+    }
+    if (mesh.current) mesh.current.instanceMatrix.needsUpdate = true;
+  }, []);
+  return <instancedMesh ref={mesh} args={[undefined, undefined, 104]}><boxGeometry args={[1, 1, 1]} /><meshStandardMaterial color="#9A8156" roughness={1} /></instancedMesh>;
+}

@@ -1,0 +1,229 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Feather } from '@expo/vector-icons';
+import { palette as P } from '@/constants/colors';
+import { OASIS_FACT, STAGES } from '@/constants/content';
+import { NAME_DIALOGUE, OasisDiscovery, OASIS_DISCOVERY_LABELS, OASIS_DISCOVERY_POINTS } from '@/constants/adventure';
+import {
+  BUNCH_TEXT, BUNCHES, FARMER, HARVEST_PALMS, HARVEST_TARGET, LIME_FARM_LABEL, LIME_PICKS, LIME_TARGET, LIME_TREES, OASIS_LEGACY_KEY, OASIS_LINES, OASIS_SAVE_KEY,
+  OasisSaveV3, PLAYER_START, POS_SAVE_INTERVAL_MS, addDiscovery, harvestQuality, nearestInteractable,
+  nextLimeOnTree, normalizeOasisSave, palmBunches, Interactable,
+} from '@/constants/oasisWorld';
+import { useGame } from '@/context/GameContext';
+import { Basket } from '@/components/Art';
+import { HUD, Joystick, PauseMenu, SceneComplete, usePause } from '@/components/Game';
+import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
+import { OasisView } from '@/components/oasis-3d/OasisView';
+import { EnginePosition, HarvestEvent } from '@/components/oasis-3d/OasisScene';
+
+const stage = STAGES[0];
+const LABELS = { palm: 'تمر', farmer: 'سلّم على الفلاح', lime: 'لومي حساوي', rice: 'أرز حساوي', kanar: 'اكتشف الكنار', name: 'حكاية اسم هجر', lake: 'استكشف بحيرة الأصفر' };
+
+export default function Oasis() {
+  const orbit = useRef(0);
+  const [farmLabel, setFarmLabel] = useState({ x: 0, y: 0, visible: false });
+  const [farmerPosition, setFarmerPosition] = useState({ x: FARMER.x, z: FARMER.z });
+  const [width, setWidth] = useState(390);
+  const { state, isCompleted, completeStage, setAdventure, setStageProgress, setCameraMode } = useGame();
+  const adv = state.adventure, done = isCompleted(1), { bottom } = useEdges();
+  const initial = useRef(normalizeOasisSave(
+    state.stageProgress[OASIS_SAVE_KEY],
+    state.stageProgress[OASIS_LEGACY_KEY] ?? state.stageProgress.oasis,
+  )).current;
+  const [data, setData] = useState<OasisSaveV3>(() => ({ ...initial, picked: done ? [] : initial.picked }));
+  const live = useRef(data), engine = useRef<EnginePosition>({ ...initial.pos });
+  const input = useRef({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ ...initial.pos });
+  const [phase, setPhase] = useState<'intro' | 'play' | 'done'>('intro');
+  const [paused, setPaused] = usePause();
+  const [focused, setFocused] = useState(true);
+  const [ready, setReady] = useState(false);
+  const [panel, setPanel] = useState<Interactable | null>(null);
+  const { notice, showNotice, hideNotice } = useTransientNotice();
+  const [harvest, setHarvest] = useState<HarvestEvent | null>(null);
+  const [round, setRound] = useState(0), [awarded, setAwarded] = useState(false);
+  const started = useRef(false);
+  const writer = useRef(setStageProgress); writer.current = setStageProgress;
+  const persist = useCallback(() => {
+    if (started.current) writer.current(OASIS_SAVE_KEY, { ...live.current, pos: { ...engine.current } });
+  }, []);
+  const commit = (next: OasisSaveV3) => { live.current = next; setData(next); persist(); };
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    return () => { setFocused(false); input.current = { x: 0, y: 0 }; persist(); };
+  }, [persist]));
+  useEffect(() => {
+    if (paused) { input.current = { x: 0, y: 0 }; persist(); }
+  }, [paused, persist]);
+  useEffect(() => {
+    if (phase !== 'play' || paused || !focused) return;
+    const id = setInterval(persist, POS_SAVE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [phase, paused, focused, persist]);
+  const active = ready && phase === 'play' && !paused && focused && !panel;
+  const nearby = nearestInteractable(position, {
+    ...data, farmer: farmerPosition, limeDone: adv.oasisDiscoveries.includes('lime'), nameAvailable: !adv.nameSeen,
+  });
+  const discover = (which: OasisDiscovery) => {
+    const next = addDiscovery(adv.oasisDiscoveries, which);
+    if (next) {
+      setAdventure({ oasisDiscoveries: next });
+      showNotice(`اكتشاف جديد: ${OASIS_DISCOVERY_LABELS[which]} · +${OASIS_DISCOVERY_POINTS.toLocaleString('ar-SA')} نقطة. خارج وصفة الدبس.`);
+      tap('success');
+    } else showNotice(`اكتشاف ${OASIS_DISCOVERY_LABELS[which]} محفوظ. ما تتكرر المكافأة.`);
+    setPanel(null);
+  };
+  const interact = () => {
+    if (!nearby || !active) return;
+    input.current = { x: 0, y: 0 };
+    if (nearby.kind === 'lime') {
+      const id = nextLimeOnTree(nearby.id, data.limes);
+      if (!id || data.limes.length >= LIME_TARGET) return;
+      const limes = [...data.limes, id];
+      commit({ ...data, limes, limeStage: limes.length >= LIME_TARGET ? 'ready' : 'collecting' });
+      const tree = LIME_TREES.find(t => t.id === nearby.id)!, fruit = LIME_PICKS.find(p => p.id === id)!;
+      engine.current.yaw = Math.atan2(tree.x - engine.current.x, tree.z - engine.current.z);
+      setHarvest({ at: Date.now() / 1000, kind: 'lime', source: { x: tree.x + Math.sin(fruit.angle), y: fruit.y, z: tree.z + Math.cos(fruit.angle) } });
+      showNotice(limes.length >= LIME_TARGET ? 'سلة اللومي اكتملت. ارجع للفلاح.' : `اللومي: ${limes.length.toLocaleString('ar-SA')}/٦.`);
+      tap('success');
+    } else {
+      if (nearby.kind === 'name') setAdventure({ nameSeen: true });
+      setPanel(nearby);
+    }
+  };
+  const pickBunch = (id: string) => {
+    const b = BUNCHES.find(x => x.id === id);
+    if (!b || data.picked.includes(id) || data.picked.length >= HARVEST_TARGET) return;
+    if (b.kind !== 'ripe') {
+      if (!data.rejected.includes(id)) commit({ ...data, mistakes: data.mistakes + 1, rejected: [...data.rejected, id] });
+      showNotice(BUNCH_TEXT[b.kind].verdictBad); tap('warn'); setPanel(null); return;
+    }
+    const picked = [...data.picked, id];
+    commit({ ...data, picked });
+    showNotice(picked.length >= HARVEST_TARGET ? 'اكتملت سلة التمر. تقدر تستكشف الواحة أو تنهي المرحلة.' : BUNCH_TEXT.ripe.verdictOk);
+    const palm = HARVEST_PALMS.find(p => p.id === b.palm)!;
+    engine.current.yaw = Math.atan2(palm.x - engine.current.x, palm.z - engine.current.z);
+    setHarvest({ at: Date.now() / 1000, kind: 'date', source: { x: palm.x + Math.sin(b.angle) * 0.6, y: b.y, z: palm.z + Math.cos(b.angle) * 0.6 } }); tap('success'); setPanel(null);
+  };
+  const finish = () => {
+    if (data.picked.length < HARVEST_TARGET || phase !== 'play') return;
+    if (!done) {
+      setAdventure({ dates: HARVEST_TARGET, rawScore: harvestQuality(data.picked.length, data.mistakes) });
+      setAwarded(completeStage(1));
+      setStageProgress(OASIS_LEGACY_KEY, null);
+    } else setAwarded(false);
+    persist(); input.current = { x: 0, y: 0 }; setPhase('done');
+  };
+  const reset = () => {
+    const next = normalizeOasisSave(undefined);
+    // Explicit discoveries are campaign inventory; retry doesn't erase them or award them again.
+    orbit.current = 0; engine.current = { ...PLAYER_START }; input.current = { x: 0, y: 0 };
+    commit(next); setPosition({ ...PLAYER_START }); setFarmLabel({ x: 0, y: 0, visible: false }); setFarmerPosition({ x: FARMER.x, z: FARMER.z });
+    setPanel(null); setPaused(false); hideNotice(); setHarvest(null); setReady(false); setAwarded(false); setRound(n => n + 1); setPhase('play');
+  };
+  if (phase === 'done') return <SceneComplete stage={stage} title="تمور الخلاص جاهزة للمصنع!" fact={OASIS_FACT} nameFact={NAME_DIALOGUE}
+    awarded={awarded} reward={<Basket size={130} fill={6} />} onReplay={reset} />;
+  return <View style={s.root} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+    <OasisView key={round} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} picked={data.picked} limes={data.limes}
+      harvest={harvest} onPosition={setPosition} onFarmLabel={setFarmLabel} onFarmerPosition={setFarmerPosition} onReady={() => setReady(true)} onFailure={() => { setReady(false); input.current = { x: 0, y: 0 }; }}
+      onRetry={() => { setReady(false); setRound(n => n + 1); }} />
+    <LinearGradient pointerEvents="none" colors={['rgba(23,49,30,0.65)', 'rgba(23,49,30,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200 }} />
+    {farmLabel.visible && phase === 'play' ? <View pointerEvents="none" testID="oasis-lime-farm-label" style={[s.farmLabel, { left: Math.max(8, Math.min(width - 192, farmLabel.x - 92)), top: Math.max(150, farmLabel.y - 35) }]}>
+      <T weight="bold" style={{ color: P.cream, fontSize: 13, textAlign: 'center' }}>{LIME_FARM_LABEL.text}</T>
+    </View> : null}
+    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} cameraButtonTestID="oasis-camera-mode-button" counter={`${data.picked.length.toLocaleString('ar-SA')}/٦`}
+      objective={phase === 'intro' ? 'مهمتك: اجمع ٦ عذوق خلاص ناضجة.' : 'اقترب من النخيل، ثم اقطف العذوق الناضجة.'}
+      onPause={() => { persist(); setPaused(true); }} />
+    <View style={{ flex: 1 }} pointerEvents="none" />
+    {phase === 'intro' ? <View style={[s.card, { marginBottom: bottom + 12 }]} testID="oasis-3d-intro">
+      <T weight="black" style={s.title}>امشِ في واحة الأحساء</T>
+      <T style={s.body}>{OASIS_LINES.start}</T>
+      <T style={s.small}>عصا التحكم للمشي، وزر التفاعل يظهر قرب النخلة أو الفلاح. سلة اللومي مستقلة عن تمر الدبس.</T>
+          <T style={s.small} testID="lake-guidance-intro">{OASIS_LINES.lakeGuide}</T>
+      <T style={[s.small, { fontSize: 10, lineHeight: 16 }]}>{OASIS_LINES.sceneNote}</T>
+      <GameButton label={ready ? done ? 'استكشف وأعد اللعب' : 'ادخل الواحة' : 'بانتظار المشهد ثلاثي الأبعاد'} disabled={!ready} testID="start-stage" icon="play" onPress={() => { started.current = true; setPhase('play'); persist(); }} />
+    </View> : <>
+      {panel ? <View style={[s.card, s.interaction]} testID={`oasis-panel-${panel.kind}`}>
+        <View style={s.row}><T weight="black" style={[s.title, { flex: 1 }]}>{LABELS[panel.kind]}</T>
+          <Pressable testID="oasis-close-panel" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable></View>
+        <ScrollView style={{ maxHeight: 310 }} contentContainerStyle={{ gap: 10, paddingBottom: 6 }}>
+          {panel.kind === 'palm' ? <>
+            <T weight="black" style={s.title}>تمر</T>
+            <T style={s.small}>تفحّص اللون والحالة، ثم اقطف المناسب. التمر الناضج بني كهرماني، لا أخضر أو متضرر.</T>
+            {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
+              <View style={[s.fruitSwatch, { backgroundColor: b.kind === 'ripe' ? '#93531E' : b.kind === 'unripe' ? '#B6B545' : '#4D3121' }]} />
+              <T style={[s.body, { flex: 1 }]}>{BUNCH_TEXT[b.kind].look}</T>
+              <Feather name={data.rejected.includes(b.id) ? 'alert-circle' : 'download'} size={21} color={P.palm} />
+            </Pressable>)}
+            {data.picked.length >= HARVEST_TARGET ? <T style={s.small}>سلتك ممتلئة؛ اترك باقي التمر على النخلة.</T> : null}
+          </> : panel.kind === 'farmer' ? <>
+            <T style={s.body}>نخول: «{OASIS_LINES.farmerSpot}»</T>
+            <T weight="bold" style={s.body}>الفلاح · شخصية خيالية</T>
+            <T style={s.body}>{adv.oasisDiscoveries.includes('lime') ? OASIS_LINES.farmerAfter : data.limes.length >= LIME_TARGET ? OASIS_LINES.farmerThanks : data.limeStage === 'none' ? OASIS_LINES.farmerAsk : OASIS_LINES.farmerBusy}</T>
+            {!adv.oasisDiscoveries.includes('lime') ? data.limes.length >= LIME_TARGET ?
+              <GameButton testID="lime-deliver" label="سلّم اللومي وسجّل الاكتشاف" onPress={() => discover('lime')} /> :
+              <GameButton testID="lime-accept" label={data.limeStage === 'none' ? 'أساعدك أجمع اللومي' : 'أكمل جمع اللومي'} onPress={() => { commit({ ...data, limeStage: 'collecting' }); showNotice('اجمع ٦ حبات لومي، ثم ارجع للفلاح.'); setPanel(null); }} /> : null}
+          </> : panel.kind === 'rice' ? <>
+            <T weight="black" style={s.title}>أرز حساوي</T>
+            <T style={s.body}>نخول: «{OASIS_LINES.rice}»</T>
+            <T style={s.small}>{OASIS_LINES.riceFact}</T>
+            <GameButton testID="discover-rice" label="سجّل اكتشاف أرز حساوي" onPress={() => discover('rice')} />
+          </> : panel.kind === 'kanar' ? <>
+            <T weight="black" style={s.title}>الكنار</T><T style={s.body}>نخول: «{OASIS_LINES.kanar}»</T>
+            <GameButton testID="discover-kanar" label="سجّل الكنار" onPress={() => discover('kanar')} />
+          </> : panel.kind === 'name' ? <View testID="name-note">
+            <T style={s.body}>نخول: «{NAME_DIALOGUE}»</T>
+            <GameButton testID="name-note-dismiss" label="نكمل المغامرة" onPress={() => setPanel(null)} />
+          </View> : panel.kind === 'lake' ? <>
+            <T weight="black" style={s.title}>بحيرة الأصفر</T>
+            <T style={s.body}>نخول: «{OASIS_LINES.lakeSpot}»</T>
+            <T style={s.small}>{OASIS_LINES.lakeFact}</T>
+            <T style={s.small}>{OASIS_LINES.lakeObserve}</T>
+            <T style={s.small}>لترجع إلى بستان الواحة، امشِ عكس الدرب الرملي الواضح.</T>
+            <GameButton
+              testID="discover-lake"
+              label={adv.oasisDiscoveries.includes('lake') ? 'اكتشاف البحيرة محفوظ' : 'سجّل اكتشاف البحيرة'}
+              disabled={adv.oasisDiscoveries.includes('lake')}
+              onPress={() => discover('lake')}
+            />
+          </> : null}
+        </ScrollView>
+      </View> : null}
+      <View style={s.statusStrip} testID="oasis-progress-strip">
+        <T weight="semi" numberOfLines={2} style={{ color: P.cream, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>
+          {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠ · اللومي ${data.limes.length.toLocaleString('ar-SA')}/٦`}
+        </T>
+      </View>
+      {!adv.oasisDiscoveries.includes('lake') && position.z < -8 ? <View style={s.lakeHint} testID="lake-guidance">
+        <T weight="medium" style={{ color: P.palmDeep, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
+      </View> : null}
+      <GameNotice text={notice} offset={174} />
+      <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+        <View style={{ alignItems: 'center' }}>
+          <Joystick size={108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} />
+        </View>
+        <View style={{ flex: 1, gap: 7 }}>
+          <GameButton testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
+          {data.picked.length >= HARVEST_TARGET ? <GameButton testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
+        </View>
+      </View>
+    </>}
+    <PauseMenu visible={paused} onResume={() => setPaused(false)} onRetry={reset} />
+  </View>;
+}
+const s = StyleSheet.create({
+  farmLabel: { position: 'absolute', backgroundColor: P.palmDeep, borderWidth: 1, borderColor: P.gold, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, maxWidth: 184 },
+  root: { flex: 1, backgroundColor: P.sand },
+  card: { backgroundColor: P.cream, marginHorizontal: 12, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: P.dune, gap: 10 },
+  interaction: { marginBottom: 6 },
+  title: { fontSize: 19, lineHeight: 30 }, body: { fontSize: 14, lineHeight: 24 },
+  small: { fontSize: 12, lineHeight: 20, color: P.inkSoft },
+  row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  statusStrip: { backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 12, marginHorizontal: 12, paddingHorizontal: 12, paddingVertical: 7 },
+  lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
+  controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
+  bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
+  fruitSwatch: { width: 22, height: 32, borderRadius: 10 },
+});

@@ -1,0 +1,156 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router } from 'expo-router';
+import { palette as P } from '@/constants/colors';
+import { ConfirmModal, GameButton, T, useEdges } from '@/components/ui';
+import { useGame } from '@/context/GameContext';
+import { STAGES } from '@/constants/content';
+import { WelcomeBackground } from '@/components/WelcomeBackground';
+import { useScreenFocused } from '@/components/Safe3D';
+
+export default function Home() {
+  const { width, height } = useWindowDimensions();
+  const { top, bottom } = useEdges();
+  const compact = height < 780;
+  const { state, startGame, restart } = useGame();
+  const [confirm, setConfirm] = useState(false);
+  // The home screen stays mounted under the map and stages; drop its live 3D scene while hidden.
+  const focused = useScreenFocused();
+  const [creditsOpen, setCreditsOpen] = useState(false);
+  const hasSave =
+    state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
+  const fade = useRef(new Animated.Value(0)).current;
+  const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
+
+  useEffect(() => {
+    Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [fade]);
+
+  const freshStart = () => {
+    startGame();
+    router.push('/story');
+  };
+  const introSeen = !!state.adventure?.introSeen;
+
+  return (
+    <View style={styles.appRoot}>
+      <View style={[styles.screenFrame, { width: frameWidth }]}>
+        {focused ? <WelcomeBackground /> : null}
+        <ScrollView
+          style={StyleSheet.absoluteFill}
+          contentContainerStyle={[
+            styles.homeContent,
+            { minHeight: height, paddingTop: top, paddingBottom: bottom + 18 },
+          ]}
+          bounces={false}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={[styles.homeHeader, compact && styles.homeHeaderCompact]} />
+          <Animated.View style={[styles.titleArea, compact && styles.titleAreaCompact, { opacity: fade }]}>
+            <T weight="black" style={[styles.title, compact && styles.titleCompact]} testID="home-title" accessibilityRole="header">هجر</T>
+            <T weight="bold" style={[styles.sub, compact && styles.subCompact]}>مغامرة في قلب الأحساء</T>
+            <View style={[styles.titleDivider, compact && styles.titleDividerCompact]} accessible={false}>
+              <View style={styles.dividerLine} />
+              <View style={styles.dividerDiamond} />
+              <View style={styles.dividerLine} />
+            </View>
+          </Animated.View>
+          <View style={{ flexGrow: 1, minHeight: compact ? height * 0.04 : height * 0.08 }} />
+          <Animated.View style={[styles.body, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
+            <View style={[styles.actionPanel, compact && styles.actionPanelCompact]}>
+              <T style={[styles.lead, compact && styles.leadCompact]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>
+              <View style={{ gap: compact ? 6 : 8, marginTop: compact ? 6 : 8, alignSelf: 'stretch' }}>
+                <GameButton testID="continue-button" label={hasSave && state.completed.length > 0 ? `تابع المغامرة · ${state.completed.length.toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : 'ابدأ المغامرة'} icon="play" variant="oasis" onPress={() => hasSave ? router.push(introSeen ? '/map' : '/story') : freshStart()} style={{ minHeight: compact ? 48 : 56 }} contentStyle={{ minHeight: compact ? 44 : 52 }} />
+                <View style={{ flexDirection: 'row-reverse', gap: compact ? 8 : 9 }}>
+                  <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => hasSave ? setConfirm(true) : freshStart()} />
+                  <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => router.push('/how-to')} />
+                </View>
+              </View>
+            </View>
+            <Pressable
+              testID="credits-button"
+              accessibilityRole="button"
+              accessibilityLabel="عن اللعبة"
+              onPress={() => setCreditsOpen(true)}
+              style={({ pressed }) => [styles.creditsLink, compact && styles.creditsLinkCompact, { opacity: pressed ? 0.65 : 1 }]}
+            >
+              <T weight="semi" style={[styles.creditsLinkText, compact && styles.creditsLinkTextCompact]}>عن اللعبة</T>
+            </Pressable>
+            <T style={styles.welcomeCopyright} testID="welcome-copyright">© 2026 Yasmin Almomen</T>
+          </Animated.View>
+        </ScrollView>
+      </View>
+
+      {creditsOpen ? (
+        <Modal transparent animationType="fade" onRequestClose={() => setCreditsOpen(false)}>
+          <View style={[styles.creditsOverlay, { paddingTop: top + 20, paddingBottom: bottom + 20 }]}>
+            <ScrollView
+              style={[styles.creditsScroll, { maxHeight: Math.max(180, height - top - bottom - 40) }]}
+              contentContainerStyle={styles.creditsScrollContent}
+              bounces={false}
+            >
+              <View style={styles.creditsCard} accessibilityViewIsModal testID="credits-panel">
+                <T weight="black" style={styles.creditsTitle} accessibilityRole="header">عن اللعبة</T>
+                <T weight="semi" style={styles.creditsTagline} testID="about-tagline">من أرض الحضارات «الحسا» إلى العالم 🌴</T>
+                <T style={styles.creditsDescription} testID="about-description">«هجر | HAJAR» لعبة مغامرات ثلاثية الأبعاد مستوحاة من تاريخ الأحساء وتراثها، تأخذ اللاعب في رحلة تفاعلية لاستكشاف معالمها وهويتها المحلية.</T>
+                <T style={styles.creditsCreator}>Created by: Yasmin Almomen</T>
+                <T style={styles.copyright}>© 2026 Yasmin Almomen. All rights reserved.</T>
+                <GameButton testID="close-credits" label="إغلاق" variant="cream" small onPress={() => setCreditsOpen(false)} />
+              </View>
+            </ScrollView>
+          </View>
+        </Modal>
+      ) : null}
+
+      <ConfirmModal
+        visible={confirm}
+        title="مغامرة جديدة؟"
+        message="سيُمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة."
+        confirmLabel="نعم، ابدأ من جديد"
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          setConfirm(false);
+          restart();
+          router.push('/story');
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  appRoot: { flex: 1, alignItems: 'center', backgroundColor: P.sand },
+  screenFrame: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: P.sand },
+  homeContent: { flexGrow: 1, paddingHorizontal: 12, justifyContent: 'flex-start' },
+  homeHeader: { position: 'relative', minHeight: 16, justifyContent: 'center' },
+  homeHeaderCompact: { minHeight: 0 },
+  titleArea: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 1, paddingBottom: 8 },
+  titleAreaCompact: { paddingBottom: 4 },
+  title: { fontSize: 68, lineHeight: 86, color: P.oasisGreen, textAlign: 'center', fontFamily: 'IBMPlexSansArabic_700Bold', textShadowColor: 'rgba(255,250,241,0.72)', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
+  titleCompact: { fontSize: 56, lineHeight: 68 },
+  sub: { fontSize: 19, lineHeight: 30, color: P.dateDark, textAlign: 'center', marginTop: 2, textShadowColor: 'rgba(255,250,241,0.82)', textShadowRadius: 10, textShadowOffset: { width: 0, height: 1 } },
+  subCompact: { fontSize: 15, lineHeight: 24, marginTop: 0 },
+  titleDivider: { width: 154, marginTop: 8, marginBottom: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  titleDividerCompact: { width: 132, marginTop: 5, marginBottom: 0 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(41,77,59,0.72)' },
+  dividerDiamond: { width: 8, height: 8, backgroundColor: P.oasisGreen, transform: [{ rotate: '45deg' }] },
+  body: { width: '100%', maxWidth: 508, alignSelf: 'center', paddingHorizontal: 8, alignItems: 'center', marginTop: 0 },
+  actionPanel: { width: '100%', paddingHorizontal: 14, paddingVertical: 9, alignItems: 'center', backgroundColor: P.heritageCream, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(220,199,159,0.9)', shadowColor: P.shadow, shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 6 },
+  actionPanelCompact: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 21 },
+  lead: { fontSize: 15, lineHeight: 22, color: P.inkSoft, textAlign: 'center', maxWidth: 285 },
+  leadCompact: { fontSize: 14, lineHeight: 19, maxWidth: 260 },
+  creditsLink: { minHeight: 30, paddingHorizontal: 16, justifyContent: 'center', alignSelf: 'center', marginTop: 8, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0, shadowOpacity: 0, elevation: 0 },
+  creditsLinkCompact: { minHeight: 27, marginTop: 5, paddingHorizontal: 12 },
+  creditsLinkText: { fontSize: 14, color: P.oasisGreen, textAlign: 'center' },
+  creditsLinkTextCompact: { fontSize: 13 },
+  welcomeCopyright: { fontSize: 10, lineHeight: 15, color: P.palmDeep, textAlign: 'center', writingDirection: 'ltr', marginBottom: 1 },
+  creditsOverlay: { flex: 1, backgroundColor: P.overlay, paddingHorizontal: 24, justifyContent: 'center' },
+  creditsScroll: { flexGrow: 0, width: '100%', maxWidth: 420, alignSelf: 'center' },
+  creditsScrollContent: { flexGrow: 1, justifyContent: 'center' },
+  creditsCard: { backgroundColor: P.cream, borderRadius: 24, borderWidth: 1, borderColor: P.dune, paddingHorizontal: 22, paddingVertical: 20, gap: 11 },
+  creditsTitle: { fontSize: 22, lineHeight: 32, color: P.dateDark, textAlign: 'center' },
+  creditsTagline: { fontSize: 17, lineHeight: 26, color: P.oasisGreen, textAlign: 'center' },
+  creditsDescription: { fontSize: 15, lineHeight: 25, color: P.dateDark, textAlign: 'center', writingDirection: 'rtl' },
+  creditsCreator: { fontSize: 12, lineHeight: 18, color: P.date, textAlign: 'center', writingDirection: 'ltr', marginTop: 2 },
+  copyright: { fontSize: 11, lineHeight: 18, color: P.inkSoft, textAlign: 'center', writingDirection: 'ltr', marginBottom: 2 },
+});

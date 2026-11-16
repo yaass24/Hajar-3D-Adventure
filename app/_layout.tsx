@@ -1,0 +1,75 @@
+import React, { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import {
+  IBMPlexSansArabic_400Regular,
+  IBMPlexSansArabic_500Medium,
+  IBMPlexSansArabic_600SemiBold,
+  IBMPlexSansArabic_700Bold,
+  useFonts,
+} from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { GameProvider } from '@/context/GameContext';
+import { GameGate } from '@/components/ui';
+import { palette } from '@/constants/colors';
+
+SplashScreen.preventAutoHideAsync();
+
+function RootLayoutNav() {
+  return (
+    <GameGate>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.sand }, animation: 'slide_from_left' }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="how-to" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="about-name" />
+        <Stack.Screen name="geography" />
+        <Stack.Screen name="map" />
+        <Stack.Screen name="story" options={{ animation: 'fade' }} />
+        <Stack.Screen name="stage/oasis" />
+        <Stack.Screen name="stage/qarah" />
+        <Stack.Screen name="stage/palace" />
+        <Stack.Screen name="stage/market" />
+        <Stack.Screen name="stage/uqair" />
+        <Stack.Screen name="stage/factory" />
+        <Stack.Screen name="festival" />
+        <Stack.Screen name="achievements" />
+      </Stack>
+    </GameGate>
+  );
+}
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    IBMPlexSansArabic_400Regular,
+    IBMPlexSansArabic_500Medium,
+    IBMPlexSansArabic_600SemiBold,
+    IBMPlexSansArabic_700Bold,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      SplashScreen.hideAsync();
+    }
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
+
+  return (
+    <SafeAreaProvider>
+      <ErrorBoundary>
+          <GameProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <KeyboardProvider>
+                <StatusBar style="dark" />
+                <RootLayoutNav />
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </GameProvider>
+      </ErrorBoundary>
+    </SafeAreaProvider>
+  );
+}

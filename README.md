@@ -1,0 +1,121 @@
+<div align="center">
+
+<img src="assets/images/icon.png" width="140" alt="شعار هجر" />
+
+# هجر | HAJAR
+
+### مغامرة في قلب الأحساء 🌴
+
+**[▶️ العب الآن من متصفح الجوال](https://yaass24.github.io/Hajar-3D-Adventure/)**
+
+</div>
+
+<p align="center">
+  <img src="assets/images/stage-renders/oasis.jpg" width="24%" alt="واحة الأحساء" />
+  <img src="assets/images/stage-renders/qarah.jpg" width="24%" alt="جبل القارة" />
+  <img src="assets/images/stage-renders/palace.jpg" width="24%" alt="قصر إبراهيم" />
+  <img src="assets/images/stage-renders/market.jpg" width="24%" alt="سوق القيصرية" />
+</p>
+
+مغامرة تعليمية ثلاثية الأبعاد للجوال، يرافق فيها اللاعب «نخول» في رحلة بين معالم الأحساء لتجهيز منتج من دبس التمر وعرضه في معرض التمور.
+
+## المراحل
+
+| # | المرحلة | المهمة |
+|---|---|---|
+| ١ | واحة الأحساء | حصاد التمور واكتشاف اللومي والأرز الحساوي |
+| ٢ | جبل القارة | حل ثلاثة ألغاز بيئية وكشف نقش الصخر |
+| ٣ | قصر إبراهيم | جولة مع الجد واكتشاف نقش القوس |
+| ٤ | سوق القيصرية | اختيار العبوة وإلهام تطريز البشت |
+| ٥ | ميناء العقير | تجهيز شحنة التمور وتحميلها على المركب |
+| ٦ | مصنع التمور | خمس محطات لصناعة الدبس |
+| ٧ | معرض التمور | تجهيز الجناح وتقديم المنتج للزوار |
+
+**التقنيات:** React Native · Expo · TypeScript · Three.js. يُحفظ التقدم على الجهاز، ولا يحتاج اللعب تسجيل دخول.
+
+---
+
+## التشغيل على جوالك (أسرع طريقة)
+
+1. ثبّتي على الكمبيوتر:
+   - **Node.js** الإصدار 20 أو أحدث: https://nodejs.org
+   - **VS Code** (اختياري للتعديل): https://code.visualstudio.com
+2. ثبّتي تطبيق **Expo Go** على الجوال من App Store أو Google Play.
+3. فكّي ضغط المجلد، وافتحي الطرفية (Terminal) داخله، واكتبي:
+
+   ```bash
+   npm install
+   npx expo install --fix
+   npm start
+   ```
+
+   الأمر `expo install --fix` يضبط إصدارات المكتبات لتطابق إصدار Expo Go المثبّت عندك.
+4. يظهر رمز QR في الطرفية:
+   - **آيفون:** امسحيه بكاميرا الجوال.
+   - **أندرويد:** امسحيه من داخل تطبيق Expo Go.
+
+   لازم يكون الجوال والكمبيوتر على نفس شبكة الواي فاي. إذا ما اشتغل، جرّبي: `npx expo start --tunnel`
+
+أي تعديل تحفظينه في الكود يظهر على الجوال مباشرة.
+
+## بناء نسخة تطبيق حقيقية (APK / iOS)
+
+نسخة تُثبَّت على الجوال بدون Expo Go، عبر خدمة EAS المجانية من Expo:
+
+```bash
+npm install -g eas-cli
+eas login
+eas build:configure
+eas build -p android --profile preview    # ملف APK للأندرويد
+eas build -p ios                           # يحتاج حساب Apple Developer
+```
+
+معرّف التطبيق الحالي في `app.json` هو `com.hajar.landmarkquest`. غيّريه قبل النشر في المتاجر إلى معرّف خاص بك، مثل `com.yourname.hajar`.
+
+## أوامر مفيدة
+
+| الأمر | الوظيفة |
+|---|---|
+| `npm start` | تشغيل خادم التطوير مع رمز QR |
+| `npm run android` / `npm run ios` | فتح محاكي أندرويد / iOS |
+| `npm run web` | تجربة سريعة في المتصفح (الجوال هو الهدف الأساسي) |
+| `npm run typecheck` | فحص أخطاء TypeScript |
+
+## هيكل المشروع
+
+```
+app/                   الشاشات (Expo Router: كل ملف = صفحة)
+  index.tsx            الشاشة الرئيسية
+  map.tsx              خريطة الرحلة
+  story.tsx            القصة الافتتاحية
+  stage/*.tsx          مراحل اللعب السبع
+  festival.tsx         المعرض (المرحلة الأخيرة)
+components/
+  adventure-3d/        مشاهد المراحل ثلاثية الأبعاد، المهام، الكاميرا
+  oasis-3d/            مشهد الواحة والشخصيات والملابس ثلاثية الأبعاد
+  ui.tsx               الأزرار والنصوص والعناصر المشتركة
+  Safe3D.tsx           حماية المشاهد ثلاثية الأبعاد من إسقاط التطبيق
+constants/
+  content.ts           أسماء المراحل ونصوصها وترتيبها   ← ابدئي من هنا لتعديل المحتوى
+  adventure.ts         الحوارات والتصاميم والنقاط
+  colors.ts            ألوان الهوية
+  adventure3dLayout.ts مواقع المجسمات والمصادمات في كل مرحلة
+context/GameContext.tsx حفظ التقدم وتحميله
+assets/images/         الصور المستخدمة فعليًا فقط
+```
+
+## ملاحظات
+
+- التقدم محفوظ بالمفتاح نفسه (`hajar.progress.v1`)، فالحفظ القديم يبقى متوافقًا.
+- الصور التاريخية في اللعبة مستوحاة من المعالم لأغراض فنية، وليست مخططات معمارية دقيقة.
+- © 2026 Yasmin Almomen.
+
+---
+
+## English
+
+**HAJAR (هجر)** is an Arabic-language 3D mobile adventure inspired by the heritage of Al-Ahsa, Saudi Arabia. Players travel through seven stages, guided by Nakhool (نخول), a friendly palm-tree companion. Built with React Native, Expo and Three.js.
+
+Run it: `npm install && npx expo install --fix && npm start`, then scan the QR code with Expo Go.
+
+This is a prototype and personal learning project, not a historically authoritative reconstruction. Created by Yasmin Almomen (2026).

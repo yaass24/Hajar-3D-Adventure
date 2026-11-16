@@ -1,0 +1,363 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Svg, { Path } from 'react-native-svg';
+import { router, useFocusEffect } from 'expo-router';
+import { useGame } from '@/context/GameContext';
+import { StageId, STAGES } from '@/constants/content';
+import { BishtDesign, DesignMotif, finalScore, PackagingStyle } from '@/constants/adventure';
+import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMissionPhase, WorldProgress } from '@/constants/worldProgress';
+import { nearestNode } from '@/constants/worldPhysics';
+import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
+import { HUD, Joystick, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause } from '@/components/Game';
+import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
+import { WorldHeartbeat, WorldView } from './WorldView';
+import { MissionTasks } from './MissionTasks';
+import { AchievementCard } from './AchievementCard';
+import { palette as P } from '@/constants/colors';
+import { LIGHT_SUCCESS } from '@/constants/qarahLight';
+
+export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
+  const stage = STAGES.find(item => item.id === id)!;
+  const world = stage.key as WorldKey, key = `3d.${world}`;
+  const { state, isUnlocked, isCompleted, setStageProgress, setCameraMode, setAdventure, setProduct, completeStage, markFestival } = useGame();
+  const adv = state.adventure;
+  const done = isCompleted(id);
+  const [data, setData] = useState<WorldProgress>(() => {
+    const saved = readWorldProgress(world, state);
+    if (!saved.values.packaging) saved.values.packaging = adv.packaging;
+    if (!saved.values.motif) saved.values.motif = adv.motif;
+    if (!saved.values.embroidery) saved.values.embroidery = adv.bishtDesign ?? 'gold';
+    return saved;
+  });
+  const live = useRef(data); live.current = data;
+  const [phase, setPhase] = useState<'intro' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' ? 'play' : 'intro');
+  const phaseRef = useRef(phase); phaseRef.current = phase;
+  const [panel, setPanel] = useState<string | null>(null);
+  useEffect(() => {
+    if (world !== 'qarah' || panel !== 'light' || !data.done.includes('light')) return;
+    const timer = setTimeout(() => setPanel(null), 1200);
+    return () => clearTimeout(timer);
+  }, [world, panel, data.done]);
+  const [paused, setPaused] = usePause();
+  const [focused, setFocused] = useState(false);
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
+  const [awarded, setAwarded] = useState(false);
+  const initialMessage = world === 'uqair'
+    ? 'ابدأ بمقابلة النوخذة، ثم اتبع علامات الجمارك والخان والفرضة.'
+    : 'حرّك شخصيتك واستكشف المكان. نخول يمشي معك، والعلامات تدلّك على القرائن.';
+  const [message, setMessage] = useState(initialMessage);
+  const { notice, showNotice, hideNotice } = useTransientNotice();
+  const engine = useRef({ ...data.position });
+  const input = useRef({ x: 0, y: 0 }), orbit = useRef(0);
+  const [heartbeat, setHeartbeat] = useState<WorldHeartbeat>({ ...data.position, guideX: 0, guideZ: 7, label: { x: 0, y: 0, visible: false } });
+  const save = useRef(setStageProgress); save.current = setStageProgress;
+  const replay = useRef(done);
+  const arrivalAnnounced = useRef(false);
+  const lastSaved = useRef(0);
+  const { bottom } = useEdges();
+  const { width: screenWidth } = useWindowDimensions();
+  const completeLock = useRef(false);
+  const write = useCallback(() => {
+    if (!replay.current && phaseRef.current === 'play') save.current(key, { ...live.current, position: { ...engine.current } });
+  }, [key]);
+  useFocusEffect(useCallback(() => {
+    setFocused(true);
+    return () => { setFocused(false); input.current = { x: 0, y: 0 }; write(); };
+  }, [write]));
+  useEffect(() => {
+    if (phase !== 'play') return;
+    const timer = setTimeout(write, 350);
+    return () => clearTimeout(timer);
+  }, [data, phase, write]);
+  useEffect(() => { if (paused) { input.current = { x: 0, y: 0 }; write(); } }, [paused, write]);
+  useEffect(() => {
+    if (world !== 'uqair' || phase !== 'play' || !ready || arrivalAnnounced.current) return;
+    arrivalAnnounced.current = true;
+    showNotice(live.current.done.includes('meet')
+      ? 'رجعنا لميناء العقير. أكمل رحلتك من حيث توقفت.'
+      : 'وصلنا ميناء العقير! هنا كانت السفن تنقل البضائع بين البلدان.');
+  }, [world, phase, ready, showNotice]);
+  const voyagePending = world === 'uqair' && data.done.includes('voyage') && !data.done.includes('arrived');
+  const sailing = voyagePending;
+  const animateSailing = sailing && phase === 'play' && !paused && !panel && ready && !failed;
+  const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !active) return;
+    const held = new Set<string>();
+    const update = () => { input.current = { x: Number(held.has('ArrowRight') || held.has('d')) - Number(held.has('ArrowLeft') || held.has('a')), y: Number(held.has('ArrowDown') || held.has('s')) - Number(held.has('ArrowUp') || held.has('w')) }; };
+    const down = (e: KeyboardEvent) => { if (/^(Arrow|[wasd]$)/.test(e.key)) { e.preventDefault(); held.add(e.key); update(); } };
+    const up = (e: KeyboardEvent) => { held.delete(e.key); update(); };
+    const blur = () => { held.clear(); update(); };
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); input.current = { x: 0, y: 0 }; };
+  }, [active]);
+  const next = MISSION_IDS[world].find(n => !data.done.includes(n));
+  const selected = panel ?? next ?? null;
+  const node = WORLD_NODES[world].find(n => n.id === panel);
+  const eligible = WORLD_NODES[world].filter(n => {
+    if (data.done.includes(n.id)) return false;
+    if (world === 'uqair') {
+      const discoveries = ['customs', 'khan', 'fardah'];
+      const crates = ['crate1', 'crate2', 'crate3'];
+      if (!data.done.includes('meet')) return n.id === 'meet';
+      if (discoveries.some(id => !data.done.includes(id))) return discoveries.includes(n.id);
+      if (crates.some(id => !data.done.includes(id))) return crates.includes(n.id);
+      if (!data.done.includes('sort')) return n.id === 'sort';
+      if (!data.done.includes('load')) return n.id === 'load';
+      if (!data.done.includes('approach')) return n.id === 'approach';
+      if (!data.done.includes('board')) return n.id === 'board';
+      if (!data.done.includes('unload')) return n.id === 'unload';
+      if (!data.done.includes('voyage')) return n.id === 'voyage';
+      if (!data.done.includes('arrived')) return false;
+      return n.id === 'return';
+    }
+    if (world === 'palace' || world === 'factory') return n.id === next;
+    if (world === 'exhibition') return n.id === 'booth' || (data.done.includes('booth') && n.id === next);
+    return true;
+  }).map(n => world === 'palace' && n.id === 'guide' ? { ...n, x: heartbeat.guideX, z: heartbeat.guideZ } : n);
+  let nearby = nearestNode(heartbeat, eligible, world === 'uqair' && next === 'board' ? 0.48 : world === 'uqair' && ['unload', 'voyage'].includes(next ?? '') ? 0.9 : 2.5);
+  if (nearby && world === 'palace' && nearby.id !== 'guide' && Math.hypot(heartbeat.guideX - nearby.x, heartbeat.guideZ - nearby.z) > 1) nearby = null;
+  const allDone = missionComplete(world, data);
+  const motif = String(data.values.motif ?? adv.motif) as DesignMotif;
+  const packaging = ['heritage', 'modern', 'gift'].includes(String(data.values.packaging)) ? data.values.packaging as PackagingStyle : adv.packaging;
+  const embroidery = ['gold', 'palm', 'sand'].includes(String(data.values.embroidery)) ? data.values.embroidery as BishtDesign : adv.bishtDesign;
+  const availableMotifs: DesignMotif[] = ['none', ...(adv.patterns.includes('rock') ? ['rock' as const] : []), ...(adv.patterns.includes('arch') ? ['arch' as const] : []), ...(adv.patterns.length >= 2 ? ['both' as const] : [])];
+  const commit = (newData: WorldProgress) => { live.current = newData; setData(newData); };
+  const change = (name: string, value: MissionValues[string]) => {
+    if (world === 'qarah' && name === 'angle' && typeof value === 'number') orbit.current = (value - 4) * Math.PI / 12;
+    commit({ ...live.current, values: { ...live.current.values, [name]: value } });
+    if (world === 'uqair' && name === 'unloaded') { input.current = { x: 0, y: 0 }; setPanel(null); }
+  };
+  const fail = (text: string) => { tap('warn'); setMessage(text); commit({ ...live.current, mistakes: live.current.mistakes + 1 }); };
+  const solve = (target: string, values: MissionValues = {}) => {
+    if (live.current.done.includes(target)) return;
+    const added = target === 'load' && world === 'uqair' ? [target, 'prepare'] : [target];
+    const updated = { ...live.current, done: [...live.current.done, ...added], values: { ...live.current.values, ...values } };
+    commit(updated);
+    if (world !== 'qarah' || target !== 'light') setPanel(null);
+    input.current = { x: 0, y: 0 }; tap('success');
+    const landmarkLines: Record<string, string> = {
+      customs: 'هنا كانت تُفحص البضائع القادمة والمغادرة من الميناء.',
+      khan: 'الخان مكان يستريح فيه التجار والمسافرون أثناء رحلاتهم.',
+      fardah: 'الفرضة هي المكان اللي تُحمّل فيه البضائع على السفن.',
+    };
+    const discovered = ['customs', 'khan', 'fardah'].filter(id => updated.done.includes(id)).length;
+    const collected = ['crate1', 'crate2', 'crate3'].filter(id => updated.done.includes(id)).length;
+    const loaded = Array.isArray(updated.values.loaded) ? updated.values.loaded.length : 0;
+    const successMessage = world === 'uqair' && landmarkLines[target]
+      ? discovered === 3
+        ? `${landmarkLines[target]} اكتملت المعالم ٣/٣. نحتاج ثلاثة صناديق تمر قبل تبحر السفينة.`
+        : `${landmarkLines[target]} المعالم المكتشفة: ${discovered.toLocaleString('ar-SA')}/٣`
+      : world === 'uqair' && target === 'meet' ? 'حياك الله في ميناء العقير! يلا نكتشفه ونجهّز السفينة.'
+      : world === 'uqair' && target.startsWith('crate') ? `صناديق التمور: ${collected.toLocaleString('ar-SA')}/٣`
+      : world === 'uqair' && target === 'sort' ? 'تم تصنيف الصناديق في وجهاتها الصحيحة.'
+      : world === 'uqair' && target === 'load' ? `تم تحميل الصناديق: ${loaded.toLocaleString('ar-SA')}/٣ · خلصنا! السفينة صارت جاهزة للإبحار!`
+      : world === 'uqair' && target === 'approach' ? 'وصلت إلى نقطة الصعود. اتبع الممر الخشبي إلى سطح السفينة.'
+      : world === 'uqair' && target === 'board' ? 'صعدت إلى ظهر المركب. توجّه إلى منطقة الحمولة لتفريغ الصناديق.'
+      : world === 'uqair' && target === 'unload' ? 'اكتمل تفريغ الصناديق الثلاثة. استعد لرحلة العودة.'
+      : world === 'uqair' && target === 'voyage' ? 'بدأت رحلة العودة إلى ميناء العقير.'
+      : world === 'uqair' && target === 'return' ? 'أحسنت! اكتملت رحلة ميناء العقير.'
+      : world === 'palace' ? 'اكتشفنا القرينة! اتبع الجد للعلامة التالية.'
+      : target.startsWith('visitor') ? 'سُجلت ملاحظة الزائر. تابع الجولة.'
+      : 'اكتشاف جديد محفوظ. تابع العلامة التالية.';
+    setMessage(successMessage);
+    showNotice(successMessage);
+    if (!replay.current) {
+      save.current(key, { ...updated, position: { ...engine.current } });
+      if (world === 'market' && target === 'bisht') setAdventure({ bishtDesign: String(updated.values.embroidery) as BishtDesign });
+    }
+  };
+  const finish = () => {
+    if (!missionComplete(world, live.current) || completeLock.current) return;
+    completeLock.current = true;
+    if (!done && !replay.current) {
+      if (world === 'qarah') setAdventure({ patterns: [...new Set([...adv.patterns, 'rock' as const])] });
+      if (world === 'palace') setAdventure({ patterns: [...new Set([...adv.patterns, 'arch' as const])] });
+      if (world === 'market') setAdventure({ container: 'glass', motif, bishtDesign: embroidery });
+      if (world === 'factory') {
+        setAdventure({ packaging, motif, productionScore: Math.max(0, 100 - live.current.mistakes * 5) });
+        setProduct('syrup', packaging === 'gift' ? 'khoos' : packaging === 'modern' ? 'door' : 'clay');
+      }
+      if (world === 'exhibition') {
+        const correct = [0, 1, 2].reduce((sum, i) => sum + (live.current.values[`answer${i}`] === 1 ? 1 : 0), 0);
+        setAdventure({ visitorScore: Math.round(correct / 3 * 90) + (packaging === 'gift' ? 10 : 0) });
+        markFestival();
+      }
+      save.current(key, { ...live.current, position: { ...engine.current } });
+      setAwarded(completeStage(id));
+    }
+    phaseRef.current = 'done'; setPhase('done');
+  };
+  const reset = () => {
+    completeLock.current = false; setPaused(false); setPanel(null);
+    arrivalAnnounced.current = false; orbit.current = 0; hideNotice(); setMessage(initialMessage); setAwarded(false);
+    replay.current = done;
+    const clean: WorldProgress = { version: 1, position: { ...WORLD_STARTS[world] }, done: [], values: { packaging: adv.packaging, motif: adv.motif, embroidery: adv.bishtDesign ?? 'gold' }, mistakes: 0 };
+    engine.current = { ...clean.position }; commit(clean); setHeartbeat({ ...clean.position, guideX: 0, guideZ: 7, label: { x: 0, y: 0, visible: false } });
+    setAttempt(n => n + 1); setReady(false); setFailed(false);
+    phaseRef.current = 'play'; setPhase('play');
+    if (!done) save.current(key, clean);
+  };
+  const retry = () => { setAttempt(n => n + 1); setReady(false); setFailed(false); };
+  const onPosition = (position: WorldHeartbeat) => {
+    setHeartbeat(position);
+    if (Date.now() - lastSaved.current > 3000) { lastSaved.current = Date.now(); write(); }
+  };
+  const onVoyageArrive = () => {
+    if (!live.current.done.includes('voyage') || live.current.done.includes('arrived')) return;
+    const updated = { ...live.current, done: [...live.current.done, 'arrived'], position: { ...engine.current } };
+    commit(updated);
+    if (!replay.current) save.current(key, updated);
+    const text = 'وصلت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
+    setMessage(text); showNotice(text);
+  };
+  if (!isUnlocked(id)) return <LockedStage stage={stage} />;
+  if (phase === 'intro') return <SceneIntro stage={stage} done={done} onStart={() => {
+    if (done) reset();
+    else { phaseRef.current = 'play'; setPhase('play'); }
+  }} />;
+  if (phase === 'done') return <SceneComplete stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
+    fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
+     onReplay={reset} reward={world === 'uqair' ? <UqairReward /> : world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
+  return <View style={s.root}>
+    <View style={StyleSheet.absoluteFill}>
+      <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
+        completed={data.done} selected={selected}
+        nearbyId={nearby?.id ?? null}
+         process={Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
+        bottle={{ packaging, motif, bishtDesign: embroidery }}
+        placed={Array.isArray(data.values.placed) ? data.values.placed as string[] : []}
+        layout={typeof data.values.layout === 'string' ? data.values.layout : null}
+        decoration={typeof data.values.decoration === 'string' ? data.values.decoration : null}
+        onPosition={onPosition} onReady={() => setReady(true)} onFailure={() => setFailed(true)} onRetry={retry} />
+    </View>
+    {(heartbeat.signs ?? []).filter(sign => !(world === 'qarah' && sign.id === 'light' && data.done.includes('light'))).map(sign => {
+      const entrance = sign.id === 'exhibition-entrance';
+      return <View key={sign.id} pointerEvents="none" style={[s.worldSign, entrance && s.exhibitionWorldSign, { left: Math.max(6, sign.x - (entrance ? 125 : 68)), top: sign.y - (entrance ? 18 : 14) }]}>
+        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit style={{ color: entrance ? P.dateDark : P.cream, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{sign.name}</T>
+      </View>;
+    })}
+    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode}
+      objective={allDone ? 'اكتملت مهام المكان. احفظ إنجازك وانتقل.' : world === 'uqair' ? uqairObjective(data, nearby?.id) : world === 'palace' && next !== 'guide' ? 'امشِ خلف الجد، وانتظره عند القرينة قبل التفاعل.' : WORLD_NODES[world].find(n => n.id === next)?.name ?? stage.goal}
+      counter={world === 'uqair' ? uqairCounter(data, panel) : `${data.done.length.toLocaleString('ar-SA')}/${MISSION_IDS[world].length.toLocaleString('ar-SA')}`} onPause={() => setPaused(true)} />
+    <View style={{ flex: 1 }} pointerEvents="box-none">
+      {heartbeat.label.visible && ready && !(world === 'qarah' && selected === 'light') ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
+      {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
+    </View>
+    <GameNotice text={notice} />
+      <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+        <View style={{ alignItems: 'center' }}>
+          <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} />
+        </View>
+      <View style={{ flex: 1, gap: 6 }}>
+        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={() => {
+          if (!nearby) return;
+          input.current = { x: 0, y: 0 };
+          if (world === 'uqair' && ['customs', 'khan', 'fardah'].includes(nearby.id)) { solve(nearby.id); return; }
+          if (world === 'uqair' && ['crate1', 'crate2', 'crate3'].includes(nearby.id)) { solve(nearby.id); return; }
+          setPanel(nearby.id);
+        }} /> : null}
+        {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
+      </View>
+    </View>
+    <Modal visible={!!node && !paused} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
+      <View style={s.modalBack}>
+        <View style={[s.sheet, { paddingBottom: bottom + 12 }]}>
+          <View style={s.panelHeader}><T weight="black" style={{ fontSize: 19, flex: 1 }}>{node?.name}</T>
+            <Pressable accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
+          </View>
+          <T style={{ fontSize: 11, color: P.inkSoft }}>نشاط تعليمي ضمن مشهد خيالي مستلهم من الأحساء</T>
+          {message ? <T testID="task-feedback" weight="medium" style={{ fontSize: 14, lineHeight: 22, color: P.terracottaDeep }}>{message}</T> : null}
+          <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
+            {node && !paused ? <MissionTasks stage={world} node={node} data={data} change={change} solve={solve} fail={fail} announce={showNotice} availableMotifs={availableMotifs} /> : null}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+    <PauseMenu visible={paused} onResume={() => setPaused(false)} onRetry={reset} />
+  </View>;
+}
+function uqairObjective(data: WorldProgress, nearby?: string) {
+  if (!data.done.includes('meet')) return 'تحدث إلى النوخذة.';
+  if (['customs', 'khan', 'fardah'].some(id => !data.done.includes(id))) return 'اكتشف معالم الميناء الثلاثة.';
+  if (['crate1', 'crate2', 'crate3'].some(id => !data.done.includes(id))) return 'اجمع ثلاثة صناديق تمر.';
+  if (!data.done.includes('sort')) return 'صنّف كل صندوق إلى وجهته.';
+  if (!data.done.includes('load')) return 'حمّل الصناديق على السفينة.';
+  if (!data.done.includes('approach')) return 'توجّه إلى السفينة.';
+  if (!data.done.includes('board')) return 'اصعد إلى سطح السفينة.';
+  if (!data.done.includes('unload')) return 'فرّغ شحنة التمور.';
+  if (!data.done.includes('prepare')) return 'تأكّد من جاهزية السفينة.';
+  if (!data.done.includes('voyage')) return 'اصعد إلى السفينة لرحلة العودة.';
+  if (!data.done.includes('arrived')) return 'السفينة تعود إلى ميناء العقير.';
+  if (!data.done.includes('return')) return nearby === 'return' ? 'تحدث مع النوخذة.' : 'ارجع إلى النوخذة.';
+  return 'أحسنت! اكتملت رحلة ميناء العقير.';
+}
+function uqairCounter(data: WorldProgress, panel?: string | null) {
+  const done = data.done;
+  if (!done.includes('meet')) return `${uqairMissionPhase(done).toLocaleString('ar-SA')}/٦`;
+  if (done.includes('meet') && !['customs', 'khan', 'fardah'].every(id => done.includes(id))) {
+    const discoveries = ['customs', 'khan', 'fardah'].filter(id => done.includes(id)).length;
+    return `٢/٦ · المعالم المكتشفة ${discoveries.toLocaleString('ar-SA')}/٣`;
+  }
+  if (!['crate1', 'crate2', 'crate3'].every(id => done.includes(id))) {
+    const crates = ['crate1', 'crate2', 'crate3'].filter(id => done.includes(id)).length;
+    return `٣/٦ · صناديق التمور ${crates.toLocaleString('ar-SA')}/٣`;
+  }
+  if (!done.includes('sort')) return '٤/٦';
+  if (!done.includes('load')) {
+    const loaded = Array.isArray(data.values.loaded) ? data.values.loaded.length : 0;
+    return `٥/٦ · تم تحميل الصناديق ${loaded.toLocaleString('ar-SA')}/٣`;
+  }
+  if (!done.includes('approach')) return '٥/٦ · توجّه إلى السفينة';
+  if (!done.includes('board')) return '٥/٦ · اصعد إلى سطح السفينة';
+  if (!done.includes('unload')) {
+    const unloaded = Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0;
+    return `الصناديق: ${unloaded.toLocaleString('ar-SA')}/٣`;
+  }
+  if (!done.includes('voyage')) return '٥/٦ · رحلة العودة';
+  if (!done.includes('arrived')) return '٥/٦ · عودة السفينة';
+  return done.includes('return') ? '٦/٦ · اكتملت رحلة ميناء العقير' : '٦/٦ · عُد إلى النوخذة';
+}
+function UqairReward() {
+  return <View style={{ alignItems: 'center', gap: 6 }}>
+    <View style={{ width: 128, height: 128, borderRadius: 64, borderWidth: 3, borderColor: P.terracotta, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF6E6', transform: [{ rotate: '-4deg' }] }}>
+      <Svg width={64} height={42} viewBox="0 0 64 42">
+        <Path d="M5 25h54l-9 11H15z" fill="#76583A" />
+        <Path d="M32 24V4" stroke="#654B32" strokeWidth="2.5" />
+        <Path d="M30 7 14 23h16z" fill="#E9D7B8" stroke="#9B805F" strokeWidth="1" />
+        <Path d="M34 9 49 23H34z" fill="#D6B779" stroke="#9B805F" strokeWidth="1" />
+        <Path d="M3 39c8-3 14-3 22 0 8-3 14-3 22 0 5-2 9-2 14 0" fill="none" stroke="#4F9E98" strokeWidth="2" />
+      </Svg>
+      <T weight="black" style={{ color: P.terracottaDeep, fontSize: 12, lineHeight: 18 }}>العقير</T>
+      <T weight="semi" style={{ color: P.terracottaDeep, fontSize: 10, lineHeight: 15 }}>ميناء تاريخي</T>
+    </View>
+    <T weight="black" style={{ color: P.palmDeep, textAlign: 'center' }}>ختم ميناء العقير التجاري</T>
+  </View>;
+}
+function AchievementShare({ score }: { score: number }) {
+  const [feedback, setFeedback] = useState('');
+  const text = `رحلة هجر اكتملت! استكشفت الأحساء وصنعت دبس التمر وعرضته في جناح هجر. نتيجتي: ${score.toLocaleString('ar-SA')} نقطة.`;
+  const share = async () => {
+    try {
+      if (Platform.OS === 'web') {
+        if (navigator.share) await navigator.share({ title: 'رحلة هجر اكتملت', text });
+        else if (navigator.clipboard) { await navigator.clipboard.writeText(text); setFeedback('نُسخت النتيجة؛ يمكنك لصقها ومشاركتها.'); }
+        else setFeedback(text);
+      } else await Share.share({ message: text });
+    } catch { setFeedback('لم تتم المشاركة. نتيجتك محفوظة؛ يمكنك إعادة المحاولة.'); }
+  };
+  return <View style={{ gap: 10 }}><GameButton testID="share-achievement" label="شارك إنجازك" icon="share-2" onPress={share} />{feedback ? <T>{feedback}</T> : null}</View>;
+}
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: P.palmDeep },
+  worldSign: { position: 'absolute', maxWidth: 140, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: P.palmDeep, borderRadius: 9, borderWidth: 1, borderColor: P.gold },
+  exhibitionWorldSign: { width: 250, maxWidth: '90%', paddingHorizontal: 4, paddingVertical: 0, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
+  marker: { position: 'absolute', maxWidth: 160, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: P.palmDeep },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 22, backgroundColor: 'rgba(42,64,25,0.88)', maxWidth: 300 },
+  controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center', backgroundColor: P.sand },
+  modalBack: { flex: 1, backgroundColor: 'rgba(32,27,18,0.3)', justifyContent: 'flex-end' },
+  sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },
+  panelHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12 },
+});

@@ -1,0 +1,409 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import Svg, { Line, Path, Rect } from 'react-native-svg';
+import { F, GameButton, T } from '@/components/ui';
+import { BISHT_DESIGNS, DesignMotif, PACKAGING_STYLES } from '@/constants/adventure';
+import { WorldKey, WorldNode } from '@/constants/adventure3dLayout';
+import { MissionValues, UQAIR_SORT_MATCHES, uqairCargoSorted, WorldProgress } from '@/constants/worldProgress';
+import { palette as P } from '@/constants/colors';
+import { LIGHT_SUCCESS, lightAligned, lightRotations, rotateLightStone } from '@/constants/qarahLight';
+
+interface Props {
+  stage: WorldKey; node: WorldNode; data: WorldProgress;
+  change: (key: string, value: MissionValues[string]) => void;
+  solve: (id: string, values?: MissionValues) => void;
+  fail: (message: string) => void;
+  announce?: (message: string) => void;
+  availableMotifs: DesignMotif[];
+}
+const number = (v: unknown, fallback = 0) => typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+const nums = (v: unknown, fallback: number[] = []) => Array.isArray(v) ? v.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : fallback;
+const strings = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+const MOTIF_NAMES: Record<DesignMotif, string> = { none: 'بلا نقش', rock: 'نقش القارة', arch: 'قوس القصر', both: 'القارة والقصر معًا' };
+export function MissionTasks(p: Props) {
+  if (p.data.done.includes(p.node.id)) return <T accessibilityRole="alert" style={s.text}>{p.stage === 'qarah' && p.node.id === 'light' ? LIGHT_SUCCESS : 'اكتشفت هذا الركن بالفعل. تابع العلامة التالية، أو أعد المرحلة من قائمة الاستراحة.'}</T>;
+  return p.stage === 'qarah' ? <QarahTask {...p} /> :
+    p.stage === 'palace' ? <PalaceTask {...p} /> :
+      p.stage === 'market' ? <MarketTask {...p} /> :
+        p.stage === 'uqair' ? <UqairTask {...p} /> :
+          p.stage === 'factory' ? <FactoryTask {...p} /> : <ExhibitionTask {...p} />;
+}
+function Choice({ label, onPress, selected, testID, mark }: { label: string; onPress: () => void; selected?: boolean; testID: string; mark?: keyof typeof Feather.glyphMap }) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[s.choice, selected && s.selected]}>
+    <Feather name={mark ?? (selected ? 'check-circle' : 'circle')} color={selected ? P.palm : P.inkSoft} size={20} />
+    <T weight="semi" style={[s.text, { flex: 1 }]}>{label}</T>
+  </Pressable>;
+}
+type CargoSymbolKind = 'palm' | 'fabric' | 'pottery';
+function CargoSymbol({ kind, size = 36 }: { kind: CargoSymbolKind; size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 48 48">
+    {kind === 'palm' ? <>
+      <Path d="M24 42V20M24 21C16 12 10 13 5 14c7 2 11 6 14 10M24 21c5-9 11-10 18-9-7 3-11 7-14 12M24 18C20 9 16 6 11 4c4 6 6 11 7 16M25 18c3-9 8-13 13-15-3 7-5 12-9 17" fill="none" stroke="#3E7046" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M20 42h8" stroke="#9B693C" strokeWidth="4" strokeLinecap="round" />
+    </> : null}
+    {kind === 'fabric' ? <>
+      <Rect x="8" y="9" width="32" height="30" rx="3" fill="#E8D9BD" stroke="#8F5A42" strokeWidth="2.5" />
+      {[16, 24, 32].map(x => <Line key={`v${x}`} x1={x} y1="11" x2={x} y2="37" stroke="#A9503D" strokeWidth="1.8" />)}
+      {[17, 25, 33].map(y => <Line key={`h${y}`} x1="10" y1={y} x2="38" y2={y} stroke="#A9503D" strokeWidth="1.8" />)}
+      <Path d="m11 12 25 24m1-24L12 36" fill="none" stroke="#C49A55" strokeWidth="1.2" />
+    </> : null}
+    {kind === 'pottery' ? <>
+      <Path d="M19 7h10l-2 6c5 3 8 8 8 15 0 8-5 13-14 13S7 36 7 28c0-7 3-12 8-15l-2-6h10" fill="#B97743" stroke="#7D5036" strokeWidth="2.5" strokeLinejoin="round" />
+      <Path d="M14 22h20M12 29h24" stroke="#E2B675" strokeWidth="2" />
+    </> : null}
+  </Svg>;
+}
+function QarahTask({ node, data, change, solve, fail }: Props) {
+  const rotations = lightRotations(data.values.rotations);
+  const rotationRef = useRef(rotations);
+  rotationRef.current = rotations;
+  const lightReported = useRef(false);
+  const completeLight = (steps: number[]) => {
+    if (lightReported.current || !lightAligned(steps)) return;
+    lightReported.current = true;
+    solve('light', { rotations: steps });
+  };
+  useEffect(() => {
+    // Also recover a save made after alignment but before the completion callback.
+    if (node.id === 'light') completeLight(rotations);
+  }, [node.id, data.values.rotations, solve]);
+  if (node.id === 'echo') {
+    const path = nums(data.values.path);
+    const route = [6, 3, 4, 1, 2];
+    return <View style={s.gap}>
+      <T style={s.text}>امشِ فوق الحجارة المتصلة من المدخل أسفل اليسار إلى المخرج أعلى اليمين.</T>
+      <View style={s.grid}>
+        {Array.from({ length: 9 }, (_, i) => <Pressable key={i} testID={`qarah-path-${i}`} accessibilityLabel={`الحجر ${i + 1}`} style={[s.tile, !route.includes(i) && s.blocked, path.includes(i) && s.selected]} onPress={() => {
+          if (path.includes(i)) return;
+          if (route[path.length] !== i) { change('path', []); fail('هذا المسار مقطوع. ابدأ من المدخل واتبع اتصال الحجارة.'); return; }
+          const next = [...path, i]; change('path', next);
+          if (next.length === route.length) solve(node.id);
+        }}>
+          <Feather name={i === 6 ? 'log-in' : i === 2 ? 'log-out' : path.includes(i) ? 'check' : 'minus'} size={22} color={P.date} />
+        </Pressable>)}
+      </View>
+    </View>;
+  }
+  if (node.id === 'light') {
+    return <View style={s.gap}>
+      <T style={s.text}>أدر القطع حتى تصطف الشقوق عموديًا. اتبع اتجاه الضوء.</T>
+      <View style={s.row}>{rotations.map((r, i) => <Pressable key={i} testID={`qarah-rotate-${i}`} accessibilityRole="button" accessibilityLabel={`أدر الحجر ${i + 1}`} accessibilityValue={{ text: lightAligned([r, 0, 0]) ? 'الخط عمودي' : 'الخط أفقي' }} onPress={() => {
+        if (lightReported.current) return;
+        const next = rotateLightStone(rotationRef.current, i);
+        rotationRef.current = next;
+        change('rotations', next); completeLight(next);
+      }} style={s.stone}>
+        <View style={{ height: 44, width: 7, backgroundColor: P.gold, transform: [{ rotate: `${r * 90}deg` }] }} />
+        <T style={{ fontSize: 11 }}>أدر الحجر</T>
+      </Pressable>)}</View>
+    </View>;
+  }
+  const angle = number(data.values.angle);
+  return <View style={s.gap}>
+    <T style={s.text}>طابق الظل مع العلامة بتحريك موضع المشاهدة. هذا لغز خيالي، لا حقيقة أثرية.</T>
+    <View style={s.shadowTrack}><View style={[s.target, { left: '66.666%' }]} /><View style={[s.shadowDot, { left: `${angle / 6 * 100}%` }]} /></View>
+    <View style={s.row}>
+      <GameButton small label="يسار" icon="arrow-left" onPress={() => change('angle', Math.max(0, angle - 1))} />
+      <GameButton small label="يمين" icon="arrow-right" testID="qarah-shadow-right" onPress={() => change('angle', Math.min(6, angle + 1))} />
+    </View>
+    <GameButton label="ثبّت موضع النظر" testID="qarah-shadow-check" onPress={() => angle === 4 ? solve(node.id) : fail('الظل لم يتطابق بعد؛ قرّب موضعه من إطار العلامة.')} />
+  </View>;
+}
+function PalaceTask({ node, solve, fail }: Props) {
+  if (node.id === 'guide') return <View style={s.gap}>
+    <T weight="bold" style={s.text}>الجد · مرشد خيالي</T>
+    <T style={s.text}>«إذا تبي تعرف سر هجر، اتبعني!»</T>
+    <T style={s.text}>اتبع الجد إلى علامات الاكتشاف الثلاث. إذا ابتعدت، ينتظرك.</T>
+    <GameButton label="أتبع الجد" testID="palace-follow-guide" onPress={() => solve(node.id)} />
+  </View>;
+  const clues: Record<string, { text: string; options: string[]; correct: number }> = {
+    courtyard: { text: 'تأمّل الفناء المفتوح: أي وصف يشرح ارتباطه بالممرات المحيطة؟', options: ['يسمح بالضوء والهواء وتلتف حوله الأروقة', 'غرفة مغلقة بلا منافذ', 'جدار مصمت يفصل كل أجزاء القصر'], correct: 0 },
+    corridor: { text: 'لتصميم ملصق العبوة، أي تفصيل يستلهم إيقاع هذا الرواق؟', options: ['خط عشوائي لا يتكرر', 'تتابع الأقواس المتصلة فوق الأعمدة', 'دوائر معدنية معلقة في الهواء'], correct: 1 },
+    room: { text: 'القبة البيضاء والمئذنة من ملامح مسجد القصر. أي وصف أدق لجولتنا؟', options: ['مخطط أثري دقيق لكل غرفة', 'إثبات أن كل أبواب القصر متطابقة', 'مشهد فني مستلهم من المعلم وصوره، وليس مخططًا تاريخيًا دقيقًا'], correct: 2 },
+  };
+  const clue = clues[node.id];
+  return <View style={s.gap}><T style={s.text}>{clue.text}</T>{clue.options.map((o, i) => <Choice key={i} testID={`palace-answer-${i}`} label={o} onPress={() => i === clue.correct ? solve(node.id) : fail('تأمّل المشهد مع الجد مرة أخرى قبل اختيار القرينة.')} />)}</View>;
+}
+function MarketTask({ node, data, change, solve, fail, availableMotifs }: Props) {
+  if (node.id === 'bisht') {
+    const examined = strings(data.values.examined);
+    return <View style={s.gap}>
+       <T style={s.text}>نخول: «القيصرية مشهورة بحرفها، ومنها البشوت. وش رايك نستفيد من تطريزها؟»</T>
+       <T style={s.text}>الحرفي: «تفحّص الحواف والزخارف، ثم اختر إلهامًا للعبوة.»</T>
+      {['الحافة الأمامية', 'الكتف', 'طرف الكم'].map((part, i) => <Choice key={part} testID={`bisht-examine-${i}`} label={part} selected={examined.includes(part)} onPress={() => change('examined', [...new Set([...examined, part])])} />)}
+      <T style={s.text}>اختيار جمالي داخل اللعبة؛ لا ندعي أن زخرفة العبوات حرفة تاريخية للبشوت.</T>
+      {BISHT_DESIGNS.map(d => <Choice key={d.key} testID={`bisht-design-${d.key}`} label={d.name} selected={data.values.embroidery === d.key} onPress={() => examined.length >= 3 ? solve(node.id, { embroidery: d.key }) : fail('تفحّص تفاصيل التطريز الثلاثة أولًا.')} />)}
+    </View>;
+  }
+  if (node.id === 'packaging') return <View style={s.gap}>
+    <T style={s.text}>الدبس سائل كثيف؛ اخترنا له زجاجة محكمة. اختر النقش الذي جمعته لملصق المنتج.</T>
+    {availableMotifs.map(m => <Choice key={m} testID={`market-motif-${m}`} label={MOTIF_NAMES[m]} selected={(data.values.motif ?? 'both') === m} onPress={() => change('motif', m)} />)}
+    <GameButton label="احفظ الزجاجة وهوية المنتج" testID="market-save-container" onPress={() => solve(node.id, { motif: String(data.values.motif ?? availableMotifs.at(-1) ?? 'none'), container: 'glass' })} />
+  </View>;
+  const descriptions: Record<string, string> = {
+    dates: 'التمور الناضجة التي جمعناها هي المادة الخام. تبقى سلة اللومي اكتشافًا مستقلًا، وليست مكوّنًا للدبس.',
+    paste: 'عجينة التمر منتج مهروس ومتماسك، وليست دبسًا سائلًا. نميز المنتجات قبل اختيار العبوة.',
+    syrup: 'دبس التمر مستخلص سائل مركز. سنمر بالاستخلاص والترشيح والتركيز في المصنع لصنع منتج المعرض.',
+  };
+  return <View style={s.gap}><T style={s.text}>{descriptions[node.id]}</T><GameButton testID={`market-examine-${node.id}`} label="تفحّصت المنتج · نكمل السوق" onPress={() => solve(node.id)} /></View>;
+}
+/** Hold and release is real timed input, stops on unmount/background via parent pause. */
+function Pump({ value, onChange, onComplete, label, testID }: { value: number; onChange: (n: number) => void; onComplete?: () => void; label: string; testID: string }) {
+  const [held, setHeld] = useState(false);
+  const cb = useRef({ value, onChange, onComplete });
+  cb.current = { value, onChange, onComplete };
+  useEffect(() => {
+    if (!held) return;
+    const timer = setInterval(() => {
+      const c = cb.current, next = Math.min(1, c.value + 0.06);
+      c.onChange(next); if (next >= 1) { setHeld(false); c.onComplete?.(); }
+    }, 120);
+    return () => clearInterval(timer);
+  }, [held]);
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${label}، اضغط مطولًا أو اضغط عدة مرات`} onPressIn={() => setHeld(true)} onPressOut={() => setHeld(false)} onPress={() => {
+    const next = Math.min(1, cb.current.value + 0.12);
+    onChange(next); if (next >= 1) onComplete?.();
+  }} style={[s.pump, held && s.selected]}>
+    <Feather name="activity" size={24} color={P.palm} /><T weight="bold" style={s.text}>{`${label} · ${Math.round(value * 100).toLocaleString('ar-SA')}٪`}</T>
+    <View style={s.track}><View style={[s.fill, { width: `${value * 100}%` }]} /></View>
+  </Pressable>;
+}
+function FactoryTask(p: Props) {
+  const { node, data, change, solve, fail, availableMotifs } = p;
+  const v = data.values, progress = Math.min(1, number(v.progress)), step = number(v.step);
+  if (node.id === 'wash') {
+    const removed = nums(v.removed);
+    const labels = ['تمر سليم', 'تمر متضرر', 'تمر سليم', 'تمر سليم', 'حجر صغير', 'تمر سليم', 'ورقة جافة', 'تمر سليم'];
+    return <View style={s.gap}><T style={s.text}>أزل التمر المتضرر والشوائب فقط، ثم شغّل الغسيل.</T>
+      <View style={s.grid}>{labels.map((label, i) => <Pressable key={i} disabled={removed.includes(i)} testID={`factory-sort-${i}`} style={[s.sortItem, removed.includes(i) && { opacity: 0.3 }]} onPress={() => [1, 4, 6].includes(i) ? change('removed', [...removed, i]) : fail('هذه تمرة سليمة؛ اتركها على السير.')}><T style={{ fontSize: 12 }}>{removed.includes(i) ? 'أُزيل' : label}</T></Pressable>)}</View>
+      {[1, 4, 6].every(i => removed.includes(i)) ? <Pump testID="factory-wash-hold" label="شغّل الغسيل" value={progress} onChange={n => change('progress', n)} onComplete={() => solve(node.id, { step: 0, progress: 0 })} /> : null}
+    </View>;
+  }
+  if (node.id === 'extract' || node.id === 'filter') {
+    const labels = node.id === 'extract' ? ['نقل التمور النظيفة', 'إضافة الماء', 'التسخين والخلط'] : ['نقل الخليط إلى المرشح', 'تشغيل المرشح', 'جمع المستخلص الصافي'];
+    return <View style={s.gap}><T style={s.text}>رتّب خطوات المحطة ثم شغّلها. هذا تبسيط تعليمي بلا درجات حرارة صناعية.</T>
+      {[2, 0, 1].map(i => <Choice key={i} testID={`factory-sequence-${i}`} label={labels[i]} selected={i < step} onPress={() => i < step ? undefined : i === step ? change('step', step + 1) : fail('هذه الخطوة تأتي لاحقًا؛ راجع تسلسل تدفق التمور والسائل.')} />)}
+      {step >= 3 ? <Pump testID="factory-process-hold" label={node.id === 'extract' ? 'استخلاص المستخلص' : 'تشغيل الترشيح'} value={progress} onChange={n => change('progress', n)} onComplete={() => solve(node.id, { step: 0, progress: 0 })} /> : null}
+    </View>;
+  }
+  if (node.id === 'concentrate') return <ConcentrationTask {...p} />;
+  const checks = nums(v.checks), fill = Math.min(1, number(v.fill)), sealed = v.sealed === true;
+  return <View style={s.gap}>
+    <T style={s.text}>افحص العلامات الثلاث، عبّئ الزجاجة ثم أغلقها. هذا فحص بصري مبسط.</T>
+    {['لون كهرماني داكن متجانس', 'لا شوائب مرئية في العينة', 'قوام كثيف ينساب ببطء'].map((c, i) => <Choice key={c} testID={`factory-check-${i}`} label={c} selected={checks.includes(i)} onPress={() => change('checks', [...new Set([...checks, i])])} />)}
+    {checks.length === 3 && fill < 1 ? <Pump testID="factory-fill-hold" label="تعبئة الزجاجة" value={fill} onChange={n => change('fill', n)} /> : null}
+    {fill >= 0.99 && !sealed ? <GameButton testID="factory-seal" label="أغلق الزجاجة بإحكام" onPress={() => change('sealed', true)} /> : null}
+    {sealed ? <>
+      <T weight="black" style={s.text}>تغليف منتجك</T>
+      {PACKAGING_STYLES.map(style => <Choice key={style.key} testID={`packaging-${style.key}`} label={style.name} selected={v.packaging === style.key} onPress={() => change('packaging', style.key)} />)}
+      {availableMotifs.map(m => <Choice key={m} testID={`factory-motif-${m}`} label={MOTIF_NAMES[m]} selected={v.motif === m} onPress={() => change('motif', m)} />)}
+      <GameButton testID="factory-finish-bottle" label="احفظ زجاجة دبس هجر للمعرض" onPress={() => solve(node.id)} />
+    </> : null}
+  </View>;
+}
+function ConcentrationTask({ change, solve, fail, node }: Props) {
+  const [running, setRunning] = useState(false), [gauge, setGauge] = useState(0);
+  const value = useRef(0), cb = useRef(change); cb.current = change;
+  useEffect(() => {
+    if (!running) return;
+    const timer = setInterval(() => { value.current = (value.current + 2) % 102; setGauge(value.current); cb.current('progress', value.current / 100); }, 80);
+    return () => clearInterval(timer);
+  }, [running]);
+   return <View style={s.gap}><T style={s.text}>ركز المستخلص بالتبخير. أوقف المؤشر داخل الأخضر؛ المؤشر للعب فقط.</T>
+    <View style={s.gauge}><View style={s.greenZone} /><View style={[s.needle, { left: `${gauge}%` }]} /></View>
+    <GameButton testID="factory-concentrate" label={running ? 'أوقف التركيز' : 'ابدأ التركيز'} onPress={() => {
+      if (!running) { value.current = 0; setGauge(0); setRunning(true); }
+      else { setRunning(false); gauge >= 58 && gauge <= 74 ? solve(node.id, { progress: 0 }) : fail('أوقف المؤشر عندما يدخل الشريط الأخضر، ثم حاول مجددًا.'); }
+    }} />
+  </View>;
+}
+function ExhibitionTask({ node, data, change, solve, fail }: Props) {
+  if (node.id === 'booth') {
+    const placed = strings(data.values.placed);
+    return <View style={s.gap}>
+      <T weight="black" style={s.text}>جناح هجر</T>
+       <T style={s.text}>اختر التخطيط والزينة، ثم ضع المنتج وسلة التمر ولوحة النقوش.</T>
+      {['podium', 'shelves', 'tasting'].map((l, i) => <Choice key={l} testID={`exhibition-layout-${l}`} label={['منصة مركزية', 'رفوف جدارية', 'طاولة تذوق'][i]} selected={data.values.layout === l} onPress={() => change('layout', l)} />)}
+      {['palms', 'lanterns', 'heritage'].map((d, i) => <Choice key={d} testID={`exhibition-decor-${d}`} label={['زينة النخيل', 'فوانيس دافئة', 'ألواح نقوش تراثية'][i]} selected={data.values.decoration === d} onPress={() => change('decoration', d)} />)}
+      {['bottle', 'basket', 'panel'].map((item, i) => <Choice key={item} testID={`exhibition-place-${item}`} label={['ضع زجاجتك المحفوظة', 'رتّب سلة تمر الواحة', 'علّق لوحة النقوش'][i]} selected={placed.includes(item)} onPress={() => change('placed', [...new Set([...placed, item])])} />)}
+      <GameButton label="الجناح جاهز للزوار" testID="exhibition-booth-ready" onPress={() => placed.length >= 3 && data.values.layout && data.values.decoration ? solve(node.id) : fail('اختر تخطيطًا وزينة وضع عناصر العرض الثلاثة أولًا.')} />
+    </View>;
+  }
+  const visitors = [
+    { q: 'وش قصة زخرفة العبوة؟', options: ['استلهمناها من القارة وقصر إبراهيم وتفاصيل البشوت في رحلتنا', 'اخترناها عشوائيًا بلا علاقة بالرحلة', 'نؤكد أن كل عبوات الدبس القديمة كانت بهذا التطريز'], correct: 0 },
+    { q: 'كيف صار تمر الواحة دبسًا؟', options: ['جمعناه وعبأناه مباشرة', 'فرز وغسيل، استخلاص بالماء، ترشيح، تركيز، فحص وتعبئة', 'خلطنا التمر باللومي حتى صار سائلًا'], correct: 1 },
+    { q: 'هل التغليف هدية؟ وهل المنتج معتمد؟', options: ['نعم، الأفضل والمعتمد عالميًا', 'هذا منتج تجريبي داخل اللعبة؛ نعرض خيارات تغليف منها الهدية دون ادعاء اعتماد', 'كل نوع تمر له الاعتماد نفسه بلا فحص'], correct: 1 },
+  ];
+  const index = Number(node.id.replace('visitor', '')), visitor = visitors[index];
+  return <View style={s.gap}><T style={s.text}>{visitor.q}</T>{visitor.options.map((option, i) => <Choice key={option} label={option} testID={`visitor-answer-${i}`} onPress={() => {
+    const correct = i === visitor.correct;
+    if (!correct) fail('الزائر يقدّر الإجابة الدقيقة؛ تم تسجيل ملاحظته.');
+    solve(node.id, { [`answer${index}`]: correct ? 1 : 0, [`preference${index}`]: index === 2 && data.values.packaging === 'gift' ? 1 : 0 });
+  }} />)}</View>;
+}
+
+function UqairTask({ node, data, change, solve, fail, announce }: Props) {
+  if (node.id === 'meet') return <DialogueSequence
+    testPrefix="uqair-intro"
+    finalLabel="ابدأ الجولة"
+    lines={[
+      { speaker: 'النوخذة', text: 'حياك الله في ميناء العقير! جاهز تساعدنا نجهز السفينة؟' },
+      { speaker: 'نخول', text: 'يلا نساعده ونكتشف الميناء!' },
+    ]}
+    onComplete={() => solve(node.id)}
+  />;
+  if (['customs', 'khan', 'fardah'].includes(node.id)) {
+    const detail: Record<string, string> = {
+      customs: 'هنا كانت تُفحص البضائع القادمة والمغادرة من الميناء.',
+      khan: 'الخان مكان يستريح فيه التجار والمسافرون أثناء رحلاتهم.',
+      fardah: 'الفرضة هي المكان اللي تُحمّل فيه البضائع على السفن.',
+    };
+    return <View style={s.gap}>
+      <T style={s.text}>{detail[node.id]}</T>
+      <GameButton label="سجّل اكتشاف الموقع" testID={`uqair-discover-${node.id}`} onPress={() => solve(node.id)} />
+    </View>;
+  }
+  if (node.id.startsWith('crate')) return <View style={s.gap}>
+    <T style={s.text}>وجدت صندوق تمور مخصصًا للشحنة. اجمعه ليظهر على قائمة الحمولة، ثم ابحث عن الصندوقين الآخرين.</T>
+    <GameButton label="اجمع الصندوق" testID={`uqair-collect-${node.id}`} icon="package" onPress={() => solve(node.id)} />
+  </View>;
+  if (node.id === 'sort') {
+    const boxes = [
+      { label: 'مكتمل الفحص', hint: 'علامة النخلة', symbol: 'palm' as const },
+      { label: 'جاهز للشحن', hint: 'علامة النسيج', symbol: 'fabric' as const },
+      { label: 'قيد المراجعة', hint: 'علامة الجرّة', symbol: 'pottery' as const },
+    ];
+    const destinations = [
+      { id: 'customs', label: 'الجمارك' },
+      { id: 'khan', label: 'الخان' },
+      { id: 'fardah', label: 'الفرضة' },
+    ];
+    const assigned = strings(data.values.sortAssignments);
+    return <View style={s.gap}>
+      <T style={s.text}>صنّف الصناديق من سجل الشحنة. المكتمل فحصه يُحفظ في الخان، والجاهز للشحن يذهب للفرضة؛ ضع الصندوق المتبقي عند الجمارك. لا تكرر الوجهة.</T>
+      {boxes.map((box, i) => <View key={box.label} style={s.sortGroup}>
+        <View style={s.cargoCard}>
+          <View style={s.crateIcon}><Feather name="package" size={20} color={P.terracottaDeep} /><CargoSymbol kind={box.symbol} size={34} /></View>
+          <View style={{ flex: 1 }}><T weight="semi" style={s.cargoTitle}>{box.label}</T><T style={s.cargoHint}>{box.hint}</T></View>
+        </View>
+        <View style={s.row}>{destinations.map(destination => <Choice key={destination.id} testID={`uqair-sort-${i}-${destination.id}`} label={destination.label} selected={assigned[i] === destination.id} onPress={() => {
+          const next = [...assigned];
+          next[i] = destination.id;
+          change('sortAssignments', next);
+        }} />)}</View>
+        {assigned[i] ? <T accessibilityRole="status" style={[s.sortFeedback, { color: assigned[i] === UQAIR_SORT_MATCHES[i] ? P.palmDeep : P.terracottaDeep }]}>{assigned[i] === UQAIR_SORT_MATCHES[i] ? 'ممتاز! اخترت الوجهة الصحيحة.' : 'جرّب اختيار وجهة أخرى.'}</T> : null}
+      </View>)}
+      <GameButton label="تحقق من الفرز" testID="uqair-sort-check" onPress={() => uqairCargoSorted(assigned)
+        ? solve(node.id, { sortAssignments: assigned })
+        : fail('راجع سجل الشحنة وتأكد أن لكل صندوق وجهة مختلفة وصحيحة.')} />
+    </View>;
+  }
+  if (node.id === 'load') {
+    const loaded = strings(data.values.loaded);
+    const cargo = ['crate1', 'crate2', 'crate3'];
+    const next = cargo.find(id => !loaded.includes(id));
+    return <View style={s.gap}>
+      <T style={s.text}>{`التحميل: ${loaded.length.toLocaleString('ar-SA')}/٣. حمّل الصندوق التالي، وسيظهر على المركب.`}</T>
+      {next ? <GameButton label={`حمّل الصندوق ${cargo.indexOf(next) + 1}`} testID="uqair-load-crate" icon="upload" onPress={() => {
+        const updated = [...loaded, next];
+        change('loaded', updated);
+        if (updated.length === cargo.length) solve(node.id, { loaded: updated });
+        else announce?.(`تم تحميل الصناديق: ${updated.length.toLocaleString('ar-SA')}/٣`);
+      }} /> : null}
+    </View>;
+  }
+  if (node.id === 'approach') return <View style={s.gap}>
+    <T style={s.text}>وصلت إلى رصيف السفينة. اصعد عبر الممر الخشبي حتى تصل إلى سطحها.</T>
+    <GameButton label="وصلت إلى نقطة الصعود" testID="uqair-approach-ship" icon="anchor" onPress={() => solve(node.id)} />
+  </View>;
+  if (node.id === 'board') return <View style={s.gap}>
+    <T style={s.text}>وصلت إلى سطح السفينة. تحرّك إلى منطقة الحمولة، ثم أفرغ الصناديق الثلاثة.</T>
+    <GameButton label="تأكيد الصعود إلى السفينة" testID="uqair-board-ship" icon="anchor" onPress={() => solve(node.id)} />
+  </View>;
+  if (node.id === 'unload') {
+    const cargo = ['crate1', 'crate2', 'crate3'];
+    const unloaded = strings(data.values.unloaded);
+    const next = cargo.find(id => !unloaded.includes(id));
+    return <View style={s.gap}>
+      <T style={s.text}>{`تفريغ الشحنة: ${unloaded.length.toLocaleString('ar-SA')}/٣. أفرغ الصندوق التالي من منطقة الحمولة.`}</T>
+      {next ? <GameButton label={`أفرغ الصندوق ${cargo.indexOf(next) + 1}`} testID="uqair-unload-crate" icon="download" onPress={() => {
+        const updated = [...unloaded, next];
+        if (updated.length === cargo.length) solve(node.id, { unloaded: updated });
+        else {
+          change('unloaded', updated);
+          announce?.(`تم تفريغ الصناديق: ${updated.length.toLocaleString('ar-SA')}/٣`);
+        }
+      }} /> : null}
+    </View>;
+  }
+  if (node.id === 'voyage') return <View style={s.gap}>
+    <T style={s.text}>اكتمل تفريغ الشحنة. اصعد إلى السفينة لرحلة العودة إلى ميناء العقير.</T>
+    <GameButton label="ابدأ رحلة العودة" testID="uqair-return-voyage" icon="anchor" onPress={() => solve(node.id)} />
+  </View>;
+  return <DialogueSequence
+    testPrefix="uqair-finale"
+    finalLabel="إنهاء الحديث"
+    lines={[
+      { speaker: 'النوخذة', text: 'عساك على القوة يا سعود! وصلت الشحنة ورجعت بالسلامة.' },
+      { speaker: 'نخول', text: 'أحسنت! اكتملت رحلة ميناء العقير.' },
+    ]}
+    onComplete={() => solve(node.id)}
+  />;
+}
+
+interface DialogueLine { speaker: string; text: string }
+function DialogueSequence({ lines, finalLabel, onComplete, testPrefix }: { lines: DialogueLine[]; finalLabel: string; onComplete: () => void; testPrefix: string }) {
+  const [index, setIndex] = useState(0);
+  const line = lines[index];
+  const last = index === lines.length - 1;
+  return <View style={s.dialogue}>
+    <View style={s.speaker}>
+      <Feather name="user" size={18} color={P.palmDeep} />
+      <T weight="semi" style={s.speakerName}>{line.speaker}</T>
+      <T weight="medium" style={s.dialogueCount}>{`${(index + 1).toLocaleString('ar-SA')} / ${lines.length.toLocaleString('ar-SA')}`}</T>
+    </View>
+    <View style={s.dialogueBubble}>
+      <T testID={`${testPrefix}-line-${index + 1}`} weight="medium" style={s.dialogueText}>{line.text}</T>
+    </View>
+    <GameButton
+      testID={last ? `${testPrefix}-finish` : `${testPrefix}-next`}
+      label={last ? finalLabel : 'التالي'}
+      icon={last ? 'check' : 'chevron-left'}
+      onPress={() => last ? onComplete() : setIndex(current => current + 1)}
+    />
+  </View>;
+}
+const s = StyleSheet.create({
+  text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
+  dialogue: { gap: 12, padding: 12, backgroundColor: P.sand, borderRadius: 18, borderWidth: 1, borderColor: P.dune },
+  speaker: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  speakerName: { color: P.palmDeep, fontSize: 16 },
+  dialogueCount: { marginStart: 'auto', color: P.inkSoft, fontSize: 13 },
+  dialogueBubble: { backgroundColor: P.cream, borderRadius: 14, borderWidth: 1, borderColor: P.dune, paddingHorizontal: 14, paddingVertical: 12, minHeight: 64, justifyContent: 'center' },
+  dialogueText: { fontSize: 17, lineHeight: 28, textAlign: 'right' },
+  sortFeedback: { fontFamily: F.medium, fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  choice: { padding: 12, minHeight: 48, minWidth: 86, borderWidth: 1, borderColor: P.dune, borderRadius: 14, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: P.cream },
+  sortGroup: { gap: 8, padding: 10, borderWidth: 1, borderColor: P.dune, borderRadius: 15, backgroundColor: '#F8F0DF' },
+  cargoCard: { minHeight: 48, flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  crateIcon: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
+  cargoTitle: { color: P.ink, fontSize: 15, lineHeight: 22 },
+  cargoHint: { color: P.inkSoft, fontSize: 13, lineHeight: 19 },
+  symbolChoice: { minWidth: 74, minHeight: 54, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderColor: P.dune, borderRadius: 12, backgroundColor: P.cream, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  symbolLabel: { fontSize: 12, lineHeight: 18, color: P.ink },
+  selectedSymbol: { borderColor: P.palm, backgroundColor: P.sandDeep },
+  selected: { borderColor: P.palm, backgroundColor: P.sandDeep }, blocked: { opacity: 0.38, backgroundColor: P.date },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, maxWidth: 300, alignSelf: 'center' },
+  tile: { width: 82, height: 64, backgroundColor: P.sand, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: P.dune },
+  stone: { backgroundColor: P.sandDeep, padding: 14, gap: 10, alignItems: 'center', borderRadius: 12 },
+  shadowTrack: { height: 60, marginHorizontal: 20, backgroundColor: P.sand, borderRadius: 12 },
+  target: { position: 'absolute', top: 9, height: 42, width: 20, borderWidth: 2, borderColor: P.gold },
+  shadowDot: { position: 'absolute', top: 16, height: 28, width: 14, backgroundColor: P.date, borderRadius: 8 },
+  sortItem: { padding: 12, backgroundColor: P.sand, borderRadius: 10, width: '46%', minHeight: 44 },
+  pump: { padding: 15, borderWidth: 2, borderColor: P.palm, borderRadius: 16, gap: 8, alignItems: 'center', backgroundColor: P.cream },
+  track: { width: '100%', height: 8, borderRadius: 8, backgroundColor: P.dune, overflow: 'hidden' },
+  fill: { backgroundColor: P.palm, height: '100%' },
+  gauge: { height: 38, backgroundColor: P.sandDeep, borderRadius: 8, marginHorizontal: 10 },
+  greenZone: { position: 'absolute', top: 0, bottom: 0, left: '58%', width: '16%', backgroundColor: P.success },
+  needle: { position: 'absolute', top: -4, bottom: -4, width: 4, backgroundColor: P.date },
+});

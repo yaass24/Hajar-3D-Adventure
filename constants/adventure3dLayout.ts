@@ -1,0 +1,182 @@
+import type { StageKey } from './content';
+
+/** Pure layout data for the post-oasis 3D worlds. No React / Three imports. */
+export type WorldKey = Exclude<StageKey, 'oasis'>;
+export const UQAIR_RETURN_VOYAGE_SECONDS = 4;
+export const UQAIR_RETURN_VOYAGE_OFFSET = 2.6;
+export interface WorldNode { id: string; name: string; kind: string; x: number; z: number }
+export interface WorldCollider { x: number; z: number; rx: number; rz: number }
+
+export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
+export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
+export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
+export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
+  qarah: WORLD_START, palace: WORLD_START,
+  market: { x: 0, z: 17, yaw: Math.PI },
+  uqair: { x: 3, z: 8, yaw: 2.85 },
+  factory: { x: 0, z: 17, yaw: Math.PI },
+  exhibition: { x: 0, z: 18, yaw: Math.PI },
+};
+export const COLLIDER_MARGIN = 0.4;
+export const INTERACTION_RANGE = 2.3;
+
+export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
+  qarah: [
+    { id: 'echo', name: 'كهف الصدى', kind: 'puzzle', x: -7, z: 5 },
+    { id: 'light', name: 'شق الضوء', kind: 'puzzle', x: 6, z: -2 },
+    { id: 'shadow', name: 'ساعة الظل', kind: 'puzzle', x: -5, z: -12 },
+  ],
+  palace: [
+    { id: 'guide', name: 'المرشد', kind: 'npc', x: 0, z: 7 },
+    { id: 'courtyard', name: 'بئر الفناء', kind: 'checkpoint', x: -5, z: 1 },
+    { id: 'corridor', name: 'الرواق الطويل', kind: 'checkpoint', x: 4, z: -6 },
+    { id: 'room', name: 'غرفة النوافذ', kind: 'checkpoint', x: 0, z: -14 },
+  ],
+  market: [
+    { id: 'dates', name: 'دكان التمور', kind: 'stall', x: -7, z: 7 },
+    { id: 'paste', name: 'دكان العجوة', kind: 'stall', x: 7, z: 2 },
+    { id: 'syrup', name: 'دكان الدبس', kind: 'stall', x: -7, z: -4 },
+    { id: 'bisht', name: 'دكان البشوت', kind: 'craftsman', x: 7, z: -10 },
+    { id: 'packaging', name: 'ركن التغليف', kind: 'stall', x: 0, z: -16 },
+  ],
+  uqair: [
+    { id: 'meet', name: 'النوخذة', kind: 'npc', x: 5.5, z: 3.5 },
+    { id: 'customs', name: 'مبنى الجمارك', kind: 'discovery', x: -4.8, z: -0.5 },
+    { id: 'khan', name: 'الخان', kind: 'discovery', x: 4.8, z: -1.2 },
+    { id: 'fardah', name: 'الفرضة', kind: 'discovery', x: -3.5, z: -7 },
+    { id: 'crate1', name: 'صندوق التمور الأول', kind: 'cargo', x: -4.5, z: -5 },
+    { id: 'crate2', name: 'صندوق التمور الثاني', kind: 'cargo', x: 0, z: -6 },
+    { id: 'crate3', name: 'صندوق التمور الثالث', kind: 'cargo', x: 4, z: -5 },
+    { id: 'sort', name: 'ترتيب الشحنة', kind: 'puzzle', x: 0, z: -2 },
+    { id: 'load', name: 'رصيف المركب', kind: 'dock', x: 11.2, z: -1.5 },
+    { id: 'approach', name: 'نقطة صعود المركب', kind: 'dock', x: 11.35, z: -1.85 },
+    { id: 'board', name: 'صعود المركب', kind: 'ship', x: 11.35, z: -3.65 },
+    { id: 'unload', name: 'تفريغ الحمولة', kind: 'cargo', x: 8.3, z: -3.65 },
+    { id: 'voyage', name: 'رحلة العودة إلى الميناء', kind: 'ship', x: 8.3, z: -3.65 },
+    { id: 'return', name: 'تحدث مع النوخذة', kind: 'npc', x: 5.5, z: 3.5 },
+  ],
+  factory: [
+    { id: 'wash', name: 'الفرز والغسيل', kind: 'station', x: -7, z: 7 },
+    { id: 'extract', name: 'الاستخلاص', kind: 'station', x: 7, z: 3 },
+    { id: 'filter', name: 'الترشيح والفصل', kind: 'station', x: -7, z: -3 },
+    { id: 'concentrate', name: 'التركيز والتبخير', kind: 'station', x: 7, z: -9 },
+    { id: 'fill', name: 'الفحص والتعبئة', kind: 'station', x: 0, z: -16 },
+  ],
+  exhibition: [
+    { id: 'booth', name: 'جناح هجر', kind: 'booth', x: 0, z: -9 },
+    { id: 'visitor0', name: 'زائرة مهتمة بالتراث', kind: 'visitor', x: -6, z: -1 },
+    { id: 'visitor1', name: 'زائر يحب الهدايا', kind: 'visitor', x: 6, z: -3 },
+    { id: 'visitor2', name: 'زائر يسأل عن الطعم', kind: 'visitor', x: 0, z: 7 },
+  ],
+};
+
+/** Qarah rock pillars: shared by geometry and collision. */
+export const QARAH_ROCKS: { x: number; z: number; h: number; r: number; seed: number }[] = [
+  { x: -10.4, z: 10.2, h: 6, r: 1.3, seed: 1 }, { x: 10, z: 10, h: 7, r: 1.5, seed: 2 },
+  { x: 4.7, z: 7, h: 4.4, r: 0.85, seed: 3 }, { x: 10.5, z: 4, h: 5.6, r: 1.25, seed: 4 },
+  { x: -10.8, z: -0.4, h: 6.4, r: 1.35, seed: 5 }, { x: -3.8, z: -4, h: 4, r: 0.85, seed: 6 },
+  { x: 10.6, z: -7.4, h: 6, r: 1.35, seed: 7 }, { x: 4.4, z: -9.6, h: 5, r: 1.05, seed: 8 },
+  { x: -10.5, z: -8.4, h: 5.4, r: 1.25, seed: 9 }, { x: -10, z: -16, h: 6, r: 1.5, seed: 10 },
+  { x: 9.5, z: -15, h: 6.6, r: 1.6, seed: 11 }, { x: 4, z: -17.6, h: 4.6, r: 1.1, seed: 12 },
+  { x: -2.6, z: -18, h: 5, r: 1.1, seed: 13 }, { x: 7.4, z: 12.2, h: 3.8, r: 0.9, seed: 14 },
+  { x: -6.6, z: 12.3, h: 3.6, r: 0.9, seed: 15 },
+];
+
+const rocks = QARAH_ROCKS.map(r => ({ x: r.x, z: r.z, rx: r.r * 1.05, rz: r.r * 1.05 }));
+const sym = (x: number, z: number, rx: number, rz: number): WorldCollider[] => [{ x: -x, z, rx, rz }, { x, z, rx, rz }];
+
+export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
+  qarah: [
+    ...rocks,
+    // echo cave legs + back wall
+    { x: -9.3, z: 3.1, rx: 0.8, rz: 0.75 }, { x: -9.3, z: 6.9, rx: 0.8, rz: 0.75 }, { x: -11.1, z: 5, rx: 0.8, rz: 1.9 },
+    // light slot slabs + back
+    { x: 8.4, z: -0.4, rx: 0.6, rz: 0.9 }, { x: 8.4, z: -3.6, rx: 0.6, rz: 0.9 }, { x: 10.8, z: -2, rx: 0.7, rz: 1.8 },
+    // shadow gnomon
+    { x: -5, z: -13.4, rx: 0.5, rz: 0.5 },
+  ],
+  palace: [
+    { x: -9.3, z: 7, rx: 2.35, rz: 3.05 }, { x: -10.6, z: 10.9, rx: 0.55, rz: 0.55 },
+    { x: -4.3, z: 3.4, rx: 2.7, rz: 0.75 }, { x: 6.8, z: 3.4, rx: 5.2, rz: 0.75 },
+    ...sym(4.6, 4.75, 1.4, 0.55),
+    { x: -5, z: -0.6, rx: 0.65, rz: 0.65 },
+    ...[0, -2.4, -4.8, -7.2, -9.6, -12].map(z => ({ x: 2.6, z, rx: 0.3, rz: 0.3 })),
+    { x: 8.6, z: -6.1, rx: 0.3, rz: 6.3 }, { x: 5.6, z: -12.2, rx: 3, rz: 0.3 },
+    { x: -11.1, z: -5.5, rx: 0.5, rz: 7.5 },
+    ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
+  ],
+  market: [
+    ...sym(9.4, -3, 1.3, 16),
+    ...[9.6, 4.6, -1.4, -7, -12.6].flatMap(z => sym(4.2, z, 0.3, 0.3)),
+    { x: 0, z: -17.4, rx: 1.7, rz: 0.45 },
+    // Stone facade piers: keep the central 4.25m entrance fully open.
+    ...[
+      [-9.34, 0.66], [-5.88, 0.35], [-2.65, 0.52], [2.88, 0.76], [6.3, 0.25], [9.48, 0.52],
+    ].map(([x, rx]) => ({ x, z: OUTDOOR_GATE_Z.market, rx, rz: 0.34 })),
+    // Freestanding sign and heritage lamp sit outside the walking line.
+    { x: -5.4, z: OUTDOOR_GATE_Z.market + 1.12, rx: 1.45, rz: 0.52 },
+    { x: 4.6, z: OUTDOOR_GATE_Z.market + 1.25, rx: 0.34, rz: 0.36 },
+    ...[-1, 1].map(side => ({ x: side * 11, z: 17, rx: 0.72, rz: 0.72 })),
+  ],
+  uqair: [
+    // Customs building, the khan and the small loading store leave a clear path through the yard.
+    ...[-7.35, -2.25].map(x => ({ x, z: -1.1, rx: 0.22, rz: 2.2 })),
+    { x: -4.8, z: -3.15, rx: 2.5, rz: 0.22 },
+    ...[2.25, 7.35].map(x => ({ x, z: -1.2, rx: 0.22, rz: 2.3 })),
+    { x: 4.8, z: -3.35, rx: 2.4, rz: 0.2 },
+    ...[-9.65, -5.35].map(x => ({ x, z: -10, rx: 0.2, rz: 1.6 })),
+    { x: -7.5, z: -11.55, rx: 2.2, rz: 0.2 },
+    // Keep the player on the sand while leaving the current dock reachable.
+    { x: 11.8, z: -7.2, rx: 4.2, rz: 2.1 },
+    // Retain the distant shore barriers from the earlier dock layout.
+    { x: 1.5, z: -15.5, rx: 4.6, rz: 4.4 },
+    { x: 10.2, z: -15.5, rx: 4.1, rz: 4.4 },
+  ],
+  factory: [
+    { x: -9.3, z: 7, rx: 1.3, rz: 1.6 }, { x: 9.2, z: 3, rx: 1.3, rz: 1.3 },
+    { x: -9.3, z: -3, rx: 1.3, rz: 1.4 }, { x: 9.2, z: -9, rx: 1.3, rz: 1.3 },
+    { x: 0, z: -17.6, rx: 4.6, rz: 0.7 }, { x: -10.6, z: 10.8, rx: 0.8, rz: 0.8 },
+    ...[11.8, -0.2, -12.8].flatMap(z => sym(5.5, z, 0.25, 0.25)),
+    // Exterior facade wings leave a 9.5m opening aligned with the interior aisle.
+    ...[-1, 1].map(side => ({ x: side * 8.38, z: OUTDOOR_GATE_Z.factory, rx: 3.62, rz: 0.42 })),
+    ...[-1, 1].map(side => ({ x: side * 10.4, z: 17.5, rx: 0.72, rz: 0.72 })),
+    ...[-1, 1].map(side => ({ x: side * 7.35, z: 17.2, rx: 0.72, rz: 0.5 })),
+    ...[-1, 1].map(side => ({ x: side * 8.5, z: 18.25, rx: 0.72, rz: 0.58 })),
+  ],
+  exhibition: [
+    { x: 0, z: -12.2, rx: 3.2, rz: 1.8 },
+    ...sym(9.3, -1, 1.8, 1.6).slice(0, 1), ...sym(9.3, -3, 1.8, 1.6).slice(1),
+    ...sym(9.3, 7, 1.8, 1.6), ...sym(9.3, -13, 1.8, 1.6),
+    ...sym(4.8, -16.5, 0.7, 0.7), ...sym(5.2, 11, 0.7, 0.7),
+    // The entrance facade leaves a broad, unobstructed center aisle into the hall.
+    ...sym(8.05, OUTDOOR_GATE_Z.exhibition, 3.95, 0.42),
+    // Date tables and palms frame the plaza without blocking the approach.
+    ...sym(6.6, 16.8, 1.35, 0.9), ...sym(10, 17.1, 0.7, 0.8),
+    // Interior sample stands flank the main visitor aisle.
+    ...sym(3.35, 9.4, 1.05, 0.82),
+  ],
+};
+
+/**
+ * Walkable elevations for the Port's exterior stairs and ship gangway/deck.
+ * All saved positions remain XZ-only; height is safely re-derived on load.
+ */
+export function worldSurfaceHeight(stage: WorldKey, x: number, z: number): number {
+  if (stage !== 'uqair') return 0;
+  if (x >= -8.72 && x <= -7.48 && z >= -2.9 && z <= 1.05) {
+    return Math.max(0, Math.min(2.88, (1.05 - z) / 3.95 * 2.88));
+  }
+  if (x >= -8.72 && x <= -7.48 && z >= -3.45 && z < -2.9) return 2.88;
+  if (x >= 10.82 && x <= 12.02 && z >= -3.38 && z <= -2) {
+    const t = Math.max(0, Math.min(1, (-2 - z) / 1.38));
+    return 0.14 + t * 0.48;
+  }
+  if (x >= 7.65 && x <= 12.45 && z >= -4.43 && z <= -3.08) return 0.62;
+  return 0;
+}
+
+/** Simple reachability helper: true when (x,z) is inside bounds and outside every padded collider. */
+export function isWalkable(stage: WorldKey, x: number, z: number, margin = COLLIDER_MARGIN): boolean {
+  if (x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ) return false;
+  return !WORLD_COLLIDERS[stage].some(c => Math.abs(x - c.x) < c.rx + margin && Math.abs(z - c.z) < c.rz + margin);
+}
