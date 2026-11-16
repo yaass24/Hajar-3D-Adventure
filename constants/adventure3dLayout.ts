@@ -35,8 +35,6 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'room', name: 'غرفة النوافذ', kind: 'checkpoint', x: 0, z: -14 },
   ],
   market: [
-    // Al-Amiriya School beside the gate
-    { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },
     { id: 'dates', name: 'دكان التمور', kind: 'stall', x: -7, z: 7 },
     { id: 'paste', name: 'دكان العجوة', kind: 'stall', x: 7, z: 2 },
     { id: 'syrup', name: 'دكان الدبس', kind: 'stall', x: -7, z: -4 },
@@ -112,6 +110,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
   ],
   market: [
+    // Al-Amiriya School beside the gate
+    { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },
     ...sym(9.4, -3, 1.3, 16),
     ...[9.6, 4.6, -1.4, -7, -12.6].flatMap(z => sym(4.2, z, 0.3, 0.3)),
     { x: 0, z: -17.4, rx: 1.7, rz: 0.45 },
