@@ -1,12 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { palette as P } from '@/constants/colors';
 import { ConfirmModal, GameButton, T, useEdges } from '@/components/ui';
 import { useGame } from '@/context/GameContext';
 import { STAGES } from '@/constants/content';
-import { WelcomeBackground } from '@/components/WelcomeBackground';
-import { useScreenFocused } from '@/components/Safe3D';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Home() {
   const { width, height } = useWindowDimensions();
@@ -14,13 +13,13 @@ export default function Home() {
   const compact = height < 780;
   const { state, startGame, restart } = useGame();
   const [confirm, setConfirm] = useState(false);
-  // The home screen stays mounted under the map and stages; drop its live 3D scene while hidden.
-  const focused = useScreenFocused();
   const [creditsOpen, setCreditsOpen] = useState(false);
   const hasSave =
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
+  // Square artwork: as large as the screen allows after the title and the action panel.
+  const introSize = Math.max(220, Math.min(frameWidth, height - (compact ? 330 : 380)));
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -35,7 +34,7 @@ export default function Home() {
   return (
     <View style={styles.appRoot}>
       <View style={[styles.screenFrame, { width: frameWidth }]}>
-        {focused ? <WelcomeBackground /> : null}
+        <LinearGradient colors={['#BFE0FD', '#E9F3FB', '#F3E6CC']} locations={[0, 0.22, 0.62]} style={StyleSheet.absoluteFill} />
         <ScrollView
           style={StyleSheet.absoluteFill}
           contentContainerStyle={[
@@ -55,7 +54,18 @@ export default function Home() {
               <View style={styles.dividerLine} />
             </View>
           </Animated.View>
-          <View style={{ flexGrow: 1, minHeight: compact ? height * 0.04 : height * 0.08 }} />
+          {/* Approved intro artwork: Saud and Nakhool in front of Al-Qarah, the oasis and Ibrahim Palace. */}
+          <Animated.View style={{ opacity: fade, marginHorizontal: -12, alignItems: 'center' }}>
+            <Image
+              testID="welcome-intro-art"
+              source={require('@/assets/images/welcome-intro.jpg')}
+              style={{ width: frameWidth, height: introSize }}
+              resizeMode="cover"
+              accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
+            />
+            <LinearGradient colors={['rgba(243,230,204,0)', '#F3E6CC']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: introSize * 0.16 }} />
+          </Animated.View>
+          <View style={{ flexGrow: 1, minHeight: 8 }} />
           <Animated.View style={[styles.body, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
             <View style={[styles.actionPanel, compact && styles.actionPanelCompact]}>
               <T style={[styles.lead, compact && styles.leadCompact]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>

@@ -85,9 +85,10 @@ export default function ArtReview() {
   const set = (next: { look?: Finish; view?: ViewKey; stage?: StageKey }) =>
     router.setParams({ look: next.look ?? look, view: next.view ?? view, stage: next.stage ?? stage });
   // 'start' frames the scene like the follow camera at the stage's spawn point.
-  const spawn = stage === 'oasis' ? { x: PLAYER_START.x, z: PLAYER_START.z } : WORLD_STARTS[stage];
+  const spawn = stage === 'oasis' ? PLAYER_START : WORLD_STARTS[stage];
+  const dir = { x: Math.sin(spawn.yaw), z: Math.cos(spawn.yaw) };
   const cam: Cam = view === 'start'
-    ? { position: [spawn.x, 3.3, spawn.z + 5.6], target: [spawn.x, 1.7, spawn.z - 6], fov: 56 }
+    ? { position: [spawn.x - dir.x * 5.6, 3.3, spawn.z - dir.z * 5.6], target: [spawn.x + dir.x * 6, 1.7, spawn.z + dir.z * 6], fov: 56 }
     : ART_REVIEW_CAMERAS[stage][view as Exclude<ViewKey, 'start'>];
   const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;
   const bottom = (Platform.OS === 'web' ? 34 : insets.bottom) + 10;
