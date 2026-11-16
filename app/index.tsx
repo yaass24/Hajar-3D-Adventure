@@ -19,7 +19,9 @@ export default function Home() {
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
   // Square artwork: as large as the screen allows after the title and the action panel.
-  const introSize = Math.max(220, Math.min(frameWidth, height - (compact ? 330 : 380)));
+  const introSize = frameWidth * 1.15;
+  // Lift the art so faces stay above the action panel.
+  const introBottom = Math.max(0, Math.min(height - introSize - 40, bottom + (compact ? 90 : 130)));
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -34,7 +36,16 @@ export default function Home() {
   return (
     <View style={styles.appRoot}>
       <View style={[styles.screenFrame, { width: frameWidth }]}>
-        <LinearGradient colors={['#BFE0FD', '#E9F3FB', '#F3E6CC']} locations={[0, 0.22, 0.62]} style={StyleSheet.absoluteFill} />
+        {/* Full-screen intro artwork: sky continues above the square art, ground below it. */}
+        <LinearGradient colors={['#4FA3F5', '#6DB7FD']} style={StyleSheet.absoluteFill} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: introBottom + 2, backgroundColor: '#EADBC3' }} />
+        <Image
+          testID="welcome-intro-art"
+          source={require('@/assets/images/welcome-intro.jpg')}
+          style={{ position: 'absolute', width: introSize, height: introSize, left: (frameWidth - introSize) / 2, bottom: introBottom }}
+          resizeMode="cover"
+          accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
+        />
         <ScrollView
           style={StyleSheet.absoluteFill}
           contentContainerStyle={[
@@ -53,17 +64,6 @@ export default function Home() {
               <View style={styles.dividerDiamond} />
               <View style={styles.dividerLine} />
             </View>
-          </Animated.View>
-          {/* Approved intro artwork: Saud and Nakhool in front of Al-Qarah, the oasis and Ibrahim Palace. */}
-          <Animated.View style={{ opacity: fade, marginHorizontal: -12, alignItems: 'center' }}>
-            <Image
-              testID="welcome-intro-art"
-              source={require('@/assets/images/welcome-intro.jpg')}
-              style={{ width: frameWidth, height: introSize }}
-              resizeMode="cover"
-              accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
-            />
-            <LinearGradient colors={['rgba(243,230,204,0)', '#F3E6CC']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: introSize * 0.16 }} />
           </Animated.View>
           <View style={{ flexGrow: 1, minHeight: 8 }} />
           <Animated.View style={[styles.body, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
@@ -136,14 +136,14 @@ const styles = StyleSheet.create({
   homeHeaderCompact: { minHeight: 0 },
   titleArea: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 1, paddingBottom: 8 },
   titleAreaCompact: { paddingBottom: 4 },
-  title: { fontSize: 68, lineHeight: 86, color: P.oasisGreen, textAlign: 'center', fontFamily: 'IBMPlexSansArabic_700Bold', textShadowColor: 'rgba(255,250,241,0.72)', textShadowRadius: 12, textShadowOffset: { width: 0, height: 2 } },
+  title: { fontSize: 68, lineHeight: 86, color: '#FFFFFF', textAlign: 'center', fontFamily: 'IBMPlexSansArabic_700Bold', textShadowColor: 'rgba(25,60,40,0.75)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 3 } },
   titleCompact: { fontSize: 56, lineHeight: 68 },
-  sub: { fontSize: 19, lineHeight: 30, color: P.dateDark, textAlign: 'center', marginTop: 2, textShadowColor: 'rgba(255,250,241,0.82)', textShadowRadius: 10, textShadowOffset: { width: 0, height: 1 } },
+  sub: { fontSize: 19, lineHeight: 30, color: '#FFFFFF', textAlign: 'center', marginTop: 2, textShadowColor: 'rgba(25,60,40,0.7)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 2 } },
   subCompact: { fontSize: 15, lineHeight: 24, marginTop: 0 },
   titleDivider: { width: 154, marginTop: 8, marginBottom: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   titleDividerCompact: { width: 132, marginTop: 5, marginBottom: 0 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: 'rgba(41,77,59,0.72)' },
-  dividerDiamond: { width: 8, height: 8, backgroundColor: P.oasisGreen, transform: [{ rotate: '45deg' }] },
+  dividerLine: { flex: 1, height: 1.5, backgroundColor: 'rgba(255,255,255,0.85)' },
+  dividerDiamond: { width: 8, height: 8, backgroundColor: '#FFFFFF', transform: [{ rotate: '45deg' }] },
   body: { width: '100%', maxWidth: 508, alignSelf: 'center', paddingHorizontal: 8, alignItems: 'center', marginTop: 0 },
   actionPanel: { width: '100%', paddingHorizontal: 14, paddingVertical: 9, alignItems: 'center', backgroundColor: P.heritageCream, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(220,199,159,0.9)', shadowColor: P.shadow, shadowOpacity: 0.2, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 6 },
   actionPanelCompact: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 21 },
