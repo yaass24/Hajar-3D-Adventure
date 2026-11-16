@@ -5,7 +5,6 @@ import { palette as P } from '@/constants/colors';
 import { ConfirmModal, GameButton, T, useEdges } from '@/components/ui';
 import { useGame } from '@/context/GameContext';
 import { STAGES } from '@/constants/content';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Home() {
   const { width, height } = useWindowDimensions();
@@ -18,10 +17,11 @@ export default function Home() {
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
-  // Square artwork: as large as the screen allows after the title and the action panel.
-  const introSize = frameWidth * 1.15;
-  // Lift the art so faces stay above the action panel.
-  const introBottom = Math.max(0, Math.min(height - introSize - 40, bottom + (compact ? 90 : 130)));
+  // Portrait intro art fills the screen. Its empty top sky is trimmed so Saud's and Nakhool's faces
+  // sit above the action panel; the floor colour continues below the art.
+  const introH = Math.max(height, frameWidth * (1672 / 941));
+  const introW = introH * (941 / 1672);
+  const introTop = -introH * (compact ? 0.12 : 0.17);
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -36,13 +36,12 @@ export default function Home() {
   return (
     <View style={styles.appRoot}>
       <View style={[styles.screenFrame, { width: frameWidth }]}>
-        {/* Full-screen intro artwork: sky continues above the square art, ground below it. */}
-        <LinearGradient colors={['#4FA3F5', '#6DB7FD']} style={StyleSheet.absoluteFill} />
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: introBottom + 2, backgroundColor: '#EADBC3' }} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#41A5FD' }]} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 4, backgroundColor: '#EBDCC6' }} />
         <Image
           testID="welcome-intro-art"
           source={require('@/assets/images/welcome-intro.jpg')}
-          style={{ position: 'absolute', width: introSize, height: introSize, left: (frameWidth - introSize) / 2, bottom: introBottom }}
+          style={{ position: 'absolute', width: introW, height: introH, left: (frameWidth - introW) / 2, top: introTop }}
           resizeMode="cover"
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
         />
