@@ -76,7 +76,7 @@ export default function ArtReview() {
   const params = useLocalSearchParams<{ look?: string; view?: string; stage?: string; capture?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
   const insets = useSafeAreaInsets();
   const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
-  if (params.closeup === 'lineup') return <Lineup />;
+  if (params.closeup === 'lineup') return <Lineup angle={Number(params.action ?? 0) || 0} />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
   const look: Finish = params.look === 'current' ? 'current' : 'proposed';
   const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
@@ -159,11 +159,11 @@ function PlayerCloseup({ action, side, costume }: { action?: string; side?: stri
 }
 
 /** Every character side by side for visual review against the character sheet. */
-function Lineup() {
+function Lineup({ angle = 0 }: { angle?: number }) {
   const npcs = ['grandfather', 'mother', 'friend', 'nokhatha', 'girl', 'elder', 'host'] as const;
   return <View style={s.root} testID="art-review-lineup">
     <Canvas dpr={1} shadows gl={{ antialias: true, preserveDrawingBuffer: true }} frameloop="always"
-      camera={{ position: [0, 2.4, 13], fov: 40, near: 0.1, far: 60 }}
+      camera={{ position: [Math.sin(angle) * 13, 2.4, Math.cos(angle) * 13], fov: 40, near: 0.1, far: 60 }}
       onCreated={({ camera }) => { camera.lookAt(0, 1.0, 0); camera.updateProjectionMatrix(); }}>
       <color attach="background" args={['#F6EFE2']} />
       <hemisphereLight args={['#FFFFFF', '#C9B48E', 1.5]} />

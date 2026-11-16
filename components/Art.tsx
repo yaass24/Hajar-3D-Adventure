@@ -11,6 +11,9 @@ const PACKAGE_NAMES = Object.fromEntries(PACKAGES.map((p) => [p.key, p.name])) a
 export type Mood = 'happy' | 'cheer' | 'think' | 'surprised';
 
 /** نخول — the palm companion. Walking is enabled only by focused, motion-aware callers. */
+/** Nakhool as drawn on the approved character sheet. */
+const NAKHOOL_ART = require('@/assets/images/characters/nakhool.png');
+
 export function Mascot({ size = 120, mood = 'happy', still, walking = false }: { size?: number; mood?: Mood; still?: boolean; walking?: boolean }) {
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -32,64 +35,7 @@ export function Mascot({ size = 120, mood = 'happy', still, walking = false }: {
   const ty = a.interpolate({ inputRange: [0, 1], outputRange: [0, -size * 0.025] });
   return (
     <Animated.View style={{ transform: [{ translateY: ty }, { rotate: rot }] }}>
-    <Svg width={size} height={size * 1.15} viewBox="0 0 120 138">
-      {/* fronds */}
-      <G>
-        <Path d="M60 34 C40 10 14 14 4 30 C24 24 40 28 58 40Z" fill={P.palm} />
-        <Path d="M60 34 C80 10 106 14 116 30 C96 24 80 28 62 40Z" fill={P.palm} />
-        <Path d="M60 32 C50 6 30 0 18 6 C36 10 48 20 58 38Z" fill={P.palmLight} />
-        <Path d="M60 32 C70 6 90 0 102 6 C84 10 72 20 62 38Z" fill={P.palmLight} />
-        <Path d="M60 30 C58 12 62 4 66 0 C66 14 64 24 62 36Z" fill={P.leaf} />
-        {mood === 'cheer' ? (
-          <>
-            <Path d="M58 40 C36 40 18 52 10 66 C28 56 44 52 58 48Z" fill={P.palm} />
-            <Path d="M62 40 C84 40 102 52 110 66 C92 56 76 52 62 48Z" fill={P.palm} />
-          </>
-        ) : (
-          <>
-            <Path d="M58 40 C40 46 26 62 22 78 C34 64 46 56 58 50Z" fill={P.palm} />
-            <Path d="M62 40 C80 46 94 62 98 78 C86 64 74 56 62 50Z" fill={P.palm} />
-          </>
-        )}
-      </G>
-      {/* date clusters */}
-      <Circle cx={44} cy={50} r={5} fill={P.dateRipe} />
-      <Circle cx={39} cy={55} r={4.5} fill={P.dateRipe} />
-      <Circle cx={76} cy={50} r={5} fill={P.dateRipe} />
-      <Circle cx={81} cy={55} r={4.5} fill={P.dateRipe} />
-      {/* trunk body */}
-      <Path d="M38 52 Q60 40 82 52 L86 122 Q60 134 34 122Z" fill={P.terracotta} />
-      <Path d="M38 70 Q60 64 84 70 M37 88 Q60 82 85 88 M35 106 Q60 100 86 106" stroke={P.terracottaDeep} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Path d="M44 56 Q42 90 42 118" stroke={P.gold} strokeWidth={3} opacity={0.35} fill="none" strokeLinecap="round" />
-      {/* face */}
-      <Ellipse cx={60} cy={80} rx={20} ry={17} fill={P.cream} />
-      {mood === 'think' ? (
-        <>
-          <Path d="M49 77 h7 M64 77 h7" stroke={P.ink} strokeWidth={3} strokeLinecap="round" />
-          <Path d="M54 89 Q60 87 66 89" stroke={P.ink} strokeWidth={2.5} fill="none" strokeLinecap="round" />
-        </>
-      ) : (
-        <>
-          <Circle cx={52} cy={77} r={3.4} fill={P.ink} />
-          <Circle cx={68} cy={77} r={3.4} fill={P.ink} />
-          <Circle cx={53} cy={76} r={1.1} fill={P.cream} />
-          <Circle cx={69} cy={76} r={1.1} fill={P.cream} />
-          {mood === 'surprised' ? <Ellipse cx={60} cy={89} rx={4} ry={5} fill={P.dateRipe} stroke={P.ink} strokeWidth={2} /> : <Path d={mood === 'cheer' ? 'M51 85 Q60 96 69 85Z' : 'M53 86 Q60 92 67 86'} stroke={P.ink} strokeWidth={2.5} fill={mood === 'cheer' ? P.dateRipe : 'none'} strokeLinecap="round" />}
-        </>
-      )}
-      {mood !== 'think' ? (
-        <Path d="M48 70 q4 -3 8 0 M64 70 q4 -3 8 0" stroke={P.date} strokeWidth={2} fill="none" strokeLinecap="round" />
-      ) : (
-        <Path d="M48 71 l8 -2 M64 69 l8 2" stroke={P.date} strokeWidth={2} fill="none" strokeLinecap="round" />
-      )}
-      <Circle cx={45} cy={85} r={3.5} fill={P.terracotta} opacity={0.45} />
-      <Circle cx={75} cy={85} r={3.5} fill={P.terracotta} opacity={0.45} />
-      {/* feet */}
-      {walking ? null : <>
-        <Ellipse cx={46} cy={128} rx={9} ry={5} fill={P.date} />
-        <Ellipse cx={74} cy={128} rx={9} ry={5} fill={P.date} />
-      </>}
-    </Svg>
+    <Image source={NAKHOOL_ART} style={{ width: size, height: size * 1.15 }} resizeMode="contain" accessibilityIgnoresInvertColors />
     {walking ? [0, 1].map((foot) => (
       <Animated.View key={foot} pointerEvents="none" style={{
         position: 'absolute',

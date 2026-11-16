@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/runtime';
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
+import { CHARACTER_DEPTH } from '@/constants/characterDepth';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
 
 /**
@@ -42,52 +43,99 @@ const SPRITES = {
 } as const;
 export type SpriteName = keyof typeof SPRITES;
 
-const UP = new THREE.Vector3(0, 1, 0);
-function SpritePlane({ name, height, walking, action }: { name: SpriteName; height: number; walking: boolean; action: Action }) {
-  const texture = useLoader(ExpoTextureLoader, SPRITES[name]) as THREE.Texture;
+const SPRITE_BACKS: Record<SpriteName, number> = {
+  saud: require('@/assets/images/characters/saud-back.png'),
+  nakhool: require('@/assets/images/characters/nakhool-back.png'),
+  grandfather: require('@/assets/images/characters/grandfather-back.png'),
+  mother: require('@/assets/images/characters/mother-back.png'),
+  friend: require('@/assets/images/characters/friend-back.png'),
+  nokhatha: require('@/assets/images/characters/nokhatha-back.png'),
+  girl: require('@/assets/images/characters/girl-back.png'),
+  elder: require('@/assets/images/characters/elder-back.png'),
+};
+
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function decodeBase64(s: string) {
+  const out = new Uint8Array(Math.floor(s.replace(/=+$/, '').length * 3 / 4));
+  let o = 0, buf = 0, bits = 0;
+  for (let i = 0; i < s.length; i++) {
+    const v = B64.indexOf(s[i]);
+    if (v < 0) continue;
+    buf = (buf << 6) | v; bits += 6;
+    if (bits >= 8) { bits -= 8; out[o++] = (buf >> bits) & 255; }
+  }
+  return out;
+}
+
+/**
+ * "Inflated" 3D figure built from the character art: the silhouette is given a rounded depth
+ * (thicker in the middle, thin at the edges), the front shows the approved drawing and the back a
+ * matching back view. It turns with the character and is lit by the scene like any other model.
+ */
+function inflatedGeometry(name: SpriteName, size: number, back: boolean) {
+  const { g: G, t, d } = CHARACTER_DEPTH[name];
+  const q = decodeBase64(d);
+  const depth = (i: number, j: number) => (q[j * (G + 1) + i] / 255) * t * size;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const index = new Int32Array((G + 1) * (G + 1)).fill(-1);
+  const vert = (i: number, j: number) => {
+    const k = j * (G + 1) + i;
+    if (index[k] >= 0) return index[k];
+    const z = depth(i, j) * (back ? -0.85 : 1);
+    pos.push((i / G - 0.5) * size, (1 - j / G) * size, z);
+    uv.push(i / G, 1 - j / G);
+    index[k] = pos.length / 3 - 1;
+    return index[k];
+  };
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const inside = q[j * (G + 1) + i] + q[j * (G + 1) + i + 1] + q[(j + 1) * (G + 1) + i] + q[(j + 1) * (G + 1) + i + 1];
+    if (inside === 0) continue;
+    const a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), e = vert(i + 1, j + 1);
+    if (back) idx.push(a, b, c, b, e, c); else idx.push(a, c, b, b, c, e);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function InflatedFigure({ name, height, walking, action }: { name: SpriteName; height: number; walking: boolean; action: Action }) {
+  const [front, back] = useLoader(ExpoTextureLoader, [SPRITES[name], SPRITE_BACKS[name]]) as THREE.Texture[];
   useEffect(() => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 4;
-    texture.needsUpdate = true;
-  }, [texture]);
-  const holder = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null);
-  const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), yaw: new THREE.Quaternion() }), []);
+    for (const tex of [front, back]) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true; }
+  }, [front, back]);
   const size = height * 512 / 500;
-  useFrame(({ camera, clock }) => {
-    const h = holder.current, b = body.current;
-    if (!h || !b) return;
-    // face the camera around the vertical axis, cancelling whatever rotation the parent has
-    h.getWorldPosition(tmp.p);
-    const yaw = Math.atan2(camera.position.x - tmp.p.x, camera.position.z - tmp.p.z);
-    h.parent?.getWorldQuaternion(tmp.q);
-    tmp.yaw.setFromAxisAngle(UP, yaw);
-    h.quaternion.copy(tmp.q.invert().multiply(tmp.yaw));
+  const geos = useMemo(() => [inflatedGeometry(name, size, false), inflatedGeometry(name, size, true)], [name, size]);
+  useEffect(() => () => geos.forEach(g => g.dispose()), [geos]);
+  const body = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    const b = body.current;
+    if (!b) return;
     const t = clock.elapsedTime;
     if (walking) {
       b.position.y = Math.abs(Math.sin(t * 9)) * 0.07;
-      b.rotation.z = Math.sin(t * 9) * 0.06;
+      b.rotation.z = Math.sin(t * 9) * 0.07;
+      b.rotation.x = 0.06;
       b.scale.set(1, 1, 1);
     } else {
-      const talk = action === 'talk' || action === 'wave' ? Math.sin(t * 6) * 0.02 : 0;
       b.position.y = 0;
-      b.rotation.z = talk;
+      b.rotation.x = 0;
+      b.rotation.z = action === 'talk' || action === 'wave' ? Math.sin(t * 6) * 0.03 : 0;
       b.scale.set(1 - Math.sin(t * 2) * 0.008, 1 + Math.sin(t * 2) * 0.012, 1);
     }
   });
-  return <group ref={holder}>
-    <group ref={body}>
-      <mesh position={[0, size / 2, 0]}>
-        <planeGeometry args={[size, size]} />
-        <meshBasicMaterial map={texture} alphaTest={0.45} side={THREE.DoubleSide} toneMapped={false} />
-      </mesh>
-    </group>
+  return <group ref={body}>
+    <mesh geometry={geos[0]} castShadow><meshStandardMaterial map={front} alphaTest={0.45} roughness={0.7} /></mesh>
+    <mesh geometry={geos[1]} castShadow><meshStandardMaterial map={back} alphaTest={0.45} roughness={0.75} /></mesh>
   </group>;
 }
 
 export function CharacterSprite({ name, height = 1.75, walking = false, action = 'idle' }: { name: SpriteName; height?: number; walking?: boolean; action?: Action }) {
   return <group>
     <GroundShadow size={0.8} />
-    <Suspense fallback={null}><SpritePlane name={name} height={height} walking={walking} action={action} /></Suspense>
+    <Suspense fallback={null}><InflatedFigure name={name} height={height} walking={walking} action={action} /></Suspense>
   </group>;
 }
 
