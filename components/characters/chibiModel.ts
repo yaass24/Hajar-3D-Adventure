@@ -45,9 +45,7 @@ const TAU = Math.PI * 2;
 
 type V3 = [number, number, number];
 const HEAD_Y = 1.375;
-const HEAD_SCALE = 0.84;
-/** Superellipsoid exponent for heads: 2 is a ball, higher is a softer-cornered block (the key-art look). */
-const BLOCK = 4.2;
+const HEAD_SCALE = 0.9;
 /** The torso is modelled at chunky proportions, then stretched to the sheet's taller, slimmer build. */
 const BODY: V3 = [0.93, 1.075, 0.93];
 const HEAD: [number, number, number] = [0.365, 0.335, 0.345];
@@ -55,18 +53,13 @@ const SHOULDER_Y = 0.9;
 
 /* ---------------- textures ---------------- */
 
-type Pattern = 'zari' | 'gingham-blue' | 'gingham-red' | 'gingham-brown' | 'shemagh' | 'crochet' | 'stripes-blue' | 'nakhool-body' | 'girl-dress' | 'girl-cap';
+type Pattern = 'gingham-blue' | 'gingham-red' | 'gingham-brown' | 'shemagh' | 'crochet' | 'stripes-blue' | 'nakhool-body' | 'girl-dress' | 'girl-cap';
 
 function patternTexture(kind: Pattern, repeat: [number, number]) {
   const size = 64, data = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    let c: number[] = [0, 0, 0];
-    if (kind === 'zari') {
-      // woven gold bisht band: dark edges, a chain of diamonds, and a black-and-silver motif every few rows
-      const u = x / size, cy = y % 16 - 8, cx = (u - 0.5) * 22;
-      c = u < 0.1 || u > 0.9 ? [150, 104, 26] : Math.abs(cx) + Math.abs(cy) < 6 ? (Math.abs(cx) + Math.abs(cy) < 2.4 ? [244, 214, 120] : [196, 140, 40]) : [232, 180, 62];
-      if (Math.floor(y / 16) % 4 === 2 && Math.abs(cx) < 5 && Math.abs(cy) < 5) c = (Math.abs(cx) < 2 && Math.abs(cy) < 2) ? [226, 226, 226] : [28, 24, 22];
-    } else if (kind === 'gingham-blue' || kind === 'gingham-red' || kind === 'gingham-brown') {
+    let c: number[];
+    if (kind === 'gingham-blue' || kind === 'gingham-red' || kind === 'gingham-brown') {
       const a = Math.floor(x / 8) % 2 === 0, b = Math.floor(y / 8) % 2 === 0;
       const deep = kind === 'gingham-blue' ? [38, 84, 168] : kind === 'gingham-red' ? [176, 40, 40] : [112, 78, 44];
       const mid = kind === 'gingham-blue' ? [128, 160, 214] : kind === 'gingham-red' ? [214, 128, 120] : [178, 148, 108];
@@ -183,8 +176,6 @@ interface LatheOptions {
   /** Vertex shade at the lower edge (1 = none); fakes soft ambient shadow. */
   shade?: number;
   zScale?: number;
-  /** Square the cross-section off to follow the block head. */
-  block?: boolean;
 }
 
 /** Smooth revolved surface from a few [radius, y] control points (bottom to top). */
@@ -207,7 +198,6 @@ function lathe(ctrl: [number, number][], o: LatheOptions = {}) {
       const k = 1 + o.ripple * Math.sin(Math.atan2(x, z) * (o.folds ?? 8)) * (1 - t) * (1 - t);
       x *= k; z *= k;
     }
-    if (o.block) { const r = Math.hypot(x, z) || 1, f = blockFactor(x / r, 0, z / r); x *= f; z *= f; }
     if (o.zScale) z *= o.zScale;
     pos.setXYZ(i, x, y, z);
     const c = shade + (1 - shade) * Math.min(1, t * 1.6);
@@ -217,40 +207,11 @@ function lathe(ctrl: [number, number][], o: LatheOptions = {}) {
   return g;
 }
 
-/** Radial factor that pushes a unit direction out to the rounded block. */
-function blockFactor(x: number, y: number, z: number, n = BLOCK) {
-  return Math.pow(Math.pow(Math.abs(x), n) + Math.pow(Math.abs(y), n) + Math.pow(Math.abs(z), n), -1 / n);
-}
-/** Reshape a unit sphere (or patch of one) into the rounded block, with exact normals. */
-function blockUnit<T extends THREE.BufferGeometry>(g: T, n = BLOCK) {
-  const pos = g.getAttribute('position') as THREE.BufferAttribute, nor = g.getAttribute('normal') as THREE.BufferAttribute;
-  const v = new THREE.Vector3(), m = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i).normalize();
-    v.multiplyScalar(blockFactor(v.x, v.y, v.z, n));
-    pos.setXYZ(i, v.x, v.y, v.z);
-    m.set(Math.sign(v.x) * Math.pow(Math.abs(v.x), n - 1), Math.sign(v.y) * Math.pow(Math.abs(v.y), n - 1), Math.sign(v.z) * Math.pow(Math.abs(v.z), n - 1)).normalize();
-    nor.setXYZ(i, m.x, m.y, m.z);
-  }
-  return g;
-}
-/** Head ring (agal, band, turban wrap): a torus squared off to follow the block head. */
-function ring(radius: number, tube: number, n = BLOCK) {
-  const g = new THREE.TorusGeometry(radius, tube, 12, 40);
-  const pos = g.getAttribute('position') as THREE.BufferAttribute;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), r = Math.hypot(x, y) || 1, f = blockFactor(x / r, y / r, 0, n);
-    pos.setXY(i, x * f, y * f);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
 /** Unit sphere patch. Yaw is measured from the front (+z) towards +x; pitch from the top pole. */
 function patch(yawFrom: number, yawTo: number, topDeg: number, bottomDeg: number, ws = 24, hs = 12) {
   // SphereGeometry: phi = PI/2 is +z and increasing phi turns towards +x.
   const rad = Math.PI / 180;
-  return blockUnit(new THREE.SphereGeometry(1, Math.max(ws, 28), hs + 4, Math.PI / 2 + yawFrom * rad, (yawTo - yawFrom) * rad, topDeg * rad, (bottomDeg - topDeg) * rad));
+  return new THREE.SphereGeometry(1, ws, hs, Math.PI / 2 + yawFrom * rad, (yawTo - yawFrom) * rad, topDeg * rad, (bottomDeg - topDeg) * rad);
 }
 /** Sphere patch wrapping the back and sides, leaving `open` degrees clear either side of the front. */
 function backPatch(open: number, topDeg: number, bottomDeg: number) {
@@ -261,9 +222,7 @@ function backPatch(open: number, topDeg: number, bottomDeg: number) {
 function onHead(yawDeg: number, pitchDeg: number, lift = 0, R = HEAD) {
   const yaw = yawDeg * Math.PI / 180, pitch = pitchDeg * Math.PI / 180;
   const d = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-  d.multiplyScalar(blockFactor(d.x, d.y, d.z));
-  const g = (v: number) => Math.sign(v) * Math.pow(Math.abs(v), BLOCK - 1);
-  const n = new THREE.Vector3(g(d.x) / R[0], g(d.y) / R[1], g(d.z) / R[2]).normalize();
+  const n = new THREE.Vector3(d.x / R[0], d.y / R[1], d.z / R[2]).normalize();
   const p = new THREE.Vector3(d.x * R[0], d.y * R[1], d.z * R[2]).addScaledVector(n, lift);
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
   return { p, q };
@@ -407,7 +366,7 @@ function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
   for (const s of [-1, 1]) {
     const eye = place(k.group(head), onHead(s * 19, niqab ? 6 : 3, lift));
     const size = niqab ? 0.7 : 1;
-    k.add(eye, new THREE.SphereGeometry(0.054, 20, 14), ink, [0, 0, 0], undefined, [0.86 * size, 1.08 * size, 0.36]);
+    k.add(eye, new THREE.SphereGeometry(0.062, 20, 14), ink, [0, 0, 0], undefined, [0.84 * size, 1.1 * size, 0.36]);
     k.add(eye, new THREE.SphereGeometry(0.019 * size, 12, 8), white, [-0.018 * size, 0.03 * size, 0.022]);
     k.add(eye, new THREE.SphereGeometry(0.008 * size, 8, 6), white, [0.02 * size, -0.026 * size, 0.022]);
     if (niqab) continue;
@@ -432,9 +391,8 @@ function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
     k.add(m, new THREE.SphereGeometry(0.052, 14, 8), k.mat(l.mustache, { rough: 1 }), undefined, [0, 0, s * -0.3], [1.25, 0.42, 0.5]);
   }
   const mouth = place(k.group(head), onHead(0, l.beard ? -25 : l.stubble ? -21 : -20, l.beard ? 0.05 : l.stubble ? 0.02 : 0.006));
-  mouth.scale.setScalar(l.beard ? 0.82 : l.mustache ? 0.8 : 1.02);
+  mouth.scale.setScalar(l.beard ? 0.82 : l.mustache ? 0.74 : 0.84);
   k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
-  k.add(mouth, new THREE.PlaneGeometry(0.1, 0.02), k.mat('#FFFFFF', { basic: true }), [0, -0.006, 0.002]);
   k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
 }
 
@@ -447,48 +405,48 @@ function buildHeadwear(k: Kit, head: THREE.Group, l: HumanLook) {
     k.add(head, backPatch(78, 40, 98), hair, undefined, undefined, shell(1.03));
   };
   if (h.kind === 'ghutra') {
-    const cloth = k.mat(h.color, { rough: 0.92, double: true, vertexColors: true, glow: 0.32 });
-    const plain = k.mat(h.color, { rough: 0.92, double: true, glow: 0.32 });
+    const cloth = k.mat(h.color, { rough: 0.92, double: true, vertexColors: true, glow: 0.2 });
+    const plain = k.mat(h.color, { rough: 0.92, double: true, glow: 0.2 });
     k.add(head, patch(0, 360, 0, 62, 32, 10), plain, [0, 0, -0.008], undefined, shell(1.075));
     k.add(head, backPatch(60, 52, 112), plain, [0, 0, -0.008], undefined, shell(1.075));
     // folded edge across the forehead
     k.add(head, patch(-62, 62, 46, 63, 20, 4), plain, [0, 0, -0.004], undefined, shell(1.105));
     // cloth falling over the shoulders and down the back
-    k.add(head, lathe([[0.425, -0.6], [0.432, -0.42], [0.405, -0.2], [0.372, 0.06]], { gap: 0.98, ripple: 0.02, folds: 9, shade: 0.86, segs: 40, block: true }), cloth);
+    k.add(head, lathe([[0.425, -0.6], [0.432, -0.42], [0.405, -0.2], [0.372, 0.06]], { gap: 0.98, ripple: 0.035, folds: 9, shade: 0.86, segs: 30 }), cloth);
     if (h.agal) {
       const cord = k.mat('#15120F', { rough: 0.5 });
-      k.add(head, ring(0.338, 0.044), cord, [0, 0.262, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
-      k.add(head, ring(0.312, 0.042), cord, [0, 0.335, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
+      k.add(head, new THREE.TorusGeometry(0.292, 0.036, 10, 32), cord, [0, 0.252, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
+      k.add(head, new THREE.TorusGeometry(0.238, 0.034, 10, 32), cord, [0, 0.305, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1]);
     }
-    if (h.band) k.add(head, ring(0.336, 0.044), k.mat(h.band, { rough: 0.85 }), [0, 0.272, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1.6]);
+    if (h.band) k.add(head, new THREE.TorusGeometry(0.29, 0.04, 10, 32), k.mat(h.band, { rough: 0.85 }), [0, 0.255, -0.008], [Math.PI / 2, 0, 0], [1, c / a, 1.5]);
   } else if (h.kind === 'turban') {
     hairBack();
     const tex = h.pattern ? k.tex(h.pattern, [6, 2]) : undefined;
     const cloth = k.mat(h.color ?? '#FFFFFF', { rough: 0.95, map: tex, glow: tex ? 0 : 0.14 });
     const fold = tex ? cloth : k.mat('#E6DDCB', { rough: 0.95, glow: 0.1 });
     // three wraps wound at slightly different angles, a soft crown, and the loose end down the back
-    k.add(head, ring(0.3, 0.085), cloth, [0, 0.165, -0.01], [Math.PI / 2 + 0.1, 0, 0.05], [1, c / a, 0.95]);
-    k.add(head, ring(0.272, 0.08), fold, [0.01, 0.245, -0.005], [Math.PI / 2 - 0.13, 0, -0.07], [1, c / a, 0.95]);
-    k.add(head, ring(0.215, 0.078), cloth, [0, 0.315, -0.01], [Math.PI / 2 + 0.07, 0, 0.1], [1, c / a, 0.95]);
+    k.add(head, new THREE.TorusGeometry(0.3, 0.085, 12, 32), cloth, [0, 0.165, -0.01], [Math.PI / 2 + 0.1, 0, 0.05], [1, c / a, 0.95]);
+    k.add(head, new THREE.TorusGeometry(0.272, 0.08, 12, 32), fold, [0.01, 0.245, -0.005], [Math.PI / 2 - 0.13, 0, -0.07], [1, c / a, 0.95]);
+    k.add(head, new THREE.TorusGeometry(0.215, 0.078, 12, 32), cloth, [0, 0.315, -0.01], [Math.PI / 2 + 0.07, 0, 0.1], [1, c / a, 0.95]);
     k.add(head, new THREE.SphereGeometry(0.2, 22, 12), fold, [0, 0.33, -0.01], undefined, [1, 0.5, c / a]);
     k.add(head, new THREE.SphereGeometry(0.13, 16, 12), cloth, [0.17, -0.06, -0.31], [0.2, 0.3, -0.15], [0.62, 1.9, 0.26]);
   } else if (h.kind === 'cap') {
     hairBack();
     const tex = h.pattern ? k.tex(h.pattern, [7, 1.5]) : undefined;
-    k.add(head, lathe([[0.342, 0.12], [0.34, 0.24], [0.29, 0.34], [0.14, 0.386], [0.0005, 0.392]], { zScale: c / a, segs: 40, block: true }), k.mat(h.color, { rough: 0.9, map: tex, glow: 0.1 }));
-    if (h.band) k.add(head, ring(0.338, 0.026), k.mat(h.band, { rough: 0.9 }), [0, 0.14, 0], [Math.PI / 2, 0, 0], [1, c / a, 1]);
+    k.add(head, lathe([[0.342, 0.12], [0.34, 0.24], [0.29, 0.34], [0.14, 0.386], [0.0005, 0.392]], { zScale: c / a, segs: 32 }), k.mat(h.color, { rough: 0.9, map: tex, glow: 0.1 }));
+    if (h.band) k.add(head, new THREE.TorusGeometry(0.338, 0.026, 8, 32), k.mat(h.band, { rough: 0.9 }), [0, 0.14, 0], [Math.PI / 2, 0, 0], [1, c / a, 1]);
   } else if (h.kind === 'girl') {
     const hair = k.mat(l.hair ?? '#14100D', { rough: 0.6, double: true });
     k.add(head, patch(0, 360, 0, 60, 32, 10), hair, undefined, undefined, shell(1.05));
     k.add(head, patch(-66, 66, 44, 64, 20, 4), hair, undefined, undefined, shell(1.07));
     k.add(head, backPatch(62, 50, 110), hair, undefined, undefined, shell(1.05));
-    k.add(head, lathe([[0.3, -0.72], [0.375, -0.5], [0.4, -0.2], [0.385, 0.08]], { gap: 1.1, ripple: 0.02, folds: 7, shade: 0.8, segs: 40, block: true }), k.mat(l.hair ?? '#14100D', { rough: 0.6, double: true, vertexColors: true }));
-    k.add(head, lathe([[0.315, 0.2], [0.305, 0.3], [0.25, 0.362], [0.11, 0.39], [0.0005, 0.394]], { zScale: c / a, segs: 40, block: true }), k.mat('#C62422', { rough: 0.85, map: k.tex('girl-cap', [8, 2]) }));
+    k.add(head, lathe([[0.3, -0.72], [0.375, -0.5], [0.4, -0.2], [0.385, 0.08]], { gap: 1.1, ripple: 0.03, folds: 7, shade: 0.8, segs: 30 }), k.mat(l.hair ?? '#14100D', { rough: 0.6, double: true, vertexColors: true }));
+    k.add(head, lathe([[0.315, 0.2], [0.305, 0.3], [0.25, 0.362], [0.11, 0.39], [0.0005, 0.394]], { zScale: c / a, segs: 32 }), k.mat('#C62422', { rough: 0.85, map: k.tex('girl-cap', [8, 2]) }));
   } else {
     const black = k.mat('#131212', { rough: 0.9 });
-    k.add(head, blockUnit(new THREE.SphereGeometry(1, 40, 28)), black, undefined, undefined, shell(1.07));
+    k.add(head, new THREE.SphereGeometry(1, 32, 20), black, undefined, undefined, shell(1.07));
     k.add(head, patch(-52, 52, 72, 92, 20, 4), k.mat(SKIN), undefined, undefined, shell(1.082));
-    k.add(head, lathe([[0.455, -0.66], [0.44, -0.45], [0.395, -0.15], [0.3, 0.16]], { ripple: 0.02, folds: 10, shade: 0.8, segs: 40, block: true }), k.mat('#131212', { rough: 0.9, vertexColors: true }));
+    k.add(head, lathe([[0.455, -0.66], [0.44, -0.45], [0.395, -0.15], [0.3, 0.16]], { ripple: 0.03, folds: 10, shade: 0.8, segs: 32 }), k.mat('#131212', { rough: 0.9, vertexColors: true }));
   }
 }
 
@@ -544,13 +502,15 @@ export function buildHuman(l: HumanLook): ChibiModel {
     k.add(tool, new THREE.TorusGeometry(0.11, 0.014, 6, 16, Math.PI * 1.05), k.mat('#B9BCC0', { rough: 0.35, metal: 0.7 }), [0.1, 0.07, 0], [0, 0, Math.PI * 0.05], [1, 1, 0.5]);
   }
   if (l.bisht) {
-    const gap = 0.46, strip = 0.17;
+    const gap = 0.46, strip = 0.1;
     const cloak: [number, number][] = [[f + 0.04, 0.13], [f + 0.024, 0.22], [0.328, 0.46], [0.297, 0.7], [0.288, 0.86], [0.26, 0.955], [0.172, 1.012]];
     k.add(torso, lathe(cloak, { gap, ripple: 0.02, folds: 9, shade: 0.78, segs: 40, steps: 20 }), k.mat(l.bisht, { rough: 0.85, double: true, vertexColors: true }));
     const edge = cloak.map(([r, y]) => [r + 0.006, y] as [number, number]);
-    const gold = k.mat('#FFFFFF', { rough: 0.5, metal: 0.25, double: true, map: k.tex('zari', [1, 7]) });
+    const gold = k.mat(GOLD, { rough: 0.38, metal: 0.5, double: true });
+    const deep = k.mat(GOLD_DEEP, { rough: 0.45, metal: 0.45, double: true });
     for (const s of [-1, 1]) {
-      k.add(torso, lathe(edge, { arc: [s > 0 ? gap : TAU - gap - strip, strip], segs: 4, steps: 20 }), gold);
+      k.add(torso, lathe(edge, { arc: [s > 0 ? gap : TAU - gap - strip, strip], segs: 3, steps: 20 }), gold);
+      k.add(torso, lathe(edge, { arc: [s > 0 ? gap + strip : TAU - gap - strip * 1.45, strip * 0.45], segs: 2, steps: 20 }), deep);
     }
   }
   if (l.satchel) {
@@ -582,16 +542,13 @@ export function buildHuman(l: HumanLook): ChibiModel {
     } else {
       k.add(arm, new THREE.CapsuleGeometry(0.082, 0.2, 6, 16), k.mat(l.sleeve, { rough: 0.9, map: robeTex }), [s * 0.034, -0.15, 0], tilt);
     }
-    k.add(arm, new THREE.SphereGeometry(0.07, 16, 12), skin, [s * 0.076, -0.365, 0.01], undefined, [1, 1, 0.8]);
-    // mitten hand with four short fingers and a thumb
-    for (let i = 0; i < 4; i++) k.add(arm, new THREE.CapsuleGeometry(0.019, 0.04, 4, 8), skin, [s * 0.076 - 0.045 + i * 0.03, -0.435, 0.01]);
-    k.add(arm, new THREE.CapsuleGeometry(0.02, 0.03, 4, 8), skin, [s * 0.076 - s * 0.07, -0.385, 0.02], [0, 0, s * 0.9]);
+    k.add(arm, new THREE.SphereGeometry(0.07, 16, 12), skin, [s * 0.076, -0.365, 0.01]);
     return arm;
   });
 
   // head
   const head = k.group(root, [0, HEAD_Y, 0], undefined, HEAD_SCALE);
-  if (l.head.kind !== 'niqab') k.add(head, blockUnit(new THREE.SphereGeometry(1, 44, 32)), skin, undefined, undefined, HEAD);
+  if (l.head.kind !== 'niqab') k.add(head, new THREE.SphereGeometry(1, 32, 24), skin, undefined, undefined, HEAD);
   buildFace(k, head, l);
   buildHeadwear(k, head, l);
 
@@ -628,59 +585,58 @@ export function buildNakhool(): ChibiModel {
   const k = new Kit(), group = new THREE.Group();
   group.scale.setScalar(0.86);
   const root = k.group(group);
-  const limb = k.mat('#EBA75E'), bark = '#B8773B', barkDeep = '#9A5F2C', face = '#EDB779';
+  const tan = k.mat('#E6B07A'), tanDeep = k.mat('#D29A60');
+  const R: [number, number, number] = [0.3, 0.275, 0.28];
 
   const feet = [-1, 1].map(s => {
-    const pivot = k.group(root, [s * 0.15, 0.3, 0.02]);
-    k.add(pivot, new THREE.CapsuleGeometry(0.1, 0.06, 6, 14), limb, [0, -0.12, 0]);
-    k.add(pivot, new THREE.SphereGeometry(0.125, 16, 12), limb, [0, -0.22, 0.05], undefined, [1, 0.62, 1.25]);
+    const pivot = k.group(root, [s * 0.1, 0.24, 0.01]);
+    k.add(pivot, new THREE.CapsuleGeometry(0.06, 0.1, 6, 12), tan, [0, -0.1, 0]);
+    k.add(pivot, new THREE.SphereGeometry(0.075, 14, 10), tanDeep, [0, -0.205, 0.04], undefined, [1, 0.5, 1.35]);
     return pivot;
   });
 
-  // trunk body: a soft-cornered block, a little wider under the crown
-  const body = k.group(root);
-  k.add(body, lathe([[0.24, 0.26], [0.265, 0.5], [0.29, 0.9], [0.3, 1.2], [0.27, 1.28]], { closeBottom: true, closeTop: true, shade: 0.82, segs: 44, block: true }), k.mat(bark, { rough: 0.85, vertexColors: true }));
-  // bark rings and the two gold bands
-  [0.68].forEach(y => k.add(body, ring(0.284, 0.012), k.mat(barkDeep, { rough: 0.9 }), [0, y, 0], [Math.PI / 2, 0, 0]));
-  [0.42, 0.53].forEach((y, i) => k.add(body, ring(0.262 + i * 0.008, 0.026), k.mat('#F2C744', { rough: 0.35, metal: 0.35 }), [0, y, 0], [Math.PI / 2, 0, 0], [1, 1, 1.3]));
-  // the face: a lighter panel with stepped, pixel-like corners
-  const panel = k.mat(face, { rough: 0.8 });
-  k.add(body, lathe([[0.296, 0.78], [0.302, 0.98], [0.308, 1.18]], { arc: [-0.92, 1.84], segs: 18, steps: 6, block: true }), k.mat(face, { rough: 0.8, double: true }));
-  [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => {
-    k.add(body, new THREE.BoxGeometry(0.075, 0.075, 0.03), k.mat(bark, { rough: 0.85 }), [sx * 0.262, 0.98 + sy * 0.175, 0.282], [0, sx * 0.5, 0]);
-    k.add(body, new THREE.BoxGeometry(0.07, 0.07, 0.03), panel, [sx * 0.29, 0.98 + sy * 0.08, 0.252], [0, sx * 0.95, 0]);
-  });
-  const ink = k.mat(INK, { rough: 0.25 }), white = k.mat('#FFFFFF', { basic: true });
-  for (const s of [-1, 1]) {
-    const eye = k.group(body, [s * 0.1, 1.04, 0.306]);
-    k.add(eye, new THREE.SphereGeometry(0.046, 18, 12), ink, undefined, undefined, [0.86, 1.08, 0.36]);
-    k.add(eye, new THREE.SphereGeometry(0.014, 10, 8), white, [-0.012, 0.022, 0.016]);
-    k.add(body, new THREE.CircleGeometry(0.04, 18), k.mat('#F0826E', { opacity: 0.4, rough: 1 }), [s * 0.17, 0.95, 0.303], undefined, [1, 0.7, 1]);
-  }
-  const mouth = k.group(body, [0, 0.945, 0.311], undefined, 0.85);
-  k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
-  k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
+  // striped tunic and shorts
+  const stripes = k.mat('#FFFFFF', { rough: 0.8, map: k.tex('nakhool-body', [1, 3]), vertexColors: true });
+  k.add(root, lathe([[0.19, 0.22], [0.235, 0.3], [0.24, 0.46], [0.21, 0.62], [0.12, 0.7]], { closeBottom: true, shade: 0.84, segs: 28 }), stripes);
 
   const arms = [-1, 1].map(s => {
-    const arm = k.group(root, [s * 0.29, 0.8, 0]);
-    k.add(arm, new THREE.CapsuleGeometry(0.075, 0.2, 6, 14), limb, [s * 0.06, -0.13, 0], [0, 0, s * 0.42]);
-    k.add(arm, new THREE.SphereGeometry(0.095, 16, 12), limb, [s * 0.13, -0.28, 0]);
+    const arm = k.group(root, [s * 0.2, 0.6, 0]);
+    k.add(arm, new THREE.CapsuleGeometry(0.055, 0.16, 6, 12), tan, [s * 0.034, -0.12, 0], [0, 0, s * 0.25]);
+    k.add(arm, new THREE.SphereGeometry(0.062, 14, 10), tan, [s * 0.07, -0.25, 0]);
     return arm;
   });
 
-  // crown of broad drooping leaves
-  const leaves = k.group(root, [0, 1.26, 0]);
-  const frond = k.geo(leafGeo(5, 0.42));
+  const head = k.group(root, [0, 0.92, 0]);
+  k.add(head, new THREE.SphereGeometry(1, 28, 20), tan, undefined, undefined, R);
+  // blocky bark framing the face like hair
+  const bark = k.mat('#A5683A', { rough: 0.95, flat: true, double: true });
+  k.add(head, patch(0, 360, 0, 58, 10, 3), bark, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
+  k.add(head, patch(66, 294, 50, 122, 8, 4), bark, undefined, undefined, [R[0] * 1.05, R[1] * 1.05, R[2] * 1.05]);
+  const ink = k.mat(INK, { rough: 0.25 }), white = k.mat('#FFFFFF', { basic: true });
+  for (const s of [-1, 1]) {
+    const eye = place(k.group(head), onHead(s * 20, 0, 0, R));
+    k.add(eye, new THREE.SphereGeometry(0.05, 18, 12), ink, undefined, undefined, [0.84, 1.1, 0.36]);
+    k.add(eye, new THREE.SphereGeometry(0.015, 10, 8), white, [-0.014, 0.024, 0.018]);
+    k.add(place(k.group(head), onHead(s * 38, -14, 0.004, R)), new THREE.CircleGeometry(0.046, 18), k.mat('#F0826E', { opacity: 0.45, rough: 1 }), undefined, undefined, [1, 0.7, 1]);
+  }
+  const mouth = place(k.group(head), onHead(0, -22, 0.006, R));
+  mouth.scale.setScalar(0.66);
+  k.add(mouth, new THREE.ShapeGeometry(MOUTH, 14), k.mat('#5E1712', { rough: 0.7 }));
+  k.add(mouth, new THREE.ShapeGeometry(TONGUE, 10), k.mat('#E5564B', { rough: 0.6 }), [0, 0, 0.003]);
+
+  // drooping palm fronds as hair
+  const leaves = k.group(head, [0, 0.22, -0.02]);
+  const frond = k.geo(leafGeo());
   // [count, lift above horizontal, length, width, yaw offset]
-  const rings: [number, number, number, number, number][] = [[9, 0.02, 0.62, 0.42, 0.35], [7, 0.55, 0.52, 0.36, 0], [4, 1.1, 0.4, 0.3, 0.2]];
+  const rings: [number, number, number, number, number][] = [[9, 0.12, 0.46, 0.34, 0.35], [7, 0.62, 0.4, 0.3, 0], [4, 1.15, 0.32, 0.24, 0.1]];
   const greens = ['#7DBE35', '#96CE48', '#69AC2C'];
   let n = 0;
   for (const [count, lift, len, width, offset] of rings) for (let i = 0; i < count; i++, n++) {
-    const yaw = i * TAU / count + offset;
-    const spin = k.group(leaves, undefined, [0, yaw, 0]);
+    const spin = k.group(leaves, undefined, [0, i * TAU / count + offset, 0]);
     const m = new THREE.Mesh(frond, k.mat(greens[n % 3], { rough: 0.7, flat: true, double: true, glow: 0.18 }));
-    // leaves over the face lift higher so the eyes stay clear
-    m.rotation.set(-lift - (i % 2) * 0.08 - Math.max(0, Math.cos(yaw)) * 0.42, 0, 0); m.scale.set(width, len, len); m.castShadow = true;
+    const yaw = i * TAU / count + offset;
+    // fronds over the face lift higher so the eyes stay clear
+    m.rotation.set(-lift - (i % 2) * 0.08 - Math.max(0, Math.cos(yaw)) * 0.5, 0, 0); m.scale.set(width, len, len); m.castShadow = true;
     spin.add(m);
   }
 
@@ -691,14 +647,14 @@ export function buildNakhool(): ChibiModel {
     update(t, walking, pose) {
       const swing = walking ? Math.sin(t * 9) : 0;
       root.position.y = pose === 'celebrate' ? Math.abs(Math.sin(t * 5)) * 0.2 : walking ? Math.abs(Math.sin(t * 9)) * 0.05 : Math.sin(t * 2) * 0.01;
-      root.rotation.z = walking ? Math.sin(t * 9) * 0.05 : Math.sin(t * 1.1) * 0.02;
       lf.rotation.x = swing * 0.6;
       rf.rotation.x = -swing * 0.6;
       leaves.rotation.z = Math.sin(t * 1.7) * 0.04;
+      head.rotation.z = Math.sin(t * 1.1) * 0.03;
       arm.rotation.x = walking && pose === 'idle' ? swing * 0.5 : 0;
       other.rotation.x = walking ? -swing * 0.5 : 0;
-      arm.rotation.z = pose === 'wave' ? 1.75 + Math.sin(t * 4.1) * 0.22 : pose === 'celebrate' ? 2.4 + Math.sin(t * 6) * 0.25 : pose === 'point' || pose === 'discover' ? 1.3 : 0;
-      other.rotation.z = pose === 'celebrate' ? -2.4 - Math.sin(t * 6) * 0.25 : 0;
+      arm.rotation.z = pose === 'wave' ? 2.3 + Math.sin(t * 4.1) * 0.22 : pose === 'celebrate' ? 2.6 + Math.sin(t * 6) * 0.25 : pose === 'point' || pose === 'discover' ? 1.35 : 0;
+      other.rotation.z = pose === 'celebrate' ? -2.6 - Math.sin(t * 6) * 0.25 : 0;
     },
   };
 }
