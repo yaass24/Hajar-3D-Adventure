@@ -7,7 +7,9 @@ export const UQAIR_RETURN_VOYAGE_OFFSET = 2.6;
 export interface WorldNode { id: string; name: string; kind: string; x: number; z: number }
 export interface WorldCollider { x: number; z: number; rx: number; rz: number }
 
-export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
+export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 27 };
+/** Stages without a deep forecourt stop at the original southern edge. */
+const SOUTH_EDGE: WorldCollider = { x: 0, z: 19.66, rx: 13, rz: 0.7 };
 export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
 export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
@@ -17,7 +19,8 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
   market: { x: 0, z: 17, yaw: Math.PI },
   uqair: { x: 3, z: 8, yaw: 2.85 },
   factory: { x: 0, z: 17, yaw: Math.PI },
-  exhibition: { x: 0, z: 18, yaw: Math.PI },
+  // Start at the far side of the festival plaza so the castle gate is seen on arrival.
+  exhibition: { x: 0, z: 25, yaw: Math.PI },
 };
 export const COLLIDER_MARGIN = 0.4;
 export const INTERACTION_RANGE = 2.3;
@@ -89,6 +92,7 @@ const sym = (x: number, z: number, rx: number, rz: number): WorldCollider[] => [
 
 export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
   qarah: [
+    SOUTH_EDGE,
     ...rocks,
     // entrance book monument
     { x: 3.1, z: 9.2, rx: 1.25, rz: 0.55 },
@@ -100,6 +104,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: -5, z: -13.4, rx: 0.5, rz: 0.5 },
   ],
   palace: [
+    SOUTH_EDGE,
     { x: -9.3, z: 7, rx: 2.35, rz: 3.05 }, { x: -10.6, z: 10.9, rx: 0.55, rz: 0.55 },
     { x: -4.3, z: 3.4, rx: 2.7, rz: 0.75 }, { x: 6.8, z: 3.4, rx: 5.2, rz: 0.75 },
     ...sym(4.6, 4.75, 1.4, 0.55),
@@ -110,6 +115,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
   ],
   market: [
+    SOUTH_EDGE,
     // Al-Amiriya School beside the gate
     { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },
     ...sym(9.4, -3, 1.3, 16),
@@ -125,6 +131,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...[-1, 1].map(side => ({ x: side * 11, z: 17, rx: 0.72, rz: 0.72 })),
   ],
   uqair: [
+    SOUTH_EDGE,
     // Customs building, the khan and the small loading store leave a clear path through the yard.
     ...[-7.35, -2.25].map(x => ({ x, z: -1.1, rx: 0.22, rz: 2.2 })),
     { x: -4.8, z: -3.15, rx: 2.5, rz: 0.22 },
@@ -139,6 +146,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: 10.2, z: -15.5, rx: 4.1, rz: 4.4 },
   ],
   factory: [
+    SOUTH_EDGE,
     { x: -9.3, z: 7, rx: 1.3, rz: 1.6 }, { x: 9.2, z: 3, rx: 1.3, rz: 1.3 },
     { x: -9.3, z: -3, rx: 1.3, rz: 1.4 }, { x: 9.2, z: -9, rx: 1.3, rz: 1.3 },
     { x: 0, z: -17.6, rx: 4.6, rz: 0.7 }, { x: -10.6, z: 10.8, rx: 0.8, rz: 0.8 },
@@ -160,6 +168,15 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(6.6, 16.8, 1.35, 0.9), ...sym(10, 17.1, 0.7, 0.8),
     // Interior sample stands flank the main visitor aisle.
     ...sym(3.35, 9.4, 1.05, 0.82),
+    // Castle gate: piers between the three arches, and the corner towers.
+    ...sym(2.175, OUTDOOR_GATE_Z.exhibition, 0.2, 0.42), ...sym(6.6, OUTDOOR_GATE_Z.exhibition + 0.6, 1.0, 0.75),
+    // Festival plaza: screen, folk troupe, giant date basket, arish and lamp posts.
+    { x: -9.5, z: OUTDOOR_GATE_Z.exhibition + 1.15, rx: 2.4, rz: 0.7 },
+    { x: 9.5, z: 15.15, rx: 1.75, rz: 0.45 },
+    { x: 7.4, z: 21.6, rx: 1.6, rz: 1.6 },
+    { x: -7.6, z: 22.2, rx: 2.3, rz: 2.1 },
+    ...sym(4.6, 19.6, 0.22, 0.22), ...sym(4.6, 25.2, 0.22, 0.22),
+    ...sym(10.8, 25, 0.6, 0.7), { x: 11, z: 19.4, rx: 0.6, rz: 0.6 },
   ],
 };
 

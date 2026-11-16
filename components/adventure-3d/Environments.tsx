@@ -10,6 +10,8 @@ import { FactoryEntrance } from './FactoryEntrance';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
+import { FESTIVAL_GATE, FESTIVAL_PLAZA, addFestivalGate, addFestivalGlow, addFestivalPlaza, addFestivalPlazaGlow, festivalScreenTexture } from './FestivalGate';
+import { Performer3D } from '@/components/characters/Chibi3D';
 import {
   Kit, Merged, V3, addLattice, addPalaceWindow, addTimberCeiling, archPanelGeometry, archWallGeometry, latheGeometry, rockGeometry, useMerged, useWeathered, WeatherOptions,
 } from './Architecture';
@@ -48,7 +50,8 @@ const PROPOSED_LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: num
   market: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [-7, 15, 8] },
   uqair: { sky: '#B9D7EE', ground: '#9D825E', hemi: 1.42, sun: '#FFEAC8', sunI: 2.05, sunPos: [-8, 14, 6] },
   factory: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [6, 16, 7] },
-  exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.85, sun: '#FFE0AA', sunI: 1.75, sunPos: [-6, 16, 8] },
+  // Blue hour: the festival opens at dusk, lit by lanterns and strings of bulbs.
+  exhibition: { sky: '#A9B8E0', ground: '#8C6A48', hemi: 1.4, sun: '#FFB877', sunI: 1.3, sunPos: [-9, 7, 26] },
 };
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
@@ -847,43 +850,9 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
       [-12, -8, -4, 0, 4, 8, 12].forEach(x => k.at([s * 12.3, 0, -3 + x], s < 0 ? Math.PI / 2 : -Math.PI / 2, () => k.add(archPanelGeometry(1.6, 3.6, 0.06, true), '#8A3A2A', [0, 0.9, 0])));
     });
     k.add(archWallGeometry(25, 7.2, 0.5, [{ x: 0, w: 4.6, h: 6.4 }], true), '#E8D0A5', [0, 0, -19.2]);
-    // New exterior portal joins the existing hall. Its open center stays aligned with the aisle.
-    k.add(archWallGeometry(24.2, 7.2, 0.5, [{ x: 0, w: 8.2, h: 5.4 }], true), '#E8D0A5', [0, 0, gateZ]);
-    [-1, 1].forEach(side => {
-      k.box(0.48, 7.0, 0.72, '#D5B98D', [side * 4.45, 3.5, gateZ]);
-      k.box(0.62, 0.28, 0.92, '#B28A42', [side * 4.45, 6.92, gateZ]);
-    });
-    for (let x = -11.2; x <= 11.2; x += 2.8) k.box(0.94, 0.72, 0.82, '#D8BD91', [x, 7.53, gateZ]);
-    // Cream lintel plaque; the exact Arabic phrase is placed over it by the native UI layer.
-    k.box(14.1, 1.26, 0.22, '#F2DDB7', [0, 6.02, gateZ + 0.34]);
-    k.box(14.32, 0.12, 0.28, '#A46A37', [0, 6.68, gateZ + 0.34]);
-    k.box(14.32, 0.12, 0.28, '#A46A37', [0, 5.36, gateZ + 0.34]);
-    [-1, 1].forEach(side => k.box(0.12, 1.24, 0.28, '#A46A37', [side * 7.04, 6.02, gateZ + 0.34]));
-    [-1, 1].forEach(side => [8.5, 10.6].forEach(dist => {
-      const x = side * dist;
-      k.box(1.56, 2.25, 0.12, '#B78B58', [x, 2.15, gateZ + 0.29]);
-      k.add(archPanelGeometry(1.9, 3.55, 0.08, true), '#D2B485', [x, 0.38, gateZ + 0.4]);
-      k.box(1.18, 1.75, 0.06, '#8C6541', [x, 1.72, gateZ + 0.38]);
-      k.box(1.25, 0.12, 0.08, '#6E4A2D', [x, 2.62, gateZ + 0.42]);
-    }));
-    // Open wooden leaves with visible planks, rails, and brass handles.
-    [-1, 1].forEach(side => k.at([side * 4.4, 0, gateZ + 0.17], side * -0.72, () => {
-      const cx = side * 0.84;
-      k.box(2.28, 4.72, 0.16, '#8A5734', [cx, 2.36, 0]);
-      k.box(2.04, 4.44, 0.05, '#A56B40', [cx, 2.36, 0.11]);
-      for (let i = 0; i < 5; i++) k.box(0.27, 4.2, 0.04, i % 2 ? '#8E5935' : '#B07846', [cx + (i - 2) * 0.39, 2.36, 0.15]);
-      [0.38, 2.34, 4.34].forEach(y => k.box(2.14, 0.13, 0.08, '#633C23', [cx, y, 0.19]));
-      k.cyl(0.055, 0.055, 0.12, '#C9A24E', [cx - side * 0.18, 2.38, 0.23], [Math.PI / 2, 0, 0], 8);
-    }));
-    // Wall lanterns and warm glass on both sides of the doorway.
-    [-1, 1].forEach(side => {
-      const x = side * 6.25;
-      k.beam([x, 4.12, gateZ + 0.12], [x, 4.12, gateZ + 0.48], 0.07, '#5B3923', 6);
-      k.box(0.62, 0.72, 0.42, '#5B3923', [x, 4.0, gateZ + 0.46]);
-      k.box(0.34, 0.43, 0.2, '#FFD98A', [x, 4.0, gateZ + 0.7]);
-      k.box(0.7, 0.08, 0.48, '#4E321F', [x, 4.38, gateZ + 0.46]);
-      k.box(0.7, 0.08, 0.48, '#4E321F', [x, 3.62, gateZ + 0.46]);
-    });
+    // Castle gate and festival plaza (see FestivalGate.ts); the open centre stays aligned with the aisle.
+    addFestivalGate(k, gateZ);
+    addFestivalPlaza(k);
     // Low wooden sample tables frame, but do not close, the central carpeted approach.
     [-1, 1].forEach(side => {
       const x = side * 6.6, z = 16.8;
@@ -932,21 +901,30 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
       k.beam([0, 5.6, z], [0, 7.0, z], 0.02, '#F6C46A', 4);
     });
     [-1, 1].forEach(s => [-12, -8, -4, 0, 4, 8, 12].forEach(x => k.sphere(0.14, '#FFD08A', [s * 12.2, 3.6, -3 + x], [1, 1.5, 1], 6)));
+    addFestivalGlow(k, OUTDOOR_GATE_Z.exhibition);
+    addFestivalPlazaGlow(k, OUTDOOR_GATE_Z.exhibition);
   }, []);
+  const screen = useMemo(() => festivalScreenTexture(), []);
+  useEffect(() => () => screen.dispose(), [screen]);
+  const S = FESTIVAL_GATE.screen;
   return <group>
     <StageGround color="#E9D9BC" proposed="#EADCC2" repeat={20} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 1]} receiveShadow><planeGeometry args={[3, 22]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 16.2]} receiveShadow><planeGeometry args={[14, 7]} /><meshStandardMaterial color="#D8C7A5" roughness={1} /></mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 12.6]} receiveShadow><planeGeometry args={[3.7, 1.3]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, 18.9]} receiveShadow><planeGeometry args={[3, 13.8]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
+    <group position={[S.x, 0, OUTDOOR_GATE_Z.exhibition + S.z]} rotation={[0, 0.16, 0]}>
+      <mesh position={[0, S.y + S.h / 2 + 0.1, 0.15]}><planeGeometry args={[S.w - 0.12, S.h - 0.12]} /><meshBasicMaterial map={screen} toneMapped={false} /></mesh>
+    </group>
+    {FESTIVAL_PLAZA.performers.map(([x, z, yaw], i) => <group key={`performer-${i}`} position={[x, 0, z]} rotation={[0, yaw, 0]}><Performer3D index={i} /></group>)}
     <Surface geometry={hall} weather={WEATHER.hall} roughness={0.6} metalness={0.12} />
     <Merged geometry={chandeliers} glow />
     {[[-4.8, -16.5], [4.8, -16.5], [-5.2, 11], [5.2, 11]].map(([x, z], i) => <group key={i} position={[x, 0.8, z]}><Palm3D height={4.6} seed={i} sway lush /></group>)}
     {[-1, 1].map((side, i) => <group key={`exhibition-entry-palm-${i}`} position={[side * 10, 0, 17.1]} scale={0.82}><Palm3D height={5.4} seed={62 + i} sway lush /></group>)}
+    {[[-10.6, 25.4], [10.8, 24.6], [11, 19.4]].map(([x, z], i) => <group key={`exhibition-plaza-palm-${i}`} position={[x, 0, z]} scale={0.9}><Palm3D height={5.8 + i * 0.4} seed={70 + i} sway lush /></group>)}
     {[-1, 1].map((side, i) => <group key={`exhibition-entry-dates-${i}`} position={[side * 6.6, 1.08, 16.8]} scale={2}><Basket3D count={7} /></group>)}
     {[-1, 1].map((side, i) => <group key={`exhibition-inner-dates-${i}`} position={[side * 3.35, 1.07, 9.4]} scale={1.8}><Basket3D count={6} /></group>)}
     <pointLight position={[0, 5, 5]} intensity={16} distance={18} color="#FFD18A" />
     <pointLight position={[0, 5, -9]} intensity={16} distance={18} color="#FFD18A" />
-    {[-1, 1].map((side, i) => <pointLight key={`exhibition-entry-light-${i}`} position={[side * 6.25, 4.05, OUTDOOR_GATE_Z.exhibition + 1]} intensity={5} distance={8} color="#FFD17A" />)}
+    {[-1, 1].map((side, i) => <pointLight key={`exhibition-entry-light-${i}`} position={[side * 6.25, 4.05, OUTDOOR_GATE_Z.exhibition + 1.4]} intensity={9} distance={9} color="#FFD17A" />)}
     {[-1, 1].map((side, i) => <pointLight key={`exhibition-inner-light-${i}`} position={[side * 2.6, 4.5, 8.8]} intensity={4} distance={7} color="#FFD17A" />)}
     <HajarBooth bottle={bottle} placed={placed} layout={layout} decoration={decoration} />
   </group>;
@@ -996,7 +974,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     const original = scene.background;
     // Shared by gameplay and scene-art captures, including native Expo GL.
     const outdoor = stage === 'qarah' || stage === 'palace' || stage === 'market' || stage === 'uqair' || stage === 'factory' || stage === 'exhibition';
-    scene.background = new THREE.Color(stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
+    scene.background = new THREE.Color(stage === 'exhibition' ? '#6C7FB4' : stage === 'market' || stage === 'factory' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
     return () => { scene.background = original; };
   }, [scene, stage]);
   return <group>
@@ -1012,7 +990,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'uqair' ? <SkyDome preset="port" sunAz={-0.3} raysOpacity={captureFocus ? 0 : undefined} /> : null}
     {stage === 'market' ? <SkyDome preset="souk" sunAz={-0.15} /> : null}
     {stage === 'factory' ? <SkyDome preset="factory" sunAz={0.55} /> : null}
-    {stage === 'exhibition' ? <SkyDome preset="day" sunAz={0.2} raysOpacity={0} /> : null}
+    {stage === 'exhibition' ? <SkyDome preset="dusk" sunAz={0.5} raysOpacity={0} /> : null}
     <SelectionRing stage={stage} selected={selected} />
   </group>;
 }

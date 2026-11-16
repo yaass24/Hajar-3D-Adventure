@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { useFrame } from '@/components/oasis-3d/runtime';
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constants/playerCostumes';
-import { Action, buildHuman, buildNakhool, ChibiModel, NakhoolPose, NpcKind, npcLook, saudLook } from './chibiModel';
+import { Action, buildHuman, buildNakhool, ChibiModel, NakhoolPose, NpcKind, npcLook, performerLook, saudLook } from './chibiModel';
 
 /**
  * React wrappers for the HAJAR character family. The models themselves are built in plain
@@ -46,5 +46,14 @@ export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKin
   return <group>
     <GroundShadow size={kind === 'friend' || kind === 'girl' ? 0.72 : 0.85} />
     <Model model={model} walking={walking} action={action} />
+  </group>;
+}
+
+/** Folk-troupe performer clapping in the festival plaza (decorative). */
+export function Performer3D({ index = 0 }: { index?: number }) {
+  const model = useMemo(() => buildHuman(performerLook(index)), [index]);
+  return <group>
+    <GroundShadow size={0.85} />
+    <Model model={model} walking={false} action="clap" />
   </group>;
 }

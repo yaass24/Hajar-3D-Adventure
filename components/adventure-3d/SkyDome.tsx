@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Kit } from './Architecture';
 import { useFrame } from '@/components/oasis-3d/runtime';
 
-export type SkyPreset = 'sunset' | 'day' | 'welcome' | 'port' | 'souk' | 'factory';
+export type SkyPreset = 'sunset' | 'day' | 'welcome' | 'port' | 'souk' | 'factory' | 'dusk';
 
 const PRESETS: Record<SkyPreset, { zenith: string; mid: string; horizon: string; glow: string; cloudTop: string; cloudBelly: string; rays: number }> = {
   // Ibrahim Palace reference: clear blue above, peach/gold near horizon, gold-lit cumulus.
@@ -12,6 +12,8 @@ const PRESETS: Record<SkyPreset, { zenith: string; mid: string; horizon: string;
   welcome: { zenith: '#4C9BE8', mid: '#65B5F7', horizon: '#D6E6F0', glow: '#FFE6C9', cloudTop: '#FFFFFF', cloudBelly: '#E3EBF2', rays: 0.022 },
   port: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#C8DDEE', glow: '#F4DAB9', cloudTop: '#FFF9F2', cloudBelly: '#D7D7D5', rays: 0.012 },
   souk: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#B9D7EE', glow: '#F6D8B2', cloudTop: '#FFFDF8', cloudBelly: '#D6D7D8', rays: 0.025 },
+  // Festival blue hour: deep blue above, a warm band left on the horizon.
+  dusk: { zenith: '#2F447C', mid: '#6C7FB4', horizon: '#F0B691', glow: '#FFC48E', cloudTop: '#F3C4A8', cloudBelly: '#8F84AE', rays: 0 },
   factory: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#B9D7EE', glow: '#FFE0B6', cloudTop: '#FFFDF8', cloudBelly: '#D6D7D8', rays: 0.025 },
 };
 

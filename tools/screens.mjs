@@ -31,8 +31,8 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.log('pageerror', e.message));
-const stages = (process.env.STAGES ?? 'palace,oasis,uqair').split(',');
-const views = (process.env.VIEWS ?? 'start').split(',');
+const stages = (process.env.STAGES ?? 'oasis,exhibition,palace').split(',');
+const views = (process.env.VIEWS ?? 'start,overview').split(',');
 const shots = [['lineup', `${BASE}/art-review?closeup=lineup`], ['lineup-side', `${BASE}/art-review?closeup=lineup&action=0.7`], ['lineup-back', `${BASE}/art-review?closeup=lineup&action=3.14`], ['saud-explorer', `${BASE}/art-review?closeup=player&costume=explorer`]];
 for (const s of stages) for (const v of views) shots.push([`${s}-${v}`, `${BASE}/art-review?stage=${s}&view=${v}&capture=1`]);
 for (const [name, url] of shots) {

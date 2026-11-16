@@ -1,7 +1,8 @@
 /** Pure XZ movement/navigation. Independent of React, GPU and device runtime. */
 export interface Position3D { x: number; z: number; yaw: number }
 export interface Collider3D { x: number; z: number; rx: number; rz: number }
-export const WORLD_BOUNDS = { minX: -11.6, maxX: 11.6, minZ: -18.6, maxZ: 18.6 };
+/** The south edge reaches past the festival plaza; other stages are closed at z=18.6 by a collider. */
+export const WORLD_BOUNDS = { minX: -11.6, maxX: 11.6, minZ: -18.6, maxZ: 26.6 };
 export const finite = (v: unknown, fallback = 0) => typeof v === 'number' && Number.isFinite(v) ? v : fallback;
 export function validPosition(value: unknown, fallback: Position3D): Position3D {
   const v = value && typeof value === 'object' ? value as Partial<Position3D> : {};

@@ -343,6 +343,12 @@ export function npcLook(kind: NpcKind): HumanLook {
   }
 }
 
+/** Folk-troupe performer for the festival plaza: pastel thobe and a white wrapped turban. */
+export function performerLook(index: number): HumanLook {
+  const robe = ['#F3E6A8', '#BFD6EC', '#F5EBC4'][index % 3];
+  return { robe, placket: true, sleeve: robe, head: { kind: 'turban', color: '#FBF8F0' }, hair: '#1F1712', ears: true, mustache: index % 2 ? undefined : '#2A1E16', shoes: 'closed', shoeColor: '#2A2018' };
+}
+
 /* ---------------- human builder ---------------- */
 
 function buildFace(k: Kit, head: THREE.Group, l: HumanLook) {
@@ -463,7 +469,7 @@ export function buildHuman(l: HumanLook): ChibiModel {
   if (l.wrap) {
     const wrap = k.mat('#FFFFFF', { rough: 0.9, map: k.tex(l.wrap, [10, 3]), vertexColors: true });
     k.add(torso, lathe([[f + 0.012, 0.095], [f, 0.18], [0.308, 0.44], [0.292, 0.58]], { ripple: 0.022, folds: 7, shade: 0.82, segs: 32 }), wrap);
-    k.add(torso, new THREE.TorusGeometry(0.288, 0.02, 8, 32), wrap, [0, 0.585, 0], [Math.PI / 2, 0, 0]);
+    k.add(torso, new THREE.TorusGeometry(0.288, 0.02, 8, 32), k.mat(l.wrap === 'gingham-red' ? '#B83A38' : '#3A62B0', { rough: 0.9 }), [0, 0.585, 0], [Math.PI / 2, 0, 0]);
   }
   if (l.belt) k.add(torso, new THREE.TorusGeometry(0.274, 0.022, 8, 32), k.mat(l.belt, { rough: 0.7 }), [0, 0.62, 0], [Math.PI / 2, 0, 0], [1, 1, 1.5]);
   if (l.apron) k.add(torso, lathe([[0.322, 0.28], [0.3, 0.5], [0.282, 0.7], [0.276, 0.82]], { arc: [-0.62, 1.24], shade: 0.88, segs: 12 }), k.mat(l.apron, { rough: 0.9, double: true, vertexColors: true }));
@@ -533,13 +539,16 @@ export function buildHuman(l: HumanLook): ChibiModel {
       head.rotation.x = action === 'harvest' ? -0.22 : action === 'talk' ? Math.sin(t * 3) * 0.04 : 0;
       lf.rotation.x = swing * 0.6;
       rf.rotation.x = -swing * 0.6;
-      left.rotation.x = walking ? -swing * 0.65 : action === 'craft' ? -0.9 : Math.sin(t * 1.6) * 0.03;
-      left.rotation.z = 0;
+      const clap = action === 'clap' ? Math.max(0, Math.sin(t * 7)) : 0;
+      left.rotation.x = walking ? -swing * 0.65 : action === 'craft' ? -0.9 : action === 'clap' ? -1.15 : Math.sin(t * 1.6) * 0.03;
+      left.rotation.z = action === 'clap' ? 0.35 + clap * 0.3 : 0;
       right.rotation.x = action === 'harvest' ? -1.0 - Math.max(0, Math.sin(t * 2.5)) * 1.3
         : action === 'craft' ? -1 + Math.sin(t * 5) * 0.2
+          : action === 'clap' ? -1.15
           : action === 'talk' ? -0.6 + Math.sin(t * 2) * 0.15
             : walking ? swing * 0.65 : Math.sin(t * 1.6 + 1) * 0.03;
-      right.rotation.z = action === 'wave' ? 2.25 + Math.sin(t * 4.4) * 0.22 : 0;
+      right.rotation.z = action === 'wave' ? 2.25 + Math.sin(t * 4.4) * 0.22 : action === 'clap' ? -0.35 - clap * 0.3 : 0;
+      if (action === 'clap') { root.position.y = Math.abs(Math.sin(t * 3.5)) * 0.03; root.rotation.z = Math.sin(t * 3.5) * 0.04; }
     },
   };
 }

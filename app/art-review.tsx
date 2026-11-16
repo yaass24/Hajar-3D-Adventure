@@ -56,9 +56,9 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
     map: { position: [0, 8, 18], target: [0, 2.5, -3], fov: 38 },
   },
   exhibition: {
-    overview: { position: [0, 6, 15.5], target: [0, 1, -8], fov: 90 },
+    overview: { position: [3, 7.5, 37], target: [0, 3.6, 15], fov: 78 },
     detail: { position: [0, 2.4, -2.6], target: [0, 1.4, -10.5], fov: 52 },
-    map: { position: [0, 8, 29], target: [0, 4.5, 14], fov: 48 },
+    map: { position: [0, 7, 33], target: [0, 4.4, 14], fov: 40 },
   },
 };
 const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDesign: null };
