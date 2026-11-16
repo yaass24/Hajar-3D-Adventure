@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useFrame } from '@/components/oasis-3d/runtime';
+import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/runtime';
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
 
@@ -23,6 +23,73 @@ const INK = '#1E1712';
 const HEAD_Y = 1.3;
 const HEAD_R = 0.34;
 const SHOULDER_Y = 0.92;
+
+/* ---------------- character-sheet sprites ---------------- */
+
+/**
+ * The approved character art, cut out of the character sheet, shown as camera-facing cut-outs.
+ * This keeps every character exactly as drawn; the 3D primitives below remain as a fallback.
+ */
+const SPRITES = {
+  saud: require('@/assets/images/characters/saud.png'),
+  nakhool: require('@/assets/images/characters/nakhool.png'),
+  grandfather: require('@/assets/images/characters/grandfather.png'),
+  mother: require('@/assets/images/characters/mother.png'),
+  friend: require('@/assets/images/characters/friend.png'),
+  nokhatha: require('@/assets/images/characters/nokhatha.png'),
+  girl: require('@/assets/images/characters/girl.png'),
+  elder: require('@/assets/images/characters/elder.png'),
+} as const;
+export type SpriteName = keyof typeof SPRITES;
+
+const UP = new THREE.Vector3(0, 1, 0);
+function SpritePlane({ name, height, walking, action }: { name: SpriteName; height: number; walking: boolean; action: Action }) {
+  const texture = useLoader(ExpoTextureLoader, SPRITES[name]) as THREE.Texture;
+  useEffect(() => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    texture.needsUpdate = true;
+  }, [texture]);
+  const holder = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null);
+  const tmp = useMemo(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), yaw: new THREE.Quaternion() }), []);
+  const size = height * 512 / 500;
+  useFrame(({ camera, clock }) => {
+    const h = holder.current, b = body.current;
+    if (!h || !b) return;
+    // face the camera around the vertical axis, cancelling whatever rotation the parent has
+    h.getWorldPosition(tmp.p);
+    const yaw = Math.atan2(camera.position.x - tmp.p.x, camera.position.z - tmp.p.z);
+    h.parent?.getWorldQuaternion(tmp.q);
+    tmp.yaw.setFromAxisAngle(UP, yaw);
+    h.quaternion.copy(tmp.q.invert().multiply(tmp.yaw));
+    const t = clock.elapsedTime;
+    if (walking) {
+      b.position.y = Math.abs(Math.sin(t * 9)) * 0.07;
+      b.rotation.z = Math.sin(t * 9) * 0.06;
+      b.scale.set(1, 1, 1);
+    } else {
+      const talk = action === 'talk' || action === 'wave' ? Math.sin(t * 6) * 0.02 : 0;
+      b.position.y = 0;
+      b.rotation.z = talk;
+      b.scale.set(1 - Math.sin(t * 2) * 0.008, 1 + Math.sin(t * 2) * 0.012, 1);
+    }
+  });
+  return <group ref={holder}>
+    <group ref={body}>
+      <mesh position={[0, size / 2, 0]}>
+        <planeGeometry args={[size, size]} />
+        <meshBasicMaterial map={texture} alphaTest={0.45} side={THREE.DoubleSide} toneMapped={false} />
+      </mesh>
+    </group>
+  </group>;
+}
+
+export function CharacterSprite({ name, height = 1.75, walking = false, action = 'idle' }: { name: SpriteName; height?: number; walking?: boolean; action?: Action }) {
+  return <group>
+    <GroundShadow size={0.8} />
+    <Suspense fallback={null}><SpritePlane name={name} height={height} walking={walking} action={action} /></Suspense>
+  </group>;
+}
 
 /* ---------------- textures ---------------- */
 
@@ -281,7 +348,18 @@ function Feet({ lf, rf, color }: { lf: React.RefObject<THREE.Group | null>; rf: 
 
 /* ---------------- Saud (player) ---------------- */
 
-export function Saud3D({ costume = MAIN_MENU_COSTUME, walking = false, action = 'idle', dates = 0, limes = 0 }: {
+export function Saud3D({ walking = false, action = 'idle', dates = 0, limes = 0 }: {
+  costume?: PlayerCostumeKey; walking?: boolean; action?: Action; dates?: number; limes?: number;
+}) {
+  return <group>
+    <CharacterSprite name="saud" height={1.75} walking={walking} action={action} />
+    {dates > 0 ? <group position={[-0.55, 0.42, 0.15]} scale={0.7}><Basket3D count={dates} /></group> : null}
+    {limes > 0 ? <group position={[0.55, 0.42, 0.15]} scale={0.6}><Basket3D limes count={limes} /></group> : null}
+  </group>;
+}
+
+/** Primitive-built Saud kept as a fallback reference; not used in gameplay. */
+export function SaudPrimitive3D({ costume = MAIN_MENU_COSTUME, walking = false, action = 'idle', dates = 0, limes = 0 }: {
   costume?: PlayerCostumeKey; walking?: boolean; action?: Action; dates?: number; limes?: number;
 }) {
   const o: PlayerCostumeConfig = PLAYER_COSTUMES[costume];
@@ -325,6 +403,10 @@ function Hair({ color = '#1F1712' }: { color?: string }) {
 /* ---------------- Nakhool ---------------- */
 
 export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
+  return <CharacterSprite name="nakhool" height={1.25} walking={walking || pose === 'celebrate'} action={pose === 'wave' ? 'wave' : 'idle'} />;
+}
+
+export function NakhoolPrimitive3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
   const root = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), other = useRef<THREE.Group>(null);
   const lf = useRef<THREE.Group>(null), rf = useRef<THREE.Group>(null);
   const bark = usePattern('nakhool-head', [2, 1.5]);
@@ -381,7 +463,17 @@ export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: b
 
 /* ---------------- supporting cast ---------------- */
 
+const NPC_SPRITE: Record<NpcKind, SpriteName> = {
+  grandfather: 'grandfather', elder: 'elder', nokhatha: 'nokhatha', farmer: 'elder', friend: 'friend',
+  girl: 'girl', mother: 'mother', host: 'elder', craftsman: 'elder',
+};
+const NPC_HEIGHT: Partial<Record<NpcKind, number>> = { friend: 1.5, girl: 1.5 };
+
 export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
+  return <CharacterSprite name={NPC_SPRITE[kind]} height={NPC_HEIGHT[kind] ?? 1.78} walking={walking} action={action} />;
+}
+
+export function NpcPrimitive3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
   const rig = useRig(walking, action);
   const gingham = usePattern(kind === 'nokhatha' ? 'gingham-blue' : kind === 'farmer' ? 'gingham-blue' : null, [4, 2]);
   const sash = usePattern(kind === 'nokhatha' ? 'stripes-blue' : null, [4, 1]);
