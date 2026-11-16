@@ -13,7 +13,7 @@ export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
   qarah: WORLD_START,
   // Start outside the palace so the dome, minaret and gate are seen together before entering.
-  palace: { x: 1.5, z: 17, yaw: -2.72 },
+  palace: { x: -5.5, z: 18.3, yaw: -2.8 },
   market: { x: 0, z: 17, yaw: Math.PI },
   uqair: { x: 3, z: 8, yaw: 2.85 },
   factory: { x: 0, z: 17, yaw: Math.PI },
