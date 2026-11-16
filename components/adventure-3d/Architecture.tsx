@@ -85,13 +85,13 @@ export function useMerged(build: (k: Kit) => void, deps: React.DependencyList): 
   return geo;
 }
 
-export function Merged({ geometry, roughness = 0.9, metalness = 0, glow = false, opacity, side }: {
-  geometry: THREE.BufferGeometry; roughness?: number; metalness?: number; glow?: boolean; opacity?: number; side?: THREE.Side;
+export function Merged({ geometry, roughness = 0.9, metalness = 0, glow = false, opacity, side, flat = false }: {
+  geometry: THREE.BufferGeometry; roughness?: number; metalness?: number; glow?: boolean; opacity?: number; side?: THREE.Side; flat?: boolean;
 }) {
   return <mesh geometry={geometry} castShadow={!glow} receiveShadow={!glow}>
     {glow
       ? <meshBasicMaterial vertexColors toneMapped={false} transparent={opacity !== undefined} opacity={opacity ?? 1} depthWrite={opacity === undefined} side={side ?? THREE.FrontSide} />
-      : <meshStandardMaterial vertexColors roughness={roughness} metalness={metalness} side={side ?? THREE.FrontSide} />}
+      : <meshStandardMaterial vertexColors roughness={roughness} metalness={metalness} side={side ?? THREE.FrontSide} flatShading={flat} />}
   </mesh>;
 }
 

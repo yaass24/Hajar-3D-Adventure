@@ -257,7 +257,7 @@ function QarahWorld({
   return <group>
     {pr ? <ProposedGround /> : <Ground color="#D9C4A1" sand />}
     <Merged geometry={path} />
-    <Merged geometry={rocks} roughness={1} />
+    <Merged geometry={rocks} roughness={1} flat />
     <Merged geometry={qPlants} roughness={1} />
     <mesh ref={shaft} position={[8.0, 3.0, -2]} rotation={[0, 0, -0.45]}>
       <cylinderGeometry args={[0.25, 0.7, 6.5, 10, 1, true]} /><meshBasicMaterial color="#F5F2E8" transparent opacity={completed.includes('light') ? 0.36 : 0.16} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />

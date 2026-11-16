@@ -28,6 +28,42 @@ export function Basket3D({ limes = false, count = 0 }: { limes?: boolean; count?
 
 export type PalmFoliageColors = { primary: string; highlight: string };
 
+/**
+ * Chunky low-poly date palm in the HAJAR art style: stacked faceted trunk blocks and broad,
+ * flat-shaded fronds that droop outward. One merged mesh for fronds, one instanced mesh for blocks.
+ */
+function makeChunkyFronds(primary: THREE.Color, highlight: THREE.Color, count = 9) {
+  const pos: number[] = [], col: number[] = [];
+  const push = (p: number[], c: THREE.Color) => { pos.push(...p); col.push(c.r, c.g, c.b); };
+  for (let f = 0; f < count; f++) {
+    const a = f * Math.PI * 2 / count + (f % 2) * 0.18;
+    const len = 2.5 + (f % 3) * 0.35, lift = 0.55 + (f % 2) * 0.25;
+    const c = f % 2 ? highlight : primary;
+    const dark = c.clone().multiplyScalar(0.82);
+    const steps = 6;
+    const at = (t: number, side: number) => {
+      // zig-zag leaflet edge: wide in the middle, pointed at the tip, droops with distance
+      const w = Math.sin(Math.PI * Math.min(1, t * 1.15)) * 0.62 * (side === 0 ? 0 : 1) * (t > 0.92 ? 0.3 : 1);
+      const out = len * t, y = lift * Math.sin(t * Math.PI * 0.6) - t * t * 1.35;
+      const px = Math.sin(a) * out + Math.cos(a) * w * side, pz = Math.cos(a) * out - Math.sin(a) * w * side;
+      return [px, y + (side === 0 ? 0.08 : 0), pz];
+    };
+    for (let i = 0; i < steps; i++) {
+      const t0 = i / steps, t1 = (i + 1) / steps, tm = (t0 + t1) / 2;
+      for (const side of [-1, 1]) {
+        const shade = side < 0 ? c : dark;
+        push(at(t0, 0), shade); push(at(tm, side), shade); push(at(t1, 0), shade);
+        push(at(t0, 0), shade); push(at(t0 + 0.02, side), shade); push(at(tm, side), shade);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 export function Palm3D({ height = 6, seed = 0, sway = false, lush = false, foliageColors, crownScale = 1 }: {
   height?: number;
   seed?: number;
@@ -36,33 +72,50 @@ export function Palm3D({ height = 6, seed = 0, sway = false, lush = false, folia
   foliageColors?: PalmFoliageColors;
   crownScale?: number;
 }) {
-  const crown = useMemo(makePalmCrown, []);
-  const bark = useMemo(() => makeTexture('bark'), []);
-  const rings = useRef<THREE.InstancedMesh>(null);
+  const fronds = useMemo(() => makeChunkyFronds(
+    new THREE.Color(foliageColors?.primary ?? (lush ? '#5FA032' : '#4E8E2C')),
+    new THREE.Color(foliageColors?.highlight ?? (lush ? '#8CC63F' : '#79B43A')),
+  ), [foliageColors?.primary, foliageColors?.highlight, lush]);
+  const blocks = useRef<THREE.InstancedMesh>(null);
   const canopy = useRef<THREE.Group>(null);
-  const count = Math.floor(height * 2);
+  const seg = 0.42, count = Math.max(4, Math.round(height / seg));
   useEffect(() => {
-    const m = new THREE.Object3D();
+    const m = new THREE.Object3D(), c = new THREE.Color();
     for (let i = 0; i < count; i++) {
-      m.position.set(0, 0.2 + i * 0.49, 0); m.rotation.set(Math.PI / 2, 0, i * 0.35);
-      m.scale.setScalar(1 - i * 0.019); m.updateMatrix(); rings.current?.setMatrixAt(i, m.matrix);
+      const s = 1 - i * (0.32 / count);
+      m.position.set(Math.sin(i * 0.9 + seed) * 0.02, seg * 0.5 + i * seg, Math.cos(i * 1.3 + seed) * 0.02);
+      m.rotation.set(0, i * 0.4 + seed, 0);
+      m.scale.set(s, 1, s); m.updateMatrix();
+      blocks.current?.setMatrixAt(i, m.matrix);
+      blocks.current?.setColorAt(i, c.set(i % 2 ? '#9A5E2E' : '#B07038'));
     }
-    if (rings.current) rings.current.instanceMatrix.needsUpdate = true;
-  }, [count]);
-  useEffect(() => () => { crown.dispose(); bark.dispose(); }, [crown, bark]);
+    if (blocks.current) {
+      blocks.current.instanceMatrix.needsUpdate = true;
+      if (blocks.current.instanceColor) blocks.current.instanceColor.needsUpdate = true;
+      (blocks.current.material as THREE.Material).needsUpdate = true;
+    }
+  }, [count, seed]);
+  useEffect(() => () => fronds.dispose(), [fronds]);
   useFrame(({ clock }) => {
     if (!sway || !canopy.current) return;
     const t = clock.elapsedTime * 0.62 + seed;
-    canopy.current.rotation.z = Math.sin(t) * 0.018;
-    canopy.current.rotation.x = Math.cos(t * 0.83) * 0.012;
+    canopy.current.rotation.z = Math.sin(t) * 0.02;
+    canopy.current.rotation.x = Math.cos(t * 0.83) * 0.014;
   });
+  const top = count * seg;
   return <group rotation={[0, seed, 0]}>
     <GroundShadow size={1.5} />
-    <mesh position={[0, height / 2, 0]}><cylinderGeometry args={[0.22, 0.38, height, 10, 5]} /><meshStandardMaterial map={bark} roughness={1} /></mesh>
-    <instancedMesh ref={rings} args={[undefined, undefined, count]}><torusGeometry args={[0.31, 0.065, 3, 9]} /><meshStandardMaterial color="#92704B" roughness={1} /></instancedMesh>
-    <group ref={canopy} position={[0, height, 0]}>
-      <mesh geometry={crown} scale={crownScale}><meshStandardMaterial color={foliageColors?.primary ?? (lush ? P.palmGreen : '#4D7038')} side={THREE.DoubleSide} roughness={0.9} /></mesh>
-      <mesh geometry={crown} position={[0, 0.15, 0]} rotation={[0, 0.22, 0]} scale={[0.65 * crownScale, 1.2 * crownScale, 0.65 * crownScale]}><meshStandardMaterial color={foliageColors?.highlight ?? (lush ? '#88A64C' : '#6A8740')} side={THREE.DoubleSide} roughness={1} /></mesh>
+    <instancedMesh ref={blocks} args={[undefined, undefined, count]} castShadow>
+      <cylinderGeometry args={[0.3, 0.36, seg * 0.96, 7]} />
+      <meshStandardMaterial roughness={0.95} flatShading />
+    </instancedMesh>
+    <group ref={canopy} position={[0, top, 0]}>
+      <mesh scale={[0.45, 0.35, 0.45]}><dodecahedronGeometry args={[0.7, 0]} /><meshStandardMaterial color="#6E4A26" flatShading roughness={1} /></mesh>
+      <mesh geometry={fronds} scale={crownScale} castShadow><meshStandardMaterial vertexColors side={THREE.DoubleSide} flatShading roughness={0.75} /></mesh>
+      {lush ? [0, 2.1, 4.2].map(a => <group key={a} rotation={[0, a + seed, 0]} position={[0, -0.25, 0]}>
+        <mesh position={[0.42, -0.25, 0]}><boxGeometry args={[0.2, 0.36, 0.2]} /><meshStandardMaterial color="#9B5523" flatShading roughness={0.8} /></mesh>
+        <mesh position={[0.5, -0.5, 0.08]}><boxGeometry args={[0.18, 0.3, 0.18]} /><meshStandardMaterial color="#B5652A" flatShading roughness={0.8} /></mesh>
+      </group>) : null}
     </group>
   </group>;
 }

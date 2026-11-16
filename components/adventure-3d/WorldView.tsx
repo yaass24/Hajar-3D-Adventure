@@ -48,7 +48,7 @@ export function WorldView(props: WorldViewProps) {
   return <View style={StyleSheet.absoluteFill} testID={`world-3d-${props.stage}`}>
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas dpr={1} shadows gl={{ antialias: false }} frameloop={props.active || props.animateSailing ? 'always' : 'demand'}
+        <Canvas dpr={[1, 1.75]} shadows gl={{ antialias: true }} frameloop={props.active || props.animateSailing ? 'always' : 'demand'}
           camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: 110 }}
           onCreated={props.onReady}>
           <WorldScene {...props} />

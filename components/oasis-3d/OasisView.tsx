@@ -29,7 +29,7 @@ export function OasisView(props: OasisSceneProps & { onRetry: () => void; onRead
   return <View style={StyleSheet.absoluteFill} testID="oasis-3d-scene">
     <RenderBoundary onRetry={props.onRetry} onFailure={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas shadows frameloop={props.active ? 'always' : 'demand'} dpr={1} gl={{ antialias: false }} onCreated={props.onReady}
+        <Canvas shadows frameloop={props.active ? 'always' : 'demand'} dpr={[1, 1.75]} gl={{ antialias: true }} onCreated={props.onReady}
           camera={{ position: initial.position, fov: ENTRANCE_CAMERA.fov, near: 0.1, far: 100 }}>
           <OasisScene {...props} />
         </Canvas>
