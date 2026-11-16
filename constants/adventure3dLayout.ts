@@ -90,6 +90,8 @@ const sym = (x: number, z: number, rx: number, rz: number): WorldCollider[] => [
 export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
   qarah: [
     ...rocks,
+    // entrance book monument
+    { x: 3.1, z: 9.2, rx: 1.25, rz: 0.55 },
     // echo cave legs + back wall
     { x: -9.3, z: 3.1, rx: 0.8, rz: 0.75 }, { x: -9.3, z: 6.9, rx: 0.8, rz: 0.75 }, { x: -11.1, z: 5, rx: 0.8, rz: 1.9 },
     // light slot slabs + back

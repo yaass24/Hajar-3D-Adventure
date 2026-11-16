@@ -166,47 +166,41 @@ export function rockGeometry(seed: number, h: number, r: number, cap = r * 1.2, 
 }
 
 /**
- * Faceted Qarah sandstone pillar. Keeps the authored size envelope while breaking the repetitive
- * cylinder profile into angular, irregularly eroded faces with restrained natural bedding.
+ * Al-Qarah sandstone formation modelled on the reference photos: smooth, bulbous wind-eroded
+ * lobes stacked on an undercut base, vertical fluting, rounded crown, warm ochre-to-cream colour
+ * with darker crevices. Smooth-shaded, one geometry per rock (merged by the caller).
  */
 function proposedRockGeometry(seed: number, h: number, r: number, cap: number) {
-  const radial = 9, rings = Math.max(7, Math.round(h * 1.05));
-  const cylinder = new THREE.CylinderGeometry(1, 1, h, radial, rings, false);
-  cylinder.translate(0, h / 2, 0);
-  const g = cylinder.toNonIndexed();
-  cylinder.dispose();
+  const radial = 26, rings = Math.max(14, Math.round(h * 4));
+  const g = new THREE.CylinderGeometry(1, 1, h, radial, rings, false);
+  g.translate(0, h / 2, 0);
   const p = g.getAttribute('position');
   const colors = new Float32Array(p.count * 3);
-  const bedH = 1.2 + hash(seed, 1) * 0.7;
-  const topR = Math.min(cap * 0.9, r * 1.1);
-  const lean = (hash(seed, 2) - 0.5) * 0.22;
-  const facet = Array.from({ length: radial }, (_, j) => 0.82 + hash(seed, j + 10) * 0.34);
-  const base = new THREE.Color('#D6B98B'), pale = new THREE.Color('#E5C99B');
-  const shadow = new THREE.Color('#B68D5B'), c = new THREE.Color();
+  const lobes = 2 + Math.floor(hash(seed, 3) * 2.5);
+  const phase = hash(seed, 4) * Math.PI * 2;
+  const lean = (hash(seed, 2) - 0.5) * 0.18;
+  const crownR = Math.min(cap, r * 1.05);
+  const deep = new THREE.Color('#A86E3E'), mid = new THREE.Color('#D2A066'), pale = new THREE.Color('#EBCB98');
+  const c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rr = Math.hypot(x, z);
-    const t = y / h, ang = Math.atan2(z, x);
-    const j = ((Math.floor((ang + Math.PI) / (Math.PI * 2 / radial)) % radial) + radial) % radial;
-    const bed = Math.floor(y / bedH);
-    // Irregularly fractured ring heights break the stacked-column look without adding geometry cost.
-    const warpedY = Math.max(0, Math.min(h, y + (hash(j + bed * 17, seed + 11) - 0.5) * bedH * 0.34));
-    const warpedT = warpedY / h;
-    let prof = warpedT < 0.12
-      ? 1.2 - warpedT * 1.55
-      : 1 + Math.sin(warpedT * 5.4 + seed * 0.7) * 0.12 + Math.sin(warpedT * 10.3 + seed) * 0.045;
-    if (warpedT > 0.86) prof *= 1 - (warpedT - 0.86) * 1.05;
-    const angular = Math.sin(ang * 3.1 + seed) * 0.085 + Math.sin(ang * 6.7 + seed * 2) * 0.045;
-    const breakNoise = (hash(j + bed * 5, seed + 19) - 0.5) * 0.16;
-    const faceScale = facet[j] * (1 + angular + breakNoise + Math.sin(warpedT * 7 + ang * 2 + seed) * 0.035);
-    const R = Math.min(prof * faceScale * r, warpedT < 0.12 ? r * 1.3 : Math.max(cap, topR));
-    p.setXYZ(i, (rr < 1e-4 ? 0 : x / rr) * R + lean * warpedY, warpedY, (rr < 1e-4 ? 0 : z / rr) * R * 0.94);
-
-    const tone = 0.42 + Math.sin(warpedY * 1.25 + seed) * 0.09 + Math.sin(ang * 3.5 + seed * 0.4) * 0.08;
-    c.copy(base).lerp(pale, Math.max(0.1, Math.min(0.65, tone)));
-    const strata = Math.sin((warpedY / bedH) * Math.PI * 2 + seed * 0.5) > 0.78;
-    if (strata) c.lerp(shadow, 0.38);
-    if (hash(j, bed + seed) > 0.89) c.lerp(shadow, 0.16);
-    c.multiplyScalar(0.95 + hash(Math.floor(i / 3), seed) * 0.08);
+    const t = Math.max(0, Math.min(1, y / h)), ang = Math.atan2(z, x);
+    // stacked bulges, slightly undercut base, rounded crown
+    let prof = 1 + 0.17 * Math.sin(t * Math.PI * lobes + phase) + 0.06 * Math.sin(t * Math.PI * lobes * 2.3 + seed);
+    if (t < 0.1) prof *= 0.86 + t * 1.4;
+    const crown = t > 0.82 ? Math.sqrt(Math.max(0, 1 - ((t - 0.82) / 0.18) ** 2)) : 1;
+    const flute = 0.075 * Math.sin(ang * 5 + seed + t * 1.5) + 0.04 * Math.sin(ang * 11 + t * 7 + seed * 2);
+    const asym = 0.14 * Math.sin(ang * 2 + seed) + 0.06 * Math.sin(ang * 3 - seed);
+    const radius = (t > 0.82 ? crownR : r) * prof * (1 + flute + asym) * crown;
+    const nx = rr < 1e-5 ? 0 : x / rr, nz = rr < 1e-5 ? 0 : z / rr;
+    p.setXYZ(i, nx * radius + lean * y, Math.min(y, h), nz * radius * 0.92);
+    // colour: crevices (low flute) darker, lobe tops paler, base warmer
+    const cav = (flute + 0.115) / 0.23;
+    const lobeTop = 0.5 + 0.5 * Math.sin(t * Math.PI * lobes + phase + 0.6);
+    c.copy(mid).lerp(pale, Math.max(0, Math.min(1, lobeTop * 0.55 + cav * 0.35)));
+    c.lerp(deep, Math.max(0, 0.42 - cav * 0.5) + (t < 0.12 ? 0.18 : 0));
+    const streak = Math.sin(ang * 17 + seed * 3) > 0.86 ? 0.9 : 1;
+    c.multiplyScalar(streak * (0.96 + hash(Math.round(ang * 20), Math.round(t * 30) + seed) * 0.07));
     colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(colors, 3));

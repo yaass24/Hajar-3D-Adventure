@@ -169,6 +169,39 @@ function makeQarahSand() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.repeat.set(14, 14); t.needsUpdate = true;
   return t;
 }
+/** Pale irregular flagstones like the lit walkway through the Al-Qarah caves. */
+function makeFlagstones() {
+  const size = 128, data = new Uint8Array(size * size * 4), cell = 32;
+  const pts: [number, number, number][] = [];
+  for (let gy = -1; gy <= size / cell; gy++) for (let gx = -1; gx <= size / cell; gx++) {
+    const h1 = Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453, h2 = Math.sin(gx * 269.5 + gy * 183.3) * 43758.5453;
+    pts.push([(gx + (h1 - Math.floor(h1))) * cell, (gy + (h2 - Math.floor(h2))) * cell, (h1 - Math.floor(h1))]);
+  }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    let d1 = 1e9, d2 = 1e9, tone = 0;
+    for (const [px, py, t] of pts) {
+      const dx = Math.min(Math.abs(x - px), size - Math.abs(x - px)), dy = Math.min(Math.abs(y - py), size - Math.abs(y - py));
+      const d = Math.hypot(dx, dy);
+      if (d < d1) { d2 = d1; d1 = d; tone = t; } else if (d < d2) d2 = d;
+    }
+    const seam = d2 - d1 < 1.6;
+    const g0 = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453, grain = (g0 - Math.floor(g0)) * 10 - 5;
+    const v = seam ? -46 : (tone - 0.5) * 18 + grain;
+    const i = (y * size + x) * 4;
+    data[i] = Math.max(0, Math.min(255, 226 + v)); data[i + 1] = Math.max(0, Math.min(255, 219 + v)); data[i + 2] = Math.max(0, Math.min(255, 206 + v)); data[i + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+  return t;
+}
+function FlagstonePath({ width, length, z }: { width: number; length: number; z: number }) {
+  const tex = useMemo(() => { const t = makeFlagstones(); t.repeat.set(width / 2.2, length / 2.2); return t; }, [width, length]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, z]} receiveShadow>
+    <planeGeometry args={[width, length]} /><meshStandardMaterial map={tex} roughness={0.9} />
+  </mesh>;
+}
+
 function ProposedGround() {
   const tex = useMemo(() => makeQarahSand(), []);
   useEffect(() => () => tex.dispose(), [tex]);
@@ -256,8 +289,9 @@ function QarahWorld({
   useFrame(({ clock }) => { if (shaft.current) (shaft.current.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(clock.elapsedTime * 1.4) * 0.05 + (completed.includes('light') ? 0.15 : 0); });
   return <group>
     {pr ? <ProposedGround /> : <Ground color="#D9C4A1" sand />}
-    <Merged geometry={path} />
-    <Merged geometry={rocks} roughness={1} flat />
+    {pr ? <FlagstonePath width={3.2} length={30} z={-3} /> : <Merged geometry={path} />}
+    <Merged geometry={rocks} roughness={0.95} />
+    {pr ? <QarahExtras /> : null}
     <Merged geometry={qPlants} roughness={1} />
     <mesh ref={shaft} position={[8.0, 3.0, -2]} rotation={[0, 0, -0.45]}>
       <cylinderGeometry args={[0.25, 0.7, 6.5, 10, 1, true]} /><meshBasicMaterial color="#F5F2E8" transparent opacity={completed.includes('light') ? 0.36 : 0.16} depthWrite={false} side={THREE.DoubleSide} toneMapped={false} />
@@ -285,6 +319,45 @@ function QarahWorld({
         crownScale={palmCrownScale}
       />
     </group>)}
+  </group>;
+}
+
+/** Walkway lamps, the entrance book monument and the dense palm oasis seen beyond the rocks. */
+function QarahExtras() {
+  const lamps = useMerged(k => {
+    for (let i = 0; i < 9; i++) {
+      const z = 12 - i * 3.3;
+      [-1, 1].forEach(s => {
+        const x = s * 1.95;
+        k.cyl(0.07, 0.08, 0.5, '#CDBB98', [x, 0.25, z + s * 0.6], [0, 0, 0], 10);
+      });
+    }
+    // entrance monument: a tall bronze book standing open-spined on the walkway edge
+    k.box(2.4, 2.1, 0.32, '#8A5A2B', [3.1, 1.05, 9.2], [0, -0.35, 0]);
+    k.box(0.12, 2.12, 0.36, '#5E3B1C', [2.0, 1.06, 9.6], [0, -0.35, 0]);
+    for (let j = 0; j < 7; j++) k.box(0.2, 0.05, 0.38, '#C9A24E', [2.0, 0.25 + j * 0.27, 9.6], [0, -0.35, 0]);
+    k.box(0.8, 0.8, 0.02, '#D8B04A', [3.5, 1.35, 9.06], [0, -0.35, 0]);
+  }, []);
+  const lampGlow = useMerged(k => {
+    for (let i = 0; i < 9; i++) {
+      const z = 12 - i * 3.3;
+      [-1, 1].forEach(s => k.cyl(0.075, 0.075, 0.08, '#FFF4D6', [s * 1.95, 0.52, z + s * 0.6], [0, 0, 0], 10));
+    }
+  }, []);
+  // A low green carpet of palm crowns fills the horizon like the oasis around the mountain.
+  const oasis = useMerged(k => {
+    for (let i = 0; i < 140; i++) {
+      const x = -34 + (i % 20) * 3.6 + Math.sin(i * 7.1) * 1.2;
+      const z = -28 - Math.floor(i / 20) * 3.2 + Math.cos(i * 3.3) * 1.1;
+      const y = 3.2 + Math.sin(i * 1.7) * 0.6;
+      k.cyl(0.18, 0.25, y, '#7A5232', [x, y / 2, z], [0, 0, 0], 5);
+      k.add(new THREE.DodecahedronGeometry(1.3 + (i % 3) * 0.2, 0), i % 2 ? '#4E8A33' : '#3E7A2C', [x, y + 0.2, z], [0, i, 0], [1.2, 0.45, 1.2]);
+    }
+  }, []);
+  return <group>
+    <Merged geometry={lamps} roughness={0.7} />
+    <Merged geometry={lampGlow} glow />
+    <Merged geometry={oasis} roughness={1} />
   </group>;
 }
 
