@@ -31,7 +31,7 @@ const browser = await puppeteer.launch({
 const page = await browser.newPage();
 await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
 page.on('pageerror', e => console.log('pageerror', e.message));
-const stages = (process.env.STAGES ?? 'palace,uqair,oasis').split(',');
+const stages = (process.env.STAGES ?? 'palace').split(',');
 const views = (process.env.VIEWS ?? 'start').split(',');
 const shots = [['lineup', `${BASE}/art-review?closeup=lineup`], ['saud-explorer', `${BASE}/art-review?closeup=player&costume=explorer`]];
 for (const s of stages) for (const v of views) shots.push([`${s}-${v}`, `${BASE}/art-review?stage=${s}&view=${v}&capture=1`]);
@@ -40,6 +40,16 @@ for (const [name, url] of shots) {
   await new Promise(r => setTimeout(r, 9000));
   await page.screenshot({ path: path.join(out, `${name}.png`) });
   console.log('shot', name);
+}
+// Landscape map-card renders (960x420) for every stage.
+if (process.env.MAPS !== '0') {
+  await page.setViewport({ width: 960, height: 420, deviceScaleFactor: 1 });
+  for (const s of ['oasis', 'qarah', 'palace', 'market', 'uqair', 'factory', 'exhibition']) {
+    await page.goto(`http://localhost:8080${BASE}/art-review?stage=${s}&view=map&capture=1`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await new Promise(r => setTimeout(r, 9000));
+    await page.screenshot({ path: path.join(out, `map-${s}.png`) });
+    console.log('map', s);
+  }
 }
 await browser.close();
 server.close();
