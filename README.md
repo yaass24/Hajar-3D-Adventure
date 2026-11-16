@@ -1,6 +1,4 @@
-<div align="center">
 
-<img src="assets/images/icon.png" width="140" alt="شعار هجر" />
 
 # هجر | HAJAR
 
