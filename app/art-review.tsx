@@ -1,0 +1,190 @@
+import React, { useRef } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Canvas } from '@/components/oasis-3d/runtime';
+import { Nakhool3D, Person3D } from '@/components/oasis-3d/models';
+import { OasisScene, EnginePosition } from '@/components/oasis-3d/OasisScene';
+import { Finish, FinishProvider, StageEnvironment } from '@/components/adventure-3d/Environments';
+import { OUTDOOR_GATE_Z, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
+import { PLAYER_START } from '@/constants/oasisWorld';
+import { T } from '@/components/ui';
+import { palette } from '@/constants/colors';
+import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constants/playerCostumes';
+
+/**
+ * Read-only art review / capture route. Renders the real stage environments (same components as
+ * gameplay) at fixed cameras. No game context, input, or save calls. Not linked from any menu.
+ * Optional player closeup: ?closeup=player&costume=formal|farmer|explorer|merchant|worker|sailor (fixed camera, animated).
+ * Query: ?stage=oasis|qarah|palace|market|factory|exhibition&look=current|proposed&view=overview|detail&capture=1
+ */
+type StageKey = 'oasis' | WorldKey;
+type ViewKey = 'overview' | 'detail' | 'map';
+type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
+const STAGES: [StageKey, string][] = [
+  ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'],
+];
+const ART_REVIEW_CAMERAS: Record<StageKey, Record<ViewKey, Cam>> = {
+  oasis: {
+    overview: { position: [-0.6, 7, 16.5], target: [-0.6, 1, 3.5], fov: 62 },
+    detail: { position: [-1.2, 2.6, 5.2], target: [2.2, 1.2, -1.5], fov: 54 },
+    map: { position: [-1.5, 11, 17], target: [0, 1.2, -9], fov: 37 },
+  },
+  qarah: {
+    overview: { position: [0, 6.2, 15.5], target: [0, 1.6, -2], fov: 54 },
+    detail: { position: [1.6, 3.0, 5.6], target: [8.4, 2.0, -2], fov: 50 },
+    map: { position: [0, 6.5, 20], target: [0, 2.8, -2], fov: 38 },
+  },
+  palace: {
+    overview: { position: [-6.5, 7.6, 24.5], target: [-6.5, 3.2, 4], fov: 82 },
+    detail: { position: [-1.2, 2.4, 0.5], target: [5.2, 2.6, -7], fov: 54 },
+    map: { position: [-4.8, 6.1, 19.5], target: [-9.5, 5.3, 7.7], fov: 35 },
+  },
+  market: {
+    overview: { position: [-1, 8.5, 27.6], target: [-1, 4.3, OUTDOOR_GATE_Z.market], fov: 86 },
+    detail: { position: [-3.2, 2.1, 9.4], target: [-8.8, 1.3, 5.6], fov: 52 },
+    map: { position: [0, 4.2, 16], target: [0, 3.3, -5], fov: 38 },
+  },
+  uqair: {
+    overview: { position: [4.8, 7.3, 14], target: [4.8, 2.1, -2], fov: 90 },
+    detail: { position: [-5.5, 4.2, 6], target: [-7, 2.3, -1], fov: 50 },
+    map: { position: [0, 9, 19], target: [0, 1.5, -6], fov: 38 },
+  },
+  factory: {
+    overview: { position: [0, 7.5, 26.5], target: [0, 4.1, OUTDOOR_GATE_Z.factory], fov: 75 },
+    detail: { position: [4.2, 3.0, 7.6], target: [9.2, 1.4, 3], fov: 52 },
+    map: { position: [0, 8, 18], target: [0, 2.5, -3], fov: 38 },
+  },
+  exhibition: {
+    overview: { position: [0, 6, 15.5], target: [0, 1, -8], fov: 90 },
+    detail: { position: [0, 2.4, -2.6], target: [0, 1.4, -10.5], fov: 52 },
+    map: { position: [0, 8, 29], target: [0, 4.5, 14], fov: 48 },
+  },
+};
+const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDesign: null };
+const NONE: string[] = [];
+const noop = () => {};
+
+function OasisCapture({ finish, cam, showActors }: { finish: Finish; cam: Cam; showActors: boolean }) {
+  const engine = useRef<EnginePosition>({ x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
+  const input = useRef({ x: 0, y: 0 });
+  return <OasisScene engine={engine} input={input} active={false} picked={NONE} limes={NONE} harvest={null}
+    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} />;
+}
+
+export default function ArtReview() {
+  const params = useLocalSearchParams<{ look?: string; view?: string; stage?: string; capture?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
+  const insets = useSafeAreaInsets();
+  const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
+  if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
+  const look: Finish = params.look === 'current' ? 'current' : 'proposed';
+  const view: ViewKey = params.view === 'detail' || params.view === 'map' ? params.view : 'overview';
+  const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
+  const capture = params.capture === '1';
+  const set = (next: { look?: Finish; view?: ViewKey; stage?: StageKey }) =>
+    router.setParams({ look: next.look ?? look, view: next.view ?? view, stage: next.stage ?? stage });
+  const cam = ART_REVIEW_CAMERAS[stage][view];
+  const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;
+  const bottom = (Platform.OS === 'web' ? 34 : insets.bottom) + 10;
+  const title = STAGES.find(([k]) => k === stage)?.[1] ?? '';
+  const exhibitionPreview = stage === 'exhibition';
+
+  return <View style={s.root} testID="art-review">
+    <Canvas key={`${stage}-${look}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
+      camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
+      onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
+    {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map'} /> : <FinishProvider value={look}>
+        <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
+          placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
+          layout={exhibitionPreview ? 'podium' : null}
+          decoration={exhibitionPreview ? 'heritage' : null} selected={null} />
+        {view === 'overview' ? <>
+          {/* identical static figures in both looks; models unchanged */}
+          <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><Person3D playerOutfit costume={costumeForLevel(stage)} /></group>
+          <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><Nakhool3D walking={false} /></group>
+        </> : null}
+      </FinishProvider>}
+    </Canvas>
+
+    {capture && stage === 'exhibition' && view === 'map' ? <View pointerEvents="none" style={{ position: 'absolute', top: '35%', left: '10%', width: '80%', alignItems: 'center' }}>
+      <T weight="bold" adjustsFontSizeToFit numberOfLines={1} style={{ width: '100%', color: '#583821', fontSize: 20, textAlign: 'center', writingDirection: 'rtl' }}>حويجتنا تمرنا .. يلا هبابك</T>
+    </View> : null}
+
+    {capture ? null : <>
+      <View style={[s.head, { top }]} pointerEvents="box-none">
+        <View style={s.card}>
+          <T weight="black" style={s.title}>مراجعة فنية: {title}</T>
+          <T style={s.note}>للمراجعة فقط. لا يؤثر على اللعب أو الحفظ.</T>
+        </View>
+      </View>
+      <View style={[s.bar, { bottom }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.stages} style={s.stageScroll}>
+          {STAGES.map(([k, t]) => <Pressable key={k} testID={`art-review-stage-${k}`} accessibilityRole="button" accessibilityState={{ selected: k === stage }}
+            onPress={() => set({ stage: k })} style={[s.chip, k === stage && s.segOn]}>
+            <T weight={k === stage ? 'bold' : 'regular'} style={[s.segText, k === stage && s.segTextOn]}>{t}</T>
+          </Pressable>)}
+        </ScrollView>
+        <View style={s.row}>
+          <Seg label="المشهد" items={[['overview', 'عام'], ['detail', 'قريب'], ['map', 'صورة الخريطة']]} value={view} onPick={v => set({ view: v as ViewKey })} />
+          <Seg label="المظهر" items={[['current', 'الأصلي'], ['proposed', 'المعتمد']]} value={look} onPick={v => set({ look: v as Finish })} />
+          <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.back} testID="art-review-back">
+            <T weight="bold" style={s.backText}>رجوع</T>
+          </Pressable>
+        </View>
+      </View>
+    </>}
+  </View>;
+}
+
+function PlayerCloseup({ action, side, costume }: { action?: string; side?: string; costume: PlayerCostumeKey }) {
+  const act = (['harvest', 'craft', 'talk'] as const).find(a => a === action) ?? 'idle';
+  const z = side === 'back' ? -3.1 : 3.1;
+  return <View style={s.root} testID="art-review-closeup">
+    <Canvas key={`closeup-${action}-${side}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
+      camera={{ position: [0.9, 1.45, z], fov: 38, near: 0.1, far: 50 }}
+      onCreated={({ camera }) => { camera.lookAt(0, 0.95, 0); camera.updateProjectionMatrix(); }}>
+      <color attach="background" args={['#D8E5D9']} />
+      <hemisphereLight args={['#D9E4E2', '#6F7448', 1.55]} />
+      <directionalLight position={[-3, 6, 4]} intensity={2.6} color="#FFE6C2" />
+      <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[3, 24]} /><meshStandardMaterial color="#DCC9A5" /></mesh>
+      <Person3D playerOutfit costume={costume} walking={action === 'walk'} action={act} dates={3} />
+    </Canvas>
+  </View>;
+}
+
+function Seg({ label, items, value, onPick }: { label: string; items: [string, string][]; value: string; onPick: (v: string) => void }) {
+  return <View style={s.segWrap}>
+    <T weight="semi" style={s.segLabel}>{label}</T>
+    <View style={s.seg} accessibilityRole="radiogroup">
+      {items.map(([k, t]) => {
+        const on = k === value;
+        return <Pressable key={k} testID={`art-review-${k}`} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={`${label}: ${t}`}
+          onPress={() => onPick(k)} style={[s.segBtn, on && s.segOn]}>
+          <T weight={on ? 'bold' : 'regular'} style={[s.segText, on && s.segTextOn]}>{t}</T>
+        </Pressable>;
+      })}
+    </View>
+  </View>;
+}
+
+const s = StyleSheet.create({
+  root: { flex: 1, backgroundColor: palette.sky },
+  head: { position: 'absolute', left: 12, right: 12, alignItems: 'flex-end' },
+  card: { backgroundColor: 'rgba(255,250,241,0.92)', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, maxWidth: 360 },
+  title: { fontSize: 16, color: palette.ink, textAlign: 'right' },
+  note: { fontSize: 12, color: palette.inkSoft, textAlign: 'right' },
+  bar: { position: 'absolute', left: 12, right: 12, gap: 8 },
+  stageScroll: { flexGrow: 0 },
+  stages: { flexDirection: 'row-reverse', gap: 6, backgroundColor: 'rgba(58,38,24,0.78)', borderRadius: 12, padding: 3 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 9 },
+  row: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end', justifyContent: 'center' },
+  segWrap: { alignItems: 'flex-end' },
+  segLabel: { fontSize: 11, color: palette.cream, marginBottom: 3, textShadowColor: palette.shadow, textShadowRadius: 4 },
+  seg: { flexDirection: 'row-reverse', backgroundColor: 'rgba(58,38,24,0.78)', borderRadius: 12, padding: 3 },
+  segBtn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 9, minWidth: 64, alignItems: 'center' },
+  segOn: { backgroundColor: palette.cream },
+  segText: { fontSize: 14, color: palette.cream },
+  segTextOn: { color: palette.ink },
+  back: { backgroundColor: palette.terracotta, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
+  backText: { color: palette.cream, fontSize: 14 },
+});

@@ -1,0 +1,44 @@
+// Renders each stage through the dev-only /art-review route and saves PNGs.
+// Usage: node tools/screens.mjs <distDir> <outDir>
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import puppeteer from 'puppeteer';
+
+const [dist, out] = process.argv.slice(2);
+const BASE = '/Hajar-3D-Adventure';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.startsWith(BASE)) p = p.slice(BASE.length);
+  const tries = [p, p + '.html', path.join(p, 'index.html')];
+  for (const t of tries) {
+    const f = path.join(dist, t);
+    if (f.startsWith(path.resolve(dist)) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+      res.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' });
+      return fs.createReadStream(f).pipe(res);
+    }
+  }
+  res.writeHead(404); res.end();
+}).listen(8080);
+
+fs.mkdirSync(out, { recursive: true });
+const browser = await puppeteer.launch({
+  headless: true,
+  args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'],
+});
+const page = await browser.newPage();
+await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
+page.on('pageerror', e => console.log('pageerror', e.message));
+const stages = (process.env.STAGES ?? 'oasis,qarah,palace,market,uqair,factory,exhibition').split(',');
+const views = (process.env.VIEWS ?? 'overview,detail').split(',');
+const shots = [['home', `${BASE}/`]];
+for (const s of stages) for (const v of views) shots.push([`${s}-${v}`, `${BASE}/art-review?stage=${s}&view=${v}&capture=1`]);
+for (const [name, url] of shots) {
+  await page.goto(`http://localhost:8080${url}`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await new Promise(r => setTimeout(r, 9000));
+  await page.screenshot({ path: path.join(out, `${name}.png`) });
+  console.log('shot', name);
+}
+await browser.close();
+server.close();

@@ -1,0 +1,32 @@
+name: Render screenshots
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps --no-audit --no-fund
+      - run: npx expo export --platform web --output-dir dist
+      - run: npm install --no-save --legacy-peer-deps puppeteer@24
+      - run: node tools/screens.mjs dist shots
+      - name: Publish screenshots to the screens branch
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          cd shots
+          git init -q -b screens
+          git config user.name "screens-bot"
+          git config user.email "screens-bot@users.noreply.github.com"
+          echo "$sha" > SOURCE
+          git add -A && git commit -qm "Screens for $sha"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screens
