@@ -33,7 +33,7 @@ export const MAP_SCENES: Record<StageKey, ImageSourcePropType | null> = {
   qarah: require('@/assets/images/map-renders/qarah.jpg'),
   palace: require('@/assets/images/map-renders/palace.jpg'),
   market: require('@/assets/images/map-renders/market.jpg'),
-  uqair: null,
+  uqair: require('@/assets/images/map-renders/uqair.jpg'),
   factory: require('@/assets/images/map-renders/factory.jpg'),
   exhibition: require('@/assets/images/map-renders/exhibition.jpg'),
 };
