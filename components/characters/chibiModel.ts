@@ -334,7 +334,7 @@ export function npcLook(kind: NpcKind): HumanLook {
     };
     case 'farmer': return {
       robe: '#EFE6D2', placket: true, collar: true, sleeve: '#EFE6D2', shortSleeves: true, wrap: 'gingham-brown', ropeBelt: true, sickle: true,
-      head: { kind: 'turban', color: '#F6F1E6' }, hair: '#2A2420', ears: true, mustache: '#4A423C', stubble: '#8C8279',
+      head: { kind: 'turban', pattern: 'shemagh' }, hair: '#2A2420', ears: true, mustache: '#4A423C', stubble: '#8C8279',
       skin: '#D49B6C', brows: '#3A322C',
     };
     case 'friend': return {
