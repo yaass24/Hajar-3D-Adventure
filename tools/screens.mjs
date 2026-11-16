@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import puppeteer from 'puppeteer';
 
-const [dist, out] = process.argv.slice(2);
+const [distArg, out] = process.argv.slice(2);
+const dist = path.resolve(distArg);
 const BASE = '/Hajar-3D-Adventure';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon' };
 const server = http.createServer((req, res) => {
@@ -14,7 +15,7 @@ const server = http.createServer((req, res) => {
   const tries = [p, p + '.html', path.join(p, 'index.html')];
   for (const t of tries) {
     const f = path.join(dist, t);
-    if (f.startsWith(path.resolve(dist)) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+    if (f.startsWith(dist) && fs.existsSync(f) && fs.statSync(f).isFile()) {
       res.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' });
       return fs.createReadStream(f).pipe(res);
     }
