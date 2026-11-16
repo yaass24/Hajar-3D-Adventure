@@ -141,6 +141,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: -7.5, z: -11.55, rx: 2.2, rz: 0.2 },
     // Keep the player on the sand while leaving the current dock reachable.
     { x: 11.8, z: -7.2, rx: 4.2, rz: 2.1 },
+    // The beach: the shoreline closes the north-west corner.
+    { x: -7.5, z: -16.2, rx: 4.6, rz: 4.2 },
     // Retain the distant shore barriers from the earlier dock layout.
     { x: 1.5, z: -15.5, rx: 4.6, rz: 4.4 },
     { x: 10.2, z: -15.5, rx: 4.1, rz: 4.4 },

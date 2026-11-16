@@ -46,7 +46,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
     map: { position: [0, 4.2, 16], target: [0, 3.3, -5], fov: 38 },
   },
   uqair: {
-    overview: { position: [4.8, 7.3, 14], target: [4.8, 2.1, -2], fov: 90 },
+    overview: { position: [1, 9, 17], target: [-2, 2.2, -6], fov: 78 },
     detail: { position: [-5.5, 4.2, 6], target: [-7, 2.3, -1], fov: 50 },
     map: { position: [0, 9, 19], target: [0, 1.5, -6], fov: 38 },
   },

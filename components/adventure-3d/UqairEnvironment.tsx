@@ -5,6 +5,8 @@ import { useFrame } from '@/components/oasis-3d/runtime';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { palette as P } from '@/constants/colors';
 import { UQAIR_RETURN_VOYAGE_OFFSET, UQAIR_RETURN_VOYAGE_SECONDS } from '@/constants/adventure3dLayout';
+import { Merged, useMerged } from './Architecture';
+import { UQAIR_TOWER, addBeachShades, addCustomsDetail, addUqairTower } from './UqairProps';
 
 const hullShape = new THREE.Shape();
 hullShape.moveTo(-2.3, -0.45);
@@ -224,7 +226,7 @@ function CustomsBuilding() {
   return <group>
     <mesh position={[-4.8, 1.55, -3.15]}><boxGeometry args={[5.4, 3.1, 0.3]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
     {[-7.35, -2.25].map(x => <mesh key={x} position={[x, 1.55, -1.1]}><boxGeometry args={[0.3, 3.1, 4.4]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>)}
-    <mesh position={[-4.8, 4.65, -1.1]}><boxGeometry args={[5.4, 3, 4.4]} /><meshStandardMaterial color="#DCCAA9" roughness={1} /></mesh>
+    <mesh position={[-4.8, 4.65, -1.1]}><boxGeometry args={[5.4, 3, 4.4]} /><meshStandardMaterial color="#E6C084" roughness={1} /></mesh>
     <mesh position={[-4.8, 6.2, -1.1]}><boxGeometry args={[5.7, 0.18, 4.7]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
     {[-6.5, -4.8, -3.1].map(x => <Archway key={x} x={x} z={1.15} />)}
     <PortDoor x={-6.5} z={1.02} width={1.18} />
@@ -240,8 +242,6 @@ function CustomsBuilding() {
     <mesh position={[-4.8, 3.15, 1.13]}><boxGeometry args={[5.4, 0.18, 0.28]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
     <mesh position={[-4.8, 1.7, -3.36]}><boxGeometry args={[5.15, 2.8, 0.22]} /><meshStandardMaterial color="#C7AF88" roughness={1} /></mesh>
     <mesh position={[-4.8, 3.6, 1.3]}><boxGeometry args={[5.3, 0.12, 0.36]} /><meshStandardMaterial color="#8B6B45" roughness={1} /></mesh>
-    {[-7.05, -5.92, -4.8, -3.68, -2.55].map(x => <mesh key={x} position={[x, 6.52, 1.12]}><boxGeometry args={[0.55, 0.5, 0.3]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>)}
-    {[-7.05, -5.92, -4.8, -3.68, -2.55].map(x => <mesh key={`back-${x}`} position={[x, 6.52, -3.35]}><boxGeometry args={[0.55, 0.5, 0.3]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>)}
   </group>;
 }
 
@@ -518,6 +518,11 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   const [pickupEffects, setPickupEffects] = useState<string[]>([]);
   const pickupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => groundTexture.dispose(), [groundTexture]);
+  const heritage = useMerged(k => {
+    addCustomsDetail(k);
+    addUqairTower(k);
+    addBeachShades(k, [[-1.6, -11.7], [1.7, -11.9], [4.7, -11.6]]);
+  }, []);
   useEffect(() => {
     const newlyCollected = completed.filter(id => id.startsWith('crate') && !prior.current.has(id));
     prior.current = new Set(completed);
@@ -531,9 +536,19 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   }, [completed]);
   useEffect(() => () => { if (pickupTimer.current) clearTimeout(pickupTimer.current); }, []);
   return <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, -2.5]}>
-      <planeGeometry args={[30, 36]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, 1.55]} receiveShadow>
+      <planeGeometry args={[30, 27.9]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
     </mesh>
+    {/* Uqair beach: open sand around the port, and turquoise shallows deepening out to sea. */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.2, 0]}><planeGeometry args={[150, 150]} /><meshStandardMaterial color="#D3BB8D" roughness={1} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, -43]}><planeGeometry args={[150, 60]} /><meshStandardMaterial color="#1F8FA6" roughness={0.3} metalness={0.08} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[45, -0.16, -30]}><planeGeometry args={[60, 70]} /><meshStandardMaterial color="#1F8FA6" roughness={0.3} metalness={0.08} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.15, -17.4]}><planeGeometry args={[150, 9]} /><meshStandardMaterial color="#3DB5B0" roughness={0.3} metalness={0.06} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.14, -14.2]}><planeGeometry args={[150, 3.2]} /><meshStandardMaterial color="#7FD6C6" roughness={0.35} /></mesh>
+    {[-13.0, -13.9].map((z, i) => <mesh key={`surf-${i}`} rotation={[-Math.PI / 2, 0, 0]} position={[i * 3, -0.13, z]}><planeGeometry args={[150, i ? 0.12 : 0.22]} /><meshBasicMaterial color="#F1FBF7" transparent opacity={i ? 0.55 : 0.9} /></mesh>)}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.135, -12.7]}><planeGeometry args={[150, 0.9]} /><meshStandardMaterial color="#E7D6AE" roughness={1} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[UQAIR_TOWER.x, -0.128, UQAIR_TOWER.z]}><circleGeometry args={[7.2, 28]} /><meshStandardMaterial color="#D8C194" roughness={1} /></mesh>
+    <Merged geometry={heritage} roughness={0.95} />
     <StoneCourtyard />
     <Sea />
     <PortCloud x={-5.5} z={-12} scale={1.25} />

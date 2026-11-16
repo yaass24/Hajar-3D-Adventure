@@ -158,6 +158,8 @@ export const CIRCLE_COLLIDERS: Circle[] = [
   { x: RICE_SIGN.x, z: RICE_SIGN.z, r: 0.4 },
   { x: NAME_STONE.x, z: NAME_STONE.z, r: 0.5 },
   { x: LAKE_SIGN.x, z: LAKE_SIGN.z, r: 0.28 },
+  // Spring pool beside the main path.
+  { x: -1.7, z: -3.3, r: 1.7 },
   { x: -12.8, z: -49.5, r: 3.2 },
   { x: 0, z: -60, r: 2.2 },
   { x: 13.2, z: -50, r: 3.0 },
@@ -168,6 +170,9 @@ export const BOX_COLLIDERS: Box[] = [
   { x0: CHANNEL.x0, x1: CHANNEL.x1, z0: CHANNEL.z0, z1: BRIDGE.z0 },
   { x0: CHANNEL.x0, x1: CHANNEL.x1, z0: BRIDGE.z1, z1: ENTRANCE_BRIDGE.z0 },
   { x0: CHANNEL.x0, x1: CHANNEL.x1, z0: ENTRANCE_BRIDGE.z1, z1: CHANNEL.z1 },
+  // Old mud farmhouse and its low annexe, north of the spring.
+  { x0: -2.9, x1: 2.3, z0: -10.2, z1: -6.6 },
+  { x0: -4.9, x1: -2.9, z0: -10.0, z1: -7.4 },
   // jareed (palm-rib) fences
   { x0: 16.4, x1: 16.8, z0: -62, z1: 2 },
   { x0: 8.2, x1: 16.8, z0: 1.6, z1: 2.0 },

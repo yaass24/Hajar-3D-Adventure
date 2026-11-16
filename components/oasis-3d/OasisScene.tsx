@@ -6,6 +6,8 @@ import { Basket3D, Citrus3D, DateCluster, Palm3D } from './models';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { HasawiRice3D } from './HasawiRice3D';
+import { Merged, useMerged } from '@/components/adventure-3d/Architecture';
+import { OASIS_HOUSE, OASIS_SPRING, addOasisGreenery, addOasisHouse, addOasisSpring, addOasisSpringFoam } from './oasisProps';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
@@ -13,7 +15,7 @@ import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TI
 import { costumeForLevel } from '@/constants/playerCostumes';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_BASKETS, LIME_FARM_LABEL, LIME_TREES,
-  NAME_STONE, RICE_SIGN, Vec2, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
+  LAKE_TRAIL, NAME_STONE, RICE_PLOT, RICE_SIGN, Vec2, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
 } from '@/constants/oasisWorld';
 
 export interface EnginePosition extends Vec2 { yaw: number }
@@ -60,6 +62,22 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     return Array.from({ length: 16 }, (_, i) => ({ x: i % 2 ? -15 - r() * 3 : 16 + r() * 4, z: 5 - i * 2.5, h: 6 + r() * 3 }));
   }, []);
   useEffect(() => () => sand.dispose(), [sand]);
+  const dressing = useMerged(k => {
+    addOasisHouse(k);
+    addOasisSpring(k);
+    const near = (x: number, z: number, a: Vec2, b: Vec2, w: number) => {
+      const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz)));
+      return Math.hypot(x - a.x - dx * t, z - a.z - dz * t) < w;
+    };
+    addOasisGreenery(k, [...HARVEST_PALMS, ...LIME_TREES, ...DECORATIVE_PALMS, KANAR_TREE], (x, z) =>
+      (x > CHANNEL.x0 - 0.4 && x < CHANNEL.x1 + 0.4)
+      || ORCHARD_PATHS.some(([x1, z1, x2, z2, w]) => near(x, z, { x: x1, z: z1 }, { x: x2, z: z2 }, w / 2 + 0.15))
+      || LAKE_TRAIL.some((p, i) => i > 0 && near(x, z, LAKE_TRAIL[i - 1], p, 1.1))
+      || Math.hypot(x - OASIS_SPRING.x, z - OASIS_SPRING.z) < OASIS_SPRING.r + 0.6
+      || (Math.abs(x - OASIS_HOUSE.x + 0.9) < 4.2 && Math.abs(z - OASIS_HOUSE.z) < 2.3)
+      || (Math.abs(x - RICE_PLOT.x) < RICE_PLOT.width / 2 + 0.4 && Math.abs(z - RICE_PLOT.z) < RICE_PLOT.depth / 2 + 0.4));
+  }, []);
+  const foam = useMerged(k => addOasisSpringFoam(k), []);
   useEffect(() => {
     scene.traverse(object => {
       if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) object.castShadow = true;
@@ -158,6 +176,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <directionalLight position={pr ? [-8, 11, 6] : [-7, 14, 5]} intensity={pr ? 2.7 : 2.3} color={pr ? '#FFE6C2' : '#FFE4B0'} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={14} shadow-camera-bottom={-24} shadow-normalBias={0.08} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -10]} receiveShadow><planeGeometry args={[100, 100]} /><meshStandardMaterial map={sand} roughness={1} /></mesh>
     <OrchardPaths />
+    <Merged geometry={dressing} roughness={0.92} />
+    <Merged geometry={foam} glow />
     <AlAsfarLake3D />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.01, -10]}><planeGeometry args={[CHANNEL.x1 - CHANNEL.x0, 40]} /><meshStandardMaterial color={pr ? '#5C978E' : '#6BABA1'} metalness={0.15} roughness={pr ? 0.16 : 0.22} /></mesh>
     {[CHANNEL.x0 - 0.12, CHANNEL.x1 + 0.12].map(x => <mesh key={x} position={[x, 0.05, -10]}><boxGeometry args={[0.2, 0.18, 40]} /><meshStandardMaterial color={pr ? '#A9946C' : '#B9A57D'} roughness={1} /></mesh>)}
@@ -202,13 +222,14 @@ function AnimatedFarmer({ motion }: { motion: React.RefObject<FarmerMotion> }) {
   </group>;
 }
 
+const ORCHARD_PATHS = [
+  [-0.6, 7.8, -0.6, 3.8, 1.8], [-0.6, 3.8, -3.4, 2.6, 1.5],
+  [-0.6, 3.8, 2.5, 4.0, 1.7], [3.8, 4.0, 6.4, 3.3, 1.65],
+  [6.4, 3.3, 7.4, -2.8, 1.5], [7.4, -2.8, 7.5, -8.5, 1.45],
+];
+
 function OrchardPaths() {
-  const segments = [
-    [-0.6, 7.8, -0.6, 3.8, 1.8], [-0.6, 3.8, -3.4, 2.6, 1.5],
-    [-0.6, 3.8, 2.5, 4.0, 1.7], [3.8, 4.0, 6.4, 3.3, 1.65],
-    [6.4, 3.3, 7.4, -2.8, 1.5], [7.4, -2.8, 7.5, -8.5, 1.45],
-  ];
-  return <group>{segments.map(([x1, z1, x2, z2, width], i) => <mesh key={i} position={[(x1 + x2) / 2, -0.008, (z1 + z2) / 2]} rotation={[0, Math.atan2(x2 - x1, z2 - z1), 0]} receiveShadow>
+  return <group>{ORCHARD_PATHS.map(([x1, z1, x2, z2, width], i) => <mesh key={i} position={[(x1 + x2) / 2, -0.008, (z1 + z2) / 2]} rotation={[0, Math.atan2(x2 - x1, z2 - z1), 0]} receiveShadow>
     <boxGeometry args={[width, 0.02, Math.hypot(x2 - x1, z2 - z1) + 0.4]} /><meshStandardMaterial color="#DCC9A5" roughness={1} />
   </mesh>)}</group>;
 }

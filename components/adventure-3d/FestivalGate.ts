@@ -32,7 +32,7 @@ function facet(g: THREE.BufferGeometry) {
 }
 
 /** Stepped merlon, the saw-tooth battlement of Najdi and Hasawi mud forts. */
-function merlon(k: Kit, x: number, y: number, z: number, s = 1, color = PLASTER) {
+export function merlon(k: Kit, x: number, y: number, z: number, s = 1, color = PLASTER) {
   k.box(0.56 * s, 0.34 * s, 0.5, color, [x, y + 0.17 * s, z]);
   k.box(0.34 * s, 0.26 * s, 0.5, color, [x, y + 0.47 * s, z]);
   k.box(0.14 * s, 0.2 * s, 0.5, color, [x, y + 0.7 * s, z]);
