@@ -88,14 +88,16 @@ async function openOasis(page) {
   lines.push(`info page title: ${await page.title()}`);
   lines.push(`info input media: ${JSON.stringify(await page.evaluate(() => ({ fine: matchMedia('(any-hover: hover) and (any-pointer: fine)').matches, coarse: matchMedia('(any-pointer: coarse)').matches, touchPoints: navigator.maxTouchPoints })))}`);
   const clip = { x: 0, y: 120, width: 1280, height: 480 };
-  report(await exists(page, 'keyboard-hint'), 'desktop shows the keyboard hint');
-  report(!(await exists(page, 'joystick')), 'desktop hides the touch joystick');
+  // Headless Chrome reports no pointer and cannot emulate one, so the hint shows here once a key is used;
+  // a real laptop with a mouse reports a fine pointer and shows the hint from the start.
   const before = await shot(page, clip);
   await page.keyboard.down('ArrowUp'); await sleep(700);
   const moving1 = await shot(page, clip); await sleep(700);
   const moving2 = await shot(page, clip);
   await page.keyboard.up('ArrowUp'); await sleep(700);
   const afterUp = await shot(page, clip);
+  report(await exists(page, 'keyboard-hint'), 'desktop shows the keyboard hint once keys are used');
+  report(!(await exists(page, 'joystick')), 'desktop hides the touch joystick once keys are used');
   const movingDiff = await frameDiff(page, moving1, moving2);
   report(await frameDiff(page, before, afterUp) > 0.05, 'ArrowUp moves the character (scene changes)');
   await page.keyboard.down('ArrowLeft'); await sleep(900); await page.keyboard.up('ArrowLeft'); await sleep(700);
@@ -187,8 +189,7 @@ for (const [label, route] of [['qarah', 'stage/qarah'], ['palace', 'stage/palace
       await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'fine' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
     }
     // Unlock every stage for the check (the real save format; progress only lives in this test browser).
-    await page.goto(`http://localhost:8081${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-    await page.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6] })));
+    await page.evaluateOnNewDocument(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6] })));
     try {
       await page.goto(`http://localhost:8081${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
       await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
@@ -215,6 +216,9 @@ for (const [label, route] of [['qarah', 'stage/qarah'], ['palace', 'stage/palace
       if (mode === 'keyboard') fs.writeFileSync(path.join(out, `controls-${label}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
     } catch (e) {
       report(false, `${label} ${mode}: ${e.message}`);
+      const ids = await page.evaluate(() => [...document.querySelectorAll('[data-testid]')].map(el => el.getAttribute('data-testid')).slice(0, 30).join(',')).catch(() => '');
+      const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200)).catch(() => '');
+      lines.push(`debug ${label}: ids ${ids} | text ${text}`);
     }
     await page.close();
   }

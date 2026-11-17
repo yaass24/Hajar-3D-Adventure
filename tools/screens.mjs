@@ -41,6 +41,17 @@ for (const [name, url] of shots) {
   await page.screenshot({ path: path.join(out, `${name}.png`) });
   console.log('shot', name);
 }
+// App screens as a player sees them (home and journey map), with every stage unlocked.
+if (process.env.APP_SCREENS === '1') {
+  await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await page.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2] })));
+  for (const [name, route] of [['home', ''], ['map', 'map'], ['achievements', 'achievements']]) {
+    await page.goto(`http://localhost:8080${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await new Promise(r => setTimeout(r, 6000));
+    await page.screenshot({ path: path.join(out, `app-${name}.png`) });
+    console.log('app', name);
+  }
+}
 // Landscape map-card renders (960x420) for every stage.
 if (process.env.MAPS === '1') {
   await page.setViewport({ width: 960, height: 420, deviceScaleFactor: 1 });
