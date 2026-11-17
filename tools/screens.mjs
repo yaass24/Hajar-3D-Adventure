@@ -50,7 +50,13 @@ if (process.env.APP_SCREENS === '1') {
     await new Promise(r => setTimeout(r, 6000));
     await page.screenshot({ path: path.join(out, `app-${name}.png`) });
     console.log('app', name);
-  }
+  }  // Settings sheet opened from the home screen.
+  await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await new Promise(r => setTimeout(r, 3000));
+  await page.click('[data-testid="settings-button"]').catch(() => {});
+  await new Promise(r => setTimeout(r, 1500));
+  await page.screenshot({ path: path.join(out, 'app-settings.png') });
+
   // Wide desktop window, where the map header used to zoom in.
   await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
   await page.goto(`http://localhost:8080${BASE}/map`, { waitUntil: 'networkidle0', timeout: 120000 });
