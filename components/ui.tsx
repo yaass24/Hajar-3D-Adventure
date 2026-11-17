@@ -21,7 +21,6 @@ import { palette as P } from '@/constants/colors';
 import { LandmarkIcon, Mascot, Mood } from '@/components/Art';
 import { STAGES } from '@/constants/content';
 import { useGame } from '@/context/GameContext';
-import { TrailCompanion } from '@/components/TrailCompanion';
 
 export const F = {
   regular: 'IBMPlexSansArabic_400Regular',
@@ -180,7 +179,6 @@ export function TopBar({ title, right, progress, step, color }: { title: string;
         <View style={s.titleRow}>
           <T weight="black" style={s.topTitle} numberOfLines={1}>{title}</T>
           {icon ? <LandmarkIcon kind={icon} size={24} /> : null}
-          <TrailCompanion />
         </View>
         <View style={{ minWidth: 48, alignItems: 'flex-start' }}>{right}</View>
       </View>

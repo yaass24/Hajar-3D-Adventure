@@ -9,7 +9,7 @@ import { OPENING_DIALOGUE } from '@/constants/adventure';
 import { useGame } from '@/context/GameContext';
 import { Pose } from '@/components/Characters';
 import { GameButton, T, useEdges, goToMap } from '@/components/ui';
-import { NakhoolBadge, useAdventure } from '@/components/Game';
+import { useAdventure } from '@/components/Game';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const BEATS: { img: keyof typeof SCENES; tag: string; line: string; pose: Pose; cta: string }[] = [
@@ -45,7 +45,6 @@ export default function Story() {
       <View style={{ flex: 1 }} />
       <View style={[st.card, { marginBottom: bottom + 16 }]}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 6 }}>
-          <NakhoolBadge size={92} />
           <View style={{ flex: 1, paddingBottom: 10 }}>
             <T weight="semi" style={{ color: P.terracotta, fontSize: 13 }}>{b.tag}</T>
             <T weight="black" style={{ fontSize: 22, color: P.dateDark }}>نخول</T>
