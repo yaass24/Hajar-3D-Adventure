@@ -17,7 +17,7 @@ export const KEY_TURN_RATE = 2.5;
 export const KEY_REVERSE_FACTOR = 0.6;
 
 /** First-person turning with the joystick is slower than with the keys, for a steady view. */
-export const STICK_TURN_RATE = 1.7;
+export const STICK_TURN_RATE = 1.3;
 
 /**
  * Driving controls: turn the character and walk along the way it faces. Used for the keyboard, and for

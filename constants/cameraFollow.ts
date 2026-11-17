@@ -143,3 +143,20 @@ export function firstPersonCameraPose(player: { x: number; z: number; yaw: numbe
     target: [player.x + forwardX * 5, eye, player.z + forwardZ * 5],
   };
 }
+
+/** Smoothed first-person view: the eye follows the player exactly, while look direction and eye height ease in, so turning and uneven ground never jolt the view. */
+export type FirstPersonView = { yaw: number; y: number; ready: boolean };
+export const FIRST_PERSON_TURN_TIME = 0.2;
+export const FIRST_PERSON_HEIGHT_TIME = 0.25;
+export function stepFirstPersonView(view: FirstPersonView, player: { x: number; z: number; yaw: number; y?: number }, dt: number): { view: FirstPersonView; pose: CameraPose } {
+  const y = player.y ?? 0;
+  let next: FirstPersonView;
+  if (!view.ready) next = { yaw: player.yaw, y, ready: true };
+  else {
+    let diff = player.yaw - view.yaw;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const a = 1 - Math.exp(-dt / FIRST_PERSON_TURN_TIME), b = 1 - Math.exp(-dt / FIRST_PERSON_HEIGHT_TIME);
+    next = { yaw: view.yaw + diff * a, y: view.y + (y - view.y) * b, ready: true };
+  }
+  return { view: next, pose: firstPersonCameraPose({ x: player.x, z: player.z, yaw: next.yaw, y: next.y }) };
+}

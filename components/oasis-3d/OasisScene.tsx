@@ -10,7 +10,7 @@ import { HasawiRice3D } from './HasawiRice3D';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
-import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera } from '@/constants/cameraFollow';
+import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
 import {
@@ -55,6 +55,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
+  const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
   const sand = useMemo(() => makeTexture('sand'), []);
   const backdrop = useMemo(() => {
@@ -152,6 +153,12 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
         cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
       }
+      if (cameraMode === 'first-person') {
+        const step = stepFirstPersonView(firstPerson.current, pos, dt);
+        firstPerson.current = step.view;
+        camera.position.set(...step.pose.position);
+        cameraAim.current.set(...step.pose.target);
+      } else firstPerson.current.ready = false;
       camera.lookAt(cameraAim.current);
     }
     if (active || timer.current === 0) {

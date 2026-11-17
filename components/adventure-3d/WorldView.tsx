@@ -11,7 +11,7 @@ import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPh
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
 import { renderPixelRatio } from '@/hooks/useGameInput';
-import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera } from '@/constants/cameraFollow';
+import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
 export interface WorldHeartbeat extends Position3D {
   guideX: number; guideZ: number;
@@ -68,6 +68,7 @@ function WorldScene(props: WorldViewProps) {
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
+  const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
   const profile = useMemo(
     () => profileForCameraMode(CAMERA_FOLLOW_PROFILES[stage], cameraMode),
@@ -225,6 +226,12 @@ function WorldScene(props: WorldViewProps) {
       camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
       cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
     }
+    if (cameraMode === 'first-person') {
+      const step = stepFirstPersonView(firstPerson.current, elevatedPlayer, dt);
+      firstPerson.current = step.view;
+      camera.position.set(...step.pose.position);
+      cameraAim.current.set(...step.pose.target);
+    } else firstPerson.current.ready = false;
     camera.lookAt(cameraAim.current);
     heartbeat.current += dt;
     if (heartbeat.current > 0.15) {
