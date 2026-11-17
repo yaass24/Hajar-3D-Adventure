@@ -48,4 +48,4 @@ jobs:
           git config user.email "screens-bot@users.noreply.github.com"
           echo "$sha" > SOURCE
           git add -A && git commit -qm "Screens for $sha"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screens
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "screens:${{ github.ref_name == 'controls' && 'screens' || format('screens-{0}', github.ref_name) }}"

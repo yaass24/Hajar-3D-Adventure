@@ -43,7 +43,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   market: {
     overview: { position: [-1, 8.5, 27.6], target: [-1, 4.3, OUTDOOR_GATE_Z.market], fov: 86 },
     detail: { position: [-1.5, 3.2, 22.5], target: [-10.5, 3.2, 16.6], fov: 60 },
-    map: { position: [0, 4.2, 16], target: [0, 3.3, -5], fov: 38 },
+    map: { position: [3.2, 2.7, 29.5], target: [-0.6, 4.4, OUTDOOR_GATE_Z.market], fov: 38 },
   },
   uqair: {
     overview: { position: [4.8, 7.3, 14], target: [4.8, 2.1, -2], fov: 90 },
@@ -53,7 +53,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   factory: {
     overview: { position: [0, 7.5, 26.5], target: [0, 4.1, OUTDOOR_GATE_Z.factory], fov: 75 },
     detail: { position: [4.2, 3.0, 7.6], target: [9.2, 1.4, 3], fov: 52 },
-    map: { position: [0, 8, 18], target: [0, 2.5, -3], fov: 38 },
+    map: { position: [2.4, 2.6, 28.5], target: [-0.3, 4.1, OUTDOOR_GATE_Z.factory], fov: 38 },
   },
   exhibition: {
     overview: { position: [0, 6, 15.5], target: [0, 1, -8], fov: 90 },
