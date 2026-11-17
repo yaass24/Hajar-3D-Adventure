@@ -3,7 +3,7 @@ import type { StageKey } from './content';
 /** Pure layout data for the post-oasis 3D worlds. No React / Three imports. */
 export type WorldKey = Exclude<StageKey, 'oasis'>;
 /** Delivery voyage: sail out to the merchant boat, hand over the order, sail back. */
-export const UQAIR_VOYAGE = { out: 5, stop: 3.6, back: 5, distance: 10.2 } as const;
+export const UQAIR_VOYAGE = { out: 9, stop: 4.5, back: 9, distance: 22 } as const;
 export const UQAIR_RETURN_VOYAGE_SECONDS = UQAIR_VOYAGE.out + UQAIR_VOYAGE.stop + UQAIR_VOYAGE.back;
 /** The dhow rests at x 10, z -3.7 and sails bow-first (+x) out of the harbour; the merchant boat waits alongside. */
 export const UQAIR_MERCHANT_BOAT = { x: 10 + UQAIR_VOYAGE.distance + 0.8, z: -6.1 } as const;

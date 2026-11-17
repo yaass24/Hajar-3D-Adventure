@@ -60,7 +60,7 @@ export default function MapScreen() {
       {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
       <View style={{ height: headerH + top, width: '100%', overflow: 'hidden' }} testID="map-header">
         <Image source={require('@/assets/images/map-header.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: headerH + top }} resizeMode="cover" accessibilityIgnoresInvertColors />
-        <LinearGradient colors={['rgba(16,16,16,0.28)', 'rgba(16,16,16,0)']} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['rgba(16,16,16,0.38)', 'rgba(16,16,16,0)']} locations={[0, 0.42]} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.72, 1]} style={StyleSheet.absoluteFill} />
         <View style={[s.headRow, { paddingTop: top + 8 }]}>
           <View style={s.backCircle}><IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={() => goBackOr('/')} /></View>
@@ -69,7 +69,7 @@ export default function MapScreen() {
             <View style={s.backCircle}><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" color={P.cream} onPress={() => setInv(true)} /></View>
           </View>
         </View>
-        <View style={[s.titleBlock, { top: top + 52 }]} pointerEvents="none">
+        <View style={[s.titleBlock, { top: top + 6 }]} pointerEvents="none">
           <View style={s.titleRule} />
           <T weight="black" style={s.title}>رحلة هجر</T>
           <View style={s.titleRule} />
@@ -105,7 +105,7 @@ export default function MapScreen() {
                   {locked ? <View style={s.lockVeil}><View style={s.lockBadge}><Feather name="lock" size={16} color={P.cream} /></View></View> : null}
                   {isCur ? <View style={s.here}><Nakhool pose="point" size={44} /></View> : null}
                 </View>
-                <View style={[s.pill, isCur && { borderColor: P.oasisGreen }]}>
+                <View style={s.pill}>
                   <View>
                     <T weight="semi" style={{ fontSize: 11, color: P.terracottaDeep }} numberOfLines={1}>{`${(i + 1).toLocaleString('ar-SA')} · ${st.short}`}</T>
                     <T weight="black" numberOfLines={1} style={[s.pillText, locked && { color: P.inkSoft }]}>{st.name}</T>
@@ -137,13 +137,13 @@ const s = StyleSheet.create({
   headRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
   backCircle: { borderRadius: 24, backgroundColor: 'rgba(41,77,59,0.88)', borderWidth: 1.5, borderColor: 'rgba(246,240,229,0.7)' },
   titleBlock: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 2 },
-  titleRule: { width: 120, height: 1.5, backgroundColor: 'rgba(246,240,229,0.85)' },
-  title: { fontSize: 34, lineHeight: 50, color: '#FFFFFF', textShadowColor: 'rgba(16,16,16,0.45)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
+  titleRule: { width: 90, height: 1.5, backgroundColor: 'rgba(246,240,229,0.9)' },
+  title: { fontSize: 30, lineHeight: 44, color: '#FFFFFF', textShadowColor: 'rgba(16,16,16,0.45)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
   progOuter: { marginTop: -26, paddingHorizontal: 16, alignItems: 'center' },
   progCard: { width: '100%', maxWidth: 440, flexDirection: 'row-reverse', alignItems: 'center', gap: 12, backgroundColor: P.cream, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, borderWidth: 2, borderColor: '#D9C29A', shadowColor: P.oasisGreen, shadowOpacity: 0.14, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
   progTrack: { flex: 1, height: 12, borderRadius: 6, backgroundColor: '#E7D9C3', overflow: 'hidden', flexDirection: 'row-reverse' },
-  island: { width: '100%', height: IMG_H, borderRadius: 26, overflow: 'hidden', borderWidth: 2.5, borderColor: P.cream, backgroundColor: P.sandDeep, shadowColor: P.oasisGreen, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
-  islandCurrent: { borderColor: P.oasisGreen, borderWidth: 3.5, shadowOpacity: 0.32, shadowRadius: 14 },
+  island: { width: '100%', height: IMG_H, borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: '#C9A86A', backgroundColor: P.sandDeep, shadowColor: P.oasisGreen, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
+  islandCurrent: { borderColor: P.gold, borderWidth: 4, shadowOpacity: 0.32, shadowRadius: 14 },
   islandDone: { borderColor: P.gold, borderWidth: 3 },
   lockVeil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(41,77,59,0.28)', alignItems: 'center', justifyContent: 'center' },
   lockBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(29,58,43,0.85)', alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(255,252,246,0.7)' },

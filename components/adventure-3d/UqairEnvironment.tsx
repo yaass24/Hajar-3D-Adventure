@@ -324,8 +324,15 @@ function Dhow({ loaded, sailing, voyageClock }: { loaded: number; sailing: boole
       if (boat.current) boat.current.position.x = 10;
     }
     if (sail.current) sail.current.rotation.z = Math.sin(clock.elapsedTime * 1.25) * 0.035;
+    if (boat.current) {
+      // Gentle rocking at the quay, a livelier pitch and roll once out at sea.
+      const t = clock.elapsedTime, sea = sailing ? Math.min(1, uqairVoyageOffset(voyageClock.current) / 4) : 0;
+      boat.current.rotation.x = Math.sin(t * 1.1) * (0.012 + sea * 0.035);
+      boat.current.rotation.z = Math.sin(t * 0.8 + 1) * (0.008 + sea * 0.03);
+      boat.current.position.y = 0.02 + Math.sin(t * 1.3) * (0.01 + sea * 0.05);
+    }
   });
-  return <group ref={boat} position={[10, 0.02, -3.7]} scale={1.25}>
+  return <group ref={boat} name="uqair-dhow" position={[10, 0.02, -3.7]} scale={1.25}>
     <mesh position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <extrudeGeometry args={[hullShape, { depth: 0.54, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.08, bevelThickness: 0.06 }]} />
       <meshStandardMaterial color="#513622" roughness={0.82} />
@@ -379,19 +386,71 @@ function CargoTransfer({ slot }: { slot: number }) {
   </group>;
 }
 
-/** Open sea beyond the harbour mouth, so the dhow can sail out and back. */
-function OpenSea() {
+/** Open sea beyond the harbour mouth: low-poly rolling swell, drifting foam and a wake behind the dhow. */
+function OpenSea({ sailing }: { sailing: boolean }) {
+  const geometry = useMemo(() => new THREE.PlaneGeometry(46, 72, 38, 60), []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const foam = useRef<(THREE.Mesh | null)[]>([]);
+  const foamSpots = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ x: 17 + ((i * 7.3) % 38), z: -40 + ((i * 11.7) % 70), w: 1.6 + (i % 4) * 0.6, phase: i * 0.7 })), []);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    const pos = geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      // Swell grows away from the harbour mouth (local x -23 is the quay side).
+      const open = Math.min(1, (x + 23) / 10);
+      pos.setZ(i, open * (Math.sin(x * 0.55 + t * 1.3) * 0.13 + Math.sin(y * 0.42 - t * 0.9) * 0.1 + Math.sin((x + y) * 1.1 + t * 2.1) * 0.04));
+    }
+    pos.needsUpdate = true;
+    geometry.computeVertexNormals();
+    foam.current.forEach((m, i) => {
+      if (!m) return;
+      const f = foamSpots[i];
+      // Foam drifts toward the shore and fades in and out.
+      m.position.x = 15.5 + ((f.x - 15.5 - t * 0.6) % 39 + 39) % 39;
+      m.position.y = 0.06 + Math.sin(m.position.x * 0.55 + t * 1.3) * 0.12;
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.8 + f.phase));
+    });
+  });
   return <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[37, -0.085, -8]}>
-      <planeGeometry args={[44, 70]} /><meshStandardMaterial color="#2C95A2" roughness={0.36} metalness={0.06} />
+    <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[38, -0.06, -8]} receiveShadow>
+      <meshStandardMaterial color="#2E9AA6" roughness={0.3} metalness={0.08} flatShading />
     </mesh>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[15.6, -0.07, -2.5]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[15.6, -0.05, -2.5]}>
       <planeGeometry args={[1.6, 36]} /><meshStandardMaterial color="#6FC7C0" transparent opacity={0.5} roughness={0.5} />
     </mesh>
-    {[[24, -12], [31, 2], [36, -18], [27, 8], [42, -6]].map(([x, z], i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, -0.06, z]}>
-      <planeGeometry args={[2.6, 0.06]} /><meshBasicMaterial color="#D7F1E4" transparent opacity={0.45} />
+    {foamSpots.map((f, i) => <mesh key={i} ref={m => { foam.current[i] = m; }} rotation={[-Math.PI / 2, 0, Math.PI / 2]} position={[f.x, 0.06, f.z]}>
+      <planeGeometry args={[f.w, 0.12]} /><meshBasicMaterial color="#E4F6EE" transparent opacity={0.45} depthWrite={false} />
     </mesh>)}
+    {sailing ? <DhowWake /> : null}
   </group>;
+}
+
+/** White water trailing the stern and spreading out while the dhow is under way. */
+function DhowWake() {
+  const group = useRef<THREE.Group | null>(null);
+  const last = useRef<number | null>(null);
+  const parts = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(({ scene, clock }) => {
+    const dhow = scene.getObjectByName('uqair-dhow');
+    if (!dhow || !group.current) return;
+    const x = dhow.position.x;
+    const speed = last.current === null ? 0 : Math.abs(x - last.current) * 60;
+    last.current = x;
+    group.current.visible = speed > 0.05;
+    const dir = Math.sign(x - (group.current.userData.prev ?? x)) || 1;
+    group.current.userData.prev = x;
+    parts.current.forEach((m, i) => {
+      if (!m) return;
+      const age = (clock.elapsedTime * 1.4 + i / 6) % 1;
+      m.position.set(x - dir * (2.4 + age * 5), 0.08, -3.7 + (i % 2 ? 1 : -1) * age * 1.6);
+      m.scale.set(1 + age * 2, 1, 1);
+      (m.material as THREE.MeshBasicMaterial).opacity = 0.6 * (1 - age);
+    });
+  });
+  return <group ref={group}>{Array.from({ length: 6 }, (_, i) => <mesh key={i} ref={m => { parts.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]}>
+    <planeGeometry args={[0.9, 0.22]} /><meshBasicMaterial color="#F4FBF7" transparent opacity={0.5} depthWrite={false} />
+  </mesh>)}</group>;
 }
 
 /** The buyer's boat that receives the date order out at sea. */
@@ -482,7 +541,7 @@ function Sea() {
     const waterPosition = waterGeometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < waterPosition.count; i++) {
       const x = waterPosition.getX(i), y = waterPosition.getY(i);
-      waterPosition.setZ(i, restZ[i] + Math.sin(x * 1.7 + time * 1.2) * 0.025 + Math.cos(y * 1.25 - time) * 0.018);
+      waterPosition.setZ(i, restZ[i] + Math.sin(x * 1.7 + time * 1.2) * 0.05 + Math.cos(y * 1.25 - time) * 0.035);
     }
     waterPosition.needsUpdate = true;
     waterGeometry.computeVertexNormals();
@@ -627,7 +686,7 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <DockDetails />
     <RopeCoil x={9.7} z={-0.9} />
     <PortBarrel x={10.3} z={-0.75} />
-    <OpenSea />
+    <OpenSea sailing={sailing} />
     <Dhow loaded={loaded} sailing={sailing} voyageClock={voyageClock} />
     <OrderCrates sailing={sailing} clock={voyageClock} delivered={delivered} />
     <MerchantBoat delivered={delivered} />
