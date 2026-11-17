@@ -9,7 +9,7 @@ import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
 import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_OFFSET, UQAIR_RETURN_VOYAGE_SECONDS, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPhysics';
 import { costumeForLevel } from '@/constants/playerCostumes';
-import { KEY_REVERSE_FACTOR, KEY_TURN_RATE, MoveInput } from '@/constants/input';
+import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
 import { renderPixelRatio } from '@/hooks/useGameInput';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera } from '@/constants/cameraFollow';
 
@@ -114,10 +114,11 @@ function WorldScene(props: WorldViewProps) {
     const move = input.current;
     motion.current.player = false;
     let vx = 0, vz = 0;
-    if (active && move.tank) {
-      // Keyboard: left/right turn the character, up/down walk along the way it faces.
-      p.yaw -= move.x * KEY_TURN_RATE * dt;
-      const forward = -move.y, speed = 3.8 * (forward < 0 ? KEY_REVERSE_FACTOR : 1) * forward;
+    const drive = active ? driveInput(move, cameraMode === 'first-person') : null;
+    if (drive) {
+      // Keyboard, or the joystick in first-person view: turn the character, walk along the way it faces.
+      p.yaw -= drive.turn * dt;
+      const speed = 3.8 * (drive.forward < 0 ? KEY_REVERSE_FACTOR : 1) * drive.forward;
       vx = Math.sin(p.yaw) * speed; vz = Math.cos(p.yaw) * speed;
     } else if (active && Math.min(1, Math.hypot(move.x, move.y)) > 0.07) {
       const a = cameraFollow.current.azimuth, x = move.x, z = move.y;
@@ -133,7 +134,7 @@ function WorldScene(props: WorldViewProps) {
         if (!last || Math.hypot(last.x - p.x, last.z - p.z) > 0.35) trail.current.push({ x: p.x, z: p.z });
         if (trail.current.length > 140) trail.current.splice(0, trail.current.length - 140);
         p.x = next.x; p.z = next.z;
-        if (!move.tank) {
+        if (!drive) {
           const desired = Math.atan2(vx, vz);
           p.yaw += Math.atan2(Math.sin(desired - p.yaw), Math.cos(desired - p.yaw)) * Math.min(1, dt * 12);
         }
