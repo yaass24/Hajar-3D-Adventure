@@ -112,10 +112,12 @@ export function MarketEntrance() {
       k.box(0.26, 4.8, 0.76, trim, [x, 2.5, FACADE_Z + 0.24]);
       k.box(0.42, 0.16, 0.82, '#F8DEC0', [x, 4.72, FACADE_Z + 0.28]);
     });
+    // Stepped Najdi merlons along the parapet, as on the real Qaisariya gate.
     for (let x = -9.45; x <= 9.46; x += 1.35) {
       if (Math.abs(x) < 3.25) continue;
-      k.box(0.48, 0.52, 0.68, trim, [x, 5.25, FACADE_Z]);
-      k.box(0.56, 0.12, 0.76, '#F8DEC0', [x, 5.56, FACADE_Z]);
+      k.box(0.7, 0.36, 0.62, wall, [x, 5.23, FACADE_Z]);
+      k.box(0.36, 0.34, 0.62, wall, [x, 5.58, FACADE_Z]);
+      k.box(0.12, 0.2, 0.64, trim, [x, 5.85, FACADE_Z]);
     }
     // Two-storey central tower with open pointed arches and a timber lattice balcony.
     k.add(archWallGeometry(5.8, 3.55, 0.46, [
@@ -135,7 +137,20 @@ export function MarketEntrance() {
     }
     for (let x = -2.7; x <= 2.71; x += 0.9) k.at([x, 6.6, FACADE_Z + 0.38], 0, () => addLattice(k, wood));
     k.box(6.18, 0.22, 0.76, '#F8DEC0', [0, 8.78, FACADE_Z - 0.08]);
-    for (let x = -2.6; x <= 2.61; x += 1.05) k.box(0.5, 0.62, 0.66, trim, [x, 9.18, FACADE_Z - 0.08]);
+    // Third storey: a timber slat screen (mashrabiya) under the top crenellations.
+    k.box(5.8, 2.3, 0.46, wall, [0, 10.04, FACADE_Z - 0.2]);
+    k.box(3.4, 1.55, 0.1, '#5B3B26', [0.6, 10.05, FACADE_Z + 0.06]);
+    for (let x = -1.0; x <= 2.21; x += 0.2) k.box(0.08, 1.48, 0.1, '#8A5A35', [x, 10.05, FACADE_Z + 0.13]);
+    k.box(3.6, 0.12, 0.2, '#6E4A2E', [0.6, 10.85, FACADE_Z + 0.12]);
+    k.box(3.6, 0.12, 0.2, '#6E4A2E', [0.6, 9.25, FACADE_Z + 0.12]);
+    k.box(0.8, 1.2, 0.08, '#6E4A2E', [-2.0, 10.0, FACADE_Z + 0.06]);
+    k.box(6.1, 0.2, 0.7, '#F8DEC0', [0, 11.25, FACADE_Z - 0.2]);
+    for (let x = -2.6; x <= 2.61; x += 0.87) {
+      k.box(0.6, 0.36, 0.56, wall, [x, 11.53, FACADE_Z - 0.2]);
+      k.box(0.3, 0.34, 0.56, wall, [x, 11.88, FACADE_Z - 0.2]);
+    }
+    // Timber corbels under the balcony, like the wooden canopy over the real entrance.
+    for (let x = -2.7; x <= 2.71; x += 0.45) k.beam([x, 4.72, FACADE_Z + 0.3], [x, 5.06, FACADE_Z + 1.02], 0.05, '#6E4A2E', 5);
 
     // Upper carved windows and timber shutters on both sides of the main arch.
     [-3.02, 3.02].forEach((x) => k.at([x, 3.6, FACADE_Z + 0.39], 0, () => addPalaceWindow(k, 0.8, 1.28)));

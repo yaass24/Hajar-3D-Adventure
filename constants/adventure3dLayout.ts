@@ -9,6 +9,8 @@ export interface WorldCollider { x: number; z: number; rx: number; rz: number }
 
 export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
 export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
+/** The factory's street gate (sign beam on turquoise pillars) stands in front of the hall. */
+export const FACTORY_GATE_PORTAL_Z = OUTDOOR_GATE_Z.factory + 2.6;
 export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
   qarah: WORLD_START,
@@ -145,6 +147,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...[11.8, -0.2, -12.8].flatMap(z => sym(5.5, z, 0.25, 0.25)),
     // Exterior facade wings leave a 9.5m opening aligned with the interior aisle.
     ...[-1, 1].map(side => ({ x: side * 8.38, z: OUTDOOR_GATE_Z.factory, rx: 3.62, rz: 0.42 })),
+    // Street gate: inner pillars, guard booths and railings out to the corner pillars.
+    ...[-1, 1].map(side => ({ x: side * 8.35, z: OUTDOOR_GATE_Z.factory + 2.6, rx: 3.95, rz: 0.8 })),
     ...[-1, 1].map(side => ({ x: side * 10.4, z: 17.5, rx: 0.72, rz: 0.72 })),
     ...[-1, 1].map(side => ({ x: side * 7.35, z: 17.2, rx: 0.72, rz: 0.5 })),
     ...[-1, 1].map(side => ({ x: side * 8.5, z: 18.25, rx: 0.72, rz: 0.58 })),

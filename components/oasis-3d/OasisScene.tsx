@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from './runtime';
 import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
 import { Basket3D, Citrus3D, DateCluster, Palm3D } from './models';
+import { OasisHeritageHouse } from './OasisHeritageHouse';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { HasawiRice3D } from './HasawiRice3D';
@@ -181,6 +182,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       {BUNCHES.filter(b => b.palm === p.id && !picked.includes(b.id)).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>)}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0.03, 0]}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>
     </group>)}
+    <OasisHeritageHouse />
     {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={i} sway lush /></group>)}
     {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.height} seed={i * 0.8} sway lush /></group>)}
     {LIME_TREES.map((t, i) => <group key={t.id} position={[t.x, 0, t.z]}><Citrus3D seed={i + 30} fruitCount={Math.max(2, 14 - limes.filter(id => id.startsWith(t.id)).length * 5)} /></group>)}

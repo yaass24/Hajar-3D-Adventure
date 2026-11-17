@@ -136,6 +136,9 @@ export const DECORATIVE_PALMS = [
   { x: -2.2, z: -25.2, height: 6.6 }, { x: 3.8, z: -26.1, height: 5.8 },
 ];
 
+/** Old two-storey arched farm house among the west palms (local +z faces the main path). */
+export const HERITAGE_HOUSE = { x: -11.8, z: -30, yaw: Math.PI / 2 };
+
 /** Optional trail from the north orchard to a sandy Al-Asfar lakeshore viewpoint. */
 export const LAKE_CENTER = { x: -0.5, z: -49.5 };
 export const LAKE_VIEWPOINT = { x: 11.5, z: -40.8 };
@@ -174,6 +177,10 @@ export const BOX_COLLIDERS: Box[] = [
   // Lake water and the far northern edge of the expanded oasis.
   { x0: -11.0, x1: 9.4, z0: -58.0, z1: -42.0 },
   { x0: -17, x1: 16.8, z0: -62.4, z1: -62.0 },
+  // Heritage farm house: main block, arcade wing and store room.
+  { x0: -14.2, x1: -9.4, z0: -34.2, z1: -25.8 },
+  { x0: -13.2, x1: -8.4, z0: -40.2, z1: -33.8 },
+  { x0: -13.2, x1: -10.4, z0: -26.6, z1: -23.4 },
 ];
 
 export function collides(p: Vec2, r = PLAYER_RADIUS, extra: Circle[] = []): boolean {

@@ -28,7 +28,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   oasis: {
     overview: { position: [-0.6, 7, 16.5], target: [-0.6, 1, 3.5], fov: 62 },
     detail: { position: [-1.2, 2.6, 5.2], target: [2.2, 1.2, -1.5], fov: 54 },
-    map: { position: [-1.5, 11, 17], target: [0, 1.2, -9], fov: 37 },
+    map: { position: [1.5, 15.5, 15], target: [-4.5, 0.8, -27], fov: 40 },
   },
   qarah: {
     overview: { position: [0, 6.2, 15.5], target: [0, 1.6, -2], fov: 54 },
@@ -43,7 +43,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   market: {
     overview: { position: [-1, 8.5, 27.6], target: [-1, 4.3, OUTDOOR_GATE_Z.market], fov: 86 },
     detail: { position: [-1.5, 3.2, 22.5], target: [-10.5, 3.2, 16.6], fov: 60 },
-    map: { position: [3.2, 2.7, 29.5], target: [-0.6, 4.4, OUTDOOR_GATE_Z.market], fov: 38 },
+    map: { position: [3.6, 3.0, 31.5], target: [-0.6, 5.7, OUTDOOR_GATE_Z.market], fov: 38 },
   },
   uqair: {
     overview: { position: [4.8, 7.3, 14], target: [4.8, 2.1, -2], fov: 90 },
