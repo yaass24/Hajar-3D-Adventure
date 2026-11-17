@@ -34,7 +34,7 @@ export const F = {
 export function useEdges() {
   const i = useSafeAreaInsets();
   // Small floor so content never touches the screen edge on devices that report no inset.
-  return { top: Math.max(i.top, Platform.OS === 'web' ? 12 : 0), bottom: Math.max(i.bottom, Platform.OS === 'web' ? 12 : 0) };
+  return { top: Math.max(i.top, Platform.OS === 'web' ? 12 : 0), bottom: Math.max(i.bottom, Platform.OS === 'web' ? 12 : 0), left: i.left, right: i.right };
 }
 
 export function tap(kind: 'light' | 'success' | 'warn' = 'light') {

@@ -320,6 +320,24 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
   );
 }
 
+/** On web, a drag on the joystick must move the character, not scroll or zoom the page. */
+const NO_PAGE_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as object;
+
+/** Shown in place of the joystick on a keyboard-and-mouse computer. */
+export function KeyboardHint({ action = true }: { action?: boolean }) {
+  return <View testID="keyboard-hint" accessibilityLabel="تحكم لوحة المفاتيح: الأسهم أو W A S D للمشي والدوران، و E أو Enter للتفاعل" style={st.keys}>
+    <View style={st.keyRow}>
+      <View style={st.keyCap}><Feather name="arrow-up" size={14} color={P.palmDeep} /></View>
+    </View>
+    <View style={st.keyRow}>
+      <View style={st.keyCap}><Feather name="arrow-right" size={14} color={P.palmDeep} /></View>
+      <View style={st.keyCap}><Feather name="arrow-down" size={14} color={P.palmDeep} /></View>
+      <View style={st.keyCap}><Feather name="arrow-left" size={14} color={P.palmDeep} /></View>
+    </View>
+    <T weight="bold" style={st.keyText}>{action ? 'للمشي · E للتفاعل' : 'للمشي'}</T>
+  </View>;
+}
+
 /** Virtual joystick using PanResponder; reports a normalized vector. */
 export function Joystick({ onMove, size = 120, disabled }: { onMove: (x: number, y: number) => void; size?: number; disabled?: boolean }) {
   const [knob, setKnob] = useState({ x: 0, y: 0 });
@@ -349,7 +367,7 @@ export function Joystick({ onMove, size = 120, disabled }: { onMove: (x: number,
     }),
   ).current;
   return (
-    <View testID="joystick" {...pan.panHandlers} style={[st.joy, { width: size, height: size, borderRadius: r }]}>
+    <View testID="joystick" {...pan.panHandlers} style={[st.joy, NO_PAGE_GESTURES, { width: size, height: size, borderRadius: r }]}>
       <View style={[st.knob, { width: size * 0.42, height: size * 0.42, borderRadius: size, transform: [{ translateX: knob.x }, { translateY: knob.y }] }]}>
         <Feather name="move" size={18} color={P.palmDeep} />
       </View>
@@ -387,6 +405,10 @@ const st = StyleSheet.create({
   sheetHead: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   invRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: P.sand, borderRadius: 16, padding: 10, borderWidth: 1, borderColor: P.dune },
   invIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
+  keys: { alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(255,250,241,0.82)', borderWidth: 1, borderColor: P.gold, minWidth: 96 },
+  keyRow: { flexDirection: 'row', gap: 3 },
+  keyCap: { width: 26, height: 24, borderRadius: 6, backgroundColor: P.cream, borderWidth: 1, borderBottomWidth: 3, borderColor: 'rgba(41,77,59,0.35)', alignItems: 'center', justifyContent: 'center' },
+  keyText: { fontSize: 11, lineHeight: 16, color: P.palmDeep, textAlign: 'center' },
   joy: { backgroundColor: 'rgba(255,250,241,0.28)', borderWidth: 2, borderColor: 'rgba(255,250,241,0.7)', alignItems: 'center', justifyContent: 'center' },
   knob: { backgroundColor: P.cream, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 4, elevation: 3 },
   cameraModeButton: { minWidth: 52, height: 34, paddingHorizontal: 9, borderRadius: 17, backgroundColor: P.palmDeep, borderWidth: 1, borderColor: 'rgba(255,250,241,0.65)', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },

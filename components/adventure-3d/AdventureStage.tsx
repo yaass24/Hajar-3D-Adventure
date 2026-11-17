@@ -9,7 +9,9 @@ import { BishtDesign, DesignMotif, finalScore, PackagingStyle } from '@/constant
 import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMissionPhase, WorldProgress } from '@/constants/worldProgress';
 import { nearestNode } from '@/constants/worldPhysics';
 import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
-import { HUD, Joystick, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause } from '@/components/Game';
+import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause } from '@/components/Game';
+import { useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
+import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
 import { WorldHeartbeat, WorldView } from './WorldView';
 import { MissionTasks } from './MissionTasks';
@@ -49,13 +51,13 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const [message, setMessage] = useState(initialMessage);
   const { notice, showNotice, hideNotice } = useTransientNotice();
   const engine = useRef({ ...data.position });
-  const input = useRef({ x: 0, y: 0 }), orbit = useRef(0);
+  const input = useRef<MoveInput>({ x: 0, y: 0 }), orbit = useRef(0);
   const [heartbeat, setHeartbeat] = useState<WorldHeartbeat>({ ...data.position, guideX: 0, guideZ: 7, label: { x: 0, y: 0, visible: false } });
   const save = useRef(setStageProgress); save.current = setStageProgress;
   const replay = useRef(done);
   const arrivalAnnounced = useRef(false);
   const lastSaved = useRef(0);
-  const { bottom } = useEdges();
+  const { bottom, left: insetLeft, right: insetRight } = useEdges();
   const { width: screenWidth } = useWindowDimensions();
   const completeLock = useRef(false);
   const write = useCallback(() => {
@@ -82,16 +84,12 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const sailing = voyagePending;
   const animateSailing = sailing && phase === 'play' && !paused && !panel && ready && !failed;
   const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending;
-  useEffect(() => {
-    if (Platform.OS !== 'web' || !active) return;
-    const held = new Set<string>();
-    const update = () => { input.current = { x: Number(held.has('ArrowRight') || held.has('d')) - Number(held.has('ArrowLeft') || held.has('a')), y: Number(held.has('ArrowDown') || held.has('s')) - Number(held.has('ArrowUp') || held.has('w')) }; };
-    const down = (e: KeyboardEvent) => { if (/^(Arrow|[wasd]$)/.test(e.key)) { e.preventDefault(); held.add(e.key); update(); } };
-    const up = (e: KeyboardEvent) => { held.delete(e.key); update(); };
-    const blur = () => { held.clear(); update(); };
-    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', blur);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); input.current = { x: 0, y: 0 }; };
-  }, [active]);
+  const interactRef = useRef<() => void>(() => {});
+  const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
+  const device = useInputProfile();
+  // The joystick is for touch. A keyboard-and-mouse computer gets a key hint instead, and a hybrid
+  // device shows the joystick again as soon as the screen is touched.
+  const showJoystick = device.touch ? !keyboard : !device.finePointer;
   const next = MISSION_IDS[world].find(n => !data.done.includes(n));
   const selected = panel ?? next ?? null;
   const node = WORLD_NODES[world].find(n => n.id === panel);
@@ -118,6 +116,14 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   }).map(n => world === 'palace' && n.id === 'guide' ? { ...n, x: heartbeat.guideX, z: heartbeat.guideZ } : n);
   let nearby = nearestNode(heartbeat, eligible, world === 'uqair' && next === 'board' ? 0.48 : world === 'uqair' && ['unload', 'voyage'].includes(next ?? '') ? 0.9 : 2.5);
   if (nearby && world === 'palace' && nearby.id !== 'guide' && Math.hypot(heartbeat.guideX - nearby.x, heartbeat.guideZ - nearby.z) > 1) nearby = null;
+  const interactNearby = () => {
+    if (!nearby || !active) return;
+    input.current = { x: 0, y: 0 };
+    if (world === 'uqair' && ['customs', 'khan', 'fardah'].includes(nearby.id)) { solve(nearby.id); return; }
+    if (world === 'uqair' && ['crate1', 'crate2', 'crate3'].includes(nearby.id)) { solve(nearby.id); return; }
+    setPanel(nearby.id);
+  };
+  interactRef.current = interactNearby;
   const allDone = missionComplete(world, data);
   const motif = String(data.values.motif ?? adv.motif) as DesignMotif;
   const packaging = ['heritage', 'modern', 'gift'].includes(String(data.values.packaging)) ? data.values.packaging as PackagingStyle : adv.packaging;
@@ -246,18 +252,12 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />
-      <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+      <View style={[s.controls, { paddingBottom: bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
-          <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} />
+          {showJoystick ? <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint />}
         </View>
       <View style={{ flex: 1, gap: 6 }}>
-        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={() => {
-          if (!nearby) return;
-          input.current = { x: 0, y: 0 };
-          if (world === 'uqair' && ['customs', 'khan', 'fardah'].includes(nearby.id)) { solve(nearby.id); return; }
-          if (world === 'uqair' && ['crate1', 'crate2', 'crate3'].includes(nearby.id)) { solve(nearby.id); return; }
-          setPanel(nearby.id);
-        }} /> : null}
+        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
     </View>

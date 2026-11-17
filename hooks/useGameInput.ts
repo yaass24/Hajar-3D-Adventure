@@ -1,0 +1,124 @@
+import { RefObject, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import { MoveInput } from '@/constants/input';
+
+type Direction = 'up' | 'down' | 'left' | 'right';
+
+// Physical key positions (KeyboardEvent.code), so WASD keeps working on an Arabic layout or with Caps Lock on.
+const MOVE_KEYS: Record<string, Direction> = {
+  ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+  ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
+};
+const ACTION_KEYS = ['KeyE', 'Enter', 'NumpadEnter', 'Space'];
+
+function isTyping(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  return !!el && typeof el.tagName === 'string' && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+}
+/** A focused button or link handles Enter and Space itself. */
+function isControl(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  if (!el || typeof el.tagName !== 'string') return false;
+  const role = el.getAttribute?.('role');
+  return /^(BUTTON|A|SUMMARY)$/.test(el.tagName) || role === 'button' || role === 'link' || role === 'switch' || role === 'checkbox';
+}
+
+/**
+ * Keyboard movement for web: arrows or WASD drive the character (up/down walk, left/right turn),
+ * and E, Enter or Space trigger the nearby interaction.
+ *
+ * Listens only while `active`, so keys do nothing behind a dialog, the pause menu or a loading scene,
+ * and never while the player is typing in a field. Returns `keyboard: true` once movement keys are in use,
+ * and back to false when the screen is touched, so a hybrid device can swap between keys and the joystick.
+ */
+export function useKeyboardMovement(input: RefObject<MoveInput>, active: boolean, onAction?: () => void) {
+  const [keyboard, setKeyboard] = useState(false);
+  const action = useRef(onAction);
+  action.current = onAction;
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const touch = (e: PointerEvent) => { if (e.pointerType === 'touch') setKeyboard(false); };
+    window.addEventListener('pointerdown', touch, { passive: true });
+    return () => window.removeEventListener('pointerdown', touch);
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !active) return;
+    const held = new Set<Direction>();
+    const apply = () => {
+      const x = Number(held.has('right')) - Number(held.has('left'));
+      const y = Number(held.has('down')) - Number(held.has('up'));
+      if (held.size) input.current = { x, y, tank: true };
+      else if (input.current?.tank) input.current = { x: 0, y: 0 };
+    };
+    const release = () => { held.clear(); apply(); };
+    const down = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return;
+      const direction = MOVE_KEYS[e.code];
+      if (direction) {
+        // Also stops the arrow keys from scrolling the page.
+        e.preventDefault();
+        held.add(direction);
+        apply();
+        setKeyboard(true);
+        return;
+      }
+      if (ACTION_KEYS.includes(e.code) && !isControl(e.target)) {
+        e.preventDefault();
+        if (!e.repeat) action.current?.();
+      }
+    };
+    const up = (e: KeyboardEvent) => {
+      const direction = MOVE_KEYS[e.code];
+      if (direction) { held.delete(direction); apply(); }
+    };
+    const hidden = () => { if (document.hidden) release(); };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', release);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', release);
+      document.removeEventListener('visibilitychange', hidden);
+      release();
+    };
+  }, [active, input]);
+
+  return { keyboard };
+}
+
+function query(media: string) {
+  return Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(media).matches;
+}
+
+/**
+ * What the device offers, from its capabilities rather than its user agent:
+ * `finePointer` is a mouse or trackpad, `touch` is a touchscreen (a hybrid laptop reports both).
+ */
+export function useInputProfile() {
+  const read = () => ({
+    finePointer: query('(any-hover: hover) and (any-pointer: fine)'),
+    touch: Platform.OS !== 'web' || query('(any-pointer: coarse)') || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0),
+  });
+  const [profile, setProfile] = useState(read);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const lists = ['(any-hover: hover) and (any-pointer: fine)', '(any-pointer: coarse)'].map(m => window.matchMedia(m));
+    const update = () => setProfile(read());
+    lists.forEach(l => l.addEventListener?.('change', update));
+    return () => lists.forEach(l => l.removeEventListener?.('change', update));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return profile;
+}
+
+/**
+ * Canvas pixel ratio range. Phones have dense screens and weaker GPUs, so they render at up to 1.5x;
+ * desktops keep the sharper 1.75x.
+ */
+export function renderPixelRatio(): [number, number] {
+  return query('(pointer: coarse)') || Platform.OS !== 'web' ? [1, 1.5] : [1, 1.75];
+}

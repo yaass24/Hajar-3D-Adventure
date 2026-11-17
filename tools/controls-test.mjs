@@ -1,0 +1,137 @@
+// Automated check of the keyboard and touch controls in a real stage (web build).
+// Usage: node tools/controls-test.mjs <distDir> <outDir>
+// Writes <outDir>/controls.txt (PASS/FAIL lines) and before/after screenshots.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import puppeteer, { KnownDevices } from 'puppeteer';
+
+const [distArg, out] = process.argv.slice(2);
+const dist = path.resolve(distArg);
+const BASE = '/Hajar-3D-Adventure';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon' };
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p.startsWith(BASE)) p = p.slice(BASE.length);
+  for (const t of [p, p + '.html', path.join(p, 'index.html')]) {
+    const f = path.join(dist, t);
+    if (f.startsWith(dist) && fs.existsSync(f) && fs.statSync(f).isFile()) {
+      res.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' });
+      return fs.createReadStream(f).pipe(res);
+    }
+  }
+  // Single-page fallback so deep links load the app.
+  const index = path.join(dist, 'index.html');
+  res.writeHead(200, { 'content-type': 'text/html' }); fs.createReadStream(index).pipe(res);
+}).listen(8081);
+
+fs.mkdirSync(out, { recursive: true });
+const lines = [];
+const report = (ok, what) => { lines.push(`${ok ? 'PASS' : 'FAIL'} ${what}`); console.log(ok ? 'PASS' : 'FAIL', what); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+
+/** Fraction of sampled pixels that differ between two PNG screenshots of the canvas area. */
+async function frameDiff(page, a, b) {
+  return page.evaluate(async (a, b) => {
+    const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + src; });
+    const [x, y] = await Promise.all([load(a), load(b)]);
+    const c = document.createElement('canvas'); c.width = x.width; c.height = x.height;
+    const g = c.getContext('2d');
+    g.drawImage(x, 0, 0); const da = g.getImageData(0, 0, c.width, c.height).data;
+    g.drawImage(y, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
+    let changed = 0, n = 0;
+    for (let i = 0; i < da.length; i += 4 * 37) { n++; if (Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]) > 30) changed++; }
+    return changed / n;
+  }, a, b);
+}
+const exists = (page, id) => page.$(`[data-testid="${id}"]`).then(Boolean);
+const shot = (page, clip) => page.screenshot({ encoding: 'base64', clip });
+
+async function openOasis(page) {
+  page.on('pageerror', e => lines.push(`pageerror ${e.message}`));
+  await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+  // Wait for the 3D scene, then enter the stage.
+  for (let i = 0; i < 60; i++) {
+    const ready = await page.$eval('[data-testid="start-stage"]', el => el.getAttribute('aria-disabled') !== 'true').catch(() => false);
+    if (ready) break;
+    await sleep(1000);
+  }
+  await page.click('[data-testid="start-stage"]');
+  await sleep(2500);
+}
+
+// ---- Desktop: keyboard and mouse, no touch
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  await openOasis(page);
+  const clip = { x: 0, y: 120, width: 1280, height: 480 };
+  report(await exists(page, 'keyboard-hint'), 'desktop shows the keyboard hint');
+  report(!(await exists(page, 'joystick')), 'desktop hides the touch joystick');
+  const before = await shot(page, clip);
+  await page.keyboard.down('ArrowUp'); await sleep(1400); await page.keyboard.up('ArrowUp'); await sleep(700);
+  const afterUp = await shot(page, clip);
+  report(await frameDiff(page, before, afterUp) > 0.05, 'ArrowUp moves the character (scene changes)');
+  await page.keyboard.down('ArrowLeft'); await sleep(900); await page.keyboard.up('ArrowLeft'); await sleep(700);
+  const afterTurn = await shot(page, clip);
+  report(await frameDiff(page, afterUp, afterTurn) > 0.05, 'ArrowLeft turns the character (camera follows)');
+  await page.keyboard.down('KeyW'); await page.keyboard.down('KeyD'); await sleep(900); await page.keyboard.up('KeyW'); await page.keyboard.up('KeyD'); await sleep(700);
+  const afterWasd = await shot(page, clip);
+  report(await frameDiff(page, afterTurn, afterWasd) > 0.05, 'W + D held together walk and turn');
+  await sleep(1200);
+  const still1 = await shot(page, clip); await sleep(1200); const still2 = await shot(page, clip);
+  report(await frameDiff(page, still1, still2) < 0.08, 'character stops when keys are released');
+  const scroll = await page.evaluate(() => [window.scrollY, document.scrollingElement?.scrollTop ?? 0]);
+  report(scroll[0] === 0 && scroll[1] === 0, `arrow keys do not scroll the page (scrollY ${scroll[0]})`);
+  // Paused: keys must do nothing.
+  await page.click('[data-testid="pause-button"]'); await sleep(1500);
+  const paused1 = await shot(page, clip);
+  await page.keyboard.down('ArrowUp'); await sleep(1200); await page.keyboard.up('ArrowUp'); await sleep(500);
+  const paused2 = await shot(page, clip);
+  report(await frameDiff(page, paused1, paused2) < 0.02, 'keys are ignored while the pause menu is open');
+  await page.click('[data-testid="pause-resume"]'); await sleep(800);
+  fs.writeFileSync(path.join(out, 'controls-desktop.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+  await page.close();
+}
+
+// ---- Phones: touch joystick
+for (const [label, device] of [['iphone', KnownDevices['iPhone 13']], ['android', KnownDevices['Pixel 5']]]) {
+  const page = await browser.newPage();
+  await page.emulate(device);
+  await openOasis(page);
+  report(await exists(page, 'joystick'), `${label} shows the touch joystick`);
+  report(!(await exists(page, 'keyboard-hint')), `${label} hides the keyboard hint`);
+  const box = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
+  const vw = device.viewport.width, vh = device.viewport.height;
+  const clip = { x: 0, y: 90, width: vw, height: Math.round(vh * 0.45) };
+  if (box) {
+    report(box.y + box.height <= vh && box.x >= 0 && box.x + box.width <= vw, `${label} joystick sits fully on screen`);
+    const before = await shot(page, clip);
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    const cdp = await page.createCDPSession();
+    const touch = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: cx, y, id: 1 }] });
+    await touch('touchStart', cy);
+    for (let i = 1; i <= 8; i++) { await touch('touchMove', cy - i * 5); await sleep(40); }
+    await sleep(1300); await touch('touchEnd', cy); await sleep(700);
+    const after = await shot(page, clip);
+    report(await frameDiff(page, before, after) > 0.05, `${label} joystick drag moves the character`);
+    const scroll = await page.evaluate(() => window.scrollY);
+    report(scroll === 0, `${label} dragging the joystick does not scroll the page`);
+  }
+  const button = await (await page.$('[data-testid="oasis-interact"]'))?.boundingBox();
+  report(!!button && button.height >= 40 && button.y + button.height <= vh, `${label} interact button is on screen and thumb-sized`);
+  fs.writeFileSync(path.join(out, `controls-${label}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+  // Landscape: the layout must still fit.
+  await page.setViewport({ ...device.viewport, width: vh, height: vw, isLandscape: true });
+  await sleep(1500);
+  const land = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
+  report(!!land && land.y + land.height <= vw, `${label} landscape keeps the joystick on screen`);
+  fs.writeFileSync(path.join(out, `controls-${label}-landscape.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+  await page.close();
+}
+
+fs.writeFileSync(path.join(out, 'controls.txt'), lines.join('\n') + '\n');
+await browser.close();
+server.close();

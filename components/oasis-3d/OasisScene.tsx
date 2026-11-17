@@ -11,16 +11,17 @@ import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera } from '@/constants/cameraFollow';
 import { costumeForLevel } from '@/constants/playerCostumes';
+import { KEY_REVERSE_FACTOR, KEY_TURN_RATE, MoveInput } from '@/constants/input';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_BASKETS, LIME_FARM_LABEL, LIME_TREES,
-  NAME_STONE, RICE_SIGN, Vec2, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
+  NAME_STONE, RICE_SIGN, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
 } from '@/constants/oasisWorld';
 
 export interface EnginePosition extends Vec2 { yaw: number }
 export interface HarvestEvent { at: number; kind: 'date' | 'lime'; source: { x: number; y: number; z: number } }
 export interface OasisSceneProps {
   engine: React.RefObject<EnginePosition>;
-  input: React.RefObject<{ x: number; y: number }>;
+  input: React.RefObject<MoveInput>;
   orbit?: React.RefObject<number>;
   active: boolean;
   picked: string[];
@@ -80,7 +81,16 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     const dt = Math.min(0.05, delta);
     const pos = engine.current;
     const a = cameraFollow.current.azimuth;
-    const velocity = active ? inputToVelocity(input.current.x * Math.cos(a) + input.current.y * Math.sin(a), -input.current.x * Math.sin(a) + input.current.y * Math.cos(a)) : { vx: 0, vz: 0, mag: 0 };
+    const move = input.current;
+    let velocity = { vx: 0, vz: 0, mag: 0 };
+    if (active && move.tank) {
+      // Keyboard: left/right turn the character, up/down walk along the way it faces.
+      pos.yaw -= move.x * KEY_TURN_RATE * dt;
+      const forward = -move.y, speed = WALK_SPEED * (forward < 0 ? KEY_REVERSE_FACTOR : 1) * forward;
+      velocity = { vx: Math.sin(pos.yaw) * speed, vz: Math.cos(pos.yaw) * speed, mag: Math.abs(forward) };
+    } else if (active) {
+      velocity = inputToVelocity(move.x * Math.cos(a) + move.y * Math.sin(a), -move.x * Math.sin(a) + move.y * Math.cos(a));
+    }
     walking.current = velocity.mag > 0;
     if (active && walking.current) {
       const next = moveWithCollision(pos, velocity.vx * dt, velocity.vz * dt, 0.38, [{ ...farmerMotion.current, r: 0.4 }]);
@@ -89,7 +99,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         if (!last || Math.hypot(last.x - pos.x, last.z - pos.z) > 0.4) trail.current.push({ x: pos.x, z: pos.z });
       }
       pos.x = next.x; pos.z = next.z;
-      pos.yaw = dampAngle(pos.yaw, Math.atan2(velocity.vx, velocity.vz), dt * 12);
+      if (!move.tank) pos.yaw = dampAngle(pos.yaw, Math.atan2(velocity.vx, velocity.vz), dt * 12);
     }
     if (player.current) {
       player.current.position.set(pos.x, 0, pos.z);
