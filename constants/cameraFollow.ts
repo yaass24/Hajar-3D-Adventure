@@ -39,7 +39,7 @@ export const CAMERA_FOLLOW_PROFILES: Record<CameraStage, FollowCameraProfile> = 
   palace: { distance: 5.4, height: 2.52, targetHeight: 1.12, lookAhead: 1.4, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.4, checkInterval: 0.1 },
   market: { distance: 4.8, height: 2.35, targetHeight: 1.1, lookAhead: 1.1, minDistance: 1.55, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.35, checkInterval: 0.09 },
   uqair: { distance: 8, height: 3, targetHeight: 1.05, lookAhead: 1.35, minDistance: 2.4, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.4, checkInterval: 0.11 },
-  factory: { distance: 5.8, height: 2.62, targetHeight: 1.12, lookAhead: 1.35, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.4, checkInterval: 0.11 },
+  factory: { distance: 5.8, height: 2.35, targetHeight: 1.4, lookAhead: 1.35, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.4, checkInterval: 0.11 },
   exhibition: { distance: 5.5, height: 2.58, targetHeight: 1.12, lookAhead: 1.35, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.4, checkInterval: 0.11 },
 };
 

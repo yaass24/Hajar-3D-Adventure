@@ -34,7 +34,7 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
   palace: { x: -5.5, z: 18.3, yaw: -2.8 },
   market: { x: 0, z: 17, yaw: Math.PI },
   uqair: { x: 3, z: 8, yaw: 2.85 },
-  factory: { x: 0, z: 17, yaw: Math.PI },
+  factory: { x: 0, z: 18.4, yaw: Math.PI },
   exhibition: { x: 0, z: 18, yaw: Math.PI },
 };
 export const COLLIDER_MARGIN = 0.4;

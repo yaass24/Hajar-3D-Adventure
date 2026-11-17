@@ -25,13 +25,13 @@ function GateSign() {
     texture.anisotropy = 4;
     texture.needsUpdate = true;
   }, [texture]);
-  return <mesh position={[0, 6.5, PZ + 0.58]}>
-    <planeGeometry args={[12.6, 2.31]} />
+  return <mesh position={[0, 4.85, PZ + 0.58]}>
+    <planeGeometry args={[9.3, 1.71]} />
     <meshStandardMaterial map={texture} roughness={0.7} />
   </mesh>;
 }
 
-function pillar(k: Kit, x: number, h = 5.6) {
+function pillar(k: Kit, x: number, h = 4.3) {
   k.box(0.95, h, 0.95, TEAL, [x, h / 2, PZ]);
   // Darker inset strips give the square pillars their panelled look.
   for (const s of [-1, 1]) k.box(0.12, h - 0.9, 0.97, TEAL_DARK, [x + s * 0.3, h / 2 + 0.2, PZ]);
@@ -96,10 +96,10 @@ export function FactoryEntrance() {
     }
     // Gate: four square pillars, a pale turquoise beam and the long white sign.
     for (const x of [-11.75, -4.95, 4.95, 11.75]) pillar(k, x);
-    k.box(24.4, 0.5, 1.05, TEAL_LIGHT, [0, 5.1, PZ]);
-    k.box(24.4, 0.16, 1.1, TEAL_DARK, [0, 5.42, PZ]);
-    k.box(24.6, 2.3, 1.05, WHITE, [0, 6.6, PZ]);
-    k.box(24.8, 0.2, 1.15, TEAL, [0, 7.82, PZ]);
+    k.box(24.4, 0.4, 1.05, TEAL_LIGHT, [0, 3.65, PZ]);
+    k.box(24.4, 0.14, 1.1, TEAL_DARK, [0, 3.9, PZ]);
+    k.box(24.6, 1.8, 1.05, WHITE, [0, 4.85, PZ]);
+    k.box(24.8, 0.2, 1.15, TEAL, [0, 5.85, PZ]);
     // Booths, turnstiles and railings between the pillars on each side.
     for (const side of [-1, 1]) {
       guardBooth(k, side * 5.9);
