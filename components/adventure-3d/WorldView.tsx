@@ -173,6 +173,9 @@ function WorldScene(props: WorldViewProps) {
       const t = voyage.current.elapsed / UQAIR_RETURN_VOYAGE_SECONDS;
       p.x = voyage.current.startX + uqairVoyageOffset(voyage.current.elapsed);
       p.z = voyage.current.startZ;
+      // Face the bow (+x) so the camera looks out to sea and the merchant boat, not into the quay.
+      const toBow = Math.atan2(Math.sin(Math.PI / 2 - p.yaw), Math.cos(Math.PI / 2 - p.yaw));
+      p.yaw += toBow * (1 - Math.exp(-dt / 0.6));
       if (t >= 1 && !voyage.current.notified) {
         p.x = voyage.current.startX;
         voyage.current.notified = true;
