@@ -23,7 +23,7 @@ jobs:
       - run: npm install --no-save --legacy-peer-deps puppeteer@24
       - run: node tools/screens.mjs dist shots
       - name: Controls check (report only)
-        run: node tools/controls-test.mjs dist shots || echo 'controls check crashed' >> shots/controls.txt
+        run: node tools/controls-test.mjs dist shots || echo 'controls check did not finish' >> shots/controls.txt
       - name: Publish screenshots to the screens branch
         run: |
           sha=$(git rev-parse --short HEAD)

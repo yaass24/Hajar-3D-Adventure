@@ -29,6 +29,8 @@ fs.mkdirSync(out, { recursive: true });
 const lines = [];
 const report = (ok, what) => { lines.push(`${ok ? 'PASS' : 'FAIL'} ${what}`); console.log(ok ? 'PASS' : 'FAIL', what); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+process.on('uncaughtException', e => { lines.push(`crash ${e.message}`); fs.writeFileSync(path.join(out, 'controls.txt'), lines.join('\n') + '\n'); process.exit(1); });
+process.on('unhandledRejection', e => { lines.push(`crash ${e?.message ?? e}`); fs.writeFileSync(path.join(out, 'controls.txt'), lines.join('\n') + '\n'); process.exit(1); });
 const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 
 /** Fraction of sampled pixels that differ between two PNG screenshots of the canvas area. */
@@ -51,7 +53,15 @@ const shot = (page, clip) => page.screenshot({ encoding: 'base64', clip });
 async function openOasis(page) {
   page.on('pageerror', e => lines.push(`pageerror ${e.message}`));
   await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
-  await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+  try {
+    await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+  } catch (e) {
+    fs.writeFileSync(path.join(out, 'controls-debug.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+    const text = await page.evaluate(() => document.body.innerText.slice(0, 600));
+    const ids = await page.evaluate(() => [...document.querySelectorAll('[data-testid]')].map(e => e.getAttribute('data-testid')).slice(0, 40).join(','));
+    lines.push(`debug url ${page.url()}`, `debug text ${text.replace(/\s+/g, ' ')}`, `debug ids ${ids}`);
+    throw e;
+  }
   // Wait for the 3D scene, then enter the stage.
   for (let i = 0; i < 60; i++) {
     const ready = await page.$eval('[data-testid="start-stage"]', el => el.getAttribute('aria-disabled') !== 'true').catch(() => false);
