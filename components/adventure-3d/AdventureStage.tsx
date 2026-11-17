@@ -223,12 +223,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     if (done) reset();
     else { phaseRef.current = 'play'; setPhase('play'); }
   }} />;
-  if (phase === 'done') return <SceneComplete stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
-    fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
-     onReplay={reset} reward={world === 'uqair' ? <UqairReward /> : world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
-  return <View style={s.root}>
-    <View style={StyleSheet.absoluteFill}>
-      <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
+  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active && phase !== 'done'} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
         completed={data.done} selected={selected}
         nearbyId={nearby?.id ?? null}
          process={Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
@@ -236,7 +231,14 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         placed={Array.isArray(data.values.placed) ? data.values.placed as string[] : []}
         layout={typeof data.values.layout === 'string' ? data.values.layout : null}
         decoration={typeof data.values.decoration === 'string' ? data.values.decoration : null}
-        onPosition={onPosition} onReady={() => setReady(true)} onFailure={() => setFailed(true)} onRetry={retry} />
+        onPosition={onPosition} onReady={() => setReady(true)} onFailure={() => setFailed(true)} onRetry={retry} />;
+  // The finish card sits over the live scene, right where the player stopped.
+  if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
+    fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
+     onReplay={reset} reward={world === 'uqair' ? <UqairReward /> : world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
+  return <View style={s.root}>
+    <View style={StyleSheet.absoluteFill}>
+      {worldView}
     </View>
     {(heartbeat.signs ?? []).filter(sign => !(world === 'qarah' && sign.id === 'light' && data.done.includes('light'))).map(sign => {
       const entrance = sign.id === 'exhibition-entrance';

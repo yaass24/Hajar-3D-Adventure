@@ -293,14 +293,14 @@ export function SceneIntro({ stage, done, onStart }: { stage: StageInfo; done: b
   );
 }
 
-export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, onReplay }: { stage: StageInfo; title: string; fact?: string; nameFact?: string; awarded: boolean; reward?: ReactNode; onReplay: () => void }) {
+export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, onReplay, live }: { stage: StageInfo; title: string; fact?: string; nameFact?: string; awarded: boolean; reward?: ReactNode; onReplay: () => void; live?: ReactNode }) {
   const { top, bottom } = useEdges();
   const nextId = nextStageId(stage.id);
   const next = nextId === undefined ? undefined : STAGES.find((x) => x.id === nextId);
   return (
     <View style={{ flex: 1 }} testID="stage-complete">
-      <SceneBackground stage={stage} dim={0.4} />
-      <ScrollView contentContainerStyle={{ paddingTop: top + 20, paddingBottom: bottom + 20, paddingHorizontal: 18, gap: 12 }}>
+      {live ? <>{live}<LinearGradient pointerEvents="none" colors={['rgba(30,20,10,0.5)', 'rgba(30,20,10,0.15)', 'rgba(30,20,10,0.15)', 'rgba(30,20,10,0.5)']} locations={[0, 0.25, 0.7, 1]} style={StyleSheet.absoluteFill} /></> : <SceneBackground stage={stage} dim={0.4} />}
+      <ScrollView contentContainerStyle={{ paddingTop: top + 20, paddingBottom: bottom + 20, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         <View style={{ alignItems: 'center' }}>
           <NakhoolBadge size={120} celebrate />
         </View>
