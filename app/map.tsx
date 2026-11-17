@@ -60,8 +60,8 @@ export default function MapScreen() {
     <View style={{ flex: 1, backgroundColor: P.sand }}>
       {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
       <View style={{ height: headerH + top, width: '100%', overflow: 'hidden' }}>
-      {/* On wide screens a soft blurred copy of the art fills the band either side, so the colour runs edge to edge. */}
-      {width > W ? <Image source={require('@/assets/images/map-header.jpg')} blurRadius={24} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {/* On wide screens the band either side carries the art's own sky-to-sand colours. */}
+      {width > W ? <LinearGradient colors={['#7DBDF0', '#BFDDF3', '#EADBC0', P.sand]} locations={[0, 0.45, 0.8, 1]} style={StyleSheet.absoluteFill} /> : null}
       <View style={{ height: headerH + top, width: W, alignSelf: 'center', overflow: 'hidden' }} testID="map-header">
         <Image source={require('@/assets/images/map-header.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: headerH + top }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <LinearGradient colors={['rgba(16,16,16,0.38)', 'rgba(16,16,16,0)']} locations={[0, 0.42]} style={StyleSheet.absoluteFill} />
