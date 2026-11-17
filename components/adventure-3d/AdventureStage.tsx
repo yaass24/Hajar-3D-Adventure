@@ -223,7 +223,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     if (done) reset();
     else { phaseRef.current = 'play'; setPhase('play'); }
   }} />;
-  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active && phase !== 'done'} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
+  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
         completed={data.done} selected={selected}
         nearbyId={nearby?.id ?? null}
          process={Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}

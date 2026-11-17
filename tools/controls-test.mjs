@@ -121,7 +121,8 @@ async function openOasis(page) {
   await page.keyboard.down('ArrowUp'); await sleep(1200); await page.keyboard.up('ArrowUp'); await sleep(500);
   const paused2 = await shot(page, clip);
   const pausedDiff = await frameDiff(page, paused1, paused2);
-  report(pausedDiff < 0.02, `keys are ignored while the pause menu is open (${pausedDiff.toFixed(3)})`);
+  // The scene keeps gently animating behind the pause card, so compare against walking.
+  report(pausedDiff < movingDiff * 0.5, `keys are ignored while the pause menu is open (${pausedDiff.toFixed(3)} vs walking ${movingDiff.toFixed(3)})`);
   await page.click('[data-testid="pause-resume"]'); await sleep(800);
   fs.writeFileSync(path.join(out, 'controls-desktop.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
   await page.close();
