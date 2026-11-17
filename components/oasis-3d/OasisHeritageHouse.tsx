@@ -75,7 +75,7 @@ export function OasisHeritageHouse() {
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HERITAGE_HOUSE.x - 1.5, -0.015, HERITAGE_HOUSE.z - 3]}>
       <circleGeometry args={[10.5, 18]} /><meshStandardMaterial color="#A6AE68" roughness={1} />
     </mesh>
-    {housePalms.map((p, i) => <group key={`house-palm-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={500 + i} sway lush /></group>)}
+    {housePalms.map((p, i) => <group key={`house-palm-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={500 + i} lush /></group>)}
     {grove.map((p, i) => <group key={`grove-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={300 + i} lush /></group>)}
   </group>;
 }

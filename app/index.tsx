@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   appRoot: { flex: 1, alignItems: 'center', backgroundColor: P.sand },
   screenFrame: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: P.sand },
   homeContent: { flexGrow: 1, paddingHorizontal: 12, justifyContent: 'flex-start' },
-  homeHeader: { position: 'relative', minHeight: 16, justifyContent: 'center' },
+  homeHeader: { position: 'relative', minHeight: 16, justifyContent: 'center', zIndex: 5 },
   homeHeaderCompact: { minHeight: 0 },
   titleArea: { alignItems: 'center', paddingHorizontal: 20, paddingTop: 1, paddingBottom: 8 },
   titleAreaCompact: { paddingBottom: 4 },
