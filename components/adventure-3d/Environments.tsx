@@ -4,7 +4,7 @@ import { useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { Basket3D, Palm3D, PalmFoliageColors } from '@/components/oasis-3d/models';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { BISHT_DESIGNS, BishtDesign, DesignMotif, PackagingStyle } from '@/constants/adventure';
-import { OUTDOOR_GATE_Z, QARAH_ROCKS, WORLD_NODES, WorldKey } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, QARAH_BOOK, QARAH_ROCKS, WORLD_NODES, WorldKey } from '@/constants/adventure3dLayout';
 import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
 import { QarahBookSign } from './QarahBookSign';
@@ -335,7 +335,7 @@ function QarahExtras() {
     }
     // entrance monument: a tall bronze book standing open-spined on the walkway edge
     // Open book standing on its edge, spine in the middle, like the real "Land of Civilizations" monument.
-    k.at([3.1, 0, 9.2], -0.35, () => {
+    k.at([QARAH_BOOK.x, 0, QARAH_BOOK.z], QARAH_BOOK.yaw, () => {
       k.box(3.4, 2.1, 0.32, '#7C5D30', [0, 1.05, 0]);
       for (const side of [-1, 1]) k.box(0.1, 2.14, 0.38, '#5A4220', [0, 1.06, side * 0.02]);
       for (let j = 0; j < 7; j++) k.box(0.22, 0.05, 0.42, '#C9A24E', [0, 0.22 + j * 0.28, 0]);

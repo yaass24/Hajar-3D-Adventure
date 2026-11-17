@@ -28,6 +28,8 @@ export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } 
 /** The factory's street gate (sign beam on turquoise pillars) stands in front of the hall. */
 export const FACTORY_GATE_PORTAL_Z = OUTDOOR_GATE_Z.factory + 2.6;
 export const WORLD_START = { x: 0, z: 11, yaw: Math.PI };
+/** The open-book monument stands across the walkway, facing the arriving player, like the real entrance. */
+export const QARAH_BOOK = { x: 0, z: 6.4, yaw: 0 } as const;
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
   qarah: WORLD_START,
   // Start outside the palace so the dome, minaret and gate are seen together before entering.
@@ -109,7 +111,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
   qarah: [
     ...rocks,
     // entrance book monument
-    { x: 3.1, z: 9.2, rx: 1.25, rz: 0.55 },
+    { x: QARAH_BOOK.x, z: QARAH_BOOK.z, rx: 1.85, rz: 0.35 },
     // echo cave legs + back wall
     { x: -9.3, z: 3.1, rx: 0.8, rz: 0.75 }, { x: -9.3, z: 6.9, rx: 0.8, rz: 0.75 }, { x: -11.1, z: 5, rx: 0.8, rz: 1.9 },
     // light slot slabs + back
