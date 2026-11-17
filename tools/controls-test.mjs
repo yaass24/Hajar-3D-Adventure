@@ -115,11 +115,13 @@ async function openOasis(page) {
   const scroll = await page.evaluate(() => [window.scrollY, document.scrollingElement?.scrollTop ?? 0]);
   report(scroll[0] === 0 && scroll[1] === 0, `arrow keys do not scroll the page (scrollY ${scroll[0]})`);
   // Paused: keys must do nothing.
-  await page.click('[data-testid="pause-button"]'); await sleep(1500);
+  // Wait for the pause card (and its Nakhool picture) to finish loading before comparing frames.
+  await page.click('[data-testid="pause-button"]'); await sleep(3500);
   const paused1 = await shot(page, clip);
   await page.keyboard.down('ArrowUp'); await sleep(1200); await page.keyboard.up('ArrowUp'); await sleep(500);
   const paused2 = await shot(page, clip);
-  report(await frameDiff(page, paused1, paused2) < 0.02, 'keys are ignored while the pause menu is open');
+  const pausedDiff = await frameDiff(page, paused1, paused2);
+  report(pausedDiff < 0.02, `keys are ignored while the pause menu is open (${pausedDiff.toFixed(3)})`);
   await page.click('[data-testid="pause-resume"]'); await sleep(800);
   fs.writeFileSync(path.join(out, 'controls-desktop.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
   await page.close();
