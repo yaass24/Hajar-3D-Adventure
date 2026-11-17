@@ -34,3 +34,6 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
   return [p, update];
 }
 
+
+/** Listen for preference changes outside React (music follows the switch). */
+export function subscribePrefs(fn: (p: Prefs) => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }

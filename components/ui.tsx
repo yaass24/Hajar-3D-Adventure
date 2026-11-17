@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { getPrefs } from '@/constants/prefs';
+import { playSfx } from '@/constants/sound';
 import { router } from 'expo-router';
 import { palette as P } from '@/constants/colors';
 import { LandmarkIcon, Mascot, Mood } from '@/components/Art';
@@ -38,6 +39,7 @@ export function useEdges() {
 }
 
 export function tap(kind: 'light' | 'success' | 'warn' = 'light') {
+  playSfx(kind);
   if (Platform.OS === 'web' || !getPrefs().vibration) return;
   if (kind === 'light') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   else Haptics.notificationAsync(kind === 'success' ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning).catch(() => {});

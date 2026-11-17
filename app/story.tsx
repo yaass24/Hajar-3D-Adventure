@@ -31,7 +31,7 @@ export default function Story() {
 
   return (
     <View style={{ flex: 1, backgroundColor: P.dateDark }} testID={`story-beat-${i}`}>
-      {b.img === 'uqair' ? <UqairSceneArtwork /> : SCENES[b.img] ? <Image source={SCENES[b.img] ?? undefined} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {b.img === 'uqair' ? <UqairSceneArtwork /> : SCENES[b.img] ? <Image source={SCENES[b.img] ?? undefined} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} resizeMode="cover" /> : null}
       <LinearGradient colors={['rgba(30,20,10,0.5)', 'rgba(30,20,10,0)', 'rgba(30,20,10,0.85)']} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
       <View style={{ paddingTop: top + 10, paddingHorizontal: 16, flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={st.dots}>{BEATS.map((_, k) => <View key={k} style={[st.dot, k === i && { backgroundColor: P.gold, width: 22 }]} />)}</View>
@@ -60,7 +60,7 @@ export default function Story() {
 }
 
 const st = StyleSheet.create({
-  card: { marginHorizontal: 14, backgroundColor: P.cream, borderRadius: 28, padding: 18, gap: 12 },
+  card: { marginHorizontal: 14, backgroundColor: P.cream, borderRadius: 28, padding: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   dots: { flexDirection: 'row-reverse', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,249,238,0.6)' },
   skip: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4, backgroundColor: 'rgba(42,64,25,0.85)', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20 },

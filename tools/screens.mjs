@@ -50,7 +50,13 @@ if (process.env.APP_SCREENS === '1') {
     await new Promise(r => setTimeout(r, 6000));
     await page.screenshot({ path: path.join(out, `app-${name}.png`) });
     console.log('app', name);
-  }  // Settings sheet opened from the home screen.
+  }  // Story opening on a wide desktop window.
+  await page.setViewport({ width: 1280, height: 720, deviceScaleFactor: 1 });
+  await page.goto(`http://localhost:8080${BASE}/story`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await new Promise(r => setTimeout(r, 2500));
+  await page.screenshot({ path: path.join(out, 'app-story-desktop.png') });
+  await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
+  // Settings sheet opened from the home screen.
   await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 3000));
   await page.click('[data-testid="settings-button"]').catch(() => {});

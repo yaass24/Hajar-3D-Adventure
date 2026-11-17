@@ -266,7 +266,7 @@ export function WelcomeBackground() {
 function WelcomeStillFallback() {
   return (
     <View style={StyleSheet.absoluteFill} testID="welcome-background-still">
-      <Image source={require('@/assets/images/stage-renders/palace.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      <Image source={require('@/assets/images/stage-renders/palace.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} resizeMode="cover" />
       <LinearGradient
         colors={['rgba(245,236,218,0.96)', 'rgba(245,236,218,0.55)', 'rgba(245,236,218,0)']}
         locations={[0, 0.32, 0.6]}

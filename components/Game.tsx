@@ -1,3 +1,4 @@
+import { playSfx } from '@/constants/sound';
 import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
@@ -284,6 +285,7 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
   const { top, bottom } = useEdges();
   const nextId = nextStageId(stage.id);
   const next = nextId === undefined ? undefined : STAGES.find((x) => x.id === nextId);
+  useEffect(() => { const t = setTimeout(() => playSfx('stamp'), 350); return () => clearTimeout(t); }, []);
   return (
     <View style={{ flex: 1 }} testID="stage-complete">
       {live ? <>{live}<LinearGradient pointerEvents="none" colors={['rgba(30,20,10,0.5)', 'rgba(30,20,10,0.15)', 'rgba(30,20,10,0.15)', 'rgba(30,20,10,0.5)']} locations={[0, 0.25, 0.7, 1]} style={StyleSheet.absoluteFill} /></> : <SceneBackground stage={stage} dim={0.4} />}
@@ -398,7 +400,7 @@ const st = StyleSheet.create({
   speechRow: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 4 },
   speech: { flex: 1, backgroundColor: P.cream, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: P.dune, marginBottom: 10, gap: 2 },
   hintBtn: { flexDirection: 'row-reverse', gap: 4, alignItems: 'center', alignSelf: 'flex-start', paddingTop: 2 },
-  introCard: { backgroundColor: P.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, gap: 10 },
+  introCard: { backgroundColor: P.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, gap: 10, width: '100%', maxWidth: 620, alignSelf: 'center' },
   goalBox: { backgroundColor: P.sand, borderRadius: 18, padding: 12, gap: 4, borderWidth: 1, borderColor: P.dune },
   modalBack: { flex: 1, backgroundColor: P.overlay, justifyContent: 'center', padding: 18 },
   sheet: { backgroundColor: P.cream, borderRadius: 28, padding: 18, gap: 8, maxHeight: '90%', width: '100%', maxWidth: 420, alignSelf: 'center' },
