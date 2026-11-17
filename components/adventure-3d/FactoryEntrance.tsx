@@ -25,8 +25,9 @@ function GateSign() {
     texture.anisotropy = 4;
     texture.needsUpdate = true;
   }, [texture]);
-  return <mesh position={[0, 4.85, PZ + 0.58]}>
-    <planeGeometry args={[9.3, 1.71]} />
+  // Sized so the whole name fits a portrait phone view from the start point.
+  return <mesh position={[0, 4.6, PZ + 0.58]}>
+    <planeGeometry args={[5.4, 0.99]} />
     <meshStandardMaterial map={texture} roughness={0.7} />
   </mesh>;
 }
@@ -98,8 +99,8 @@ export function FactoryEntrance() {
     for (const x of [-11.75, -4.95, 4.95, 11.75]) pillar(k, x);
     k.box(24.4, 0.4, 1.05, TEAL_LIGHT, [0, 3.65, PZ]);
     k.box(24.4, 0.14, 1.1, TEAL_DARK, [0, 3.9, PZ]);
-    k.box(24.6, 1.8, 1.05, WHITE, [0, 4.85, PZ]);
-    k.box(24.8, 0.2, 1.15, TEAL, [0, 5.85, PZ]);
+    k.box(24.6, 1.3, 1.05, WHITE, [0, 4.6, PZ]);
+    k.box(24.8, 0.2, 1.15, TEAL, [0, 5.35, PZ]);
     // Booths, turnstiles and railings between the pillars on each side.
     for (const side of [-1, 1]) {
       guardBooth(k, side * 5.9);
