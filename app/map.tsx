@@ -58,8 +58,8 @@ export default function MapScreen() {
     <View style={{ flex: 1, backgroundColor: P.sand }}>
       <LinearGradient colors={['#D7EAFB', P.sand]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
       {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
-      <View style={{ height: headerH + top }} testID="map-header">
-        <Image source={require('@/assets/images/map-header.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <View style={{ height: headerH + top, width: '100%', overflow: 'hidden' }} testID="map-header">
+        <Image source={require('@/assets/images/map-header.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: headerH + top }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <LinearGradient colors={['rgba(16,16,16,0.28)', 'rgba(16,16,16,0)']} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.72, 1]} style={StyleSheet.absoluteFill} />
         <View style={[s.headRow, { paddingTop: top + 8 }]}>

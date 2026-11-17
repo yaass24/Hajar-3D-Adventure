@@ -48,7 +48,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
   uqair: {
     overview: { position: [4.8, 7.3, 14], target: [4.8, 2.1, -2], fov: 90 },
     detail: { position: [-5.5, 4.2, 6], target: [-7, 2.3, -1], fov: 50 },
-    map: { position: [19, 2.8, 6.5], target: [5.5, 1.7, -5], fov: 42 },
+    map: { position: [23, 3.6, -15], target: [6.5, 1.6, -2.5], fov: 42 },
   },
   factory: {
     overview: { position: [0, 7.5, 26.5], target: [0, 4.1, OUTDOOR_GATE_Z.factory], fov: 75 },
