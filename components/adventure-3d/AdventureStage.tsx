@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import Svg, { Path } from 'react-native-svg';
 import { router, useFocusEffect } from 'expo-router';
 import { useGame } from '@/context/GameContext';
 import { StageId, STAGES } from '@/constants/content';
@@ -235,7 +234,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   // The finish card sits over the live scene, right where the player stopped.
   if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
     fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
-     onReplay={reset} reward={world === 'uqair' ? <UqairReward /> : world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
+     onReplay={reset} reward={world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
   return <View style={s.root}>
     <View style={StyleSheet.absoluteFill}>
       {worldView}
@@ -320,22 +319,6 @@ function uqairCounter(data: WorldProgress, panel?: string | null) {
   if (!done.includes('voyage')) return '٥/٦ · تسليم الطلبية';
   if (!done.includes('arrived')) return '٥/٦ · تسليم الطلبية والعودة';
   return done.includes('return') ? '٦/٦ · اكتملت رحلة ميناء العقير' : '٦/٦ · عُد إلى النوخذة';
-}
-function UqairReward() {
-  return <View style={{ alignItems: 'center', gap: 6 }}>
-    <View style={{ width: 128, height: 128, borderRadius: 64, borderWidth: 3, borderColor: P.terracotta, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF6E6', transform: [{ rotate: '-4deg' }] }}>
-      <Svg width={64} height={42} viewBox="0 0 64 42">
-        <Path d="M5 25h54l-9 11H15z" fill="#76583A" />
-        <Path d="M32 24V4" stroke="#654B32" strokeWidth="2.5" />
-        <Path d="M30 7 14 23h16z" fill="#E9D7B8" stroke="#9B805F" strokeWidth="1" />
-        <Path d="M34 9 49 23H34z" fill="#D6B779" stroke="#9B805F" strokeWidth="1" />
-        <Path d="M3 39c8-3 14-3 22 0 8-3 14-3 22 0 5-2 9-2 14 0" fill="none" stroke="#4F9E98" strokeWidth="2" />
-      </Svg>
-      <T weight="black" style={{ color: P.terracottaDeep, fontSize: 12, lineHeight: 18 }}>العقير</T>
-      <T weight="semi" style={{ color: P.terracottaDeep, fontSize: 10, lineHeight: 15 }}>ميناء تاريخي</T>
-    </View>
-    <T weight="black" style={{ color: P.palmDeep, textAlign: 'center' }}>ختم ميناء العقير التجاري</T>
-  </View>;
 }
 function AchievementShare({ score }: { score: number }) {
   const [feedback, setFeedback] = useState('');

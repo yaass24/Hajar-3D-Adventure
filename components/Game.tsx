@@ -1,3 +1,4 @@
+import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { AppState, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -289,7 +290,8 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
       <ScrollView contentContainerStyle={{ paddingTop: top + 20, paddingBottom: bottom + 20, paddingHorizontal: 18, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
         <Card style={{ alignItems: 'center' }}>
           <T weight="black" style={{ fontSize: 22, textAlign: 'center', color: P.palmDeep }}>{title}</T>
-          {reward ? <View style={{ alignItems: 'center', paddingVertical: 8 }}><Sparkles size={160} />{reward}</View> : null}
+          {/* Every stage awards its own stamp, like the Al-Uqair port stamp. */}
+          <View style={{ alignItems: 'center', paddingVertical: 8 }}><Sparkles size={160} />{reward ?? <StageStamp stage={stage.key} />}</View>
           <T weight="bold" style={{ fontSize: 15, color: awarded ? P.terracotta : P.inkSoft, textAlign: 'center' }}>
             {awarded ? '+١٠٠ نقطة · فُتحت المحطة التالية' : 'إعادة لعب: النقاط ونتائج الحملة محفوظة كما هي'}
           </T>

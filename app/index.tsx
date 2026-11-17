@@ -1,3 +1,5 @@
+import { SettingsSheet } from '@/components/settings';
+import { Feather } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,6 +15,7 @@ export default function Home() {
   const { state, startGame, restart } = useGame();
   const [confirm, setConfirm] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const hasSave =
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
@@ -54,7 +57,12 @@ export default function Home() {
           bounces={false}
           showsVerticalScrollIndicator={false}
         >
-          <View style={[styles.homeHeader, compact && styles.homeHeaderCompact]} />
+          <View style={[styles.homeHeader, compact && styles.homeHeaderCompact]}>
+            <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={() => setSettingsOpen(true)}
+              style={({ pressed }) => [styles.settingsBtn, { opacity: pressed ? 0.7 : 1 }]}>
+              <Feather name="settings" size={22} color={P.cream} />
+            </Pressable>
+          </View>
           <Animated.View style={[styles.titleArea, compact && styles.titleAreaCompact, { opacity: fade }]}>
             <T weight="black" style={[styles.title, compact && styles.titleCompact]} testID="home-title" accessibilityRole="header">هجر</T>
             <T weight="bold" style={[styles.sub, compact && styles.subCompact]}>مغامرة في قلب الأحساء</T>
@@ -111,6 +119,7 @@ export default function Home() {
         </Modal>
       ) : null}
 
+      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} onNewAdventure={() => { setSettingsOpen(false); setConfirm(true); }} />
       <ConfirmModal
         visible={confirm}
         title="مغامرة جديدة؟"
@@ -128,6 +137,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  settingsBtn: { position: 'absolute', left: 14, top: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(41,77,59,0.85)', borderWidth: 1.5, borderColor: 'rgba(246,240,229,0.6)', alignItems: 'center', justifyContent: 'center' },
   appRoot: { flex: 1, alignItems: 'center', backgroundColor: P.sand },
   screenFrame: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: P.sand },
   homeContent: { flexGrow: 1, paddingHorizontal: 12, justifyContent: 'flex-start' },
