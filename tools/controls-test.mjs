@@ -39,7 +39,7 @@ async function frameDiff(page, a, b) {
     const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = 'data:image/png;base64,' + src; });
     const [x, y] = await Promise.all([load(a), load(b)]);
     const c = document.createElement('canvas'); c.width = x.width; c.height = x.height;
-    const g = c.getContext('2d');
+    const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(x, 0, 0); const da = g.getImageData(0, 0, c.width, c.height).data;
     g.drawImage(y, 0, 0); const db = g.getImageData(0, 0, c.width, c.height).data;
     let changed = 0, n = 0;
@@ -52,7 +52,7 @@ const shot = (page, clip) => page.screenshot({ encoding: 'base64', clip });
 
 async function openOasis(page) {
   page.on('pageerror', e => lines.push(`pageerror ${e.message}`));
-  page.on('console', m => { if (['error', 'warn'].includes(m.type())) lines.push(`console ${m.type()} ${m.text().slice(0, 300)}`); });
+  page.on('console', m => { if (['error', 'warn'].includes(m.type()) && !m.text().includes('willReadFrequently')) lines.push(`console ${m.type()} ${m.text().slice(0, 300)}`); });
   page.on('requestfailed', r => lines.push(`requestfailed ${r.url()} ${r.failure()?.errorText}`));
   await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
   try {
@@ -81,13 +81,21 @@ async function openOasis(page) {
 {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  // Headless Chrome reports no pointer; present it as a laptop with a mouse and no touchscreen.
+  const cdp = await page.createCDPSession();
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'fine' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
   await openOasis(page);
+  lines.push(`info page title: ${await page.title()}`);
   const clip = { x: 0, y: 120, width: 1280, height: 480 };
   report(await exists(page, 'keyboard-hint'), 'desktop shows the keyboard hint');
   report(!(await exists(page, 'joystick')), 'desktop hides the touch joystick');
   const before = await shot(page, clip);
-  await page.keyboard.down('ArrowUp'); await sleep(1400); await page.keyboard.up('ArrowUp'); await sleep(700);
+  await page.keyboard.down('ArrowUp'); await sleep(700);
+  const moving1 = await shot(page, clip); await sleep(700);
+  const moving2 = await shot(page, clip);
+  await page.keyboard.up('ArrowUp'); await sleep(700);
   const afterUp = await shot(page, clip);
+  const movingDiff = await frameDiff(page, moving1, moving2);
   report(await frameDiff(page, before, afterUp) > 0.05, 'ArrowUp moves the character (scene changes)');
   await page.keyboard.down('ArrowLeft'); await sleep(900); await page.keyboard.up('ArrowLeft'); await sleep(700);
   const afterTurn = await shot(page, clip);
@@ -96,8 +104,10 @@ async function openOasis(page) {
   const afterWasd = await shot(page, clip);
   report(await frameDiff(page, afterTurn, afterWasd) > 0.05, 'W + D held together walk and turn');
   await sleep(1200);
-  const still1 = await shot(page, clip); await sleep(1200); const still2 = await shot(page, clip);
-  report(await frameDiff(page, still1, still2) < 0.08, 'character stops when keys are released');
+  const still1 = await shot(page, clip); await sleep(700); const still2 = await shot(page, clip);
+  // Palms sway and the companion settles, so compare against how much the frame changes while walking.
+  const stillDiff = await frameDiff(page, still1, still2);
+  report(stillDiff < movingDiff * 0.5, `character stops when keys are released (still ${stillDiff.toFixed(3)} vs walking ${movingDiff.toFixed(3)})`);
   const scroll = await page.evaluate(() => [window.scrollY, document.scrollingElement?.scrollTop ?? 0]);
   report(scroll[0] === 0 && scroll[1] === 0, `arrow keys do not scroll the page (scrollY ${scroll[0]})`);
   // Paused: keys must do nothing.
@@ -108,6 +118,23 @@ async function openOasis(page) {
   report(await frameDiff(page, paused1, paused2) < 0.02, 'keys are ignored while the pause menu is open');
   await page.click('[data-testid="pause-resume"]'); await sleep(800);
   fs.writeFileSync(path.join(out, 'controls-desktop.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+  await page.close();
+}
+
+// ---- Hybrid touchscreen laptop: both inputs work
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1366, height: 768, deviceScaleFactor: 1, hasTouch: true });
+  const cdp = await page.createCDPSession();
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'coarse' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
+  await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  await openOasis(page);
+  report(await exists(page, 'joystick'), 'hybrid laptop starts with the touch joystick');
+  await page.keyboard.down('ArrowUp'); await sleep(500); await page.keyboard.up('ArrowUp'); await sleep(500);
+  report(await exists(page, 'keyboard-hint'), 'hybrid laptop switches to the key hint after a key press');
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 640, y: 300, id: 1 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(600);
+  report(await exists(page, 'joystick'), 'hybrid laptop brings the joystick back on touch');
   await page.close();
 }
 

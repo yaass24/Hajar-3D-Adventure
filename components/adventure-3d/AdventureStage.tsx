@@ -87,9 +87,9 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const interactRef = useRef<() => void>(() => {});
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const device = useInputProfile();
-  // The joystick is for touch. A keyboard-and-mouse computer gets a key hint instead, and a hybrid
-  // device shows the joystick again as soon as the screen is touched.
-  const showJoystick = device.touch ? !keyboard : !device.finePointer;
+  // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
+  // takes its place; touching the screen brings the joystick back on a hybrid device.
+  const showJoystick = !keyboard && (device.touch || !device.finePointer);
   const next = MISSION_IDS[world].find(n => !data.done.includes(n));
   const selected = panel ?? next ?? null;
   const node = WORLD_NODES[world].find(n => n.id === panel);
