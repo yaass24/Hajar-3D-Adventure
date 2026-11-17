@@ -11,6 +11,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { Stack } from 'expo-router';
+import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GameProvider } from '@/context/GameContext';
@@ -19,10 +20,18 @@ import { palette } from '@/constants/colors';
 
 SplashScreen.preventAutoHideAsync();
 
+const PAGE_TITLE = 'هجر | مغامرة في قلب الأحساء';
+
 function RootLayoutNav() {
   return (
     <GameGate>
-      <Stack screenOptions={{ title: 'هجر | مغامرة في قلب الأحساء', headerShown: false, contentStyle: { backgroundColor: palette.sand }, animation: 'slide_from_left' }}>
+      {/* Browser tab and shared-link title on web. */}
+      <Head>
+        <title>{PAGE_TITLE}</title>
+        <meta name="description" content="هجر: لعبة مغامرات ثلاثية الأبعاد مستوحاة من تاريخ الأحساء وتراثها." />
+        <meta property="og:title" content={PAGE_TITLE} />
+      </Head>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.sand }, animation: 'slide_from_left' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="how-to" options={{ presentation: 'modal' }} />
         <Stack.Screen name="about-name" />

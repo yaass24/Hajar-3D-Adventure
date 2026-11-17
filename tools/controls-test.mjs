@@ -86,6 +86,7 @@ async function openOasis(page) {
   await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'fine' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
   await openOasis(page);
   lines.push(`info page title: ${await page.title()}`);
+  lines.push(`info input media: ${JSON.stringify(await page.evaluate(() => ({ fine: matchMedia('(any-hover: hover) and (any-pointer: fine)').matches, coarse: matchMedia('(any-pointer: coarse)').matches, touchPoints: navigator.maxTouchPoints })))}`);
   const clip = { x: 0, y: 120, width: 1280, height: 480 };
   report(await exists(page, 'keyboard-hint'), 'desktop shows the keyboard hint');
   report(!(await exists(page, 'joystick')), 'desktop hides the touch joystick');
@@ -103,7 +104,8 @@ async function openOasis(page) {
   await page.keyboard.down('KeyW'); await page.keyboard.down('KeyD'); await sleep(900); await page.keyboard.up('KeyW'); await page.keyboard.up('KeyD'); await sleep(700);
   const afterWasd = await shot(page, clip);
   report(await frameDiff(page, afterTurn, afterWasd) > 0.05, 'W + D held together walk and turn');
-  await sleep(1200);
+  // Give the follow camera time to settle behind the character first.
+  await sleep(3500);
   const still1 = await shot(page, clip); await sleep(700); const still2 = await shot(page, clip);
   // Palms sway and the companion settles, so compare against how much the frame changes while walking.
   const stillDiff = await frameDiff(page, still1, still2);
@@ -172,6 +174,50 @@ for (const [label, device] of [['iphone', KnownDevices['iPhone 13']], ['android'
   report(!!land && land.y + land.height <= vw, `${label} landscape keeps the joystick on screen`);
   fs.writeFileSync(path.join(out, `controls-${label}-landscape.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
   await page.close();
+}
+
+// ---- The other six stages share one stage screen; each must move with the keyboard and the joystick.
+for (const [label, route] of [['qarah', 'stage/qarah'], ['palace', 'stage/palace'], ['market', 'stage/market'], ['uqair', 'stage/uqair'], ['factory', 'stage/factory'], ['festival', 'festival']]) {
+  for (const mode of ['keyboard', 'touch']) {
+    const page = await browser.newPage();
+    if (mode === 'touch') await page.emulate(KnownDevices['iPhone 13']);
+    else {
+      await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+      const cdp = await page.createCDPSession();
+      await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'fine' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
+    }
+    // Unlock every stage for the check (the real save format; progress only lives in this test browser).
+    await page.goto(`http://localhost:8081${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await page.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6] })));
+    try {
+      await page.goto(`http://localhost:8081${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
+      await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+      await page.click('[data-testid="start-stage"]');
+      // Wait for the scene to finish loading.
+      for (let i = 0; i < 45 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
+      await sleep(2500);
+      const vw = page.viewport().width, vh = page.viewport().height;
+      const clip = { x: 0, y: Math.round(vh * 0.15), width: vw, height: Math.round(vh * 0.45) };
+      const before = await shot(page, clip);
+      if (mode === 'keyboard') {
+        await page.keyboard.down('ArrowUp'); await sleep(1300); await page.keyboard.up('ArrowUp');
+      } else {
+        const box = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
+        if (!box) throw new Error('no joystick');
+        const cdp = await page.createCDPSession(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] });
+        for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx, y: cy - i * 5, id: 1 }] }); await sleep(40); }
+        await sleep(1300);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      }
+      await sleep(700);
+      report(await frameDiff(page, before, await shot(page, clip)) > 0.04, `${label} moves with the ${mode === 'keyboard' ? 'keyboard' : 'touch joystick'}`);
+      if (mode === 'keyboard') fs.writeFileSync(path.join(out, `controls-${label}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+    } catch (e) {
+      report(false, `${label} ${mode}: ${e.message}`);
+    }
+    await page.close();
+  }
 }
 
 fs.writeFileSync(path.join(out, 'controls.txt'), lines.join('\n') + '\n');
