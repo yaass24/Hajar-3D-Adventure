@@ -179,7 +179,10 @@ for (const [label, device] of [['iphone', KnownDevices['iPhone 13']], ['android'
 }
 
 // ---- The other six stages share one stage screen; each must move with the keyboard and the joystick.
-for (const [label, route] of [['qarah', 'stage/qarah'], ['palace', 'stage/palace'], ['market', 'stage/market'], ['uqair', 'stage/uqair'], ['factory', 'stage/factory'], ['festival', 'festival']]) {
+// Play order of stage ids; each stage is opened with exactly the stages before it completed.
+const ORDER = [1, 2, 3, 4, 7, 5, 6];
+for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage/palace', 3], ['market', 'stage/market', 4], ['uqair', 'stage/uqair', 7], ['factory', 'stage/factory', 5], ['festival', 'festival', 6]]) {
+  const completed = ORDER.slice(0, ORDER.indexOf(id));
   for (const mode of ['keyboard', 'touch']) {
     const page = await browser.newPage();
     if (mode === 'touch') await page.emulate(KnownDevices['iPhone 13']);
@@ -189,11 +192,14 @@ for (const [label, route] of [['qarah', 'stage/qarah'], ['palace', 'stage/palace
       await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'any-pointer', value: 'fine' }, { name: 'pointer', value: 'fine' }, { name: 'any-hover', value: 'hover' }, { name: 'hover', value: 'hover' }] });
     }
     // Unlock every stage for the check (the real save format; progress only lives in this test browser).
-    await page.evaluateOnNewDocument(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6] })));
+    await page.evaluateOnNewDocument(done => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: done })); sessionStorage.setItem('seeded', '1'); } }, completed);
     try {
       await page.goto(`http://localhost:8081${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
-      await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
-      await page.click('[data-testid="start-stage"]');
+      // The port starts straight in play; the others open on an intro card.
+      if (label !== 'uqair') {
+        await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+        await page.click('[data-testid="start-stage"]');
+      }
       // Wait for the scene to finish loading.
       for (let i = 0; i < 45 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
       await sleep(2500);
