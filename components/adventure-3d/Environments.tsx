@@ -7,6 +7,7 @@ import { BISHT_DESIGNS, BishtDesign, DesignMotif, PackagingStyle } from '@/const
 import { OUTDOOR_GATE_Z, QARAH_ROCKS, WORLD_NODES, WorldKey } from '@/constants/adventure3dLayout';
 import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
+import { QarahBookSign } from './QarahBookSign';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
@@ -333,10 +334,12 @@ function QarahExtras() {
       });
     }
     // entrance monument: a tall bronze book standing open-spined on the walkway edge
-    k.box(2.4, 2.1, 0.32, '#8A5A2B', [3.1, 1.05, 9.2], [0, -0.35, 0]);
-    k.box(0.12, 2.12, 0.36, '#5E3B1C', [2.0, 1.06, 9.6], [0, -0.35, 0]);
-    for (let j = 0; j < 7; j++) k.box(0.2, 0.05, 0.38, '#C9A24E', [2.0, 0.25 + j * 0.27, 9.6], [0, -0.35, 0]);
-    k.box(0.8, 0.8, 0.02, '#D8B04A', [3.5, 1.35, 9.06], [0, -0.35, 0]);
+    // Open book standing on its edge, spine in the middle, like the real "Land of Civilizations" monument.
+    k.at([3.1, 0, 9.2], -0.35, () => {
+      k.box(3.4, 2.1, 0.32, '#7C5D30', [0, 1.05, 0]);
+      for (const side of [-1, 1]) k.box(0.1, 2.14, 0.38, '#5A4220', [0, 1.06, side * 0.02]);
+      for (let j = 0; j < 7; j++) k.box(0.22, 0.05, 0.42, '#C9A24E', [0, 0.22 + j * 0.28, 0]);
+    });
   }, []);
   const lampGlow = useMerged(k => {
     for (let i = 0; i < 9; i++) {
@@ -355,6 +358,7 @@ function QarahExtras() {
     }
   }, []);
   return <group>
+    <QarahBookSign />
     <Merged geometry={lamps} roughness={0.7} />
     <Merged geometry={lampGlow} glow />
     <Merged geometry={oasis} roughness={1} />
