@@ -13,6 +13,8 @@ on:
         default: '0'
       controls:
         default: '1'
+      voyage:
+        default: '0'
 
 permissions:
   contents: write
@@ -35,6 +37,7 @@ jobs:
           STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition' }}
           VIEWS: ${{ inputs.views || 'start' }}
           MAPS: ${{ inputs.maps || '0' }}
+          VOYAGE: ${{ inputs.voyage || '0' }}
           APP_SCREENS: '1'
       - name: Controls check (report only)
         if: ${{ inputs.controls != '0' }}

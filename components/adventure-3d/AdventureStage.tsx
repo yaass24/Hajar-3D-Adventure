@@ -161,8 +161,8 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'uqair' && target === 'load' ? `تم تحميل الصناديق: ${loaded.toLocaleString('ar-SA')}/٣ · خلصنا! السفينة صارت جاهزة للإبحار!`
       : world === 'uqair' && target === 'approach' ? 'وصلت إلى نقطة الصعود. اتبع الممر الخشبي إلى سطح السفينة.'
       : world === 'uqair' && target === 'board' ? 'صعدت إلى ظهر المركب. توجّه إلى منطقة الحمولة لتفريغ الصناديق.'
-      : world === 'uqair' && target === 'unload' ? 'اكتمل تفريغ الصناديق الثلاثة. استعد لرحلة العودة.'
-      : world === 'uqair' && target === 'voyage' ? 'بدأت رحلة العودة إلى ميناء العقير.'
+      : world === 'uqair' && target === 'unload' ? 'اكتمل تجهيز الصناديق الثلاثة. حان وقت تسليم الطلبية.'
+      : world === 'uqair' && target === 'voyage' ? 'أبحرت السفينة لتسليم الطلبية إلى سفينة التاجر.'
       : world === 'uqair' && target === 'return' ? 'أحسنت! اكتملت رحلة ميناء العقير.'
       : world === 'palace' ? 'اكتشفنا القرينة! اتبع الجد للعلامة التالية.'
       : target.startsWith('visitor') ? 'سُجلت ملاحظة الزائر. تابع الجولة.'
@@ -215,7 +215,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     const updated = { ...live.current, done: [...live.current.done, 'arrived'], position: { ...engine.current } };
     commit(updated);
     if (!replay.current) save.current(key, updated);
-    const text = 'وصلت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
+    const text = 'سُلّمت الطلبية وعادت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
     setMessage(text); showNotice(text);
   };
   if (!isUnlocked(id)) return <LockedStage stage={stage} />;
@@ -288,8 +288,8 @@ function uqairObjective(data: WorldProgress, nearby?: string) {
   if (!data.done.includes('board')) return 'اصعد إلى سطح السفينة.';
   if (!data.done.includes('unload')) return 'فرّغ شحنة التمور.';
   if (!data.done.includes('prepare')) return 'تأكّد من جاهزية السفينة.';
-  if (!data.done.includes('voyage')) return 'اصعد إلى السفينة لرحلة العودة.';
-  if (!data.done.includes('arrived')) return 'السفينة تعود إلى ميناء العقير.';
+  if (!data.done.includes('voyage')) return 'اصعد إلى السفينة وأبحر لتسليم الطلبية.';
+  if (!data.done.includes('arrived')) return 'السفينة تبحر لتسليم الطلبية ثم تعود إلى العقير.';
   if (!data.done.includes('return')) return nearby === 'return' ? 'تحدث مع النوخذة.' : 'ارجع إلى النوخذة.';
   return 'أحسنت! اكتملت رحلة ميناء العقير.';
 }
@@ -315,8 +315,8 @@ function uqairCounter(data: WorldProgress, panel?: string | null) {
     const unloaded = Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0;
     return `الصناديق: ${unloaded.toLocaleString('ar-SA')}/٣`;
   }
-  if (!done.includes('voyage')) return '٥/٦ · رحلة العودة';
-  if (!done.includes('arrived')) return '٥/٦ · عودة السفينة';
+  if (!done.includes('voyage')) return '٥/٦ · تسليم الطلبية';
+  if (!done.includes('arrived')) return '٥/٦ · تسليم الطلبية والعودة';
   return done.includes('return') ? '٦/٦ · اكتملت رحلة ميناء العقير' : '٦/٦ · عُد إلى النوخذة';
 }
 function UqairReward() {

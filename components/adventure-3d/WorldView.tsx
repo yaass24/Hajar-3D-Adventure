@@ -6,7 +6,7 @@ import { cameraObstructionDistance, collectCameraOccluders } from '@/components/
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
-import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_OFFSET, UQAIR_RETURN_VOYAGE_SECONDS, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPhysics';
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
@@ -170,10 +170,10 @@ function WorldScene(props: WorldViewProps) {
       }
       voyage.current.elapsed = Math.min(UQAIR_RETURN_VOYAGE_SECONDS, voyage.current.elapsed + dt);
       const t = voyage.current.elapsed / UQAIR_RETURN_VOYAGE_SECONDS;
-      p.x = voyage.current.startX;
-      p.z = voyage.current.startZ - UQAIR_RETURN_VOYAGE_OFFSET * Math.sin(Math.PI * t);
+      p.x = voyage.current.startX + uqairVoyageOffset(voyage.current.elapsed);
+      p.z = voyage.current.startZ;
       if (t >= 1 && !voyage.current.notified) {
-        p.z = voyage.current.startZ;
+        p.x = voyage.current.startX;
         voyage.current.notified = true;
         onVoyageArrive?.();
       }
@@ -186,8 +186,12 @@ function WorldScene(props: WorldViewProps) {
       player.current.rotation.y = p.yaw;
       player.current.visible = cameraMode !== 'first-person';
     }
+    if (stage === 'uqair' && sailing) {
+      // Nakhool rides on the deck beside the player for the whole delivery voyage.
+      companionPos.current.x = p.x - 1.1; companionPos.current.z = p.z + 0.05; companionPos.current.yaw = p.yaw;
+    }
     if (companion.current) {
-      companion.current.position.set(companionPos.current.x, worldSurfaceHeight(stage, companionPos.current.x, companionPos.current.z), companionPos.current.z);
+      companion.current.position.set(companionPos.current.x, stage === 'uqair' && sailing ? 0.62 : worldSurfaceHeight(stage, companionPos.current.x, companionPos.current.z), companionPos.current.z);
       companion.current.rotation.y = companionPos.current.yaw;
     }
     if (guide.current) { guide.current.position.set(g.x, 0, g.z); guide.current.rotation.y = g.yaw; }

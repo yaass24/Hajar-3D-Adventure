@@ -338,8 +338,8 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
     </View>;
   }
   if (node.id === 'voyage') return <View style={s.gap}>
-    <T style={s.text}>اكتمل تفريغ الشحنة. اصعد إلى السفينة لرحلة العودة إلى ميناء العقير.</T>
-    <GameButton label="ابدأ رحلة العودة" testID="uqair-return-voyage" icon="anchor" onPress={() => solve(node.id)} />
+    <T style={s.text}>الطلبية جاهزة: ثلاثة صناديق تمر لسفينة التاجر. أبحر وسلّمها ثم ارجع إلى ميناء العقير.</T>
+    <GameButton label="أبحر وسلّم الطلبية" testID="uqair-return-voyage" icon="anchor" onPress={() => solve(node.id)} />
   </View>;
   return <DialogueSequence
     testPrefix="uqair-finale"

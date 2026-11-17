@@ -4,7 +4,7 @@ import { Palm3D } from '@/components/oasis-3d/models';
 import { useFrame } from '@/components/oasis-3d/runtime';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { palette as P } from '@/constants/colors';
-import { UQAIR_RETURN_VOYAGE_OFFSET, UQAIR_RETURN_VOYAGE_SECONDS } from '@/constants/adventure3dLayout';
+import { UQAIR_MERCHANT_BOAT, UQAIR_RETURN_VOYAGE_SECONDS, uqairDeliveryProgress, uqairVoyageOffset } from '@/constants/adventure3dLayout';
 
 const hullShape = new THREE.Shape();
 hullShape.moveTo(-2.3, -0.45);
@@ -312,18 +312,16 @@ function DateBasket({ x, z }: { x: number; z: number }) {
   </group>;
 }
 
-function Dhow({ loaded, sailing }: { loaded: number; sailing: boolean }) {
+function Dhow({ loaded, sailing, voyageClock }: { loaded: number; sailing: boolean; voyageClock: React.MutableRefObject<number> }) {
   const sail = useRef<THREE.Mesh | null>(null);
   const boat = useRef<THREE.Group | null>(null);
-  const sailingElapsed = useRef(0);
   useFrame(({ clock }, delta) => {
     if (sailing) {
-      sailingElapsed.current = Math.min(UQAIR_RETURN_VOYAGE_SECONDS, sailingElapsed.current + Math.min(delta, 0.045));
-      const t = sailingElapsed.current / UQAIR_RETURN_VOYAGE_SECONDS;
-      if (boat.current) boat.current.position.z = -3.7 - UQAIR_RETURN_VOYAGE_OFFSET * Math.sin(Math.PI * t);
+      voyageClock.current = Math.min(UQAIR_RETURN_VOYAGE_SECONDS, voyageClock.current + Math.min(delta, 0.045));
+      if (boat.current) boat.current.position.x = 10 + uqairVoyageOffset(voyageClock.current);
     } else {
-      sailingElapsed.current = 0;
-      if (boat.current) boat.current.position.z = -3.7;
+      voyageClock.current = 0;
+      if (boat.current) boat.current.position.x = 10;
     }
     if (sail.current) sail.current.rotation.z = Math.sin(clock.elapsedTime * 1.25) * 0.035;
   });
@@ -379,6 +377,73 @@ function CargoTransfer({ slot }: { slot: number }) {
   return <group ref={root} position={[startX, 0.64, -3.76]}>
     <CargoCrate x={0} z={0} scale={0.5} color="#AE7B43" />
   </group>;
+}
+
+/** Open sea beyond the harbour mouth, so the dhow can sail out and back. */
+function OpenSea() {
+  return <group>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[37, -0.085, -8]}>
+      <planeGeometry args={[44, 70]} /><meshStandardMaterial color="#2C95A2" roughness={0.36} metalness={0.06} />
+    </mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[15.6, -0.07, -2.5]}>
+      <planeGeometry args={[1.6, 36]} /><meshStandardMaterial color="#6FC7C0" transparent opacity={0.5} roughness={0.5} />
+    </mesh>
+    {[[24, -12], [31, 2], [36, -18], [27, 8], [42, -6]].map(([x, z], i) => <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, -0.06, z]}>
+      <planeGeometry args={[2.6, 0.06]} /><meshBasicMaterial color="#D7F1E4" transparent opacity={0.45} />
+    </mesh>)}
+  </group>;
+}
+
+/** The buyer's boat that receives the date order out at sea. */
+function MerchantBoat({ delivered }: { delivered: React.MutableRefObject<number>; }) {
+  const crates = useRef<(THREE.Group | null)[]>([]);
+  const boat = useRef<THREE.Group | null>(null);
+  useFrame(({ clock }) => {
+    if (boat.current) boat.current.rotation.z = Math.sin(clock.elapsedTime * 0.9) * 0.02;
+    crates.current.forEach((c, i) => { if (c) c.visible = delivered.current > (i + 0.95) / 3; });
+  });
+  return <group ref={boat} position={[UQAIR_MERCHANT_BOAT.x, 0.02, UQAIR_MERCHANT_BOAT.z]}>
+    <mesh position={[0, -0.08, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <extrudeGeometry args={[hullShape, { depth: 0.5, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.07, bevelThickness: 0.05 }]} />
+      <meshStandardMaterial color="#2F6670" roughness={0.8} />
+    </mesh>
+    <mesh position={[0, 0.3, 0.27]}><boxGeometry args={[4.2, 0.08, 0.04]} /><meshStandardMaterial color="#D9C08A" roughness={0.9} /></mesh>
+    <mesh position={[0, 0.42, 0]}><boxGeometry args={[3.5, 0.1, 0.86]} /><meshStandardMaterial color="#A7804F" roughness={0.9} /></mesh>
+    <mesh position={[0.3, 1.9, 0]}><cylinderGeometry args={[0.05, 0.06, 3.1, 7]} /><meshStandardMaterial color="#573C27" roughness={1} /></mesh>
+    <mesh position={[0.3, 2.9, 0]} rotation={[0, 0, 1.2]}><cylinderGeometry args={[0.13, 0.13, 2.4, 7]} /><meshStandardMaterial color="#EFE3C9" roughness={1} /></mesh>
+    {/* The merchant waiting for the order. */}
+    <group position={[-1.2, 0.47, 0]}>
+      <mesh position={[0, 0.55, 0]}><cylinderGeometry args={[0.24, 0.32, 1.0, 8]} /><meshStandardMaterial color="#F2EEE4" roughness={1} /></mesh>
+      <mesh position={[0, 1.22, 0]}><sphereGeometry args={[0.22, 8, 6]} /><meshStandardMaterial color="#B57A52" roughness={1} /></mesh>
+      <mesh position={[0, 1.38, 0]}><coneGeometry args={[0.27, 0.22, 8]} /><meshStandardMaterial color="#F5F2EA" roughness={1} /></mesh>
+    </group>
+    {[0, 1, 2].map(i => <group key={i} ref={g => { crates.current[i] = g; }} position={[0 + i * 0.62, 0.47, 0]} visible={false}>
+      <CargoCrate x={0} z={0} scale={0.5} color="#AE7B43" />
+    </group>)}
+  </group>;
+}
+
+/** The three-crate order rides on the dhow's deck and is handed across to the merchant boat. */
+function OrderCrates({ sailing, clock, delivered }: { sailing: boolean; clock: React.MutableRefObject<number>; delivered: React.MutableRefObject<number> }) {
+  const crates = useRef<(THREE.Group | null)[]>([]);
+  useFrame(() => {
+    const progress = sailing ? uqairDeliveryProgress(clock.current) : 0;
+    if (sailing) delivered.current = progress;
+    const boatX = 10 + (sailing ? uqairVoyageOffset(clock.current) : 0);
+    crates.current.forEach((c, i) => {
+      if (!c) return;
+      const local = Math.max(0, Math.min(1, progress * 3 - i));
+      c.visible = sailing && local < 1;
+      const t = local * local * (3 - 2 * local);
+      const sx = boatX + (-0.85 + i * 0.85) * 1.25, sz = -3.76, sy = 0.64;
+      const ex = UQAIR_MERCHANT_BOAT.x + i * 0.62, ez = UQAIR_MERCHANT_BOAT.z, ey = 0.49;
+      c.position.set(sx + (ex - sx) * t, sy + (ey - sy) * t + Math.sin(Math.PI * t) * 0.9, sz + (ez - sz) * t);
+      c.rotation.y = t * Math.PI;
+    });
+  });
+  return <group>{[0, 1, 2].map(i => <group key={i} ref={g => { crates.current[i] = g; }} visible={false}>
+    <CargoCrate x={0} z={0} scale={0.5} color="#AE7B43" />
+  </group>)}</group>;
 }
 
 function PortWorker() {
@@ -499,6 +564,11 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   const transferTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [transfers, setTransfers] = useState<{ id: number; slot: number }[]>([]);
   const unloaded = completed.includes('load') ? Math.max(0, 3 - loaded) : 0;
+  const voyageClock = useRef(0);
+  // The order stays with the merchant once it has been handed over.
+  const delivered = useRef(completed.includes('arrived') ? 1 : 0);
+  if (completed.includes('arrived')) delivered.current = 1;
+  else if (!completed.includes('voyage')) delivered.current = 0;
   useEffect(() => {
     const previous = previousLoaded.current;
     previousLoaded.current = loaded;
@@ -557,11 +627,14 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <DockDetails />
     <RopeCoil x={9.7} z={-0.9} />
     <PortBarrel x={10.3} z={-0.75} />
-    <Dhow loaded={loaded} sailing={sailing} />
+    <OpenSea />
+    <Dhow loaded={loaded} sailing={sailing} voyageClock={voyageClock} />
+    <OrderCrates sailing={sailing} clock={voyageClock} delivered={delivered} />
+    <MerchantBoat delivered={delivered} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[10.3, 0.025, -1.35]}>
       <ringGeometry args={[0.82, 0.91, 24]} /><meshBasicMaterial color="#C69B48" transparent opacity={0.66} />
     </mesh>
-    {Array.from({ length: Math.max(0, unloaded - transfers.length) }, (_, i) => <CargoCrate key={`delivered-${i}`} x={10.3 + (i - 1) * 0.58} z={-1.35} scale={0.5} color="#AE7B43" />)}
+    {completed.includes('voyage') ? null : Array.from({ length: Math.max(0, unloaded - transfers.length) }, (_, i) => <CargoCrate key={`delivered-${i}`} x={10.3 + (i - 1) * 0.58} z={-1.35} scale={0.5} color="#AE7B43" />)}
     {transfers.map(item => <CargoTransfer key={item.id} slot={item.slot} />)}
     {CRATE_LOCATIONS.filter(crate => !completed.includes(crate.id)).map(crate => <group key={crate.id}>
       <CargoCrate x={crate.x} z={crate.z} color={crate.color} />

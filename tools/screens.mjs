@@ -52,6 +52,25 @@ if (process.env.APP_SCREENS === '1') {
     console.log('app', name);
   }
 }
+// Port delivery voyage: open the port with every step up to the voyage done and capture the trip.
+if (process.env.VOYAGE === '1') {
+  const done = ['meet', 'customs', 'khan', 'fardah', 'crate1', 'crate2', 'crate3', 'sort', 'load', 'prepare', 'approach', 'board', 'unload', 'voyage'];
+  const save = { started: true, completed: [1, 2, 3, 4], stageProgress: { '3d.uqair': { version: 1, done, values: { unloaded: ['crate1', 'crate2', 'crate3'] }, position: { x: 8.3, z: -3.65, yaw: Math.PI }, mistakes: 0 } } };
+  const vpage = await browser.newPage();
+  await vpage.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
+  await vpage.evaluateOnNewDocument(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(save));
+  await vpage.goto(`http://localhost:8080${BASE}/stage/uqair`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  await vpage.waitForSelector('canvas', { timeout: 120000 }).catch(() => {});
+  // Frame time is clamped, so under software GL the trip runs slower than the wall clock.
+  const t0 = Date.now();
+  for (const at of [3, 8, 14, 20, 28, 40, 55]) {
+    const wait = t0 + at * 1000 - Date.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    await vpage.screenshot({ path: path.join(out, `voyage-${String(at).replace('.', '_')}s.png`) });
+    console.log('voyage', at);
+  }
+  await vpage.close();
+}
 // Landscape map-card renders (960x420) for every stage.
 if (process.env.MAPS === '1') {
   await page.setViewport({ width: 960, height: 420, deviceScaleFactor: 1 });

@@ -2,8 +2,24 @@ import type { StageKey } from './content';
 
 /** Pure layout data for the post-oasis 3D worlds. No React / Three imports. */
 export type WorldKey = Exclude<StageKey, 'oasis'>;
-export const UQAIR_RETURN_VOYAGE_SECONDS = 4;
-export const UQAIR_RETURN_VOYAGE_OFFSET = 2.6;
+/** Delivery voyage: sail out to the merchant boat, hand over the order, sail back. */
+export const UQAIR_VOYAGE = { out: 5, stop: 3.6, back: 5, distance: 10.2 } as const;
+export const UQAIR_RETURN_VOYAGE_SECONDS = UQAIR_VOYAGE.out + UQAIR_VOYAGE.stop + UQAIR_VOYAGE.back;
+/** The dhow rests at x 10, z -3.7 and sails bow-first (+x) out of the harbour; the merchant boat waits alongside. */
+export const UQAIR_MERCHANT_BOAT = { x: 10 + UQAIR_VOYAGE.distance + 0.8, z: -6.1 } as const;
+const easeInOut = (t: number) => t * t * (3 - 2 * t);
+/** How far (m) the dhow is from its berth, elapsed seconds into the voyage. */
+export function uqairVoyageOffset(elapsed: number) {
+  const { out, stop, back, distance } = UQAIR_VOYAGE;
+  if (elapsed <= out) return distance * easeInOut(Math.max(0, elapsed / out));
+  if (elapsed <= out + stop) return distance;
+  return distance * (1 - easeInOut(Math.min(1, (elapsed - out - stop) / back)));
+}
+/** 0 = order still on the dhow, 1 = handed to the merchant boat. */
+export function uqairDeliveryProgress(elapsed: number) {
+  const start = UQAIR_VOYAGE.out + 0.6;
+  return Math.max(0, Math.min(1, (elapsed - start) / 2.2));
+}
 export interface WorldNode { id: string; name: string; kind: string; x: number; z: number }
 export interface WorldCollider { x: number; z: number; rx: number; rz: number }
 
@@ -56,7 +72,7 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'approach', name: 'نقطة صعود المركب', kind: 'dock', x: 11.35, z: -1.85 },
     { id: 'board', name: 'صعود المركب', kind: 'ship', x: 11.35, z: -3.65 },
     { id: 'unload', name: 'تفريغ الحمولة', kind: 'cargo', x: 8.3, z: -3.65 },
-    { id: 'voyage', name: 'رحلة العودة إلى الميناء', kind: 'ship', x: 8.3, z: -3.65 },
+    { id: 'voyage', name: 'أبحر لتسليم الطلبية', kind: 'ship', x: 8.3, z: -3.65 },
     { id: 'return', name: 'تحدث مع النوخذة', kind: 'npc', x: 5.5, z: 3.5 },
   ],
   factory: [
