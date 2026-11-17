@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 const ROW = 168;
 const IMG_H = 108;
+const W_MAX = 480;
 
 export default function MapScreen() {
   const { width } = useWindowDimensions();
@@ -21,9 +22,10 @@ export default function MapScreen() {
   const [hint, setHint] = useState<string | null>(null);
   const [inv, setInv] = useState(false);
   const n = STAGES.length;
-  const W = Math.min(width, 480);
+  const W = Math.min(width, W_MAX);
   const cardW = Math.min(W * 0.58, 250);
-  const headerH = Math.min(W / 1.6, 230);
+  // The banner keeps the key art's own proportions and the map column's width, so wide screens never zoom into it.
+  const headerH = W / 1.6;
   const xs = STAGES.map((_, i) => (i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14));
   const ys = STAGES.map((_, i) => 24 + i * ROW + IMG_H / 2);
   const totalH = ys[n - 1] + IMG_H;
@@ -58,7 +60,7 @@ export default function MapScreen() {
     <View style={{ flex: 1, backgroundColor: P.sand }}>
       <LinearGradient colors={['#D7EAFB', P.sand]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
       {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
-      <View style={{ height: headerH + top, width: '100%', overflow: 'hidden' }} testID="map-header">
+      <View style={{ height: headerH + top, width: W, alignSelf: 'center', overflow: 'hidden', borderBottomLeftRadius: width > W ? 28 : 0, borderBottomRightRadius: width > W ? 28 : 0 }} testID="map-header">
         <Image source={require('@/assets/images/map-header.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: headerH + top }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <LinearGradient colors={['rgba(16,16,16,0.38)', 'rgba(16,16,16,0)']} locations={[0, 0.42]} style={StyleSheet.absoluteFill} />
         <LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.72, 1]} style={StyleSheet.absoluteFill} />
@@ -82,7 +84,7 @@ export default function MapScreen() {
         </View>
       </View>
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: '100%', maxWidth: 460, paddingHorizontal: 16, paddingTop: 8, gap: 4 }}>
+        <View style={{ width: '100%', maxWidth: 460, paddingHorizontal: 16, paddingTop: 16, gap: 4 }}>
           <GameButton testID="open-geography" label="الخريطة الجغرافية وموقعي" icon="map-pin" variant="cream" small onPress={() => router.push('/geography')} />
           <T style={{ color: P.inkSoft, fontSize: 12, textAlign: 'center' }}>اختيارية وتحتاج إنترنت · المغامرة تعمل دون موقع</T>
         </View>
@@ -139,7 +141,7 @@ const s = StyleSheet.create({
   titleBlock: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 2 },
   titleRule: { width: 90, height: 1.5, backgroundColor: 'rgba(246,240,229,0.9)' },
   title: { fontSize: 30, lineHeight: 44, color: '#FFFFFF', textShadowColor: 'rgba(16,16,16,0.45)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
-  progOuter: { marginTop: -26, paddingHorizontal: 16, alignItems: 'center' },
+  progOuter: { marginTop: -26, paddingHorizontal: 16, alignItems: 'center', width: '100%', maxWidth: W_MAX, alignSelf: 'center', zIndex: 2 },
   progCard: { width: '100%', maxWidth: 440, flexDirection: 'row-reverse', alignItems: 'center', gap: 12, backgroundColor: P.cream, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, borderWidth: 2, borderColor: '#D9C29A', shadowColor: P.oasisGreen, shadowOpacity: 0.14, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
   progTrack: { flex: 1, height: 12, borderRadius: 6, backgroundColor: '#E7D9C3', overflow: 'hidden', flexDirection: 'row-reverse' },
   island: { width: '100%', height: IMG_H, borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: '#C9A86A', backgroundColor: P.sandDeep, shadowColor: P.oasisGreen, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
