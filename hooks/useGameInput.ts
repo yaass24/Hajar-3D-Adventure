@@ -90,6 +90,17 @@ export function useKeyboardMovement(input: RefObject<MoveInput>, active: boolean
   return { keyboard };
 }
 
+// Keep the page itself still while a stage is played: no pull-to-refresh, rubber-band scroll,
+// double-tap zoom or text selection when a thumb drags across the screen.
+const PAGE_STYLE = 'html,body{overscroll-behavior:none}body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}canvas{touch-action:none;outline:none}';
+function lockPageGestures() {
+  if (typeof document === 'undefined' || document.getElementById('hajar-touch-style')) return;
+  const style = document.createElement('style');
+  style.id = 'hajar-touch-style';
+  style.textContent = PAGE_STYLE;
+  document.head.appendChild(style);
+}
+
 function query(media: string) {
   return Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(media).matches;
 }
@@ -103,11 +114,14 @@ export function useInputProfile() {
     finePointer: query('(any-hover: hover) and (any-pointer: fine)'),
     touch: Platform.OS !== 'web' || query('(any-pointer: coarse)') || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0),
   });
-  const [profile, setProfile] = useState(read);
+  const [profile, setProfile] = useState(() => (Platform.OS === 'web' ? { finePointer: false, touch: true } : read()));
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    lockPageGestures();
+    if (typeof window.matchMedia !== 'function') return;
     const lists = ['(any-hover: hover) and (any-pointer: fine)', '(any-pointer: coarse)'].map(m => window.matchMedia(m));
     const update = () => setProfile(read());
+    update();
     lists.forEach(l => l.addEventListener?.('change', update));
     return () => lists.forEach(l => l.removeEventListener?.('change', update));
     // eslint-disable-next-line react-hooks/exhaustive-deps
