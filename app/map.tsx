@@ -58,12 +58,13 @@ export default function MapScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: P.sand }}>
-      <LinearGradient colors={['#D7EAFB', P.sand]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
       {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
-      <View style={{ height: headerH + top, width: W, alignSelf: 'center', overflow: 'hidden', borderBottomLeftRadius: width > W ? 28 : 0, borderBottomRightRadius: width > W ? 28 : 0 }} testID="map-header">
+      <View style={{ height: headerH + top, width: '100%', overflow: 'hidden' }}>
+      {/* On wide screens a soft blurred copy of the art fills the band either side, so the colour runs edge to edge. */}
+      {width > W ? <Image source={require('@/assets/images/map-header.jpg')} blurRadius={24} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      <View style={{ height: headerH + top, width: W, alignSelf: 'center', overflow: 'hidden' }} testID="map-header">
         <Image source={require('@/assets/images/map-header.jpg')} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: headerH + top }} resizeMode="cover" accessibilityIgnoresInvertColors />
         <LinearGradient colors={['rgba(16,16,16,0.38)', 'rgba(16,16,16,0)']} locations={[0, 0.42]} style={StyleSheet.absoluteFill} />
-        <LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.72, 1]} style={StyleSheet.absoluteFill} />
         <View style={[s.headRow, { paddingTop: top + 8 }]}>
           <View style={s.backCircle}><IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={() => goBackOr('/')} /></View>
           <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 4 }}>
@@ -76,6 +77,8 @@ export default function MapScreen() {
           <T weight="black" style={s.title}>رحلة هجر</T>
           <View style={s.titleRule} />
         </View>
+      </View>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}><LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.85, 1]} style={StyleSheet.absoluteFill} /></View>
       </View>
       <View style={s.progOuter}>
         <View style={s.progCard}>
