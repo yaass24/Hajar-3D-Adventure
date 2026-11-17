@@ -22,7 +22,7 @@ SplashScreen.preventAutoHideAsync();
 function RootLayoutNav() {
   return (
     <GameGate>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.sand }, animation: 'slide_from_left' }}>
+      <Stack screenOptions={{ title: 'هجر | مغامرة في قلب الأحساء', headerShown: false, contentStyle: { backgroundColor: palette.sand }, animation: 'slide_from_left' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="how-to" options={{ presentation: 'modal' }} />
         <Stack.Screen name="about-name" />

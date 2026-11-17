@@ -99,6 +99,10 @@ function lockPageGestures() {
   style.id = 'hajar-touch-style';
   style.textContent = PAGE_STYLE;
   document.head.appendChild(style);
+  // viewport-fit=cover lets the layout read the notch and home-indicator insets on phones.
+  const viewport = document.querySelector('meta[name="viewport"]');
+  const content = viewport?.getAttribute('content') ?? '';
+  if (viewport && !content.includes('viewport-fit')) viewport.setAttribute('content', `${content}, viewport-fit=cover`);
 }
 
 function query(media: string) {
