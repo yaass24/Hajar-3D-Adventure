@@ -9,7 +9,7 @@ import { nextStageId, previousStageId, StageInfo, stageNumber, STAGES } from '@/
 import { BISHT_DESIGNS, EMPTY_ADVENTURE, OASIS_DISCOVERY_LABELS, OASIS_DISCOVERY_POINTS, PACKAGING_STYLES } from '@/constants/adventure';
 import { useGame } from '@/context/GameContext';
 import { Card, GameButton, goToMap, T, tap, useEdges } from '@/components/ui';
-import { EmbroideryArt, Nakhool, PatternArt, Pose, SyrupBottle, Sparkles } from '@/components/Characters';
+import { EmbroideryArt, PatternArt, Pose, SyrupBottle, Sparkles } from '@/components/Characters';
 import { Basket } from '@/components/Art';
 import { UqairSceneArtwork } from '@/components/adventure-3d/UqairMapLandmark';
 import { CameraMode, nextCameraMode } from '@/constants/cameraFollow';
@@ -77,10 +77,20 @@ export function nextRoute(id: number) {
   return n ? n.route : '/map';
 }
 
+/** Nakhool as the palm-tree character from the game's key art, in a round gold-framed badge. */
+export function NakhoolBadge({ size = 110, celebrate }: { size?: number; celebrate?: boolean }) {
+  return <View style={{ alignItems: 'center', justifyContent: 'center' }} testID="nakhool-badge">
+    {celebrate ? <View style={{ position: 'absolute' }}><Sparkles size={size * 1.5} /></View> : null}
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 4, borderColor: P.gold, backgroundColor: P.cream, overflow: 'hidden', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 6 }}>
+      <Image source={require('@/assets/images/nakhool-badge.png')} style={{ width: '100%', height: '100%' }} resizeMode="cover" accessibilityLabel="نخول" />
+    </View>
+  </View>;
+}
+
 export function SceneBackground({ stage, dim = 0.15 }: { stage: StageInfo; dim?: number }) {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {stage.key === 'uqair' ? <UqairSceneArtwork /> : stage.image ? <Image source={stage.image} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
+      {stage.key === 'uqair' ? <UqairSceneArtwork /> : stage.image ? <Image source={stage.image} style={{ position: 'absolute', left: 0, top: 0, width: '100%', height: '100%' }} resizeMode="cover" /> : null}
       <LinearGradient colors={['rgba(30,20,10,0.55)', `rgba(30,20,10,${dim})`, `rgba(30,20,10,${dim})`, 'rgba(30,20,10,0.6)']} locations={[0, 0.22, 0.7, 1]} style={StyleSheet.absoluteFill} />
     </View>
   );
@@ -94,7 +104,7 @@ export function LockedStage({ stage }: { stage: StageInfo }) {
     <View style={{ flex: 1 }} testID="stage-locked">
       <SceneBackground stage={stage} dim={0.55} />
       <View style={{ flex: 1, padding: 22, paddingTop: top + 30, paddingBottom: bottom + 20, justifyContent: 'center', gap: 16 }}>
-        <View style={{ alignItems: 'center' }}><Nakhool pose="surprised" size={110} /></View>
+        <View style={{ alignItems: 'center' }}><NakhoolBadge size={110} /></View>
         <Card>
           <View style={{ flexDirection: 'row-reverse', gap: 8, alignItems: 'center' }}>
             <Feather name="lock" size={20} color={P.terracotta} />
@@ -167,7 +177,7 @@ export function PauseMenu({ visible, onResume, onRetry }: { visible: boolean; on
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onResume}>
       <View style={st.modalBack}>
         <View style={st.sheet} testID="pause-menu">
-          <View style={{ alignItems: 'center' }}><Nakhool pose="idle" size={70} /></View>
+          <View style={{ alignItems: 'center' }}><NakhoolBadge size={70} /></View>
           <T weight="black" style={{ fontSize: 22, textAlign: 'center' }}>استراحة قصيرة</T>
           <T style={{ fontSize: 14, color: P.inkSoft, textAlign: 'center' }}>توقف الوقت والحركة. تقدّمك محفوظ.</T>
           {inv ? <InventoryPanel /> : null}
@@ -229,7 +239,7 @@ export function Speech({ text, pose = 'idle', hint, children }: { text: string; 
     <View style={[st.speechWrap, { paddingBottom: bottom + 8 }]}>
       {children}
       <View style={st.speechRow}>
-        <Nakhool pose={pose} size={64} />
+        <NakhoolBadge size={64} />
         <View style={st.speech} testID="nakhool-speech">
           <T weight="medium" style={{ fontSize: 15, lineHeight: 24 }}>{showHint && hint ? hint : text}</T>
           {hint ? (
@@ -257,7 +267,7 @@ export function SceneIntro({ stage, done, onStart }: { stage: StageInfo; done: b
       <View style={{ flex: 1 }} />
       <View style={[st.introCard, { paddingBottom: bottom + 16 }]}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 8 }}>
-          <Nakhool pose="point" size={84} />
+          <NakhoolBadge size={84} />
           <View style={{ flex: 1, paddingBottom: 8 }}>
             <T weight="semi" style={{ color: P.terracotta, fontSize: 13 }}>{stage.short}</T>
             <T weight="black" style={{ fontSize: 26, color: P.dateDark, lineHeight: 42 }}>{stage.name}</T>
@@ -292,7 +302,7 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
       <SceneBackground stage={stage} dim={0.4} />
       <ScrollView contentContainerStyle={{ paddingTop: top + 20, paddingBottom: bottom + 20, paddingHorizontal: 18, gap: 12 }}>
         <View style={{ alignItems: 'center' }}>
-          <Nakhool pose="celebrate" size={110} />
+          <NakhoolBadge size={120} celebrate />
         </View>
         <Card style={{ alignItems: 'center' }}>
           <T weight="black" style={{ fontSize: 22, textAlign: 'center', color: P.palmDeep }}>{title}</T>

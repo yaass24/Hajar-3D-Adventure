@@ -6,8 +6,8 @@ import { router } from 'expo-router';
 import { palette as P } from '@/constants/colors';
 import { STAGES, StageInfo } from '@/constants/content';
 import { GameButton, IconBtn, PointsPill, T, TopBar, tap, useEdges } from '@/components/ui';
-import { InventoryModal } from '@/components/Game';
-import { Nakhool } from '@/components/Characters';
+import { InventoryModal, NakhoolBadge } from '@/components/Game';
+
 import { useGame } from '@/context/GameContext';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -82,7 +82,7 @@ export default function MapScreen() {
                 <View style={[s.island, isCur && s.islandCurrent, done && s.islandDone, finale && !locked && { borderColor: P.gold, borderWidth: 3 }]}>
                   <Image source={st.mapImage ?? undefined} style={[{ width: '100%', height: '100%' }, locked && { opacity: 0.55 }]} resizeMode="cover" />
                   {locked ? <View style={s.lockVeil}><View style={s.lockBadge}><Feather name="lock" size={16} color={P.cream} /></View></View> : null}
-                  {isCur ? <View style={s.here}><Nakhool pose="point" size={44} /></View> : null}
+                  {isCur ? <View style={s.here}><NakhoolBadge size={44} /></View> : null}
                 </View>
                 <View style={s.pill}>
                   <View>

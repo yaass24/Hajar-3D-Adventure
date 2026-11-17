@@ -32,6 +32,8 @@ jobs:
         run: mkdir -p shots && (npx tsc --noEmit -p tsconfig.json > shots/typecheck.txt 2>&1 || true)
       - run: npx expo export --platform web --output-dir dist
       - run: npm install --no-save --legacy-peer-deps puppeteer@24
+      - name: Sign textures
+        run: node tools/make-signs.mjs shots || echo 'signs failed' > shots/signs.txt
       - run: node tools/screens.mjs dist shots
         env:
           STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition' }}
