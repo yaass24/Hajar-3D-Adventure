@@ -60,9 +60,22 @@ export function OasisHeritageHouse() {
     }
     return out;
   }, []);
+  // Palms crowding round the old house, as in the aerial photo.
+  const housePalms = useMemo(() => {
+    const r = mulberry32(915);
+    const spots: [number, number][] = [];
+    for (let z = -21; z >= -41; z -= 2.6) spots.push([-16.2 - r() * 1.2, z], [-18.6 - r() * 1.4, z + 1.2]);
+    for (const z of [-35.5, -38.5, -41]) spots.push([-7.2 + r(), z]);
+    spots.push([-8.3, -24.5], [-7.6, -28.5]);
+    return spots.map(([x, z]) => ({ x, z, h: 5.6 + r() * 2.6 }));
+  }, []);
 
   return <group>
     <Merged geometry={house} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HERITAGE_HOUSE.x - 1.5, -0.015, HERITAGE_HOUSE.z - 3]}>
+      <circleGeometry args={[10.5, 18]} /><meshStandardMaterial color="#A6AE68" roughness={1} />
+    </mesh>
+    {housePalms.map((p, i) => <group key={`house-palm-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={500 + i} sway lush /></group>)}
     {grove.map((p, i) => <group key={`grove-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={300 + i} lush /></group>)}
   </group>;
 }
