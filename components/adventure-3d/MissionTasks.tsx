@@ -1,3 +1,5 @@
+import { router } from 'expo-router';
+import { UQAIR_INFO } from '@/constants/uqairInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -248,20 +250,20 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
     testPrefix="uqair-intro"
     finalLabel="ابدأ الجولة"
     lines={[
-      { speaker: 'النوخذة', text: 'حياك الله في ميناء العقير! جاهز تساعدنا نجهز السفينة؟' },
+      { speaker: 'النوخذة', text: 'حياك الله في ميناء العقير! هذا ميناء الأحساء الرئيسي على الخليج، ومنه تبحر التمور إلى الهند والصين وبلاد فارس.' },
+      { speaker: 'نخول', text: 'ليش اسمه العقير؟' },
+      { speaker: 'النوخذة', text: 'العقير تصغير العُقر، يعني الفرجة بين شيئين، لأنه مدخل صغير من ساحل الخليج. وأهل الخليج يقولون له العجير.' },
+      { speaker: 'النوخذة', text: 'ويقول المؤرخون إن الميناء قديم جدًا، من زمن الجرهائيين قبل نحو ٦٠٠ سنة من الميلاد. جاهز تساعدنا نجهز السفينة؟' },
       { speaker: 'نخول', text: 'يلا نساعده ونكتشف الميناء!' },
     ]}
     onComplete={() => solve(node.id)}
   />;
   if (['customs', 'khan', 'fardah'].includes(node.id)) {
-    const detail: Record<string, string> = {
-      customs: 'هنا كانت تُفحص البضائع القادمة والمغادرة من الميناء.',
-      khan: 'الخان مكان يستريح فيه التجار والمسافرون أثناء رحلاتهم.',
-      fardah: 'الفرضة هي المكان اللي تُحمّل فيه البضائع على السفن.',
-    };
+    const detail: Record<string, string> = UQAIR_INFO.landmarks;
     return <View style={s.gap}>
       <T style={s.text}>{detail[node.id]}</T>
       <GameButton label="سجّل اكتشاف الموقع" testID={`uqair-discover-${node.id}`} onPress={() => solve(node.id)} />
+      <GameButton label="اقرأ عن العقير" testID={`uqair-about-${node.id}`} icon="book-open" variant="ghost" small onPress={() => router.push('/about-uqair' as never)} />
     </View>;
   }
   if (node.id.startsWith('crate')) return <View style={s.gap}>

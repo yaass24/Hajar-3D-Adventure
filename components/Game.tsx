@@ -1,3 +1,4 @@
+import { UQAIR_INFO } from '@/constants/uqairInfo';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { AppState, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -263,6 +264,10 @@ export function SceneIntro({ stage, done, onStart }: { stage: StageInfo; done: b
           </View>
         </View>
         <T weight="semi" style={{ fontSize: 16, lineHeight: 28 }}>{`نخول: «${stage.intro}»`}</T>
+        {stage.key === 'uqair' ? <View style={{ gap: 6 }}>
+          <T style={{ fontSize: 14, lineHeight: 25, color: P.inkSoft }}>{UQAIR_INFO.intro}</T>
+          <GameButton testID="open-about-uqair" label="اقرأ عن العقير" icon="book-open" variant="cream" small onPress={() => router.push('/about-uqair' as never)} />
+        </View> : null}
         <View style={st.goalBox}>
           <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
             <Feather name="flag" size={16} color={P.terracotta} />

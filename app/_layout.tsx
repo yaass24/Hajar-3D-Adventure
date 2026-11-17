@@ -36,6 +36,7 @@ function RootLayoutNav() {
         <Stack.Screen name="how-to" options={{ presentation: 'modal' }} />
         <Stack.Screen name="about-name" />
         <Stack.Screen name="geography" />
+        <Stack.Screen name="about-uqair" />
         <Stack.Screen name="map" />
         <Stack.Screen name="story" options={{ animation: 'fade' }} />
         <Stack.Screen name="stage/oasis" />

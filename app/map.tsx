@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { palette as P } from '@/constants/colors';
 import { STAGES, StageInfo } from '@/constants/content';
-import { GameButton, IconBtn, PointsPill, T, TopBar, tap, useEdges } from '@/components/ui';
+import { GameButton, IconBtn, PointsPill, T, goBackOr, tap, useEdges } from '@/components/ui';
 import { InventoryModal } from '@/components/Game';
 import { Nakhool } from '@/components/Characters';
 import { useGame } from '@/context/GameContext';
@@ -16,13 +16,14 @@ const IMG_H = 108;
 
 export default function MapScreen() {
   const { width } = useWindowDimensions();
-  const { bottom } = useEdges();
+  const { bottom, top } = useEdges();
   const { state, isUnlocked, isCompleted } = useGame();
   const [hint, setHint] = useState<string | null>(null);
   const [inv, setInv] = useState(false);
   const n = STAGES.length;
   const W = Math.min(width, 480);
   const cardW = Math.min(W * 0.58, 250);
+  const headerH = Math.min(W / 1.6, 230);
   const xs = STAGES.map((_, i) => (i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14));
   const ys = STAGES.map((_, i) => 24 + i * ROW + IMG_H / 2);
   const totalH = ys[n - 1] + IMG_H;
@@ -56,8 +57,30 @@ export default function MapScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: P.sand }}>
       <LinearGradient colors={['#D7EAFB', P.sand]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
-      <TopBar title="رحلة هجر" progress={state.completed.length / n} step={`${state.completed.length.toLocaleString('ar-SA')}/٧`}
-        right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" color={P.cream} onPress={() => setInv(true)} /></View>} />
+      {/* Key-art header: Saud and Nakhool in front of Al-Qarah, with the trail progress below. */}
+      <View style={{ height: headerH + top }} testID="map-header">
+        <Image source={require('@/assets/images/map-header.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+        <LinearGradient colors={['rgba(16,16,16,0.28)', 'rgba(16,16,16,0)']} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={['rgba(246,240,229,0)', P.sand]} locations={[0.72, 1]} style={StyleSheet.absoluteFill} />
+        <View style={[s.headRow, { paddingTop: top + 8 }]}>
+          <View style={s.backCircle}><IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={() => goBackOr('/')} /></View>
+          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 4 }}>
+            <PointsPill points={state.points} />
+            <View style={s.backCircle}><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" color={P.cream} onPress={() => setInv(true)} /></View>
+          </View>
+        </View>
+        <View style={[s.titleBlock, { top: top + 52 }]} pointerEvents="none">
+          <View style={s.titleRule} />
+          <T weight="black" style={s.title}>رحلة هجر</T>
+          <View style={s.titleRule} />
+        </View>
+      </View>
+      <View style={s.progOuter}>
+        <View style={s.progCard}>
+          <T weight="black" style={{ fontSize: 16, color: P.oasisGreen }}>{`${state.completed.length.toLocaleString('ar-SA')}/٧`}</T>
+          <View style={s.progTrack}><LinearGradient colors={[P.dune, '#7E8F72', P.oasisGreen]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ height: '100%', width: `${(state.completed.length / n) * 100}%`, borderRadius: 6 }} /></View>
+        </View>
+      </View>
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: '100%', maxWidth: 460, paddingHorizontal: 16, paddingTop: 8, gap: 4 }}>
           <GameButton testID="open-geography" label="الخريطة الجغرافية وموقعي" icon="map-pin" variant="cream" small onPress={() => router.push('/geography')} />
@@ -111,6 +134,14 @@ export default function MapScreen() {
 
 const s = StyleSheet.create({
   node: { position: 'absolute', alignItems: 'center' },
+  headRow: { position: 'absolute', left: 12, right: 12, flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center' },
+  backCircle: { borderRadius: 24, backgroundColor: 'rgba(41,77,59,0.88)', borderWidth: 1.5, borderColor: 'rgba(246,240,229,0.7)' },
+  titleBlock: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 2 },
+  titleRule: { width: 120, height: 1.5, backgroundColor: 'rgba(246,240,229,0.85)' },
+  title: { fontSize: 34, lineHeight: 50, color: '#FFFFFF', textShadowColor: 'rgba(16,16,16,0.45)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
+  progOuter: { marginTop: -26, paddingHorizontal: 16, alignItems: 'center' },
+  progCard: { width: '100%', maxWidth: 440, flexDirection: 'row-reverse', alignItems: 'center', gap: 12, backgroundColor: P.cream, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 12, borderWidth: 2, borderColor: '#D9C29A', shadowColor: P.oasisGreen, shadowOpacity: 0.14, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 4 },
+  progTrack: { flex: 1, height: 12, borderRadius: 6, backgroundColor: '#E7D9C3', overflow: 'hidden', flexDirection: 'row-reverse' },
   island: { width: '100%', height: IMG_H, borderRadius: 26, overflow: 'hidden', borderWidth: 2.5, borderColor: P.cream, backgroundColor: P.sandDeep, shadowColor: P.oasisGreen, shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4 },
   islandCurrent: { borderColor: P.oasisGreen, borderWidth: 3.5, shadowOpacity: 0.32, shadowRadius: 14 },
   islandDone: { borderColor: P.gold, borderWidth: 3 },

@@ -33,7 +33,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     return saved;
   });
   const live = useRef(data); live.current = data;
-  const [phase, setPhase] = useState<'intro' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' ? 'play' : 'intro');
+  const [phase, setPhase] = useState<'intro' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' && data.done.length > 0 ? 'play' : 'intro');
   const phaseRef = useRef(phase); phaseRef.current = phase;
   const [panel, setPanel] = useState<string | null>(null);
   useEffect(() => {

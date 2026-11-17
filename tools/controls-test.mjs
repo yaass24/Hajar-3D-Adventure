@@ -195,11 +195,9 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
     await page.evaluateOnNewDocument(done => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: done })); sessionStorage.setItem('seeded', '1'); } }, completed);
     try {
       await page.goto(`http://localhost:8081${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
-      // The port starts straight in play; the others open on an intro card.
-      if (label !== 'uqair') {
-        await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
-        await page.click('[data-testid="start-stage"]');
-      }
+      // Every stage opens on its intro card when it has no saved progress.
+      await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+      await page.click('[data-testid="start-stage"]');
       // Wait for the scene to finish loading.
       for (let i = 0; i < 45 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
       await sleep(2500);
