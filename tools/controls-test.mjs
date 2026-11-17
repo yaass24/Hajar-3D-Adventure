@@ -62,6 +62,7 @@ async function openOasis(page) {
     const text = await page.evaluate(() => document.body.innerText.slice(0, 600));
     const ids = await page.evaluate(() => [...document.querySelectorAll('[data-testid]')].map(e => e.getAttribute('data-testid')).slice(0, 40).join(','));
     const html = fs.existsSync(path.join(dist, 'stage/oasis.html')) ? fs.readFileSync(path.join(dist, 'stage/oasis.html'), 'utf8') : 'missing';
+    lines.push(`debug static html source: ${html}`);
     lines.push(`debug static html ${html.length} chars, body text sample: ${html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)}`);
     lines.push(`debug url ${page.url()}`, `debug text ${text.replace(/\s+/g, ' ')}`, `debug ids ${ids}`);
     throw e;
