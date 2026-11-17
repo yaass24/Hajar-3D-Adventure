@@ -4,6 +4,15 @@ on:
   push:
     branches: [dev]
   workflow_dispatch:
+    inputs:
+      stages:
+        default: oasis,qarah,palace,market,uqair,factory,exhibition
+      views:
+        default: start
+      maps:
+        default: '0'
+      controls:
+        default: '1'
 
 permissions:
   contents: write
@@ -23,9 +32,12 @@ jobs:
       - run: npm install --no-save --legacy-peer-deps puppeteer@24
       - run: node tools/screens.mjs dist shots
         env:
-          STAGES: oasis,qarah,palace,market,uqair,factory,exhibition
+          STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition' }}
+          VIEWS: ${{ inputs.views || 'start' }}
+          MAPS: ${{ inputs.maps || '0' }}
           APP_SCREENS: '1'
       - name: Controls check (report only)
+        if: ${{ inputs.controls != '0' }}
         run: node tools/controls-test.mjs dist shots || echo 'controls check did not finish' >> shots/controls.txt
       - name: Publish screenshots to the screens branch
         run: |
