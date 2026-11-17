@@ -52,6 +52,8 @@ const shot = (page, clip) => page.screenshot({ encoding: 'base64', clip });
 
 async function openOasis(page) {
   page.on('pageerror', e => lines.push(`pageerror ${e.message}`));
+  page.on('console', m => { if (['error', 'warn'].includes(m.type())) lines.push(`console ${m.type()} ${m.text().slice(0, 300)}`); });
+  page.on('requestfailed', r => lines.push(`requestfailed ${r.url()} ${r.failure()?.errorText}`));
   await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
   try {
     await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
@@ -59,6 +61,8 @@ async function openOasis(page) {
     fs.writeFileSync(path.join(out, 'controls-debug.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
     const text = await page.evaluate(() => document.body.innerText.slice(0, 600));
     const ids = await page.evaluate(() => [...document.querySelectorAll('[data-testid]')].map(e => e.getAttribute('data-testid')).slice(0, 40).join(','));
+    const html = fs.existsSync(path.join(dist, 'stage/oasis.html')) ? fs.readFileSync(path.join(dist, 'stage/oasis.html'), 'utf8') : 'missing';
+    lines.push(`debug static html ${html.length} chars, body text sample: ${html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 300)}`);
     lines.push(`debug url ${page.url()}`, `debug text ${text.replace(/\s+/g, ' ')}`, `debug ids ${ids}`);
     throw e;
   }
