@@ -141,7 +141,7 @@ export default function Oasis() {
       harvest={harvest} onPosition={setPosition} onFarmLabel={setFarmLabel} onFarmerPosition={setFarmerPosition} onReady={() => setReady(true)} onFailure={() => { setReady(false); input.current = { x: 0, y: 0 }; }}
       onRetry={() => { setReady(false); setRound(n => n + 1); }} />
     <LinearGradient pointerEvents="none" colors={['rgba(23,49,30,0.65)', 'rgba(23,49,30,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200 }} />
-    {farmLabel.visible && phase === 'play' ? <View pointerEvents="none" testID="oasis-lime-farm-label" style={[s.farmLabel, { left: Math.max(8, Math.min(width - 192, farmLabel.x - 92)), top: Math.max(150, farmLabel.y - 35) }]}>
+    {false && farmLabel.visible && phase === 'play' ? <View pointerEvents="none" testID="oasis-lime-farm-label" style={[s.farmLabel, { left: Math.max(8, Math.min(width - 192, farmLabel.x - 92)), top: Math.max(150, farmLabel.y - 35) }]}>
       <T weight="bold" style={{ color: P.cream, fontSize: 13, textAlign: 'center' }}>{LIME_FARM_LABEL.text}</T>
     </View> : null}
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} cameraButtonTestID="oasis-camera-mode-button" counter={`${data.picked.length.toLocaleString('ar-SA')}/٦`}

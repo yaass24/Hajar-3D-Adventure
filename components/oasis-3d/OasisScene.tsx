@@ -2,11 +2,10 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from './runtime';
 import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
-import { Basket3D, Citrus3D, DateCluster, Palm3D } from './models';
+import { Citrus3D, DateCluster, Palm3D } from './models';
 import { OasisHeritageHouse } from './OasisHeritageHouse';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
-import { HasawiRice3D } from './HasawiRice3D';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
@@ -15,8 +14,8 @@ import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TI
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import {
-  BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_BASKETS, LIME_FARM_LABEL, LIME_TREES,
-  NAME_STONE, RICE_SIGN, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
+  BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_FARM_LABEL,
+  NAME_STONE, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
 } from '@/constants/oasisWorld';
 
 export interface EnginePosition extends Vec2 { yaw: number }
@@ -108,7 +107,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     walking.current = velocity.mag > 0;
     relaxLook(dt, walking.current);
     if (active && walking.current) {
-      const next = moveWithCollision(pos, velocity.vx * dt, velocity.vz * dt, 0.38, [{ ...farmerMotion.current, r: 0.4 }]);
+      const next = moveWithCollision(pos, velocity.vx * dt, velocity.vz * dt, 0.38, []);
       if (Math.hypot(next.x - pos.x, next.z - pos.z) > 0.0001) {
         const last = trail.current.at(-1);
         if (!last || Math.hypot(last.x - pos.x, last.z - pos.z) > 0.4) trail.current.push({ x: pos.x, z: pos.z });
@@ -206,15 +205,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <OasisHeritageHouse />
     {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={i} sway lush /></group>)}
     {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.height} seed={i * 0.8} sway lush /></group>)}
-    {LIME_TREES.map((t, i) => <group key={t.id} position={[t.x, 0, t.z]}><Citrus3D seed={i + 30} fruitCount={Math.max(2, 14 - limes.filter(id => id.startsWith(t.id)).length * 5)} /></group>)}
+    {/* The oasis is palms and dates only: Hasawi lemon, the farmer and the rice field live in the farms stage. */}
     <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
-    {showActors ? <group ref={farmer} position={[FARMER.x, 0, FARMER.z]}><AnimatedFarmer motion={farmerMotion} /></group> : null}
-    {LIME_BASKETS.map((basket, i) => <group key={`lime-basket-${i}`} position={[basket.x, 0.12, basket.z]} scale={1.5}><Basket3D limes count={basket.count} /></group>)}
-    <HasawiRice3D />
-    <group position={[RICE_SIGN.x, 0, RICE_SIGN.z]} rotation={[0, RICE_SIGN.yaw, 0]}>
-      <mesh position={[0, 0.45, 0]}><cylinderGeometry args={[0.045, 0.06, 0.9, 6]} /><meshStandardMaterial color="#8A6A42" /></mesh>
-      <mesh position={[0, 0.95, 0]} rotation={[-0.3, 0, 0]}><boxGeometry args={[0.8, 0.5, 0.06]} /><meshStandardMaterial color="#DED2B4" /></mesh>
-    </group>
     <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
     {showActors ? <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group> : null}
     {showActors ? <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group> : null}

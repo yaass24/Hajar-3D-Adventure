@@ -155,10 +155,8 @@ export interface Box { x0: number; x1: number; z0: number; z1: number }
 
 export const CIRCLE_COLLIDERS: Circle[] = [
   ...HARVEST_PALMS.map((p) => ({ x: p.x, z: p.z, r: 0.42 })),
-  ...LIME_TREES.map((t) => ({ x: t.x, z: t.z, r: 0.55 })),
   ...DECORATIVE_PALMS.map(p => ({ x: p.x, z: p.z, r: 0.4 })),
   { x: KANAR_TREE.x, z: KANAR_TREE.z, r: 0.6 },
-  { x: RICE_SIGN.x, z: RICE_SIGN.z, r: 0.4 },
   { x: NAME_STONE.x, z: NAME_STONE.z, r: 0.5 },
   { x: LAKE_SIGN.x, z: LAKE_SIGN.z, r: 0.28 },
   { x: -12.8, z: -49.5, r: 3.2 },
