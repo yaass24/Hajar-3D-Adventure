@@ -272,8 +272,8 @@ function HarahChannels() {
     const lined = (x0: number, z0: number, x1: number, z1: number) => {
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
       k.at([x0, 0, z0], yaw, () => {
-        k.box(1.3, 0.1, len, '#6F7C77', [0, -0.35, len / 2]);
-        for (const s of [-1, 1]) for (let j = 0; j < len / 0.55; j++) k.box(0.32, 0.42, 0.5, RUBBLE[(j + (s > 0 ? 1 : 0)) % 4], [s * 0.78, -0.1, j * 0.55 + 0.27]);
+        k.box(1.3, 0.06, len, '#6F7C77', [0, 0.04, len / 2]);
+        for (const s of [-1, 1]) for (let j = 0; j < len / 0.55; j++) k.box(0.32, 0.42, 0.5, RUBBLE[(j + (s > 0 ? 1 : 0)) % 4], [s * 0.78, 0.21, j * 0.55 + 0.27]);
       });
     };
     lined(POOL.x + 4, POOL.z + POOL.d / 2 + 0.2, POOL.x + 4, 6);
@@ -297,7 +297,7 @@ function HarahChannels() {
     <Merged geometry={g} />
     {strips.map(([x0, z0, x1, z1], i) => {
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
-      return <mesh key={i} ref={m => { flow.current[i] = m; }} position={[(x0 + x1) / 2, -0.22, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, -yaw]}>
+      return <mesh key={i} ref={m => { flow.current[i] = m; }} position={[(x0 + x1) / 2, 0.16, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, -yaw]}>
         <planeGeometry args={[1.05, len]} /><meshStandardMaterial color="#3FA6B0" emissive="#5FC4CC" emissiveIntensity={0.12} roughness={0.3} />
       </mesh>;
     })}
@@ -326,7 +326,15 @@ function HarahTown() {
 }
 
 export function HarahPreview({ actors = true }: { actors?: boolean }) {
-  const ground = useMerged((k: Kit) => { k.box(120, 0.02, 120, '#D9C7A2', [0, -0.01, -10]); k.box(40, 0.03, 16, '#9AAE62', [2, 0.0, 10]); }, []);
+  // Ground with an opening for the sunken spring basin.
+  const ground = useMerged((k: Kit) => {
+    const { x, z, w, d } = POOL, x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
+    k.box(120, 0.02, z0 + 70, '#D9C7A2', [0, -0.01, (z0 - 70) / 2]);
+    k.box(120, 0.02, 50 - z1, '#D9C7A2', [0, -0.01, (z1 + 50) / 2]);
+    k.box(60 + x0, 0.02, d, '#D9C7A2', [(-60 + x0) / 2, -0.01, z]);
+    k.box(60 - x1, 0.02, d, '#D9C7A2', [(x1 + 60) / 2, -0.01, z]);
+    k.box(40, 0.03, 14, '#9AAE62', [2, 0.0, 11]);
+  }, []);
   const palms: [number, number, number][] = [[-8, 11.5, 6], [-9.5, 9, 6.8], [-7, 13.5, 5.6], [15, 11, 6.4], [14, 13.5, 5.8], [16.5, 9, 6.9], [4, 15.5, 6.2], [2.2, 16.5, 5.6], [5.8, 16.8, 6.6],
     [-14, -10, 7], [14, -10, 6.6], [-16, 2, 6.2], [18, 0, 7.1], [-12, -14, 6.4], [11, -14, 6]];
   return <group>
