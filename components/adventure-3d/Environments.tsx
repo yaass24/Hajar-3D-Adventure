@@ -9,6 +9,7 @@ import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
 import { QarahBookSign } from './QarahBookSign';
 import { HarahPreview, JawathaPreview } from './NewStagesPreview';
+import { FarmsPreview } from './ExpansionPreview';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
@@ -33,6 +34,8 @@ const LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: number; sun:
   exhibition: { sky: '#65B5F7', ground: '#B99A70', hemi: 1.7, sun: '#FFE1B2', sunI: 2, sunPos: [-6, 16, 8] },
   jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
   harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
 };
 
 export type QarahFinish = 'current' | 'proposed';
@@ -1004,8 +1007,8 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
   useEffect(() => {
     const original = scene.background;
     // Shared by gameplay and scene-art captures, including native Expo GL.
-    const outdoor = stage === 'qarah' || stage === 'palace' || stage === 'market' || stage === 'uqair' || stage === 'factory' || stage === 'exhibition' || stage === 'jawatha' || stage === 'harah';
-    scene.background = new THREE.Color(stage === 'jawatha' || stage === 'harah' ? '#78B9F3' : stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
+    const outdoor = stage === 'qarah' || stage === 'palace' || stage === 'market' || stage === 'uqair' || stage === 'factory' || stage === 'exhibition' || stage === 'jawatha' || stage === 'harah' || stage === 'farms';
+    scene.background = new THREE.Color(stage === 'jawatha' || stage === 'harah' || stage === 'farms' ? '#78B9F3' : stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
     return () => { scene.background = original; };
   }, [scene, stage]);
   return <group>
@@ -1017,6 +1020,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'factory' ? <FactoryWorld completed={completed} process={process} bottle={bottle} /> : null}
     {stage === 'jawatha' ? <JawathaPreview actors={false} lights={false} /> : null}
     {stage === 'harah' ? <HarahPreview actors={false} lights={false} gates={process} /> : null}
+    {stage === 'farms' ? <FarmsPreview actors={false} lights={false} /> : null}
     {stage === 'exhibition' ? <ExhibitionWorld bottle={bottle} placed={placed} layout={layout} decoration={decoration} /> : null}
     {stage === 'palace' ? <SkyDome preset={skyPreset ?? 'day'} sunAz={skyPreset === 'welcome' ? 0.65 : 0.35} raysOpacity={skyPreset === 'welcome' ? 0.022 : captureFocus ? 0 : undefined} /> : null}
     {stage === 'qarah' ? <SkyDome preset="day" sunAz={-0.9} /> : null}

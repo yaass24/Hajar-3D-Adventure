@@ -65,6 +65,21 @@ const STAGES = {
       } },
     ],
   },
+  farms: {
+    id: 10, completed: [1, 2, 3, 4, 8, 9],
+    steps: [
+      { id: 'farmer', at: [-1.8, 5.5], panel: async page => { await clickAll(page, 'farms-farmer-next'); await click(page, 'farms-farmer-finish'); } },
+      { id: 'roses', at: [-4.2, 2.3], panel: async page => {
+        // A bud must be refused; only open roses count.
+        await click(page, 'farms-roses-1'); await sleep(400);
+        report(!(await page.$eval('[data-testid="farms-roses-1"]', el => (el.getAttribute('aria-label') ?? '') === 'تم').catch(() => false)), 'farms refuses picking a rose bud');
+        for (const i of [0, 2, 3, 5, 6, 8]) { await click(page, `farms-roses-${i}`); await sleep(250); }
+      } },
+      { id: 'lemon', at: [4.6, 2.3], panel: async page => { for (const i of [1, 2, 4, 5, 6, 7]) { await click(page, `farms-lemon-${i}`); await sleep(250); } } },
+      { id: 'rice', at: [-2.2, 8.7], panel: async page => { await click(page, 'farms-discover-rice'); } },
+      { id: 'jameed', at: [6.0, 7.7], panel: async page => { await click(page, 'farms-discover-jameed'); } },
+    ],
+  },
 };
 
 async function exists(page, id) { return !!(await page.$(`[data-testid="${id}"]`)); }

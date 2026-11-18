@@ -42,6 +42,7 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
   exhibition: { x: 0, z: 18, yaw: Math.PI },
   jawatha: { x: 0, z: 13.5, yaw: Math.PI },
   harah: { x: -1.5, z: 13, yaw: Math.PI },
+  farms: { x: 0, z: 14, yaw: Math.PI },
 };
 export const COLLIDER_MARGIN = 0.4;
 export const INTERACTION_RANGE = 2.3;
@@ -106,6 +107,13 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'spring', name: 'حوض العين', kind: 'discovery', x: -3.5, z: 2.6 },
     { id: 'rivers', name: 'أنهار العين', kind: 'discovery', x: 8.5, z: 3.0 },
     { id: 'water', name: 'بوابات الري', kind: 'puzzle', x: 4.8, z: 8.6 },
+  ],
+  farms: [
+    { id: 'farmer', name: 'الفلاح', kind: 'npc', x: -1.8, z: 4.4 },
+    { id: 'roses', name: 'حقل الورد الحساوي', kind: 'puzzle', x: -4.2, z: 1.2 },
+    { id: 'lemon', name: 'بستان اللومي', kind: 'puzzle', x: 4.6, z: 1.2 },
+    { id: 'rice', name: 'حقل الأرز', kind: 'discovery', x: -2.2, z: 7.6 },
+    { id: 'jameed', name: 'ركن الجميد', kind: 'discovery', x: 6.0, z: 6.6 },
   ],
 };
 
@@ -216,6 +224,15 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: 0, z: -4, rx: 8.3, rz: 5.6 },
     // Sluice gates at the channel split.
     { x: 4, z: 7.0, rx: 1.3, rz: 0.3 },
+  ],
+  farms: [
+    // Rose field and lemon orchard (walk along their front edge), rice paddy bunds, jameed bench, areesh shade.
+    { x: -9.5, z: -5, rx: 6.6, rz: 5.2 }, { x: 9.5, z: -5, rx: 6.6, rz: 5.2 },
+    { x: -9, z: 9, rx: 6, rz: 4 },
+    { x: 8.5, z: 10.2, rx: 1.7, rz: 0.5 },
+    { x: 13.5, z: 8.5, rx: 1.9, rz: 1.5 },
+    // Palm rows at the farm edges.
+    { x: -19, z: 0, rx: 1.4, rz: 16 }, { x: 19, z: 0, rx: 1.4, rz: 16 }, { x: 0, z: -15.5, rx: 17, rz: 1 },
   ],
 };
 

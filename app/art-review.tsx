@@ -24,7 +24,7 @@ type StageKey = 'oasis' | WorldKey;
 type ViewKey = 'overview' | 'detail' | 'map' | 'start';
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
 const STAGES: [StageKey, string][] = [
-  ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'],
+  ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'], ['farms', 'المزارع'],
 ];
 const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam>> = {
   oasis: {
@@ -61,6 +61,11 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam
     overview: { position: [9, 9, 24], target: [2, 1.5, -2], fov: 50 },
     detail: { position: [-9, 2.2, 6.5], target: [-3.5, 2.6, -1], fov: 50 },
     map: { position: [10, 6, 22], target: [1, 2, -2], fov: 44 },
+  },
+  farms: {
+    overview: { position: [12, 11, 24], target: [0, 0, -2], fov: 52 },
+    detail: { position: [-6, 2.6, 6], target: [-9, 0.4, -3], fov: 50 },
+    map: { position: [9, 8, 21], target: [-1, 0, -3], fov: 48 },
   },
   harah: {
     overview: { position: [12, 10, 20], target: [1, 0, -2], fov: 52 },

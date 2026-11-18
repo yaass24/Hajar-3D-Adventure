@@ -269,10 +269,7 @@ export function nearestInteractable(p: Vec2, rt: OasisRuntime, radius = INTERACT
     if (d <= radius) cands.push({ kind, id, dist: d });
   };
   for (const palm of HARVEST_PALMS) if (palmBunches(palm.id, rt.picked).length) push('palm', palm.id, palm.x, palm.z);
-  push('farmer', 'farmer', rt.farmer?.x ?? FARMER.x, rt.farmer?.z ?? FARMER.z);
-  if (rt.limeStage === 'collecting')
-    for (const t of LIME_TREES) if (LIME_PICKS.some((l) => l.tree === t.id && !rt.limes.includes(l.id))) push('lime', t.id, t.x, t.z, t.r * 0.5);
-  push('rice', 'rice', RICE_SIGN.x, RICE_SIGN.z);
+  // Hasawi lemon and rice moved to their own stage (the farms); the oasis is about dates.
   push('kanar', 'kanar', KANAR_TREE.x, KANAR_TREE.z, 0.6);
   if (rt.nameAvailable) push('name', 'name', NAME_STONE.x, NAME_STONE.z);
   push('lake', 'lake', LAKE_VIEWPOINT.x, LAKE_VIEWPOINT.z, 0.45);

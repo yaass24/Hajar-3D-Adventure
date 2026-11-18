@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
-import { HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
+import { FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -32,7 +32,8 @@ export function MissionTasks(p: Props) {
         p.stage === 'uqair' ? <UqairTask {...p} /> :
           p.stage === 'factory' ? <FactoryTask {...p} /> :
             p.stage === 'jawatha' ? <JawathaTask {...p} /> :
-              p.stage === 'harah' ? <HarahTask {...p} /> : <ExhibitionTask {...p} />;
+              p.stage === 'harah' ? <HarahTask {...p} /> :
+                p.stage === 'farms' ? <FarmsTask {...p} /> : <ExhibitionTask {...p} />;
 }
 function Choice({ label, onPress, selected, testID, mark }: { label: string; onPress: () => void; selected?: boolean; testID: string; mark?: keyof typeof Feather.glyphMap }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[s.choice, selected && s.selected]}>
@@ -390,6 +391,60 @@ function JawathaTask({ node, data, change, solve, fail }: Props) {
   </View>;
 }
 
+/* ---------------- Stage 10: the farms ---------------- */
+function FarmsTask({ node, data, change, solve, fail }: Props) {
+  if (node.id === 'farmer') return <DialogueSequence testPrefix="farms-farmer" finalLabel="يلا نبدأ"
+    lines={[
+      { speaker: 'الفلاح', text: FARMS_INFO.farmer[0] },
+      { speaker: 'نخول', text: 'يعني مب بس أنا وأهلي النخل نعيش هنا؟' },
+      { speaker: 'الفلاح', text: FARMS_INFO.farmer[1] },
+      { speaker: 'نخول', text: FARMS_INFO.note },
+    ]} onComplete={() => solve('farmer')} />;
+  if (node.id === 'rice' || node.id === 'jameed') return <View style={s.gap}>
+    <T style={s.text}>{FARMS_INFO[node.id]}</T>
+    <GameButton label="سجّل الاكتشاف" testID={`farms-discover-${node.id}`} icon="search" onPress={() => solve(node.id)} />
+  </View>;
+  return <FarmPicking kind={node.id === 'roses' ? 'roses' : 'lemon'} data={data} change={change} solve={solve} fail={fail} />;
+}
+
+/** Pick only the ready ones: open pink roses (not buds) or fresh green lemons (not withered). */
+const FARM_PICK = {
+  roses: { good: [0, 2, 3, 5, 6, 8], key: 'pickedRoses', need: 6, label: 'ورود', bad: 'هذي برعم لسا ما تفتّح، خلّها على الشجيرة.' },
+  lemon: { good: [1, 2, 4, 5, 6, 7], key: 'pickedLemons', need: 6, label: 'حبات لومي', bad: 'هذي حبة ذابلة، اللومي الطازج أخضر.' },
+} as const;
+function FarmPicking({ kind, data, change, solve, fail }: { kind: 'roses' | 'lemon' } & Pick<Props, 'data' | 'change' | 'solve' | 'fail'>) {
+  const cfg = FARM_PICK[kind];
+  const picked = nums(data.values[cfg.key]);
+  const pick = (i: number) => {
+    if (picked.includes(i)) return;
+    if (!(cfg.good as readonly number[]).includes(i)) { fail(cfg.bad); return; }
+    const next = [...picked, i];
+    change(cfg.key, next);
+    if (next.length >= cfg.need) solve(kind, { [cfg.key]: next });
+  };
+  return <View style={s.gap}>
+    <T style={s.text}>{kind === 'roses' ? FARMS_INFO.roses : FARMS_INFO.lemon}</T>
+    <View style={[s.row, { gap: 10 }]}>
+      {Array.from({ length: 9 }, (_, i) => {
+        const good = (cfg.good as readonly number[]).includes(i), got = picked.includes(i);
+        return <Pressable key={i} testID={`farms-${kind}-${i}`} accessibilityRole="button" accessibilityLabel={kind === 'roses' ? (good ? 'وردة متفتّحة' : 'برعم') : (good ? 'لومي أخضر' : 'لومي ذابل')}
+          onPress={() => pick(i)} style={[s.pickCell, got && s.pickCellDone]}>
+          <Svg width={46} height={46} viewBox="0 0 46 46">
+            {kind === 'roses' ? (good
+              ? <>{[0, 72, 144, 216, 288].map(a => <Path key={a} d="M23 23 C17 15 19 7 23 7 C27 7 29 15 23 23Z" fill={got ? '#E9B7C6' : '#E77FA0'} transform={`rotate(${a} 23 23)`} />)}<Path d="M23 18a5 5 0 1 0 0.1 0Z" fill="#C9477A" /></>
+              : <><Path d="M23 36V20" stroke="#5E8A3A" strokeWidth={2.4} /><Path d="M23 10c-5 4-5 10 0 12 5-2 5-8 0-12Z" fill="#7FAF4A" /><Path d="M23 13c-2 2-2 5 0 6 2-1 2-4 0-6Z" fill="#E77FA0" /></>)
+              : (good
+                ? <><Path d="M23 9c9 0 14 6 14 14s-6 14-14 14S9 31 9 23 14 9 23 9Z" fill={got ? '#B9D78F' : '#6FAE35'} /><Path d="M23 9l3-4" stroke="#5E8A3A" strokeWidth={2} /><Path d="M17 17c2-2 4-3 6-3" stroke="#C9E6A2" strokeWidth={2} fill="none" /></>
+                : <><Path d="M23 12c7 0 11 5 11 11s-5 11-11 11-11-5-11-11 4-11 11-11Z" fill="#B59A4A" /><Path d="M16 20c3 2 9 2 12-1M17 27c3 1 8 1 11-1" stroke="#8D7536" strokeWidth={1.4} fill="none" /></>)}
+          </Svg>
+          {got ? <View style={s.pickTick}><Feather name="check" size={12} color={P.cream} /></View> : null}
+        </Pressable>;
+      })}
+    </View>
+    <T weight="bold" style={[s.text, { textAlign: 'center' }]}>{`${picked.length.toLocaleString('ar-SA')} / ${cfg.need.toLocaleString('ar-SA')} ${cfg.label}`}</T>
+  </View>;
+}
+
 /* ---------------- Stage 9: Ain Al-Harah ---------------- */
 function HarahTask({ node, data, change, solve, fail }: Props) {
   if (node.id === 'farmer') return <DialogueSequence testPrefix="harah-farmer" finalLabel="يلا نكتشف"
@@ -481,6 +536,9 @@ function DialogueSequence({ lines, finalLabel, onComplete, testPrefix }: { lines
   </View>;
 }
 const s = StyleSheet.create({
+  pickCell: { width: 64, height: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3EBDD', borderWidth: 1.5, borderColor: '#D9C7A2' },
+  pickCellDone: { backgroundColor: '#E4EDD8', borderColor: P.palm },
+  pickTick: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
   dialogue: { gap: 12, padding: 12, backgroundColor: P.sand, borderRadius: 18, borderWidth: 1, borderColor: P.dune },
   speaker: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },

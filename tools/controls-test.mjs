@@ -209,8 +209,8 @@ for (const [label, device] of [['iphone', KnownDevices['iPhone 13']], ['android'
 
 // ---- The other six stages share one stage screen; each must move with the keyboard and the joystick.
 // Play order of stage ids; each stage is opened with exactly the stages before it completed.
-const ORDER = [1, 2, 3, 4, 8, 9, 5, 7, 6];
-for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage/palace', 3], ['market', 'stage/market', 4], ['uqair', 'stage/uqair', 7], ['factory', 'stage/factory', 5], ['festival', 'festival', 6], ['jawatha', 'stage/jawatha', 8], ['harah', 'stage/harah', 9]]) {
+const ORDER = [1, 2, 3, 4, 8, 9, 10, 5, 7, 6];
+for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage/palace', 3], ['market', 'stage/market', 4], ['uqair', 'stage/uqair', 7], ['factory', 'stage/factory', 5], ['festival', 'festival', 6], ['jawatha', 'stage/jawatha', 8], ['harah', 'stage/harah', 9], ['farms', 'stage/farms', 10]]) {
   const completed = ORDER.slice(0, ORDER.indexOf(id));
   for (const mode of ['keyboard', 'touch']) {
     const page = await browser.newPage();

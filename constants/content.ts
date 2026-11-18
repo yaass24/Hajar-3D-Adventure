@@ -1,7 +1,7 @@
 import { ImageSourcePropType } from 'react-native';
 
-export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah';
+export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms';
 
 export interface StageInfo {
   id: StageId;
@@ -27,6 +27,7 @@ export const SCENES: Record<StageKey, ImageSourcePropType | null> = {
   exhibition: require('@/assets/images/stage-renders/exhibition.jpg'),
   jawatha: null,
   harah: null,
+  farms: null,
 };
 
 /** Independent landscape captures from the matching playable 3D scenes, framed for the map cards. */
@@ -40,13 +41,14 @@ export const MAP_SCENES: Record<StageKey, ImageSourcePropType | null> = {
   exhibition: require('@/assets/images/map-renders/exhibition.jpg'),
   jawatha: require('@/assets/images/map-renders/jawatha.jpg'),
   harah: require('@/assets/images/map-renders/harah.jpg'),
+  farms: require('@/assets/images/map-renders/farms.jpg'),
 };
 
 export const STAGES: StageInfo[] = [
   {
     id: 1, key: 'oasis', name: 'واحة الأحساء', short: 'حصاد التمور', route: '/stage/oasis', image: SCENES.oasis, mapImage: MAP_SCENES.oasis,
     intro: 'هذي واحتنا! التمر اللي نقطفه اليوم هو المادة الخام لمنتج المعرض، فخلنا ننتقي الأفضل.',
-    goal: 'امشِ بعصا التحكم نحو نخيل الخلاص، وتفحّص العذوق واجمع ستة مناسبة للدبس. مساعدة فلاح اللومي واكتشاف الأرز والكنار أنشطة اختيارية.',
+    goal: 'امشِ بعصا التحكم نحو نخيل الخلاص، وتفحّص العذوق واجمع ستة مناسبة للدبس. اكتشاف الكنار وبحيرة الأصفر أنشطة اختيارية.',
     contribution: 'المادة الخام: تمور ناضجة',
   },
   {
@@ -78,6 +80,12 @@ export const STAGES: StageInfo[] = [
     intro: 'هذي عين الحارة في المبرز! العيون هي اللي سقت نخيل الأحساء من زمان. الفلاح بيعلّمنا كيف يوصل الماء للنخل.',
     goal: 'قابل الفلاح، واكتشف معلومتين عن العين وأنهارها، ثم افتح بوابات الري بالترتيب لتسقي مجموعات النخل الثلاث.',
     contribution: 'ختم عين الحارة',
+  },
+  {
+    id: 10, key: 'farms', name: 'مزارع الأحساء', short: 'الورد واللومي والأرز', route: '/stage/farms', image: SCENES.farms, mapImage: MAP_SCENES.farms,
+    intro: 'ماء العين يوصل للمزارع! هنا ما نشوف بس نخل: الورد الحساوي واللومي الحساوي والأرز الحساوي. الفلاح بيعرّفنا عليها، وناخذ للمعرض باقة ورد.',
+    goal: 'سلّم على الفلاح، ثم اقطف الورد الحساوي المتفتّح، واجمع اللومي الأخضر، واكتشف حقل الأرز وركن الجميد.',
+    contribution: 'ختم مزارع الأحساء',
   },
   {
     id: 5, key: 'factory', name: 'مصنع التمور بالأحساء', short: 'خمس محطات', route: '/stage/factory', image: SCENES.factory, mapImage: MAP_SCENES.factory,

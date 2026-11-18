@@ -42,7 +42,7 @@ function lemonTree(k: Kit, x: number, z: number, r: () => number) {
   }
 }
 
-export function FarmsPreview({ actors = true }: { actors?: boolean }) {
+export function FarmsPreview({ actors = true, lights = true }: { actors?: boolean; lights?: boolean }) {
   const g = useMerged((k: Kit) => {
     const r = rnd(41);
     k.box(120, 0.02, 120, '#D9C7A2', [0, -0.01, -10]);
@@ -81,7 +81,7 @@ export function FarmsPreview({ actors = true }: { actors?: boolean }) {
   for (let i = 0; i < 12; i++) palms.push([-19 + (i % 2) * 1.5, -14 + i * 2.6, 6 + (i % 3) * 0.8], [19 - (i % 2) * 1.5, -14 + i * 2.6, 6.2 + (i % 3) * 0.7]);
   for (let x = -16; x <= 16; x += 3.2) palms.push([x, -15.5, 6.5 + Math.abs(x % 2)]);
   return <group>
-    <Lights />
+    {lights ? <Lights /> : null}
     <Merged geometry={g} roughness={0.95} />
     {palms.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={900 + i} lush sway={i < 8} /></group>)}
     {actors ? <>

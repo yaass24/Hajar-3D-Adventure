@@ -17,7 +17,7 @@ import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
 import { palette as P } from '@/constants/colors';
 import { LIGHT_SUCCESS } from '@/constants/qarahLight';
-import { HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
+import { FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 
 export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const stage = STAGES.find(item => item.id === id)!;
@@ -115,6 +115,8 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     if (world === 'palace' || world === 'factory') return n.id === next;
     if (world === 'exhibition') return n.id === 'booth' || (data.done.includes('booth') && n.id === next);
     // New stages: meet the host first, then the discoveries in any order, then the challenge.
+    // Farms: greet the farmer first, then the four corners of the farm in any order.
+    if (world === 'farms') return data.done.includes('farmer') ? n.id !== 'farmer' : n.id === 'farmer';
     if (world === 'jawatha' || world === 'harah') {
       const host = world === 'jawatha' ? 'guide' : 'farmer';
       const finale = world === 'jawatha' ? 'timeline' : 'water';
@@ -182,6 +184,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'harah' && (target === 'spring' || target === 'rivers') ? HARAH_INFO[target]
       : world === 'harah' && target === 'farmer' ? 'اكتشف حوض العين وأنهارها قبل بوابات الري.'
       : world === 'harah' && target === 'water' ? 'ارتوت مجموعات النخل الثلاث! أحسنت إدارة الماء.'
+      : world === 'farms' && target === 'farmer' ? 'اقطف الورد، واجمع اللومي، واكتشف حقل الأرز وركن الجميد.'
+      : world === 'farms' && target === 'roses' ? 'باقة ورد حساوي جاهزة للمعرض!'
+      : world === 'farms' && target === 'lemon' ? 'سلة لومي حساوي أخضر! يعطيك العافية.'
+      : world === 'farms' && (target === 'rice' || target === 'jameed') ? FARMS_INFO[target]
       : world === 'palace' ? 'اكتشفنا القرينة! اتبع الجد للعلامة التالية.'
       : target.startsWith('visitor') ? 'سُجلت ملاحظة الزائر. تابع الجولة.'
       : 'اكتشاف جديد محفوظ. تابع العلامة التالية.';

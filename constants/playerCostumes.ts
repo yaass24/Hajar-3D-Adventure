@@ -34,6 +34,7 @@ export const STAGE_COSTUMES: Readonly<Record<StageKey, PlayerCostumeKey>> = {
   exhibition: 'formal',
   jawatha: 'formal',
   harah: 'farmer',
+  farms: 'farmer',
 };
 
 /** When the player is shown outside a level, use the formal heritage outfit. */

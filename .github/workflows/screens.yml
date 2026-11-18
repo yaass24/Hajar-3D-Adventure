@@ -17,6 +17,8 @@ on:
         default: '0'
       new_stages:
         default: '0'
+      map_stages:
+        default: 'oasis,qarah,palace,market,uqair,factory,exhibition'
       previews:
         default: 'jawatha,harah'
 
@@ -40,9 +42,10 @@ jobs:
         run: node tools/make-signs.mjs shots || echo 'signs failed' > shots/signs.txt
       - run: node tools/screens.mjs dist shots
         env:
-          STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition,jawatha,harah' }}
+          STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition,jawatha,harah,farms' }}
           VIEWS: ${{ inputs.views || 'start' }}
           MAPS: ${{ inputs.maps || '0' }}
+          MAP_STAGES: ${{ inputs.map_stages || 'oasis,qarah,palace,market,uqair,factory,exhibition' }}
           VOYAGE: ${{ inputs.voyage || '0' }}
           NEW_STAGES: ${{ inputs.new_stages || '0' }}
           PREVIEWS: ${{ inputs.previews || 'jawatha,harah' }}
