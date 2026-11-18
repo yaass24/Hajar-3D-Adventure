@@ -58,7 +58,7 @@ export default function MapScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: P.sand }}>
       <LinearGradient colors={['#D7EAFB', P.sand]} locations={[0, 0.45]} style={StyleSheet.absoluteFill} />
-      <TopBar title="رحلة هجر" color={TOP_BROWN} progress={state.completed.length / n} step={`${state.completed.length.toLocaleString('ar-SA')}/٧`}
+      <TopBar title="رحلة هجر" color={TOP_BROWN} onBack={() => router.replace('/')} progress={state.completed.length / n} step={`${state.completed.length.toLocaleString('ar-SA')}/٧`}
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" color={P.cream} onPress={() => setInv(true)} /></View>} />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: '100%', maxWidth: 460, paddingHorizontal: 16, paddingTop: 8, gap: 4 }}>

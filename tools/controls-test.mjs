@@ -231,6 +231,18 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
   }
 }
 
+// The map's back arrow returns to the home screen, even when the map was opened by a redirect.
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 720 });
+  await page.goto(`http://localhost:8081${BASE}/map`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await sleep(2500);
+  await page.click('[data-testid="back-button"]').catch(() => {});
+  await sleep(2500);
+  const atHome = await exists(page, 'home-title');
+  report(atHome, `map back arrow goes to the home screen (${page.url().replace(/^https?:\/\/[^/]+/, '')})`);
+  await page.close();
+}
 fs.writeFileSync(path.join(out, 'controls.txt'), lines.join('\n') + '\n');
 await browser.close();
 server.close();

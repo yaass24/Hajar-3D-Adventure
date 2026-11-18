@@ -169,7 +169,7 @@ export function goBackOr(path: string) {
   else router.replace(path as never);
 }
 
-export function TopBar({ title, right, progress, step, color }: { title: string; right?: ReactNode; progress?: number; step?: string; color?: string }) {
+export function TopBar({ title, right, progress, step, color, onBack }: { title: string; right?: ReactNode; progress?: number; step?: string; color?: string; onBack?: () => void }) {
   const { top } = useEdges();
   const idx = STAGES.findIndex((x) => x.name === title);
   const icon = idx === 0 ? 'palm' : idx === 1 ? 'mountain' : idx === 2 ? 'fort' : idx === 3 ? 'arch' : title.includes('خريطة') || title.includes('رحلة') ? 'palm' : null;
@@ -178,7 +178,7 @@ export function TopBar({ title, right, progress, step, color }: { title: string;
   return (
     <View>
       <View style={[s.topBar, { paddingTop: top + 6 }, color ? { backgroundColor: color } : null]}>
-        <IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={() => goBackOr('/map')} />
+        <IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={onBack ?? (() => goBackOr('/map'))} />
         <View style={s.titleRow}>
           <T weight="black" style={s.topTitle} numberOfLines={1}>{title}</T>
           {icon ? <LandmarkIcon kind={icon} size={24} /> : null}
