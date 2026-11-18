@@ -68,11 +68,15 @@ function move(dir: Dir) {
 
 function press(el: HTMLElement) {
   if (el.tagName === 'A' || el.tagName === 'BUTTON') { el.click(); return; }
-  // React Native Web presses a focused Pressable on Enter, the same path keyboard users take.
-  try { el.focus({ preventScroll: true }); } catch { /* ignore */ }
-  const opts = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
-  el.dispatchEvent(new KeyboardEvent('keydown', opts));
-  el.dispatchEvent(new KeyboardEvent('keyup', opts));
+  // React Native Web presses a Pressable on a pointer down/up pair, the same path a finger or mouse takes.
+  const r = el.getBoundingClientRect(), clientX = r.left + r.width / 2, clientY = r.top + r.height / 2;
+  const base = { bubbles: true, cancelable: true, composed: true, clientX, clientY, view: window, button: 0 };
+  const P = typeof PointerEvent === 'function' ? PointerEvent : MouseEvent;
+  el.dispatchEvent(new P('pointerdown', { ...base, buttons: 1, pointerId: 91, pointerType: 'mouse', isPrimary: true } as PointerEventInit));
+  el.dispatchEvent(new MouseEvent('mousedown', { ...base, buttons: 1, detail: 1 }));
+  el.dispatchEvent(new P('pointerup', { ...base, buttons: 0, pointerId: 91, pointerType: 'mouse', isPrimary: true } as PointerEventInit));
+  el.dispatchEvent(new MouseEvent('mouseup', { ...base, buttons: 0, detail: 1 }));
+  el.dispatchEvent(new MouseEvent('click', { ...base, buttons: 0, detail: 1 }));
 }
 
 function back() {
@@ -95,7 +99,7 @@ export function installGamepadUI() {
   document.head.appendChild(style);
   const prev: Record<number, boolean> = {};
   let held: Dir | null = null, nextRepeat = 0;
-  const clear = () => mark(null);
+  const clear = (e: Event) => { if (e.isTrusted) mark(null); };
   window.addEventListener('pointerdown', clear, true);
   const tick = (now: number) => {
     requestAnimationFrame(tick);

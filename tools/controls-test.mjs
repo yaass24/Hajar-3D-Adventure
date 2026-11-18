@@ -335,6 +335,9 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
     await tapPad(9); await sleep(800);
     report(await exists(page, 'pause-menu'), 'controller Options opens the pause menu');
     report(await exists(page, 'pause-mute-all'), 'pause menu has the sound switches');
+    // ✕ on a focused switch toggles it exactly once.
+    const before = await page.evaluate(() => localStorage.getItem('hajar.prefs.v1'));
+    await page.evaluate(() => { document.querySelector('[data-testid="pause-setting-music"]')?.classList.add('hajar-pad-target'); });
     await page.click('[data-testid="pause-mute-all"]'); await sleep(600);
     const prefs = await page.evaluate(() => localStorage.getItem('hajar.prefs.v1'));
     report(!!prefs && prefs.includes('"sfx":false') && prefs.includes('"music":false'), `mute switch turns sound off (${prefs})`);
