@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       stages:
-        default: oasis,qarah,palace,market,uqair,factory,exhibition
+        default: oasis,qarah,palace,market,uqair,factory,exhibition,jawatha,harah
       views:
         default: start
       maps:
@@ -38,12 +38,14 @@ jobs:
         run: node tools/make-signs.mjs shots || echo 'signs failed' > shots/signs.txt
       - run: node tools/screens.mjs dist shots
         env:
-          STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition' }}
+          STAGES: ${{ inputs.stages || 'oasis,qarah,palace,market,uqair,factory,exhibition,jawatha,harah' }}
           VIEWS: ${{ inputs.views || 'start' }}
           MAPS: ${{ inputs.maps || '0' }}
           VOYAGE: ${{ inputs.voyage || '0' }}
           NEW_STAGES: ${{ inputs.new_stages || '0' }}
           APP_SCREENS: '1'
+      - name: New stages playthrough (report only)
+        run: node tools/new-stages-test.mjs dist shots || echo 'new stages check did not finish' >> shots/new-stages.txt
       - name: Controls check (report only)
         if: ${{ inputs.controls != '0' }}
         run: node tools/controls-test.mjs dist shots || echo 'controls check did not finish' >> shots/controls.txt

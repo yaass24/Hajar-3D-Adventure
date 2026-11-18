@@ -43,6 +43,8 @@ function RootLayoutNav() {
         <Stack.Screen name="stage/oasis" />
         <Stack.Screen name="stage/qarah" />
         <Stack.Screen name="stage/palace" />
+        <Stack.Screen name="stage/jawatha" />
+        <Stack.Screen name="stage/harah" />
         <Stack.Screen name="stage/market" />
         <Stack.Screen name="stage/uqair" />
         <Stack.Screen name="stage/factory" />

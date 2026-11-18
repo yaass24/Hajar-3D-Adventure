@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { palette as P } from '@/constants/colors';
 import { T } from '@/components/ui';
 
-type StampKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition';
+type StampKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah';
 
 /** One round passport-style stamp per stage, in the style of the Al-Uqair port stamp. */
 const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; art: React.ReactNode }> = {
@@ -71,6 +71,25 @@ const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; ar
       <Path d="M24 2l8 12 8-12" stroke="#3E9FA5" strokeWidth={5} fill="none" />
       <Circle cx={32} cy={27} r={14} fill="#D8B04A" stroke="#A9832E" strokeWidth={2} />
       <Path d="M32 18l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2-4.5-4.4 6.2-.9z" fill="#FFF3D1" />
+    </Svg>,
+  },
+  jawatha: {
+    title: 'جواثا', sub: 'مسجد تاريخي', caption: 'ختم مسجد جواثا',
+    art: <Svg width={64} height={44} viewBox="0 0 64 44">
+      <Rect x={14} y={18} width={36} height={24} fill="#F2EEE4" stroke="#9B805F" strokeWidth={1.4} />
+      {[8, 50].map(x => <React.Fragment key={x}><Rect x={x} y={12} width={8} height={30} rx={4} fill="#F2EEE4" stroke="#9B805F" strokeWidth={1.2} />
+        <Path d={`M${x} 12h2v-3h2v3h2v-3h2v3`} stroke="#9B805F" strokeWidth={1} fill="none" /></React.Fragment>)}
+      <Path d="M27 42v-11a5 5 0 0 1 10 0v11z" fill="#B07A3E" />
+      <Path d="M2 42h60" stroke="#C9A86A" strokeWidth={2} />
+    </Svg>,
+  },
+  harah: {
+    title: 'عين الحارة', sub: 'المبرز', caption: 'ختم عين الحارة',
+    art: <Svg width={64} height={44} viewBox="0 0 64 44">
+      <Path d="M6 30h52l-6 10H12z" fill="#D8D2C3" stroke="#9B805F" strokeWidth={1.2} />
+      <Path d="M10 31h44l-4 6H14z" fill="#2F8E99" />
+      <Path d="M22 22c0-4 4-6 4-10M32 22c0-5 4-7 4-12M42 22c0-4 4-6 4-10" stroke="#4F9E98" strokeWidth={2} fill="none" strokeLinecap="round" />
+      <Path d="M28 33q4-3 8 0" stroke="#E6FAF6" strokeWidth={1.5} fill="none" />
     </Svg>,
   },
 };

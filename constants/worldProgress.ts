@@ -21,6 +21,8 @@ export const MISSION_IDS: Record<Exclude<StageKey, 'oasis'>, string[]> = {
   uqair: ['meet', 'customs', 'khan', 'fardah', 'crate1', 'crate2', 'crate3', 'sort', 'load', 'prepare', 'approach', 'board', 'unload', 'voyage', 'arrived', 'return'],
   factory: stations,
   exhibition: ['booth', 'visitor0', 'visitor1', 'visitor2'],
+  jawatha: ['guide', 'info1', 'info2', 'info3', 'timeline'],
+  harah: ['farmer', 'spring', 'rivers', 'water'],
 };
 /** Six ordered port phases; discoveries and cargo remain individually saved sub-objectives. */
 export function uqairMissionPhase(done: readonly string[]): number {

@@ -1,7 +1,7 @@
 import { ImageSourcePropType } from 'react-native';
 
-export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition';
+export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah';
 
 export interface StageInfo {
   id: StageId;
@@ -25,6 +25,8 @@ export const SCENES: Record<StageKey, ImageSourcePropType | null> = {
   uqair: null,
   factory: require('@/assets/images/stage-renders/factory.jpg'),
   exhibition: require('@/assets/images/stage-renders/exhibition.jpg'),
+  jawatha: null,
+  harah: null,
 };
 
 /** Independent landscape captures from the matching playable 3D scenes, framed for the map cards. */
@@ -36,6 +38,8 @@ export const MAP_SCENES: Record<StageKey, ImageSourcePropType | null> = {
   uqair: require('@/assets/images/map-renders/uqair.jpg'),
   factory: require('@/assets/images/map-renders/factory.jpg'),
   exhibition: require('@/assets/images/map-renders/exhibition.jpg'),
+  jawatha: require('@/assets/images/map-renders/jawatha.jpg'),
+  harah: require('@/assets/images/map-renders/harah.jpg'),
 };
 
 export const STAGES: StageInfo[] = [
@@ -80,6 +84,18 @@ export const STAGES: StageInfo[] = [
     intro: 'وصلنا المعرض اللي وعدتك فيه! جناحنا ينتظرنا، والزوار متحمسين.',
     goal: 'ابحث عن جناح هجر، اختر تخطيط الجناح، رتّب العرض وضع زجاجة الدبس، ثم قدّم المنتج لثلاثة زوار.',
     contribution: 'عرض المنتج للزوار',
+  },
+  {
+    id: 8, key: 'jawatha', name: 'مسجد جواثا', short: 'ثاني جمعة في الإسلام', route: '/stage/jawatha', image: SCENES.jawatha, mapImage: MAP_SCENES.jawatha,
+    intro: 'وصلنا مسجد جواثا، من أقدم المساجد في الجزيرة العربية. المرشد بيعرّفنا عليه، فخلنا نمشي بهدوء ونحترم المكان.',
+    goal: 'قابل المرشد، واقرأ لوحات المعلومات الثلاث حول المسجد، ثم رتّب أحداث تاريخه بالتسلسل الصحيح.',
+    contribution: 'ختم مسجد جواثا',
+  },
+  {
+    id: 9, key: 'harah', name: 'عين الحارة', short: 'عيون الأحساء', route: '/stage/harah', image: SCENES.harah, mapImage: MAP_SCENES.harah,
+    intro: 'هذي عين الحارة في المبرز! العيون هي اللي سقت نخيل الأحساء من زمان. الفلاح بيعلّمنا كيف يوصل الماء للنخل.',
+    goal: 'قابل الفلاح، واكتشف معلومتين عن العين وأنهارها، ثم افتح بوابات الري بالترتيب لتسقي مجموعات النخل الثلاث.',
+    contribution: 'ختم عين الحارة',
   },
 ];
 

@@ -111,6 +111,8 @@ function WorldScene(props: WorldViewProps) {
     const npc: Collider3D[] = stage === 'palace' ? [{ x: g.x, z: g.z, rx: 0.24, rz: 0.24 }]
       : stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map(n => ({ x: n.x, z: n.z, rx: 0.25, rz: 0.25 }))
         : stage === 'market' ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }]
+          : stage === 'jawatha' ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
+          : stage === 'harah' ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
           : stage === 'uqair' ? objects.filter(n => n.id === 'meet').map(n => ({ x: n.x, z: n.z, rx: 0.28, rz: 0.28 })) : [];
     const move = input.current;
     motion.current.player = false;
@@ -274,6 +276,8 @@ function WorldScene(props: WorldViewProps) {
     {stage === 'palace' ? <group ref={guide}><GuideActor moving={motion} /></group> : null}
     {captain ? <group position={[captain.x, 0, captain.z]} rotation={[0, Math.atan2(props.engine.current.x - captain.x, props.engine.current.z - captain.z), 0]}><NakhudaActor talking={selected === 'meet' || selected === 'return'} /></group> : null}
     {stage === 'market' ? <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="craftsman" action="craft" /></group> : null}
+    {stage === 'jawatha' ? <group position={[-1.6, 0, 5.4]} rotation={[0, 0.15, 0]}><Npc3D kind="elder" action={selected === 'guide' || selected === 'timeline' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'harah' ? <group position={[1.5, 0, 6.7]} rotation={[0, 0.5, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map((n, i) => <group key={n.id} position={[n.x, 0, n.z]} rotation={[0, i % 2 ? 0.5 : -0.5, 0]}>
       <Npc3D kind={(['mother', 'girl', 'friend'] as const)[i % 3]} action="talk" />
     </group>) : null}

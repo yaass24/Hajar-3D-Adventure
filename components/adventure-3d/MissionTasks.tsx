@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
+import { HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -29,7 +30,9 @@ export function MissionTasks(p: Props) {
     p.stage === 'palace' ? <PalaceTask {...p} /> :
       p.stage === 'market' ? <MarketTask {...p} /> :
         p.stage === 'uqair' ? <UqairTask {...p} /> :
-          p.stage === 'factory' ? <FactoryTask {...p} /> : <ExhibitionTask {...p} />;
+          p.stage === 'factory' ? <FactoryTask {...p} /> :
+            p.stage === 'jawatha' ? <JawathaTask {...p} /> :
+              p.stage === 'harah' ? <HarahTask {...p} /> : <ExhibitionTask {...p} />;
 }
 function Choice({ label, onPress, selected, testID, mark }: { label: string; onPress: () => void; selected?: boolean; testID: string; mark?: keyof typeof Feather.glyphMap }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[s.choice, selected && s.selected]}>
@@ -355,6 +358,107 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
 }
 
 interface DialogueLine { speaker: string; text: string }
+/* ---------------- Stage 8: Jawatha Mosque ---------------- */
+function JawathaTask({ node, data, change, solve, fail }: Props) {
+  if (node.id === 'guide') return <DialogueSequence testPrefix="jawatha-guide" finalLabel="ابدأ الجولة"
+    lines={[
+      { speaker: 'المرشد', text: JAWATHA_INFO.guide[0] },
+      { speaker: 'نخول', text: 'وش يميّز هالمسجد؟' },
+      { speaker: 'المرشد', text: JAWATHA_INFO.guide[1] },
+    ]} onComplete={() => solve('guide')} />;
+  if (node.id.startsWith('info')) return <View style={s.gap}>
+    <T style={s.text}>{JAWATHA_INFO[node.id as 'info1' | 'info2' | 'info3']}</T>
+    <GameButton label="اقرأ اللوحة" testID={`jawatha-read-${node.id}`} icon="book-open" onPress={() => solve(node.id)} />
+  </View>;
+  // Timeline: tap the events from earliest to latest. A wrong pick clears the order.
+  const picked = nums(data.values.timeline);
+  const pick = (i: number) => {
+    if (picked.includes(i)) return;
+    if (i !== picked.length) { change('timeline', []); fail('الترتيب مو صحيح. ابدأ من أقدم حدث، وتذكّر ما قرأته في اللوحات.'); return; }
+    const next = [...picked, i];
+    change('timeline', next);
+    if (next.length === JAWATHA_INFO.timeline.length) solve('timeline', { timeline: next });
+  };
+  return <View style={s.gap}>
+    <T style={s.text}>رتّب أحداث تاريخ مسجد جواثا من الأقدم إلى الأحدث. اضغط الأحداث بالترتيب.</T>
+    {JAWATHA_INFO.shuffle.map(i => {
+      const at = picked.indexOf(i);
+      return <Choice key={i} testID={`jawatha-event-${i}`} label={at >= 0 ? `${(at + 1).toLocaleString('ar-SA')}. ${JAWATHA_INFO.timeline[i]}` : JAWATHA_INFO.timeline[i]}
+        selected={at >= 0} onPress={() => pick(i)} />;
+    })}
+    <T style={[s.text, { fontSize: 13, color: P.inkSoft }]}>{`رتّبت ${picked.length.toLocaleString('ar-SA')} من ${JAWATHA_INFO.timeline.length.toLocaleString('ar-SA')}`}</T>
+  </View>;
+}
+
+/* ---------------- Stage 9: Ain Al-Harah ---------------- */
+function HarahTask({ node, data, change, solve, fail }: Props) {
+  if (node.id === 'farmer') return <DialogueSequence testPrefix="harah-farmer" finalLabel="يلا نكتشف"
+    lines={[
+      { speaker: 'الفلاح', text: HARAH_INFO.farmer[0] },
+      { speaker: 'نخول', text: 'يعني أنا وأهلي النخل نشرب من هالعين؟' },
+      { speaker: 'الفلاح', text: HARAH_INFO.farmer[1] },
+    ]} onComplete={() => solve('farmer')} />;
+  if (node.id === 'spring' || node.id === 'rivers') return <View style={s.gap}>
+    <T style={s.text}>{HARAH_INFO[node.id]}</T>
+    <GameButton label="سجّل الاكتشاف" testID={`harah-discover-${node.id}`} icon="droplet" onPress={() => solve(node.id)} />
+  </View>;
+  return <HarahGates data={data} change={change} solve={solve} fail={fail} />;
+}
+
+function HarahGates({ data, change, solve, fail }: Pick<Props, 'data' | 'change' | 'solve' | 'fail'>) {
+  const gates = number(data.values.gates);
+  const watered = nums(data.values.watered);
+  const [fill, setFill] = useState(0);
+  const open = [0, 1, 2].filter(i => gates & (1 << i));
+  // While exactly one gate is open, its grove fills up over about three seconds.
+  useEffect(() => {
+    if (open.length !== 1 || watered.includes(open[0])) { setFill(0); return; }
+    const grove = open[0];
+    let v = 0;
+    const timer = setInterval(() => {
+      v = Math.min(1, v + 0.06); setFill(v);
+      if (v >= 1) { clearInterval(timer); change('watered', [...watered, grove]); }
+    }, 180);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gates, watered.join(',')]);
+  const toggle = (i: number) => {
+    const isOpen = !!(gates & (1 << i));
+    if (!isOpen && open.length > 0) { fail('ماء العين ما يكفي قناتين مع بعض. سكّر البوابة المفتوحة أول.'); return; }
+    const next = isOpen ? gates & ~(1 << i) : gates | (1 << i);
+    change('gates', next);
+    if (isOpen && watered.length === 3 && next === 0) solve('water', { gates: 0 });
+  };
+  const allWatered = watered.length === 3;
+  return <View style={s.gap}>
+    <T style={s.text}>{HARAH_INFO.water}</T>
+    <Svg width="100%" height={150} viewBox="0 0 300 150">
+      <Rect x={115} y={4} width={70} height={30} rx={6} fill="#2F8E99" />
+      <Path d="M150 34 V70" stroke="#3FA6B0" strokeWidth={10} />
+      {[0, 1, 2].map(i => {
+        const x = [45, 150, 255][i];
+        const on = !!(gates & (1 << i));
+        const done = watered.includes(i);
+        return <React.Fragment key={i}>
+          <Path d={`M150 70 L${x} 105`} stroke={on ? '#3FA6B0' : '#B8AD98'} strokeWidth={9} strokeLinecap="round" />
+          <Rect x={x - 22} y={108} width={44} height={10} rx={5} fill="#E7D9C3" />
+          <Rect x={x - 22} y={108} width={44 * (done ? 1 : on ? fill : 0)} height={10} rx={5} fill="#5E9A3A" />
+          <Path d={`M${x} 146 V126 M${x} 126 q-12 -6 -18 2 M${x} 126 q12 -6 18 2 M${x} 126 q-6 -12 -14 -10 M${x} 126 q6 -12 14 -10`} stroke={done ? '#4F8A2E' : '#A79572'} strokeWidth={3} fill="none" />
+        </React.Fragment>;
+      })}
+    </Svg>
+    <View style={s.row}>
+      {[0, 1, 2].map(i => {
+        const on = !!(gates & (1 << i));
+        return <GameButton key={i} small testID={`harah-gate-${i}`} icon={on ? 'unlock' : 'lock'} variant={on ? undefined : 'cream'}
+          label={`${on ? 'سكّر' : 'افتح'} ${HARAH_INFO.groves[i]}${watered.includes(i) ? ' ✓' : ''}`} onPress={() => toggle(i)} />;
+      })}
+    </View>
+    <T style={[s.text, { fontSize: 13, color: P.inkSoft }]}>{allWatered ? 'ارتوت المجموعات الثلاث. سكّر البوابة المفتوحة لتحفظ ماء العين.' : `ارتوى ${watered.length.toLocaleString('ar-SA')} من ٣`}</T>
+    <T style={[s.text, { fontSize: 12, color: P.inkSoft }]}>{HARAH_INFO.note}</T>
+  </View>;
+}
+
 function DialogueSequence({ lines, finalLabel, onComplete, testPrefix }: { lines: DialogueLine[]; finalLabel: string; onComplete: () => void; testPrefix: string }) {
   const [index, setIndex] = useState(0);
   const line = lines[index];

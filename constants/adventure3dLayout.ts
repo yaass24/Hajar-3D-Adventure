@@ -38,6 +38,8 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
   uqair: { x: 3, z: 8, yaw: 2.85 },
   factory: { x: 0, z: 18.4, yaw: Math.PI },
   exhibition: { x: 0, z: 18, yaw: Math.PI },
+  jawatha: { x: 0, z: 13.5, yaw: Math.PI },
+  harah: { x: -1.5, z: 13, yaw: Math.PI },
 };
 export const COLLIDER_MARGIN = 0.4;
 export const INTERACTION_RANGE = 2.3;
@@ -89,6 +91,19 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'visitor0', name: 'زائرة مهتمة بالتراث', kind: 'visitor', x: -6, z: -1 },
     { id: 'visitor1', name: 'زائر يحب الهدايا', kind: 'visitor', x: 6, z: -3 },
     { id: 'visitor2', name: 'زائر يسأل عن الطعم', kind: 'visitor', x: 0, z: 7 },
+  ],
+  jawatha: [
+    { id: 'guide', name: 'المرشد', kind: 'npc', x: -1.6, z: 6.2 },
+    { id: 'info1', name: 'لوحة البناء', kind: 'discovery', x: -6.5, z: 5.2 },
+    { id: 'info2', name: 'لوحة الجمعة', kind: 'discovery', x: 6.8, z: 4.9 },
+    { id: 'info3', name: 'لوحة العمارة', kind: 'discovery', x: 9.2, z: -7.2 },
+    { id: 'timeline', name: 'ترتيب تاريخ المسجد', kind: 'puzzle', x: -0.6, z: 6.4 },
+  ],
+  harah: [
+    { id: 'farmer', name: 'الفلاح', kind: 'npc', x: 1.5, z: 7.4 },
+    { id: 'spring', name: 'حوض العين', kind: 'discovery', x: -3.5, z: 2.6 },
+    { id: 'rivers', name: 'أنهار العين', kind: 'discovery', x: 8.5, z: 3.0 },
+    { id: 'water', name: 'بوابات الري', kind: 'puzzle', x: 4.8, z: 8.6 },
   ],
 };
 
@@ -182,6 +197,23 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(6.6, 16.8, 1.35, 0.9), ...sym(10, 17.1, 0.7, 0.8),
     // Interior sample stands flank the main visitor aisle.
     ...sym(3.35, 9.4, 1.05, 0.82),
+  ],
+  jawatha: [
+    // Prayer hall, porch, corner towers and the east annex.
+    { x: 0, z: -2, rx: 5.6, rz: 3.8 },
+    { x: -1.6, z: 2.3, rx: 1.7, rz: 0.9 },
+    { x: -5.5, z: 1.7, rx: 1.1, rz: 1.1 }, { x: 5.5, z: 1.7, rx: 1.1, rz: 1.1 },
+    { x: -5.5, z: -5.7, rx: 1.1, rz: 1.1 }, { x: 5.5, z: -5.7, rx: 1.1, rz: 1.1 },
+    { x: 7.6, z: -3.6, rx: 1.7, rz: 1.9 },
+    // Low rubble-stone wall with the entrance gap in front.
+    { x: -11, z: -1, rx: 0.35, rz: 9 }, { x: 11, z: -1, rx: 0.35, rz: 9 }, { x: 0, z: -10, rx: 11, rz: 0.35 },
+    { x: -6.7, z: 8, rx: 4.3, rz: 0.35 }, { x: 6.7, z: 8, rx: 4.3, rz: 0.35 },
+  ],
+  harah: [
+    // The sunken spring basin with its railings (the steps side stays closed too: no swimming in the game).
+    { x: 0, z: -4, rx: 8.3, rz: 5.6 },
+    // Sluice gates at the channel split.
+    { x: 4, z: 7.0, rx: 1.3, rz: 0.3 },
   ],
 };
 

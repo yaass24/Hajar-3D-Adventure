@@ -174,7 +174,7 @@ export function TopBar({ title, right, progress, step, color, onBack }: { title:
   const idx = STAGES.findIndex((x) => x.name === title);
   const icon = idx === 0 ? 'palm' : idx === 1 ? 'mountain' : idx === 2 ? 'fort' : idx === 3 ? 'arch' : title.includes('خريطة') || title.includes('رحلة') ? 'palm' : null;
   const prog = progress ?? (idx >= 0 ? (idx + 1) / STAGES.length : undefined);
-  const stepLabel = step ?? (idx >= 0 ? `${(idx + 1).toLocaleString('ar-SA')}/٧` : undefined);
+  const stepLabel = step ?? (idx >= 0 ? `${(idx + 1).toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : undefined);
   return (
     <View>
       <View style={[s.topBar, { paddingTop: top + 6 }, color ? { backgroundColor: color } : null]}>

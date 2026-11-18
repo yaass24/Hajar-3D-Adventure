@@ -17,6 +17,7 @@ import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
 import { palette as P } from '@/constants/colors';
 import { LIGHT_SUCCESS } from '@/constants/qarahLight';
+import { HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 
 export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const stage = STAGES.find(item => item.id === id)!;
@@ -111,6 +112,15 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     }
     if (world === 'palace' || world === 'factory') return n.id === next;
     if (world === 'exhibition') return n.id === 'booth' || (data.done.includes('booth') && n.id === next);
+    // New stages: meet the host first, then the discoveries in any order, then the challenge.
+    if (world === 'jawatha' || world === 'harah') {
+      const host = world === 'jawatha' ? 'guide' : 'farmer';
+      const finale = world === 'jawatha' ? 'timeline' : 'water';
+      const infos = world === 'jawatha' ? ['info1', 'info2', 'info3'] : ['spring', 'rivers'];
+      if (!data.done.includes(host)) return n.id === host;
+      if (infos.some(id => !data.done.includes(id))) return infos.includes(n.id);
+      return n.id === finale;
+    }
     return true;
   }).map(n => world === 'palace' && n.id === 'guide' ? { ...n, x: heartbeat.guideX, z: heartbeat.guideZ } : n);
   let nearby = nearestNode(heartbeat, eligible, world === 'uqair' && next === 'board' ? 0.48 : world === 'uqair' && ['unload', 'voyage'].includes(next ?? '') ? 0.9 : 2.5);
@@ -120,6 +130,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     input.current = { x: 0, y: 0 };
     if (world === 'uqair' && ['customs', 'khan', 'fardah'].includes(nearby.id)) { solve(nearby.id); return; }
     if (world === 'uqair' && ['crate1', 'crate2', 'crate3'].includes(nearby.id)) { solve(nearby.id); return; }
+    if ((world === 'jawatha' && ['info1', 'info2', 'info3'].includes(nearby.id)) || (world === 'harah' && ['spring', 'rivers'].includes(nearby.id))) { solve(nearby.id); return; }
     setPanel(nearby.id);
   };
   interactRef.current = interactNearby;
@@ -163,6 +174,12 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'uqair' && target === 'unload' ? 'اكتمل تجهيز الصناديق الثلاثة. حان وقت تسليم الطلبية.'
       : world === 'uqair' && target === 'voyage' ? 'أبحرت السفينة لتسليم الطلبية إلى سفينة التاجر.'
       : world === 'uqair' && target === 'return' ? 'أحسنت! اكتملت رحلة ميناء العقير.'
+      : world === 'jawatha' && target.startsWith('info') ? `${JAWATHA_INFO[target as 'info1' | 'info2' | 'info3']} اللوحات: ${['info1', 'info2', 'info3'].filter(id => updated.done.includes(id)).length.toLocaleString('ar-SA')}/٣`
+      : world === 'jawatha' && target === 'guide' ? 'اقرأ اللوحات الثلاث حول المسجد.'
+      : world === 'jawatha' && target === 'timeline' ? 'أحسنت! رتّبت تاريخ مسجد جواثا بالتسلسل الصحيح.'
+      : world === 'harah' && (target === 'spring' || target === 'rivers') ? HARAH_INFO[target]
+      : world === 'harah' && target === 'farmer' ? 'اكتشف حوض العين وأنهارها قبل بوابات الري.'
+      : world === 'harah' && target === 'water' ? 'ارتوت مجموعات النخل الثلاث! أحسنت إدارة الماء.'
       : world === 'palace' ? 'اكتشفنا القرينة! اتبع الجد للعلامة التالية.'
       : target.startsWith('visitor') ? 'سُجلت ملاحظة الزائر. تابع الجولة.'
       : 'اكتشاف جديد محفوظ. تابع العلامة التالية.';
@@ -225,14 +242,14 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
         completed={data.done} selected={selected}
         nearbyId={nearby?.id ?? null}
-         process={Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
+         process={world === 'harah' ? (data.done.includes('water') ? 7 : Number(data.values.gates ?? 0) || 0) : Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
         bottle={{ packaging, motif, bishtDesign: embroidery }}
         placed={Array.isArray(data.values.placed) ? data.values.placed as string[] : []}
         layout={typeof data.values.layout === 'string' ? data.values.layout : null}
         decoration={typeof data.values.decoration === 'string' ? data.values.decoration : null}
         onPosition={onPosition} onReady={() => setReady(true)} onFailure={() => setFailed(true)} onRetry={retry} />;
   // The finish card sits over the live scene, right where the player stopped.
-  if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
+  if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'harah' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
     fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
      onReplay={reset} reward={world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
   return <View style={s.root}>

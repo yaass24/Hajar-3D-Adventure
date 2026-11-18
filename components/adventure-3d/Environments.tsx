@@ -8,6 +8,7 @@ import { OUTDOOR_GATE_Z, QARAH_BOOK, QARAH_ROCKS, WORLD_NODES, WorldKey } from '
 import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
 import { QarahBookSign } from './QarahBookSign';
+import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
@@ -30,6 +31,8 @@ const LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: number; sun:
   uqair: { sky: '#8FBCE1', ground: '#9A7A55', hemi: 1.25, sun: '#FFE5BF', sunI: 2.1, sunPos: [-7, 15, 7] },
   factory: { sky: '#65B5F7', ground: '#B9A28A', hemi: 1.45, sun: '#FFE1B2', sunI: 1.9, sunPos: [6, 16, 7] },
   exhibition: { sky: '#65B5F7', ground: '#B99A70', hemi: 1.7, sun: '#FFE1B2', sunI: 2, sunPos: [-6, 16, 8] },
+  jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
 };
 
 export type QarahFinish = 'current' | 'proposed';
@@ -50,6 +53,8 @@ const PROPOSED_LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: num
   uqair: { sky: '#B9D7EE', ground: '#9D825E', hemi: 1.42, sun: '#FFEAC8', sunI: 2.05, sunPos: [-8, 14, 6] },
   factory: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [6, 16, 7] },
   exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.85, sun: '#FFE0AA', sunI: 1.75, sunPos: [-6, 16, 8] },
+  jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
 };
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
@@ -999,8 +1004,8 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
   useEffect(() => {
     const original = scene.background;
     // Shared by gameplay and scene-art captures, including native Expo GL.
-    const outdoor = stage === 'qarah' || stage === 'palace' || stage === 'market' || stage === 'uqair' || stage === 'factory' || stage === 'exhibition';
-    scene.background = new THREE.Color(stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
+    const outdoor = stage === 'qarah' || stage === 'palace' || stage === 'market' || stage === 'uqair' || stage === 'factory' || stage === 'exhibition' || stage === 'jawatha' || stage === 'harah';
+    scene.background = new THREE.Color(stage === 'jawatha' || stage === 'harah' ? '#78B9F3' : stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
     return () => { scene.background = original; };
   }, [scene, stage]);
   return <group>
@@ -1010,6 +1015,8 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'market' ? <MarketWorld completed={completed} /> : null}
     {stage === 'uqair' ? <UqairEnvironment completed={completed} process={process} nearbyId={nearbyId} sailing={sailing} /> : null}
     {stage === 'factory' ? <FactoryWorld completed={completed} process={process} bottle={bottle} /> : null}
+    {stage === 'jawatha' ? <JawathaPreview actors={false} lights={false} /> : null}
+    {stage === 'harah' ? <HarahPreview actors={false} lights={false} gates={process} /> : null}
     {stage === 'exhibition' ? <ExhibitionWorld bottle={bottle} placed={placed} layout={layout} decoration={decoration} /> : null}
     {stage === 'palace' ? <SkyDome preset={skyPreset ?? 'day'} sunAz={skyPreset === 'welcome' ? 0.65 : 0.35} raysOpacity={skyPreset === 'welcome' ? 0.022 : captureFocus ? 0 : undefined} /> : null}
     {stage === 'qarah' ? <SkyDome preset="day" sunAz={-0.9} /> : null}

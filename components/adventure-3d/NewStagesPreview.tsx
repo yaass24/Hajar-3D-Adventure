@@ -6,9 +6,8 @@ import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { Kit, Merged, archWallGeometry, useMerged } from './Architecture';
 import { SkyDome } from './SkyDome';
 
-// Preview scenes for the two proposed stages (Jawatha Mosque, Ain Al-Harah).
+// Stages 8 (Jawatha Mosque) and 9 (Ain Al-Harah), approved from the preview renders.
 // Built with the same kit, palms, characters, sky and lighting as the seven existing stages.
-// Not part of the game yet: shown only on the art-review route until the designs are approved.
 
 const PLASTER = '#F2EEE4';
 const PLASTER_SHADE = '#E3DCCD';
@@ -186,10 +185,10 @@ function JawathaPark() {
   </group>;
 }
 
-export function JawathaPreview({ actors = true }: { actors?: boolean }) {
+export function JawathaPreview({ actors = true, lights = true }: { actors?: boolean; lights?: boolean }) {
   const ground = useMerged((k: Kit) => { k.box(120, 0.02, 120, '#E3D2AE', [0, -0.01, -10]); }, []);
   return <group>
-    <Lights />
+    {lights ? <Lights /> : null}
     <Merged geometry={ground} roughness={1} />
     <JawathaGrounds />
     <JawathaMosque />
@@ -267,7 +266,8 @@ function HarahPool() {
 }
 
 /** Stone-lined channels leaving the basin, with timber sluice gates, running to the palm gardens. */
-function HarahChannels() {
+/** gates: bit 0 west, bit 1 middle, bit 2 east grove. The feeder from the basin always runs. */
+function HarahChannels({ gates }: { gates: number }) {
   const g = useMerged((k: Kit) => {
     const lined = (x0: number, z0: number, x1: number, z1: number) => {
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
@@ -296,6 +296,7 @@ function HarahChannels() {
   return <group>
     <Merged geometry={g} />
     {strips.map(([x0, z0, x1, z1], i) => {
+      if (i > 0 && !(gates & (1 << (i - 1)))) return null;
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
       return <group key={i} position={[(x0 + x1) / 2, 0.16, (z0 + z1) / 2]} rotation={[0, yaw, 0]}>
         <mesh ref={m => { flow.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]}>
@@ -327,7 +328,7 @@ function HarahTown() {
   return <Merged geometry={g} roughness={0.95} />;
 }
 
-export function HarahPreview({ actors = true }: { actors?: boolean }) {
+export function HarahPreview({ actors = true, lights = true, gates = 0 }: { actors?: boolean; lights?: boolean; gates?: number }) {
   // Ground with an opening for the sunken spring basin.
   const ground = useMerged((k: Kit) => {
     const { x, z, w, d } = POOL, x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2;
@@ -340,11 +341,11 @@ export function HarahPreview({ actors = true }: { actors?: boolean }) {
   const palms: [number, number, number][] = [[-8, 11.5, 6], [-9.5, 9, 6.8], [-7, 13.5, 5.6], [15, 11, 6.4], [14, 13.5, 5.8], [16.5, 9, 6.9], [4, 15.5, 6.2], [2.2, 16.5, 5.6], [5.8, 16.8, 6.6],
     [-14, -10, 7], [14, -10, 6.6], [-16, 2, 6.2], [18, 0, 7.1], [-12, -14, 6.4], [11, -14, 6]];
   return <group>
-    <Lights />
+    {lights ? <Lights /> : null}
     <Merged geometry={ground} roughness={1} />
     <HarahTown />
     <HarahPool />
-    <HarahChannels />
+    <HarahChannels gates={actors ? 7 : gates} />
     {palms.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={820 + i} sway={i < 9} lush /></group>)}
     {actors ? <>
       <group position={[HARAH_START.x, 0, HARAH_START.z]} rotation={[0, HARAH_START.yaw, 0]}><Saud3D /></group>

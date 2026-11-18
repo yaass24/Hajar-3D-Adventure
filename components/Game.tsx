@@ -199,7 +199,7 @@ export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraMo
     <View style={[st.hud, { paddingTop: top + 4 }]}>
       <View testID="gameplay-header" style={st.hudHeader}>
         <View testID="gameplay-title" pointerEvents="none" style={st.hudTitle}>
-          <T weight="semi" style={st.hudStageNumber}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ٧`}</T>
+          <T weight="semi" style={st.hudStageNumber}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ${STAGES.length.toLocaleString('ar-SA')}`}</T>
           <T weight="black" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82} style={st.hudStageName}>{stage.name}</T>
         </View>
         <View style={st.hudLeftControl}>
@@ -252,7 +252,7 @@ export function SceneIntro({ stage, done, onStart }: { stage: StageInfo; done: b
       <SceneBackground stage={stage} dim={0.1} />
       <View style={{ paddingTop: top + 8, paddingHorizontal: 14, flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
         <Pressable testID="back-button" accessibilityLabel="رجوع" onPress={() => goToMap()} style={st.round}><Feather name="arrow-right" size={20} color={P.cream} /></Pressable>
-        <View style={st.tag}><T weight="bold" style={{ color: P.cream, fontSize: 13 }}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ٧`}</T></View>
+        <View style={st.tag}><T weight="bold" style={{ color: P.cream, fontSize: 13 }}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ${STAGES.length.toLocaleString('ar-SA')}`}</T></View>
       </View>
       <View style={{ flex: 1 }} />
       <View style={[st.introCard, { paddingBottom: bottom + 16 }]}>
