@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { SettingsSheet } from '@/components/settings';
 import { Feather } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
@@ -22,8 +23,11 @@ export default function Home() {
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
   // Portrait intro art always covers the whole screen, anchored to the bottom so the floor reaches
   // the bottom edge; on tall narrow phones only the empty sky at the top is cropped.
+  // Saud's and Nakhool's faces stay above the action panel: the empty top sky is trimmed, and the
+  // bottom of the art fades into the matching floor colour, so the screen reads as one picture.
   const introH = Math.max(height, frameWidth * (1672 / 941));
-  const introW = Math.max(frameWidth, introH * (941 / 1672));
+  const introW = introH * (941 / 1672);
+  const introTop = -introH * (compact ? 0.12 : 0.17);
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -44,13 +48,15 @@ export default function Home() {
       </> : null}
       <View style={[styles.screenFrame, { width: frameWidth }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#41A5FD' }]} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 90, backgroundColor: '#EAD8C2' }} />
         <Image
           testID="welcome-intro-art"
           source={require('@/assets/images/welcome-intro.jpg')}
-          style={{ position: 'absolute', width: introW, height: introW * (1672 / 941), left: (frameWidth - introW) / 2, top: height - introW * (1672 / 941) }}
+          style={{ position: 'absolute', width: introW, height: introH, left: (frameWidth - introW) / 2, top: introTop }}
           resizeMode="cover"
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
         />
+        <LinearGradient pointerEvents="none" colors={['rgba(234,216,194,0)', '#EAD8C2']} style={{ position: 'absolute', left: 0, right: 0, top: introTop + introH - 90, height: 92 }} />
         <ScrollView
           style={StyleSheet.absoluteFill}
           contentContainerStyle={[

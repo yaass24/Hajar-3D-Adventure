@@ -87,11 +87,13 @@ export function attachLookDrag(el: HTMLElement): () => void {
  */
 export function introCameraPose(player: { x: number; z: number; yaw: number; y?: number }, t: number): CameraPose {
   const floor = player.y ?? 0;
-  const a = player.yaw + Math.PI + 0.95 * Math.cos(Math.min(t, 14) * 0.22);
-  const d = 7.2 - Math.min(1.4, t * 0.1);
+  const a = player.yaw + Math.PI + 0.5 * Math.cos(Math.min(t, 14) * 0.22);
+  const d = 6.4 - Math.min(1.2, t * 0.09);
   const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
+  // Aim between the pair (Nakhool walks at Saud's side), a little ahead and low, so they stand mid-screen above the card.
+  const cx = player.x + 0.45, cz = player.z + 0.35;
   return {
-    position: [player.x + 0.45 + Math.sin(a) * d, floor + 2.9, player.z + Math.cos(a) * d],
-    target: [player.x + fx * 3.2, floor + 1.25, player.z + fz * 3.2],
+    position: [cx + Math.sin(a) * d, floor + 2.7, cz + Math.cos(a) * d],
+    target: [cx + fx * 1.4, floor + 0.45, cz + fz * 1.4],
   };
 }

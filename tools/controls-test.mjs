@@ -321,7 +321,7 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
     navigator.getGamepads = () => [pad];
     if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1] })); sessionStorage.setItem('seeded', '1'); }
   });
-  const tapPad = async (i, hold = 160) => { await page.evaluate(n => { window.__pad.buttons[n].pressed = true; }, i); await sleep(hold); await page.evaluate(n => { window.__pad.buttons[n].pressed = false; }, i); await sleep(500); };
+  const tapPad = async (i, hold = 450) => { await page.evaluate(n => { window.__pad.buttons[n].pressed = true; }, i); await sleep(hold); await page.evaluate(n => { window.__pad.buttons[n].pressed = false; }, i); await sleep(500); };
   try {
     await page.goto(`http://localhost:8081${BASE}/stage/qarah`, { waitUntil: 'networkidle0', timeout: 120000 });
     await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
