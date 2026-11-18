@@ -54,9 +54,13 @@ export function normalizeAdventure(value: unknown, completed: readonly number[] 
 /** Keep the same storage key and legacy product choices. Never auto-complete new stages. */
 export function normalizeGame(value: unknown): GameState {
   const v = record(value);
-  const completed = Array.isArray(v.completed)
-    ? [...new Set(v.completed.filter((n): n is StageId => Number.isInteger(n) && STAGE_ORDER.includes(n as StageId)))].sort((a, b) => a - b)
-    : [];
+  const saved = Array.isArray(v.completed)
+    ? new Set(v.completed.filter((n): n is StageId => Number.isInteger(n) && STAGE_ORDER.includes(n as StageId)))
+    : new Set<StageId>();
+  // The journey is played in order: a stage counts as finished only if every stage before it is finished.
+  // (Saves from before a stage was inserted earlier in the journey keep the finished run up to the first gap.)
+  const gap = STAGE_ORDER.findIndex(id => !saved.has(id));
+  const completed = (gap < 0 ? [...STAGE_ORDER] : STAGE_ORDER.slice(0, gap)).slice().sort((a, b) => a - b);
   return {
     started: v.started === true,
     completed,
@@ -73,8 +77,8 @@ export function normalizeGame(value: unknown): GameState {
 export function stageUnlocked(completed: readonly number[], id: number): boolean {
   const index = STAGE_ORDER.indexOf(id as StageId);
   if (!Number.isInteger(id) || index < 0) return false;
-  // Completed legacy stages remain open even when the new port is inserted before them.
-  return completed.includes(id) || STAGE_ORDER.slice(0, index).every(previous => completed.includes(previous));
+  // Strict journey order: open only when every stage before it is finished.
+  return STAGE_ORDER.slice(0, index).every(previous => completed.includes(previous));
 }
 
 export function finishStage(state: GameState, id: StageId): GameState {
