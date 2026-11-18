@@ -52,10 +52,13 @@ var markers=places.map(function(p,i){
 // (its number stays on the map, and the full list is under the map). Re-checked after every zoom or move.
 var selectedId=places[0].id;
 function declutter(){
+ // Numbered pins are obstacles too, so a name never hides another place's number.
+ var pins=markers.map(function(m){var el=m.getElement();return el?el.getBoundingClientRect():null});
  var placed=[];var order=markers.map(function(m,i){return i}).sort(function(a,b){return (places[b].id===selectedId)-(places[a].id===selectedId)||a-b});
  order.forEach(function(i){var t=markers[i].getTooltip();var el=t&&t.getElement();if(!el)return;el.style.visibility='visible';
-  var r=el.getBoundingClientRect();var hit=placed.some(function(q){return r.left<q.right+4&&r.right+4>q.left&&r.top<q.bottom+2&&r.bottom+2>q.top});
-  if(hit)el.style.visibility='hidden';else placed.push(r)});
+  var r=el.getBoundingClientRect();var over=function(q){return q&&r.left<q.right+4&&r.right+4>q.left&&r.top<q.bottom+2&&r.bottom+2>q.top};
+  var hit=placed.some(over)||pins.some(function(q,j){return j!==i&&over(q)});
+  if(hit&&places[i].id!==selectedId)el.style.visibility='hidden';else placed.push(r)});
 }
 map.on('zoomend moveend',function(){setTimeout(declutter,0)});
 setTimeout(declutter,300);
