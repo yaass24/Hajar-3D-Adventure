@@ -35,7 +35,6 @@ const LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: number; sun:
   jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
   harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
   farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
-  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
 };
 
 export type QarahFinish = 'current' | 'proposed';
@@ -58,6 +57,7 @@ const PROPOSED_LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: num
   exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.85, sun: '#FFE0AA', sunI: 1.75, sunPos: [-6, 16, 8] },
   jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
   harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
 };
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
