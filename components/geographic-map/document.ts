@@ -45,11 +45,23 @@ tiles.on('tileerror',function(){tileFailed=true;send(navigator.onLine===false?'o
 tiles.on('load',function(){clearTimeout(tileTimer);if(!tileFailed)send('ready')});
 var markers=places.map(function(p,i){
  var marker=L.marker([p.latitude,p.longitude],{icon:L.divIcon({className:'',html:'<div class="landmark">'+(i+1)+'</div>',iconSize:[30,30]})}).addTo(map);
- marker.bindTooltip(p.name,{permanent:true,direction:i===2?'left':'right',offset:[12,0]});
+ marker.bindTooltip(p.name,{permanent:true,direction:'right',offset:[12,0]});
  marker.on('click',function(){send('select',p.id)});return marker;
 });
+// Names never overlap: the selected place keeps its name, then each other name shows only if it has room
+// (its number stays on the map, and the full list is under the map). Re-checked after every zoom or move.
+var selectedId=places[0].id;
+function declutter(){
+ var placed=[];var order=markers.map(function(m,i){return i}).sort(function(a,b){return (places[b].id===selectedId)-(places[a].id===selectedId)||a-b});
+ order.forEach(function(i){var t=markers[i].getTooltip();var el=t&&t.getElement();if(!el)return;el.style.visibility='visible';
+  var r=el.getBoundingClientRect();var hit=placed.some(function(q){return r.left<q.right+4&&r.right+4>q.left&&r.top<q.bottom+2&&r.bottom+2>q.top});
+  if(hit)el.style.visibility='hidden';else placed.push(r)});
+}
+map.on('zoomend moveend',function(){setTimeout(declutter,0)});
+setTimeout(declutter,300);
 var player=null, accuracy=null, lastCommand=-1;
 window.applyView=function(v){
+ selectedId=v.selected||selectedId;
  markers.forEach(function(m,i){m.setIcon(L.divIcon({className:'',html:'<div class="landmark '+(places[i].id===v.selected?'selected':'')+'">'+(i+1)+'</div>',iconSize:[30,30]}))});
  if(player){map.removeLayer(player);player=null}if(accuracy){map.removeLayer(accuracy);accuracy=null}
  if(v.player){
@@ -63,6 +75,7 @@ window.applyView=function(v){
   else if(v.center==='destination'){var p=places.find(function(p){return p.id===v.selected});if(p)map.setView([p.latitude,p.longitude],16)}
   else map.fitBounds(places.map(function(p){return [p.latitude,p.longitude]}),{padding:[36,45]});
  }
+ setTimeout(declutter,50);
 };
 window.addEventListener('message',function(e){if(e.source!==window.parent)return;try{var v=JSON.parse(e.data);if(v.type==='view')window.applyView(v.value)}catch(_){}});
 clearTimeout(bootTimer);send('init');

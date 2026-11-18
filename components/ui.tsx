@@ -20,7 +20,7 @@ import { getPrefs } from '@/constants/prefs';
 import { playSfx } from '@/constants/sound';
 import { router } from 'expo-router';
 import { palette as P } from '@/constants/colors';
-import { LandmarkIcon, Mascot, Mood } from '@/components/Art';
+import { LandmarkIcon, Mood } from '@/components/Art';
 import { STAGES } from '@/constants/content';
 import { useGame } from '@/context/GameContext';
 
@@ -218,7 +218,7 @@ export function Bubble({ text, mood = 'happy', size = 86 }: { text: string; mood
   }, [text, a]);
   return (
     <View style={s.bubbleRow}>
-      <Mascot size={size} mood={mood} />
+      {/* No Nakhool picture in the UI: he appears only in 3D inside the stages. */}
       <Animated.View style={[s.bubble, { opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }]}>
         <View style={s.bubbleTail} />
         <T weight="semi" style={s.bubbleText}>
@@ -308,7 +308,7 @@ export function ConfirmModal({ visible, title, message, confirmLabel, onConfirm,
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={s.modalBack}>
         <View style={s.modal} testID="confirm-modal">
-          <Mascot size={80} mood="think" />
+          <Feather name="help-circle" size={40} color={P.gold} />
           <T weight="black" style={{ fontSize: 21, textAlign: 'center' }}>{title}</T>
           <T style={{ fontSize: 16, textAlign: 'center', color: P.inkSoft, lineHeight: 26 }}>{message}</T>
           <View style={{ alignSelf: 'stretch', gap: 12, marginTop: 8 }}>
@@ -340,7 +340,6 @@ export function GameGate({ children }: { children: ReactNode }) {
   if (status === 'loading')
     return (
       <View style={s.center}>
-        <Mascot size={110} />
         <ActivityIndicator color={P.palm} style={{ marginTop: 16 }} />
         <T weight="bold" style={{ marginTop: 8, fontSize: 17 }}>نجهّز الواحة...</T>
       </View>
@@ -348,7 +347,7 @@ export function GameGate({ children }: { children: ReactNode }) {
   if (status === 'error')
     return (
       <View style={[s.center, { padding: 28 }]}>
-        <Mascot size={110} mood="think" />
+        <Feather name="alert-circle" size={44} color={P.gold} />
         <T weight="black" style={{ fontSize: 20, marginTop: 12, textAlign: 'center' }}>تعذّر تحميل تقدّمك المحفوظ</T>
         <T style={{ fontSize: 15, color: P.inkSoft, textAlign: 'center', marginVertical: 10 }}>لم نستطع قراءة بيانات اللعبة من الجهاز. حاول مرة أخرى.</T>
         <GameButton testID="retry-load" label="أعد المحاولة" icon="refresh-cw" onPress={reload} />
