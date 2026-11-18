@@ -20,11 +20,10 @@ export default function Home() {
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
-  // Portrait intro art fills the screen. Its empty top sky is trimmed so Saud's and Nakhool's faces
-  // sit above the action panel; the floor colour continues below the art.
+  // Portrait intro art always covers the whole screen, anchored to the bottom so the floor reaches
+  // the bottom edge; on tall narrow phones only the empty sky at the top is cropped.
   const introH = Math.max(height, frameWidth * (1672 / 941));
-  const introW = introH * (941 / 1672);
-  const introTop = -introH * (compact ? 0.12 : 0.17);
+  const introW = Math.max(frameWidth, introH * (941 / 1672));
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -38,13 +37,17 @@ export default function Home() {
 
   return (
     <View style={styles.appRoot}>
+      {/* Wider screens: the same art, softened, fills the space either side of the game column. */}
+      {width > frameWidth ? <>
+        <Image source={require('@/assets/images/welcome-intro.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={18} accessible={false} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(29,58,43,0.45)' }]} />
+      </> : null}
       <View style={[styles.screenFrame, { width: frameWidth }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#41A5FD' }]} />
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 4, backgroundColor: '#EBDCC6' }} />
         <Image
           testID="welcome-intro-art"
           source={require('@/assets/images/welcome-intro.jpg')}
-          style={{ position: 'absolute', width: introW, height: introH, left: (frameWidth - introW) / 2, top: introTop }}
+          style={{ position: 'absolute', width: introW, height: introW * (1672 / 941), left: (frameWidth - introW) / 2, top: height - introW * (1672 / 941) }}
           resizeMode="cover"
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
         />

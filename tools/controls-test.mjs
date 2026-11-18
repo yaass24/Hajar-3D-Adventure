@@ -328,8 +328,24 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
     await sleep(1500);
     await tapPad(13);
     report(await page.evaluate(() => !!document.querySelector('.hajar-pad-focus')), 'controller D-pad shows a focus ring on the menu');
+    lines.push(`info pad focus: ${await page.evaluate(() => { const e = document.querySelector('.hajar-pad-focus'); return e ? `${e.getAttribute('data-testid')} ${e.tagName} role=${e.getAttribute('role')} tab=${e.getAttribute('tabindex')}` : 'none'; })}`);
     await tapPad(0); await sleep(2500);
-    report(!(await exists(page, 'start-stage')), 'controller ✕ presses the focused button (stage starts)');
+    const started = !(await exists(page, 'start-stage'));
+    if (!started) {
+      // Diagnose which synthetic path React Native Web accepts.
+      for (const how of ['click', 'enter', 'pointer']) {
+        if (!(await exists(page, 'start-stage'))) break;
+        await page.evaluate(h => {
+          const el = document.querySelector('[data-testid="start-stage"]');
+          if (h === 'click') el.click();
+          if (h === 'enter') { el.focus(); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true })); el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true })); }
+          if (h === 'pointer') { const r = el.getBoundingClientRect(); const o = { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, buttons: 1, button: 0 }; el.dispatchEvent(new MouseEvent('mousedown', o)); el.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 })); }
+        }, how);
+        await sleep(1500);
+        lines.push(`info synthetic ${how}: ${(await exists(page, 'start-stage')) ? 'no effect' : 'pressed'}`);
+      }
+    }
+    report(started, 'controller ✕ presses the focused button (stage starts)');
     for (let i = 0; i < 30 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
     await sleep(1500);
     await tapPad(9); await sleep(800);
