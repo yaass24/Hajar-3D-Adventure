@@ -77,6 +77,13 @@ if (process.env.APP_SCREENS === '1') {
   await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 2500));
   await page.screenshot({ path: path.join(out, 'app-home-desktop.png') });
+  // iPhone Safari with its toolbars (short visible area) and an iPad.
+  for (const [name, vp] of [['iphone-safari', { width: 375, height: 600, deviceScaleFactor: 2 }], ['ipad', { width: 820, height: 1180, deviceScaleFactor: 2 }], ['ipad-landscape', { width: 1180, height: 820, deviceScaleFactor: 2 }]]) {
+    await page.setViewport(vp);
+    await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await new Promise(r => setTimeout(r, 2500));
+    await page.screenshot({ path: path.join(out, `app-home-${name}.png`) });
+  }
   // Finished stage on desktop: the finish card over the live scene.
   await page.goto(`http://localhost:8080${BASE}/stage/qarah`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await new Promise(r => setTimeout(r, 15000));

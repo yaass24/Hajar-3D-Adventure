@@ -21,13 +21,15 @@ export default function Home() {
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
-  // Portrait intro art always covers the whole screen, anchored to the bottom so the floor reaches
-  // the bottom edge; on tall narrow phones only the empty sky at the top is cropped.
-  // Saud's and Nakhool's faces stay above the action panel: the empty top sky is trimmed, and the
-  // bottom of the art fades into the matching floor colour, so the screen reads as one picture.
-  const introH = Math.max(height, frameWidth * (1672 / 941));
+  // The art is placed from the panel's real position: Saud's and Nakhool's chins (78% down the picture)
+  // sit just above the panel on every screen. The picture always covers the width; on tall screens it
+  // grows so it also reaches the top, and on short phones only empty sky is trimmed off the top.
+  const [panelTop, setPanelTop] = useState<number | null>(null);
+  const CHIN = 0.78;
+  const coverH = frameWidth * (1672 / 941);
+  const introH = panelTop === null ? Math.max(height, coverH) : Math.max(coverH, (panelTop + 6) / CHIN);
   const introW = introH * (941 / 1672);
-  const introTop = -introH * (compact ? 0.12 : 0.17);
+  const introTop = panelTop === null ? -introH * (compact ? 0.12 : 0.17) : Math.min(0, panelTop + 6 - CHIN * introH);
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -79,7 +81,7 @@ export default function Home() {
             </View>
           </Animated.View>
           <View style={{ flexGrow: 1, minHeight: 8 }} />
-          <Animated.View style={[styles.body, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
+          <Animated.View onLayout={e => { const y = e.nativeEvent.layout.y; setPanelTop(prev => (prev !== null && Math.abs(prev - y) < 2 ? prev : y)); }} style={[styles.body, { opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
             <View style={[styles.actionPanel, compact && styles.actionPanelCompact]}>
               <T style={[styles.lead, compact && styles.leadCompact]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>
               <View style={{ gap: compact ? 6 : 8, marginTop: compact ? 6 : 8, alignSelf: 'stretch' }}>

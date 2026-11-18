@@ -81,23 +81,51 @@ function stopMusic() {
 }
 
 let installed = false;
+let silentTag: HTMLAudioElement | null = null;
+
+/** A tiny silent WAV (0.1 s, 8 kHz, 8-bit), looped: playing it puts iOS in "playback" mode,
+ * so the game is heard even with the ringer switch on silent. */
+function silentWav() {
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer);
+  const w = (o: number, t: string) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  b.fill(128, 44);
+  let bin = ''; b.forEach(x => { bin += String.fromCharCode(x); });
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+/** iPhone and iPad only start sound inside a full tap: resume the context, play a silent sample, and ask for playback mode. */
+function unlockIOSAudio() {
+  const c = audio(); if (!c) return;
+  try { (navigator as unknown as { audioSession?: { type: string } }).audioSession && ((navigator as unknown as { audioSession: { type: string } }).audioSession.type = 'playback'); } catch { /* older Safari */ }
+  try {
+    if (!silentTag) { silentTag = new Audio(silentWav()); silentTag.loop = true; silentTag.setAttribute('playsinline', ''); silentTag.volume = 0.01; }
+    silentTag.play().catch(() => {});
+  } catch { /* no HTML audio */ }
+  try { const buf = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start(0); } catch { /* ignore */ }
+  if (c.state !== 'running') c.resume().catch(() => {});
+}
+
 /** Starts music after the first tap or key press (browsers block sound before that) and follows the music switch. */
 export function installMusic() {
   if (installed || Platform.OS !== 'web' || typeof window === 'undefined') return;
   installed = true;
   let unlocked = false;
+  const events = ['touchend', 'click', 'pointerup', 'keydown'] as const;
   const unlock = () => {
-    unlocked = true;
-    audio();
-    if (getPrefs().music) startMusic();
-    window.removeEventListener('pointerdown', unlock);
-    window.removeEventListener('keydown', unlock);
+    unlockIOSAudio();
+    if (!unlocked) { unlocked = true; if (getPrefs().music) startMusic(); }
+    // Keep listening until the browser really lets sound play (iOS may refuse the first touch).
+    if (ctx?.state === 'running') events.forEach(e => window.removeEventListener(e, unlock, true));
   };
-  window.addEventListener('pointerdown', unlock);
-  window.addEventListener('keydown', unlock);
+  events.forEach(e => window.addEventListener(e, unlock, true));
   subscribePrefs(p => { if (!unlocked) return; if (p.music) startMusic(); else stopMusic(); });
+  const wake = () => { if (ctx && ctx.state !== 'running') { ctx.resume().catch(() => {}); silentTag?.play().catch(() => {}); } };
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {});
+    if (document.hidden) { ctx.suspend().catch(() => {}); silentTag?.pause(); } else wake();
   });
+  // iOS can leave the context "interrupted" after a call or Siri; any later tap brings it back.
+  window.addEventListener('touchend', wake, true);
 }
