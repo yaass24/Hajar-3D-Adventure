@@ -262,17 +262,18 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     <View style={StyleSheet.absoluteFill}>
       {worldView}
     </View>
-    {(heartbeat.signs ?? []).filter(sign => !(world === 'qarah' && sign.id === 'light' && data.done.includes('light'))).map(sign => {
+    {layoutWorldSigns((heartbeat.signs ?? []).filter(sign => !(world === 'qarah' && sign.id === 'light' && data.done.includes('light'))), screenWidth).map(sign => {
       const entrance = sign.id === 'exhibition-entrance';
-      return <View key={sign.id} pointerEvents="none" style={[s.worldSign, entrance && s.exhibitionWorldSign, { left: Math.max(6, sign.x - (entrance ? 125 : 68)), top: sign.y - (entrance ? 18 : 14) }]}>
-        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit style={{ color: entrance ? P.dateDark : P.cream, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{sign.name}</T>
+      const finished = !entrance && data.done.includes(sign.id);
+      return <View key={sign.id} pointerEvents="none" style={[s.worldSign, entrance && s.exhibitionWorldSign, finished && s.worldSignDone, { left: sign.left, top: sign.top, width: sign.w }]}>
+        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: entrance ? P.dateDark : P.cream, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{finished ? `✓ ${sign.name}` : sign.name}</T>
       </View>;
     })}
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode}
       objective={allDone ? 'اكتملت مهام المكان. احفظ إنجازك وانتقل.' : world === 'uqair' ? uqairObjective(data, nearby?.id) : world === 'palace' && next !== 'guide' ? 'امشِ خلف الجد، وانتظره عند القرينة قبل التفاعل.' : WORLD_NODES[world].find(n => n.id === next)?.name ?? stage.goal}
       counter={world === 'uqair' ? uqairCounter(data, panel) : `${data.done.length.toLocaleString('ar-SA')}/${MISSION_IDS[world].length.toLocaleString('ar-SA')}`} onPause={() => setPaused(true)} />
     <View style={{ flex: 1 }} pointerEvents="box-none">
-      {heartbeat.label.visible && ready && !(world === 'qarah' && selected === 'light') ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
+      {heartbeat.label.visible && ready && !(world === 'qarah' && selected === 'light') && !(heartbeat.signs ?? []).some(sg => sg.id === selected) ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
       {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />
@@ -359,7 +360,8 @@ function AchievementShare({ score }: { score: number }) {
 }
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: P.palmDeep },
-  worldSign: { position: 'absolute', maxWidth: 140, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: P.palmDeep, borderRadius: 9, borderWidth: 1, borderColor: P.gold },
+  worldSignDone: { opacity: 0.72, borderColor: 'rgba(184,138,69,0.5)' },
+  worldSign: { position: 'absolute', maxWidth: 170, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: P.palmDeep, borderRadius: 9, borderWidth: 1, borderColor: P.gold },
   exhibitionWorldSign: { width: 250, maxWidth: '90%', paddingHorizontal: 4, paddingVertical: 0, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
   marker: { position: 'absolute', maxWidth: 160, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: P.palmDeep },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
@@ -371,3 +373,25 @@ const s = StyleSheet.create({
   sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },
   panelHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12 },
 });
+
+/**
+ * Place the floating place-name labels without overlaps: nearest first (lowest on screen),
+ * each label sized to its name; one that would cover another is lifted above it, and dropped
+ * if there is still no room. Also keeps labels inside the screen edges.
+ */
+function layoutWorldSigns(signs: { id: string; name: string; x: number; y: number }[], screenW: number) {
+  const placed: { id: string; name: string; left: number; top: number; w: number; h: number }[] = [];
+  const order = [...signs].sort((a, b) => b.y - a.y);
+  for (const sg of order) {
+    const entrance = sg.id === 'exhibition-entrance';
+    const w = entrance ? 250 : Math.min(170, Math.max(64, 26 + sg.name.length * 7.6)), h = entrance ? 36 : 30;
+    const left = Math.max(6, Math.min(screenW - w - 6, sg.x - w / 2));
+    let top = sg.y - h / 2, ok = false;
+    for (let tries = 0; tries < 3 && !ok; tries++) {
+      const hit = placed.find(p => left < p.left + p.w + 4 && left + w + 4 > p.left && top < p.top + p.h + 3 && top + h + 3 > p.top);
+      if (!hit) ok = true; else top = hit.top - h - 4;
+    }
+    if (ok && top > 70) placed.push({ id: sg.id, name: sg.name, left, top, w, h });
+  }
+  return placed;
+}
