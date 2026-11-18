@@ -18,7 +18,7 @@ export const DESTINATIONS: Destination[] = [
     source: 'https://sa.near-place.com/qara-mountain-entrance-land-of-civilizations-altwythyr', sourceName: 'دليل Near Place · مدخل جبل القارة',
   },
   {
-    id: 'palace', name: 'قصر إبراهيم', pointName: 'قصر إبراهيم · حي الكوت بالهفوف',
+    id: 'palace', name: 'قصر إبراهيم الأثري', pointName: 'قصر إبراهيم الأثري · حي الكوت بالهفوف',
     latitude: 25 + 22 / 60 + 44.12 / 3600, longitude: 49 + 35 / 60 + 12.51 / 3600,
     description: 'معلم يجمع المسجد ذا القبة والتحصينات. الإحداثيات نقطة الموقع المسجلة لدى اليونسكو، ولا تضمن موضع بوابة الدخول.',
     source: UNESCO, sourceName: 'اليونسكو · المكون 1563-004',

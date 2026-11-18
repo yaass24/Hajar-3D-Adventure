@@ -27,7 +27,7 @@ const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; ar
     </Svg>,
   },
   palace: {
-    title: 'قصر إبراهيم', sub: 'الهفوف', caption: 'ختم قصر إبراهيم',
+    title: 'قصر إبراهيم', sub: 'الهفوف', caption: 'ختم قصر إبراهيم الأثري',
     art: <Svg width={64} height={44} viewBox="0 0 64 44">
       <Path d="M18 22a14 14 0 0 1 28 0z" fill="#E9DCC3" stroke="#9B805F" strokeWidth={1.4} />
       <Path d="M32 8v-6" stroke="#6E9A3A" strokeWidth={2} />

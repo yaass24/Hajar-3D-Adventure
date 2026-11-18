@@ -56,7 +56,7 @@ export const STAGES: StageInfo[] = [
     contribution: 'عنصر التصميم الأول: نقش الصخر',
   },
   {
-    id: 3, key: 'palace', name: 'قصر إبراهيم', short: 'اتبع المرشد', route: '/stage/palace', image: SCENES.palace, mapImage: MAP_SCENES.palace,
+    id: 3, key: 'palace', name: 'قصر إبراهيم الأثري', short: 'اتبع المرشد', route: '/stage/palace', image: SCENES.palace, mapImage: MAP_SCENES.palace,
     intro: 'أنا نخول، ووصلنا إلى قصر إبراهيم! الجد ينتظرنا لجولة بين الفناء والأروقة. شوف القبة البيضاء والمئذنة والأقواس!',
     goal: 'حرّك شخصيتك بعصا التحكم، واتبع المرشد عبر ثلاث محطات داخل القصر لتكتشف نقش القوس.',
     contribution: 'عنصر التصميم الثاني: نقش القوس',
