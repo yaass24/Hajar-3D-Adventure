@@ -82,16 +82,16 @@ export function attachLookDrag(el: HTMLElement): () => void {
 }
 
 /**
- * Stage intro shot: the camera starts in front of Saud and Nakhool and slowly swings around them,
- * aimed a little below them so they sit in the upper half, clear of the intro card.
+ * Stage intro shot: a wide view from behind Saud and Nakhool, looking past them at the place,
+ * swinging slowly from their side round to behind them and easing in.
  */
 export function introCameraPose(player: { x: number; z: number; yaw: number; y?: number }, t: number): CameraPose {
   const floor = player.y ?? 0;
-  const swing = 0.35 + Math.sin(t * 0.22) * 0.75 + t * 0.03;
-  const a = player.yaw + swing, d = 4.4 - Math.min(0.8, t * 0.08);
-  const cx = player.x - 0.35, cz = player.z;
+  const a = player.yaw + Math.PI + 0.95 * Math.cos(Math.min(t, 14) * 0.22);
+  const d = 7.2 - Math.min(1.4, t * 0.1);
+  const fx = Math.sin(player.yaw), fz = Math.cos(player.yaw);
   return {
-    position: [cx + Math.sin(a) * d, floor + 2.1, cz + Math.cos(a) * d],
-    target: [cx, floor + 0.35, cz],
+    position: [player.x + 0.45 + Math.sin(a) * d, floor + 2.9, player.z + Math.cos(a) * d],
+    target: [player.x + fx * 3.2, floor + 1.25, player.z + fz * 3.2],
   };
 }
