@@ -82,7 +82,7 @@ if (process.env.APP_SCREENS === '1') {
 }
 // Proposed stages 8 and 9 (preview only).
 if (process.env.NEW_STAGES === '1') {
-  for (const which of ['jawatha', 'harah']) {
+  for (const which of (process.env.PREVIEWS ?? 'jawatha,harah').split(',')) {
     for (const [view, w, h] of [['start', 390, 780], ['overview', 1280, 720], ['detail', 1280, 720], ['aerial', 1280, 720]]) {
       await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
       await page.goto(`http://localhost:8080${BASE}/art-review?preview=${which}&view=${view}&capture=1`, { waitUntil: 'domcontentloaded', timeout: 120000 });

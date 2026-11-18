@@ -17,6 +17,8 @@ on:
         default: '0'
       new_stages:
         default: '0'
+      previews:
+        default: 'jawatha,harah'
 
 permissions:
   contents: write
@@ -43,6 +45,7 @@ jobs:
           MAPS: ${{ inputs.maps || '0' }}
           VOYAGE: ${{ inputs.voyage || '0' }}
           NEW_STAGES: ${{ inputs.new_stages || '0' }}
+          PREVIEWS: ${{ inputs.previews || 'jawatha,harah' }}
           APP_SCREENS: '1'
       - name: New stages playthrough (report only)
         run: node tools/new-stages-test.mjs dist shots || echo 'new stages check did not finish' >> shots/new-stages.txt

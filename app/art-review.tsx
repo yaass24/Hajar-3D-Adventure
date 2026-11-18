@@ -10,6 +10,7 @@ import { OUTDOOR_GATE_Z, WORLD_STARTS, WorldKey } from '@/constants/adventure3dL
 import { PLAYER_START } from '@/constants/oasisWorld';
 import { T } from '@/components/ui';
 import { HarahPreview, JawathaPreview } from '@/components/adventure-3d/NewStagesPreview';
+import { AmiriyaPreview, AsfarPreview, BoothPreview, FarmsPreview } from '@/components/adventure-3d/ExpansionPreview';
 import { palette } from '@/constants/colors';
 import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constants/playerCostumes';
 
@@ -89,7 +90,7 @@ export default function ArtReview() {
   const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
   if (params.closeup === 'lineup') return <Lineup angle={Number(params.action ?? 0) || 0} />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
-  if (params.preview === 'jawatha' || params.preview === 'harah') return <NewStagePreview which={params.preview} view={params.view ?? 'overview'} />;
+  if (params.preview && params.preview in NEW_STAGE_CAMERAS) return <NewStagePreview which={params.preview as PreviewKey} view={params.view ?? 'overview'} />;
   const look: Finish = params.look === 'current' ? 'current' : 'proposed';
   const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
@@ -226,7 +227,8 @@ const s = StyleSheet.create({
 });
 
 /** Proposed stages 8 and 9, previewed with fixed cameras before they join the game. */
-const NEW_STAGE_CAMERAS: Record<'jawatha' | 'harah', Record<string, Cam>> = {
+type PreviewKey = 'jawatha' | 'harah' | 'farms' | 'asfar' | 'amiriya' | 'booth';
+const NEW_STAGE_CAMERAS: Record<PreviewKey, Record<string, Cam>> = {
   jawatha: {
     overview: { position: [9, 9, 24], target: [2, 1.5, -2], fov: 50 },
     start: { position: [0, 3.3, 19.1], target: [0, 1.9, 7.5], fov: 56 },
@@ -239,15 +241,41 @@ const NEW_STAGE_CAMERAS: Record<'jawatha' | 'harah', Record<string, Cam>> = {
     detail: { position: [9, 3.4, 13], target: [4, 0, 6], fov: 50 },
     aerial: { position: [0, 30, 18], target: [1, 0, -1], fov: 48 },
   },
+  farms: {
+    start: { position: [0, 3.3, 19.6], target: [0, 1.2, 8], fov: 56 },
+    overview: { position: [14, 12, 22], target: [0, 0, -2], fov: 52 },
+    detail: { position: [-6, 2.4, 6], target: [-9, 0.6, -2], fov: 50 },
+    aerial: { position: [0, 32, 20], target: [0, 0, -2], fov: 50 },
+  },
+  asfar: {
+    start: { position: [0, 3.6, 9], target: [0, 1.2, -4], fov: 56 },
+    overview: { position: [16, 9, 14], target: [0, 1, -12], fov: 52 },
+    detail: { position: [-4, 2.2, -2], target: [2, 1.5, -12], fov: 52 },
+    aerial: { position: [0, 40, 22], target: [0, 0, -14], fov: 50 },
+  },
+  amiriya: {
+    start: { position: [0, 3.3, 14.6], target: [0, 2.6, 2], fov: 56 },
+    overview: { position: [11, 6, 16], target: [0, 3.2, -6], fov: 50 },
+    detail: { position: [-3, 2, 3], target: [0, 2.2, -5.5], fov: 52 },
+    aerial: { position: [10, 22, 18], target: [0, 1, -4], fov: 48 },
+  },
+  booth: {
+    start: { position: [0, 2.6, 7.8], target: [0, 1.4, -1.5], fov: 54 },
+    overview: { position: [6, 4.2, 8], target: [0, 1.2, -1.5], fov: 50 },
+    detail: { position: [-3, 1.8, 2.4], target: [-1.5, 1.1, -1.5], fov: 50 },
+    aerial: { position: [0, 9, 6], target: [0, 0.8, -1.2], fov: 50 },
+  },
 };
 
-function NewStagePreview({ which, view }: { which: 'jawatha' | 'harah'; view: string }) {
+function NewStagePreview({ which, view }: { which: PreviewKey; view: string }) {
   const cam = NEW_STAGE_CAMERAS[which][view] ?? NEW_STAGE_CAMERAS[which].overview;
   return <View style={s.root} testID="art-review-preview">
     <Canvas key={`${which}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 140 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
-      {which === 'jawatha' ? <JawathaPreview actors={view !== 'aerial'} /> : <HarahPreview actors={view !== 'aerial'} />}
+      {which === 'jawatha' ? <JawathaPreview actors={view !== 'aerial'} /> : which === 'harah' ? <HarahPreview actors={view !== 'aerial'} />
+        : which === 'farms' ? <FarmsPreview actors={view !== 'aerial'} /> : which === 'asfar' ? <AsfarPreview actors={view !== 'aerial'} />
+          : which === 'amiriya' ? <AmiriyaPreview actors={view !== 'aerial'} /> : <BoothPreview count={view === 'start' ? 4 : 10} />}
     </Canvas>
   </View>;
 }

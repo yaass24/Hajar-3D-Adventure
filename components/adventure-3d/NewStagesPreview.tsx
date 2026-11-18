@@ -12,9 +12,9 @@ import { SkyDome } from './SkyDome';
 const PLASTER = '#F2EEE4';
 const PLASTER_SHADE = '#E3DCCD';
 const TIMBER = '#B07A3E';
-const RUBBLE = ['#CDBB9C', '#BFAE8E', '#D8C8AA', '#B8A584'];
+export const RUBBLE = ['#CDBB9C', '#BFAE8E', '#D8C8AA', '#B8A584'];
 
-function Lights() {
+export function Lights() {
   const sun = useRef<THREE.DirectionalLight>(null);
   const { scene } = useThree();
   useEffect(() => {
@@ -36,7 +36,7 @@ function Lights() {
 }
 
 /** Rough rubble-stone wall, built from offset blocks in four stone tones. */
-function rubbleWall(k: Kit, x0: number, z0: number, x1: number, z1: number, h: number, seed = 1) {
+export function rubbleWall(k: Kit, x0: number, z0: number, x1: number, z1: number, h: number, seed = 1) {
   const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
   k.at([x0, 0, z0], yaw, () => {
     k.box(0.62, h, len, RUBBLE[0], [0, h / 2, len / 2]);
@@ -52,7 +52,7 @@ function rubbleWall(k: Kit, x0: number, z0: number, x1: number, z1: number, h: n
   });
 }
 
-function tree(k: Kit, x: number, z: number, s: number) {
+export function tree(k: Kit, x: number, z: number, s: number) {
   k.cyl(0.12 * s, 0.18 * s, 2.2 * s, '#6E5236', [x, 1.1 * s, z], [0, 0, 0], 7);
   [[0, 2.6, 0, 1.25], [0.6, 2.2, 0.3, 0.95], [-0.55, 2.3, -0.2, 1.0], [0.1, 3.1, -0.3, 0.85]].forEach(([dx, dy, dz, r]) =>
     k.add(new THREE.DodecahedronGeometry(r * s, 0), '#5E7F3C', [x + dx * s, dy * s, z + dz * s]));
