@@ -74,6 +74,9 @@ if (process.env.APP_SCREENS === '1') {
   await page.goto(`http://localhost:8080${BASE}/map`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 1500));
   await page.screenshot({ path: path.join(out, 'app-map-desktop.png') });
+  await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await new Promise(r => setTimeout(r, 2500));
+  await page.screenshot({ path: path.join(out, 'app-home-desktop.png') });
   // Finished stage on desktop: the finish card over the live scene.
   await page.goto(`http://localhost:8080${BASE}/stage/qarah`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await new Promise(r => setTimeout(r, 15000));
