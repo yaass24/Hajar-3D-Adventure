@@ -21,11 +21,11 @@ export default function Home() {
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
-  // The art is placed from the panel's real position: Saud's and Nakhool's chins (78% down the picture)
+  // The art is placed from the panel's real position: Saud's and Nakhool's faces (Nakhool's chin is 86% down the picture)
   // sit just above the panel on every screen. The picture always covers the width; on tall screens it
   // grows so it also reaches the top, and on short phones only empty sky is trimmed off the top.
   const [panelTop, setPanelTop] = useState<number | null>(null);
-  const CHIN = 0.78;
+  const CHIN = 0.86; // Nakhool's chin (he is shorter than Saud), so both faces clear the panel
   const coverH = frameWidth * (1672 / 941);
   const introH = panelTop === null ? Math.max(height, coverH) : Math.max(coverH, (panelTop + 6) / CHIN);
   const introW = introH * (941 / 1672);
