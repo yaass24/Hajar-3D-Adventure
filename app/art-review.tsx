@@ -9,6 +9,7 @@ import { Finish, FinishProvider, StageEnvironment } from '@/components/adventure
 import { OUTDOOR_GATE_Z, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
 import { PLAYER_START } from '@/constants/oasisWorld';
 import { T } from '@/components/ui';
+import { HarahPreview, JawathaPreview } from '@/components/adventure-3d/NewStagesPreview';
 import { palette } from '@/constants/colors';
 import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constants/playerCostumes';
 
@@ -73,11 +74,12 @@ function OasisCapture({ finish, cam, showActors }: { finish: Finish; cam: Cam; s
 }
 
 export default function ArtReview() {
-  const params = useLocalSearchParams<{ look?: string; view?: string; stage?: string; capture?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
+  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
   const insets = useSafeAreaInsets();
   const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
   if (params.closeup === 'lineup') return <Lineup angle={Number(params.action ?? 0) || 0} />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
+  if (params.preview === 'jawatha' || params.preview === 'harah') return <NewStagePreview which={params.preview} view={params.view ?? 'overview'} />;
   const look: Finish = params.look === 'current' ? 'current' : 'proposed';
   const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
@@ -212,3 +214,30 @@ const s = StyleSheet.create({
   back: { backgroundColor: palette.terracotta, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
   backText: { color: palette.cream, fontSize: 14 },
 });
+
+/** Proposed stages 8 and 9, previewed with fixed cameras before they join the game. */
+const NEW_STAGE_CAMERAS: Record<'jawatha' | 'harah', Record<string, Cam>> = {
+  jawatha: {
+    overview: { position: [9, 9, 24], target: [2, 1.5, -2], fov: 50 },
+    start: { position: [0, 3.3, 19.1], target: [0, 1.9, 7.5], fov: 56 },
+    detail: { position: [-9, 2.2, 6.5], target: [-3.5, 2.6, -1], fov: 50 },
+    aerial: { position: [12, 26, 26], target: [11, 0, -3], fov: 48 },
+  },
+  harah: {
+    overview: { position: [12, 10, 20], target: [1, 0, -2], fov: 52 },
+    start: { position: [-1.5, 3.3, 18.6], target: [-1.5, 1.2, 7], fov: 56 },
+    detail: { position: [9, 3.4, 13], target: [4, 0, 6], fov: 50 },
+    aerial: { position: [0, 30, 18], target: [1, 0, -1], fov: 48 },
+  },
+};
+
+function NewStagePreview({ which, view }: { which: 'jawatha' | 'harah'; view: string }) {
+  const cam = NEW_STAGE_CAMERAS[which][view] ?? NEW_STAGE_CAMERAS[which].overview;
+  return <View style={s.root} testID="art-review-preview">
+    <Canvas key={`${which}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
+      camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 140 }}
+      onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
+      {which === 'jawatha' ? <JawathaPreview actors={view !== 'aerial'} /> : <HarahPreview actors={view !== 'aerial'} />}
+    </Canvas>
+  </View>;
+}

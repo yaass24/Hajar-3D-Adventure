@@ -80,6 +80,19 @@ if (process.env.APP_SCREENS === '1') {
   await page.screenshot({ path: path.join(out, 'app-complete-desktop.png') });
   await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
 }
+// Proposed stages 8 and 9 (preview only).
+if (process.env.NEW_STAGES === '1') {
+  for (const which of ['jawatha', 'harah']) {
+    for (const [view, w, h] of [['start', 390, 780], ['overview', 1280, 720], ['detail', 1280, 720], ['aerial', 1280, 720]]) {
+      await page.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
+      await page.goto(`http://localhost:8080${BASE}/art-review?preview=${which}&view=${view}&capture=1`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+      await new Promise(r => setTimeout(r, 9000));
+      await page.screenshot({ path: path.join(out, `preview-${which}-${view}.png`) });
+      console.log('preview', which, view);
+    }
+  }
+  await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
+}
 // Port delivery voyage: open the port with every step up to the voyage done and capture the trip.
 if (process.env.VOYAGE === '1') {
   const done = ['meet', 'customs', 'khan', 'fardah', 'crate1', 'crate2', 'crate3', 'sort', 'load', 'prepare', 'approach', 'board', 'unload', 'voyage'];
