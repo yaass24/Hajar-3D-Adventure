@@ -328,7 +328,11 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
 const NO_PAGE_GESTURES = (Platform.OS === 'web' ? { touchAction: 'none', userSelect: 'none' } : {}) as object;
 
 /** Shown in place of the joystick on a keyboard-and-mouse computer. */
-export function KeyboardHint({ action = true }: { action?: boolean }) {
+export function KeyboardHint({ action = true, controller = false }: { action?: boolean; controller?: boolean }) {
+  if (controller) return <View testID="controller-hint" accessibilityLabel="تحكم يد اللعب: العصا اليسرى أو الأسهم للمشي، و X للتفاعل، و Options للإيقاف" style={st.keys}>
+    <Feather name="target" size={22} color={P.palmDeep} />
+    <T weight="bold" style={st.keyText}>{'العصا للمشي · ✕ للتفاعل'}</T>
+  </View>;
   return <View testID="keyboard-hint" accessibilityLabel="تحكم لوحة المفاتيح: الأسهم أو W A S D للمشي والدوران، و E أو Enter للتفاعل" style={st.keys}>
     <View style={st.keyRow}>
       <View style={st.keyCap}><Feather name="arrow-up" size={14} color={P.palmDeep} /></View>

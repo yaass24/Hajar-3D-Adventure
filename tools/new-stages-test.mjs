@@ -31,7 +31,7 @@ const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox', 
 
 const STAGES = {
   jawatha: {
-    id: 8, completed: [1, 2, 3, 4, 7, 5, 6],
+    id: 8, completed: [1, 2, 3, 4],
     steps: [
       { id: 'guide', at: [-1.6, 7.3], panel: async page => { await clickAll(page, 'jawatha-guide-next'); await click(page, 'jawatha-guide-finish'); } },
       { id: 'info1', at: [-6.5, 6.3] },
@@ -47,7 +47,7 @@ const STAGES = {
     ],
   },
   harah: {
-    id: 9, completed: [1, 2, 3, 4, 7, 5, 6, 8],
+    id: 9, completed: [1, 2, 3, 4, 8],
     steps: [
       { id: 'farmer', at: [1.5, 8.5], panel: async page => { await clickAll(page, 'harah-farmer-next'); await click(page, 'harah-farmer-finish'); } },
       { id: 'spring', at: [-3.5, 3.7] },

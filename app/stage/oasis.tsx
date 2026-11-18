@@ -14,7 +14,7 @@ import {
 import { useGame } from '@/context/GameContext';
 import { Basket } from '@/components/Art';
 import { HUD, Joystick, KeyboardHint, PauseMenu, SceneComplete, usePause } from '@/components/Game';
-import { useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
+import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
 import { OasisView } from '@/components/oasis-3d/OasisView';
@@ -128,10 +128,11 @@ export default function Oasis() {
   const interactRef = useRef(interact);
   interactRef.current = interact;
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
-  const showJoystick = !keyboard && (device.touch || !device.finePointer);
+  const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
   if (phase === 'done') return <SceneComplete stage={stage} title="تمور الخلاص جاهزة للمصنع!" fact={OASIS_FACT} nameFact={NAME_DIALOGUE}
     awarded={awarded} reward={<Basket size={130} fill={6} />} onReplay={reset} />;
   return <View style={s.root} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
@@ -211,7 +212,7 @@ export default function Oasis() {
       <GameNotice text={notice} offset={174} />
       <View style={[s.controls, { paddingBottom: bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
-          {showJoystick ? <Joystick size={108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint />}
+          {showJoystick ? <Joystick size={108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
         <View style={{ flex: 1, gap: 7 }}>
           <GameButton testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />

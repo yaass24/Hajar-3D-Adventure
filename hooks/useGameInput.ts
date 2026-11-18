@@ -1,3 +1,4 @@
+import { LOOK_STICK_PITCH, LOOK_STICK_YAW, nudgeLook } from '@/constants/look';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { MoveInput } from '@/constants/input';
@@ -139,4 +140,45 @@ export function useInputProfile() {
  */
 export function renderPixelRatio(): [number, number] {
   return query('(pointer: coarse)') || Platform.OS !== 'web' ? [1, 1.5] : [1, 1.75];
+}
+
+/**
+ * Game controller (PlayStation, Xbox or any standard-mapped pad) through the browser Gamepad API.
+ * Left stick walks like the on-screen joystick, the D-pad drives like the arrow keys,
+ * Cross / A interacts and Options / Start pauses. Polls only while `active` (pause still works).
+ * Returns `gamepad: true` once a pad has been used, so the touch joystick can step aside.
+ */
+export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean, onAction?: () => void, onPause?: () => void) {
+  const [gamepad, setGamepad] = useState(false);
+  const handlers = useRef({ onAction, onPause });
+  handlers.current = { onAction, onPause };
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof navigator === 'undefined' || !navigator.getGamepads) return;
+    let frame = 0, steering = false, last = 0;
+    const prev: Record<number, boolean> = {};
+    const tick = () => {
+      frame = requestAnimationFrame(tick);
+      const pad = Array.from(navigator.getGamepads() ?? []).find(p => p && p.connected);
+      if (!pad) { if (steering) { input.current = { x: 0, y: 0 }; steering = false; } return; }
+      const dead = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
+      const pressed = (i: number) => !!pad.buttons[i]?.pressed;
+      const edge = (i: number) => { const now = pressed(i); const was = prev[i]; prev[i] = now; return now && !was; };
+      if (edge(9)) { setGamepad(true); handlers.current.onPause?.(); }
+      if (!active) { edge(0); if (steering) { input.current = { x: 0, y: 0 }; steering = false; } return; }
+      if (edge(0)) { setGamepad(true); handlers.current.onAction?.(); }
+      const now = performance.now(), dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      const lx = dead(pad.axes[2] ?? 0), ly = dead(pad.axes[3] ?? 0);
+      if (lx || ly) { nudgeLook(-lx * LOOK_STICK_YAW * dt, -ly * LOOK_STICK_PITCH * dt); setGamepad(true); }
+      const sx = dead(pad.axes[0] ?? 0), sy = dead(pad.axes[1] ?? 0);
+      const dx = (pressed(15) ? 1 : 0) - (pressed(14) ? 1 : 0), dy = (pressed(13) ? 1 : 0) - (pressed(12) ? 1 : 0);
+      if (dx || dy) { input.current = { x: dx, y: dy, tank: true }; steering = true; setGamepad(true); }
+      else if (sx || sy) { input.current = { x: Math.max(-1, Math.min(1, sx)), y: Math.max(-1, Math.min(1, sy)) }; steering = true; setGamepad(true); }
+      else if (steering) { input.current = { x: 0, y: 0 }; steering = false; }
+    };
+    frame = requestAnimationFrame(tick);
+    const touch = (e: PointerEvent) => { if (e.pointerType === 'touch') setGamepad(false); };
+    window.addEventListener('pointerdown', touch);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('pointerdown', touch); if (steering) input.current = { x: 0, y: 0 }; };
+  }, [active, input]);
+  return { gamepad };
 }

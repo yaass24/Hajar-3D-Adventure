@@ -9,7 +9,7 @@ import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMi
 import { nearestNode } from '@/constants/worldPhysics';
 import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
 import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause } from '@/components/Game';
-import { useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
+import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
 import { WorldHeartbeat, WorldView } from './WorldView';
@@ -86,10 +86,11 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending;
   const interactRef = useRef<() => void>(() => {});
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
-  const showJoystick = !keyboard && (device.touch || !device.finePointer);
+  const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
   const next = MISSION_IDS[world].find(n => !data.done.includes(n));
   const selected = panel ?? next ?? null;
   const node = WORLD_NODES[world].find(n => n.id === panel);
@@ -163,10 +164,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     const loaded = Array.isArray(updated.values.loaded) ? updated.values.loaded.length : 0;
     const successMessage = world === 'uqair' && landmarkLines[target]
       ? discovered === 3
-        ? `${landmarkLines[target]} اكتملت المعالم ٣/٣. نحتاج ثلاثة صناديق تمر قبل تبحر السفينة.`
+        ? `${landmarkLines[target]} اكتملت المعالم ٣/٣. نحتاج ثلاثة صناديق دبس قبل تبحر السفينة.`
         : `${landmarkLines[target]} المعالم المكتشفة: ${discovered.toLocaleString('ar-SA')}/٣`
       : world === 'uqair' && target === 'meet' ? 'حياك الله في ميناء العقير! يلا نكتشفه ونجهّز السفينة.'
-      : world === 'uqair' && target.startsWith('crate') ? `صناديق التمور: ${collected.toLocaleString('ar-SA')}/٣`
+      : world === 'uqair' && target.startsWith('crate') ? `صناديق الدبس: ${collected.toLocaleString('ar-SA')}/٣`
       : world === 'uqair' && target === 'sort' ? 'تم تصنيف الصناديق في وجهاتها الصحيحة.'
       : world === 'uqair' && target === 'load' ? `تم تحميل الصناديق: ${loaded.toLocaleString('ar-SA')}/٣ · خلصنا! السفينة صارت جاهزة للإبحار!`
       : world === 'uqair' && target === 'approach' ? 'وصلت إلى نقطة الصعود. اتبع الممر الخشبي إلى سطح السفينة.'
@@ -249,7 +250,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         decoration={typeof data.values.decoration === 'string' ? data.values.decoration : null}
         onPosition={onPosition} onReady={() => setReady(true)} onFailure={() => setFailed(true)} onRetry={retry} />;
   // The finish card sits over the live scene, right where the player stopped.
-  if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'harah' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
+  if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
     fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}
      onReplay={reset} reward={world === 'exhibition' ? <View style={{ gap: 12 }}><AchievementCard /><AchievementShare score={finalScore(state.points, adv)} /></View> : undefined} />;
   return <View style={s.root}>
@@ -272,7 +273,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     <GameNotice text={notice} />
       <View style={[s.controls, { paddingBottom: bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
-          {showJoystick ? <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint />}
+          {showJoystick ? <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
       <View style={{ flex: 1, gap: 6 }}>
         {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
@@ -299,12 +300,12 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
 function uqairObjective(data: WorldProgress, nearby?: string) {
   if (!data.done.includes('meet')) return 'تحدث إلى النوخذة.';
   if (['customs', 'khan', 'fardah'].some(id => !data.done.includes(id))) return 'اكتشف معالم الميناء الثلاثة.';
-  if (['crate1', 'crate2', 'crate3'].some(id => !data.done.includes(id))) return 'اجمع ثلاثة صناديق تمر.';
+  if (['crate1', 'crate2', 'crate3'].some(id => !data.done.includes(id))) return 'اجمع ثلاثة صناديق دبس.';
   if (!data.done.includes('sort')) return 'صنّف كل صندوق إلى وجهته.';
   if (!data.done.includes('load')) return 'حمّل الصناديق على السفينة.';
   if (!data.done.includes('approach')) return 'توجّه إلى السفينة.';
   if (!data.done.includes('board')) return 'اصعد إلى سطح السفينة.';
-  if (!data.done.includes('unload')) return 'فرّغ شحنة التمور.';
+  if (!data.done.includes('unload')) return 'فرّغ شحنة الدبس.';
   if (!data.done.includes('prepare')) return 'تأكّد من جاهزية السفينة.';
   if (!data.done.includes('voyage')) return 'اصعد إلى السفينة وأبحر لتسليم الطلبية.';
   if (!data.done.includes('arrived')) return 'السفينة تبحر لتسليم الطلبية ثم تعود إلى العقير.';
@@ -320,7 +321,7 @@ function uqairCounter(data: WorldProgress, panel?: string | null) {
   }
   if (!['crate1', 'crate2', 'crate3'].every(id => done.includes(id))) {
     const crates = ['crate1', 'crate2', 'crate3'].filter(id => done.includes(id)).length;
-    return `٣/٦ · صناديق التمور ${crates.toLocaleString('ar-SA')}/٣`;
+    return `٣/٦ · صناديق الدبس ${crates.toLocaleString('ar-SA')}/٣`;
   }
   if (!done.includes('sort')) return '٤/٦';
   if (!done.includes('load')) {

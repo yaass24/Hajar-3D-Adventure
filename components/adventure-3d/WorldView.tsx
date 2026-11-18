@@ -9,8 +9,9 @@ import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
 import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPhysics';
 import { costumeForLevel } from '@/constants/playerCostumes';
-import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
+import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import { renderPixelRatio } from '@/hooks/useGameInput';
+import { attachLookDrag, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
 export interface WorldHeartbeat extends Position3D {
@@ -68,6 +69,7 @@ function WorldScene(props: WorldViewProps) {
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
+  const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
   const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
   const profile = useMemo(
@@ -83,7 +85,8 @@ function WorldScene(props: WorldViewProps) {
   const voyage = useRef({ elapsed: 0, startX: 0, startZ: 0, started: false, notified: false });
   const motion = useRef({ player: false, companion: false, guide: false });
   const heartbeat = useRef(1);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
+  useEffect(() => { resetLook(); if (typeof window === 'undefined' || !gl?.domElement) return; return attachLookDrag(gl.domElement); }, [gl, stage]);
   const objects = WORLD_NODES[stage];
   const activeTargets = stage === 'uqair' ? uqairTargetsFor(completed) : objects.map(n => n.id);
   const visibleObjects = stage === 'uqair' ? objects.filter(n => activeTargets.includes(n.id)) : objects;
@@ -124,10 +127,16 @@ function WorldScene(props: WorldViewProps) {
       const speed = 3.8 * (drive.forward < 0 ? KEY_REVERSE_FACTOR : 1) * drive.forward;
       vx = Math.sin(p.yaw) * speed; vz = Math.cos(p.yaw) * speed;
     } else if (active && Math.min(1, Math.hypot(move.x, move.y)) > 0.07) {
-      const a = cameraFollow.current.azimuth, x = move.x, z = move.y;
+      // Walking with the stick: fold any look-around into the camera so 'forward' is where the player is looking.
+      if (LOOK.yaw !== 0 && steer.current.basis === null) { cameraFollow.current.azimuth += LOOK.yaw; LOOK.yaw = 0; }
+      const a = steerBasis(steer.current, true, cameraFollow.current.azimuth), x = move.x, z = move.y;
       vx = (x * Math.cos(a) + z * Math.sin(a)) * 3.8;
       vz = (-x * Math.sin(a) + z * Math.cos(a)) * 3.8;
     }
+    if (!(active && Math.hypot(move.x, move.y) > 0.07) || drive) steerBasis(steer.current, false, 0);
+    easeVelocity(steer.current, vx, vz, dt);
+    vx = steer.current.vx; vz = steer.current.vz;
+    relaxLook(dt, vx !== 0 || vz !== 0);
     if (vx !== 0 || vz !== 0) {
       const next = moveActor(p, vx * dt, vz * dt, [...fixed, ...npc], 0.36, (x, z) => worldSurfaceHeight(stage, x, z));
       const moving = Math.hypot(next.x - p.x, next.z - p.z) > 0.001;
@@ -139,7 +148,7 @@ function WorldScene(props: WorldViewProps) {
         p.x = next.x; p.z = next.z;
         if (!drive) {
           const desired = Math.atan2(vx, vz);
-          p.yaw += Math.atan2(Math.sin(desired - p.yaw), Math.cos(desired - p.yaw)) * Math.min(1, dt * 12);
+          p.yaw += Math.atan2(Math.sin(desired - p.yaw), Math.cos(desired - p.yaw)) * Math.min(1, dt * 8);
         }
       }
     }
@@ -225,7 +234,7 @@ function WorldScene(props: WorldViewProps) {
     const elevatedPlayer = { ...p, y: playerY };
     const cameraPose = cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)
-      : followCameraPose(elevatedPlayer, cameraFollow.current, profile);
+      : lookFollowPose(elevatedPlayer, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
     if (camera instanceof THREE.PerspectiveCamera) {
       const targetFov = cameraMode === 'first-person' ? 70 : stage === 'uqair' ? 70 : 54;
       if (camera.fov !== targetFov) { camera.fov = targetFov; camera.updateProjectionMatrix(); }
@@ -244,7 +253,7 @@ function WorldScene(props: WorldViewProps) {
       const step = stepFirstPersonView(firstPerson.current, elevatedPlayer, dt);
       firstPerson.current = step.view;
       camera.position.set(...step.pose.position);
-      cameraAim.current.set(...step.pose.target);
+      cameraAim.current.set(...lookFirstPersonTarget(step.pose.position, step.view.yaw));
     } else firstPerson.current.ready = false;
     camera.lookAt(cameraAim.current);
     heartbeat.current += dt;

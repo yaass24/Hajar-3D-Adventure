@@ -10,9 +10,10 @@ import { HasawiRice3D } from './HasawiRice3D';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
+import { attachLookDrag, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 import { costumeForLevel } from '@/constants/playerCostumes';
-import { KEY_REVERSE_FACTOR, MoveInput, driveInput } from '@/constants/input';
+import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_BASKETS, LIME_FARM_LABEL, LIME_TREES,
   NAME_STONE, RICE_SIGN, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
@@ -47,7 +48,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const following = useRef<Vec2>(companionStart(engine.current));
   const trail = useRef<Vec2[]>([]);
   const timer = useRef(0), walking = useRef(false);
-  const { camera, size, scene } = useThree();
+  const { camera, size, scene, gl } = useThree();
+  useEffect(() => { resetLook(); if (fixedCamera || typeof window === 'undefined' || !gl?.domElement) return; return attachLookDrag(gl.domElement); }, [gl, fixedCamera]);
   const profile = useMemo(() => profileForCameraMode(CAMERA_FOLLOW_PROFILES.oasis, cameraMode), [cameraMode]);
   const cameraFollow = useRef<FollowCameraState>(createFollowCameraState(engine.current.yaw, orbit?.current ?? 0, profile));
   const cameraOccluders = useRef<THREE.Object3D[]>([]);
@@ -55,6 +57,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
+  const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
   const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
   const sand = useMemo(() => makeTexture('sand'), []);
@@ -92,9 +95,15 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       const speed = WALK_SPEED * (drive.forward < 0 ? KEY_REVERSE_FACTOR : 1) * drive.forward;
       velocity = { vx: Math.sin(pos.yaw) * speed, vz: Math.cos(pos.yaw) * speed, mag: Math.abs(drive.forward) };
     } else if (active) {
-      velocity = inputToVelocity(move.x * Math.cos(a) + move.y * Math.sin(a), -move.x * Math.sin(a) + move.y * Math.cos(a));
+      if (LOOK.yaw !== 0 && steer.current.basis === null && Math.hypot(move.x, move.y) > 0.07) { cameraFollow.current.azimuth += LOOK.yaw; LOOK.yaw = 0; }
+      const b = steerBasis(steer.current, Math.hypot(move.x, move.y) > 0.07, a);
+      velocity = inputToVelocity(move.x * Math.cos(b) + move.y * Math.sin(b), -move.x * Math.sin(b) + move.y * Math.cos(b));
     }
+    if (drive || !active) steerBasis(steer.current, false, a);
+    easeVelocity(steer.current, velocity.mag > 0 ? velocity.vx : 0, velocity.mag > 0 ? velocity.vz : 0, dt);
+    velocity = { vx: steer.current.vx, vz: steer.current.vz, mag: Math.hypot(steer.current.vx, steer.current.vz) > 0.04 ? 1 : 0 };
     walking.current = velocity.mag > 0;
+    relaxLook(dt, walking.current);
     if (active && walking.current) {
       const next = moveWithCollision(pos, velocity.vx * dt, velocity.vz * dt, 0.38, [{ ...farmerMotion.current, r: 0.4 }]);
       if (Math.hypot(next.x - pos.x, next.z - pos.z) > 0.0001) {
@@ -102,7 +111,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         if (!last || Math.hypot(last.x - pos.x, last.z - pos.z) > 0.4) trail.current.push({ x: pos.x, z: pos.z });
       }
       pos.x = next.x; pos.z = next.z;
-      if (!drive) pos.yaw = dampAngle(pos.yaw, Math.atan2(velocity.vx, velocity.vz), dt * 12);
+      if (!drive) pos.yaw = dampAngle(pos.yaw, Math.atan2(velocity.vx, velocity.vz), dt * 8);
     }
     if (player.current) {
       player.current.position.set(pos.x, 0, pos.z);
@@ -138,7 +147,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       cameraFollow.current = stepFollowCamera(cameraFollow.current, pos.yaw, orbit?.current ?? 0, dt, obstructionDistance.current, profile);
       const pose = cameraMode === 'first-person'
         ? firstPersonCameraPose(pos)
-        : followCameraPose(pos, cameraFollow.current, profile);
+        : lookFollowPose(pos, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
       if (camera instanceof THREE.PerspectiveCamera) {
         const fov = cameraMode === 'first-person' ? 70 : ENTRANCE_CAMERA.fov;
         if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -157,7 +166,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         const step = stepFirstPersonView(firstPerson.current, pos, dt);
         firstPerson.current = step.view;
         camera.position.set(...step.pose.position);
-        cameraAim.current.set(...step.pose.target);
+        cameraAim.current.set(...lookFirstPersonTarget(step.pose.position, step.view.yaw));
       } else firstPerson.current.ready = false;
       camera.lookAt(cameraAim.current);
     }

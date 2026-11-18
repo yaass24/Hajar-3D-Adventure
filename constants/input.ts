@@ -12,7 +12,7 @@ export type MoveInput = {
 };
 
 /** Keyboard turning speed, radians per second. */
-export const KEY_TURN_RATE = 2.5;
+export const KEY_TURN_RATE = 2.2;
 /** Walking backward with the keyboard is slower than walking forward. */
 export const KEY_REVERSE_FACTOR = 0.6;
 
@@ -36,4 +36,23 @@ export function driveInput(move: MoveInput, firstPerson: boolean): { turn: numbe
     return Math.sign(v) * t * t;
   };
   return { turn: shape(move.x, 0.22) * STICK_TURN_RATE, forward: -shape(move.y, 0.15) };
+}
+
+/**
+ * Steadier third-person steering. The stick direction is read against the camera angle captured when
+ * the stick was first pushed, so the camera turning behind the player no longer bends the path into
+ * a circle; velocity eases in and out instead of jumping.
+ */
+export type SteerState = { basis: number | null; vx: number; vz: number };
+export const STEER_EASE = 0.12;
+export function steerBasis(state: SteerState, stickActive: boolean, cameraAzimuth: number) {
+  if (!stickActive) state.basis = null;
+  else if (state.basis === null) state.basis = cameraAzimuth;
+  return state.basis ?? cameraAzimuth;
+}
+export function easeVelocity(state: SteerState, vx: number, vz: number, dt: number) {
+  const a = 1 - Math.exp(-dt / STEER_EASE);
+  state.vx += (vx - state.vx) * a; state.vz += (vz - state.vz) * a;
+  if (Math.hypot(state.vx, state.vz) < 0.04 && vx === 0 && vz === 0) { state.vx = 0; state.vz = 0; }
+  return state;
 }

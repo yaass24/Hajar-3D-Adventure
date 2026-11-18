@@ -270,7 +270,7 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
     </View>;
   }
   if (node.id.startsWith('crate')) return <View style={s.gap}>
-    <T style={s.text}>وجدت صندوق تمور مخصصًا للشحنة. اجمعه ليظهر على قائمة الحمولة، ثم ابحث عن الصندوقين الآخرين.</T>
+    <T style={s.text}>وجدت صندوق دبس مخصصًا للشحنة. اجمعه ليظهر على قائمة الحمولة، ثم ابحث عن الصندوقين الآخرين.</T>
     <GameButton label="اجمع الصندوق" testID={`uqair-collect-${node.id}`} icon="package" onPress={() => solve(node.id)} />
   </View>;
   if (node.id === 'sort') {
@@ -343,7 +343,7 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
     </View>;
   }
   if (node.id === 'voyage') return <View style={s.gap}>
-    <T style={s.text}>الطلبية جاهزة: ثلاثة صناديق تمر لسفينة التاجر. أبحر وسلّمها ثم ارجع إلى ميناء العقير.</T>
+    <T style={s.text}>الطلبية جاهزة: ثلاثة صناديق دبس عيّنات لسفينة التاجر، ونعزمه على المعرض. أبحر وسلّمها ثم ارجع إلى ميناء العقير.</T>
     <GameButton label="أبحر وسلّم الطلبية" testID="uqair-return-voyage" icon="anchor" onPress={() => solve(node.id)} />
   </View>;
   return <DialogueSequence

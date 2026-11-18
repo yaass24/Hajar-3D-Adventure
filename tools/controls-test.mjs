@@ -124,6 +124,32 @@ async function openOasis(page) {
   // The scene keeps gently animating behind the pause card, so compare against walking.
   report(pausedDiff < movingDiff * 0.5, `keys are ignored while the pause menu is open (${pausedDiff.toFixed(3)} vs walking ${movingDiff.toFixed(3)})`);
   await page.click('[data-testid="pause-resume"]'); await sleep(800);
+  // Free look: dragging on the scene tilts the view up without moving the character.
+  await sleep(1500);
+  const lookBefore = await shot(page, clip);
+  await page.mouse.move(640, 420); await page.mouse.down();
+  for (let i = 1; i <= 12; i++) { await page.mouse.move(640 - i * 6, 420 + i * 12); await sleep(30); }
+  await page.mouse.up(); await sleep(900);
+  const lookAfter = await shot(page, clip);
+  fs.writeFileSync(path.join(out, 'controls-look-up.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+  report(await frameDiff(page, lookBefore, lookAfter) > 0.05, 'dragging on the scene looks around (camera tilts up)');
+  // Controller: a standard gamepad (PlayStation layout) walks with the left stick and swaps in its own hint.
+  await page.evaluate(() => {
+    const pad = { connected: true, id: 'DualSense Wireless Controller (STANDARD GAMEPAD)', mapping: 'standard', index: 0,
+      axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad];
+  });
+  const padBefore = await shot(page, clip);
+  await page.evaluate(() => { window.__pad.axes[1] = -1; }); await sleep(1200);
+  await page.evaluate(() => { window.__pad.axes[1] = 0; }); await sleep(700);
+  const padAfter = await shot(page, clip);
+  report(await frameDiff(page, padBefore, padAfter) > 0.05, 'controller left stick walks the character');
+  report(await exists(page, 'controller-hint'), 'controller hint replaces the keyboard hint once the pad is used');
+  await page.evaluate(() => { window.__pad.buttons[9].pressed = true; }); await sleep(300);
+  await page.evaluate(() => { window.__pad.buttons[9].pressed = false; }); await sleep(600);
+  report(await exists(page, 'pause-resume'), 'controller Options button pauses');
+  if (await exists(page, 'pause-resume')) { await page.click('[data-testid="pause-resume"]'); await sleep(500); }
   fs.writeFileSync(path.join(out, 'controls-desktop.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
   await page.close();
 }
@@ -183,7 +209,7 @@ for (const [label, device] of [['iphone', KnownDevices['iPhone 13']], ['android'
 
 // ---- The other six stages share one stage screen; each must move with the keyboard and the joystick.
 // Play order of stage ids; each stage is opened with exactly the stages before it completed.
-const ORDER = [1, 2, 3, 4, 7, 5, 6, 8, 9];
+const ORDER = [1, 2, 3, 4, 8, 9, 5, 7, 6];
 for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage/palace', 3], ['market', 'stage/market', 4], ['uqair', 'stage/uqair', 7], ['factory', 'stage/factory', 5], ['festival', 'festival', 6], ['jawatha', 'stage/jawatha', 8], ['harah', 'stage/harah', 9]]) {
   const completed = ORDER.slice(0, ORDER.indexOf(id));
   for (const mode of ['keyboard', 'touch']) {
