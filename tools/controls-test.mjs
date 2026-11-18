@@ -246,6 +246,16 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
       }
       await sleep(700);
       report(await frameDiff(page, before, await shot(page, clip)) > 0.04, `${label} moves with the ${mode === 'keyboard' ? 'keyboard' : 'touch joystick'}`);
+      if (mode === 'touch') {
+        // Phone turned sideways: the controls must stay on screen.
+        await page.setViewport({ width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true, isLandscape: true });
+        await sleep(1500);
+        const joy = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
+        const header = await (await page.$('[data-testid="gameplay-header"]'))?.boundingBox();
+        report(!!joy && joy.y >= 0 && joy.y + joy.height <= 390 && joy.x + joy.width <= 844, `${label} landscape phone keeps the joystick on screen`);
+        report(!header || header.height < 390 * 0.4, `${label} landscape header leaves room for the scene (${header ? Math.round(header.height) : 0}px)`);
+        fs.writeFileSync(path.join(out, `controls-${label}-landscape.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+      }
       if (mode === 'keyboard') fs.writeFileSync(path.join(out, `controls-${label}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
     } catch (e) {
       report(false, `${label} ${mode}: ${e.message}`);
@@ -255,6 +265,41 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
     }
     await page.close();
   }
+}
+
+// Controller in menus: ✕ presses the focused button (start the stage), Options opens pause, the mute switch works.
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  await page.evaluateOnNewDocument(() => {
+    const pad = { connected: true, id: 'DualSense Wireless Controller (STANDARD GAMEPAD)', mapping: 'standard', index: 0,
+      axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad];
+    if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1] })); sessionStorage.setItem('seeded', '1'); }
+  });
+  const tapPad = async (i, hold = 160) => { await page.evaluate(n => { window.__pad.buttons[n].pressed = true; }, i); await sleep(hold); await page.evaluate(n => { window.__pad.buttons[n].pressed = false; }, i); await sleep(500); };
+  try {
+    await page.goto(`http://localhost:8081${BASE}/stage/qarah`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+    await sleep(1500);
+    await tapPad(13);
+    report(await page.evaluate(() => !!document.querySelector('.hajar-pad-focus')), 'controller D-pad shows a focus ring on the menu');
+    await tapPad(0); await sleep(2500);
+    report(!(await exists(page, 'start-stage')), 'controller ✕ presses the focused button (stage starts)');
+    for (let i = 0; i < 30 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
+    await sleep(1500);
+    await tapPad(9); await sleep(800);
+    report(await exists(page, 'pause-menu'), 'controller Options opens the pause menu');
+    report(await exists(page, 'pause-mute-all'), 'pause menu has the sound switches');
+    await page.click('[data-testid="pause-mute-all"]'); await sleep(600);
+    const prefs = await page.evaluate(() => localStorage.getItem('hajar.prefs.v1'));
+    report(!!prefs && prefs.includes('"sfx":false') && prefs.includes('"music":false'), `mute switch turns sound off (${prefs})`);
+    fs.writeFileSync(path.join(out, 'controls-pause-settings.png'), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+    await tapPad(1); await sleep(800);
+    report(!(await exists(page, 'pause-menu')), 'controller ○ closes the pause menu');
+  } catch (e) { report(false, `controller menus: ${e.message}`); }
+  await page.close();
 }
 
 // The map's back arrow returns to the home screen, even when the map was opened by a redirect.

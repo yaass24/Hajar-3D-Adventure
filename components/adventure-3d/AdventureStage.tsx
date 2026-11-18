@@ -8,7 +8,7 @@ import { BishtDesign, DesignMotif, finalScore, PackagingStyle } from '@/constant
 import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMissionPhase, WorldProgress } from '@/constants/worldProgress';
 import { nearestNode } from '@/constants/worldPhysics';
 import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
-import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause } from '@/components/Game';
+import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause, useCompactLandscape } from '@/components/Game';
 import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
@@ -90,6 +90,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
+  const compact = useCompactLandscape();
   const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
   const next = MISSION_IDS[world].find(n => !data.done.includes(n));
   const selected = panel ?? next ?? null;
@@ -173,7 +174,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'uqair' && target === 'approach' ? 'وصلت إلى نقطة الصعود. اتبع الممر الخشبي إلى سطح السفينة.'
       : world === 'uqair' && target === 'board' ? 'صعدت إلى ظهر المركب. توجّه إلى منطقة الحمولة لتفريغ الصناديق.'
       : world === 'uqair' && target === 'unload' ? 'اكتمل تجهيز الصناديق الثلاثة. حان وقت تسليم الطلبية.'
-      : world === 'uqair' && target === 'voyage' ? 'أبحرت السفينة لتسليم الطلبية إلى سفينة التاجر.'
+      : world === 'uqair' && target === 'voyage' ? 'أبحرت السفينة نحو الهند لتسليم الدبس إلى سفينة التاجر.'
       : world === 'uqair' && target === 'return' ? 'أحسنت! اكتملت رحلة ميناء العقير.'
       : world === 'jawatha' && target.startsWith('info') ? `${JAWATHA_INFO[target as 'info1' | 'info2' | 'info3']} اللوحات: ${['info1', 'info2', 'info3'].filter(id => updated.done.includes(id)).length.toLocaleString('ar-SA')}/٣`
       : world === 'jawatha' && target === 'guide' ? 'اقرأ اللوحات الثلاث حول المسجد.'
@@ -232,7 +233,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     const updated = { ...live.current, done: [...live.current.done, 'arrived'], position: { ...engine.current } };
     commit(updated);
     if (!replay.current) save.current(key, updated);
-    const text = 'سُلّمت الطلبية وعادت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
+    const text = 'وصل الدبس إلى الهند وتسلّمه التاجر، وعادت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
     setMessage(text); showNotice(text);
   };
   if (!isUnlocked(id)) return <LockedStage stage={stage} />;
@@ -271,11 +272,11 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />
-      <View style={[s.controls, { paddingBottom: bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
+      <View style={[s.controls, compact && s.controlsCompact, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
-          {showJoystick ? <Joystick disabled={!active} size={96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
+          {showJoystick ? <Joystick disabled={!active} size={compact ? 84 : 96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
-      <View style={{ flex: 1, gap: 6 }}>
+      <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact]}>
         {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
@@ -307,7 +308,7 @@ function uqairObjective(data: WorldProgress, nearby?: string) {
   if (!data.done.includes('board')) return 'اصعد إلى سطح السفينة.';
   if (!data.done.includes('unload')) return 'فرّغ شحنة الدبس.';
   if (!data.done.includes('prepare')) return 'تأكّد من جاهزية السفينة.';
-  if (!data.done.includes('voyage')) return 'اصعد إلى السفينة وأبحر لتسليم الطلبية.';
+  if (!data.done.includes('voyage')) return 'اصعد إلى السفينة وأبحر إلى الهند لتسليم الطلبية.';
   if (!data.done.includes('arrived')) return 'السفينة تبحر لتسليم الطلبية ثم تعود إلى العقير.';
   if (!data.done.includes('return')) return nearby === 'return' ? 'تحدث مع النوخذة.' : 'ارجع إلى النوخذة.';
   return 'أحسنت! اكتملت رحلة ميناء العقير.';
@@ -359,6 +360,8 @@ const s = StyleSheet.create({
   marker: { position: 'absolute', maxWidth: 160, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: P.palmDeep },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 22, backgroundColor: 'rgba(42,64,25,0.88)', maxWidth: 300 },
+  controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
+  actionsCompact: { flex: 0, width: 300, marginLeft: 'auto' },
   controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center', backgroundColor: P.sand },
   modalBack: { flex: 1, backgroundColor: 'rgba(32,27,18,0.3)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },

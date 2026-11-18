@@ -104,7 +104,7 @@ if (process.env.VOYAGE === '1') {
   await vpage.waitForSelector('canvas', { timeout: 120000 }).catch(() => {});
   // Frame time is clamped, so under software GL the trip runs slower than the wall clock.
   const t0 = Date.now();
-  for (const at of [3, 8, 14, 20, 28, 40, 55]) {
+  for (const at of [3, 10, 18, 26, 34, 46, 62, 80]) {
     const wait = t0 + at * 1000 - Date.now();
     if (wait > 0) await new Promise(r => setTimeout(r, wait));
     await vpage.screenshot({ path: path.join(out, `voyage-${String(at).replace('.', '_')}s.png`) });

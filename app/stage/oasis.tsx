@@ -13,7 +13,7 @@ import {
 } from '@/constants/oasisWorld';
 import { useGame } from '@/context/GameContext';
 import { Basket } from '@/components/Art';
-import { HUD, Joystick, KeyboardHint, PauseMenu, SceneComplete, usePause } from '@/components/Game';
+import { HUD, Joystick, KeyboardHint, PauseMenu, SceneComplete, usePause, useCompactLandscape } from '@/components/Game';
 import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
@@ -132,6 +132,7 @@ export default function Oasis() {
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
+  const compact = useCompactLandscape();
   const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
   if (phase === 'done') return <SceneComplete stage={stage} title="تمور الخلاص جاهزة للمصنع!" fact={OASIS_FACT} nameFact={NAME_DIALOGUE}
     awarded={awarded} reward={<Basket size={130} fill={6} />} onReplay={reset} />;
@@ -201,7 +202,7 @@ export default function Oasis() {
           </> : null}
         </ScrollView>
       </View> : null}
-      <View style={s.statusStrip} testID="oasis-progress-strip">
+      <View style={[s.statusStrip, compact && s.statusStripCompact]} testID="oasis-progress-strip">
         <T weight="semi" numberOfLines={2} style={{ color: P.cream, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>
           {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠ · اللومي ${data.limes.length.toLocaleString('ar-SA')}/٦`}
         </T>
@@ -210,11 +211,11 @@ export default function Oasis() {
         <T weight="medium" style={{ color: P.palmDeep, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
       </View> : null}
       <GameNotice text={notice} offset={174} />
-      <View style={[s.controls, { paddingBottom: bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
+      <View style={[s.controls, compact && s.controlsCompact, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
-          {showJoystick ? <Joystick size={108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
+          {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
-        <View style={{ flex: 1, gap: 7 }}>
+        <View style={[{ flex: 1, gap: 7 }, compact && s.actionsCompact]}>
           <GameButton testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
           {data.picked.length >= HARVEST_TARGET ? <GameButton testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
         </View>
@@ -231,8 +232,11 @@ const s = StyleSheet.create({
   title: { fontSize: 19, lineHeight: 30 }, body: { fontSize: 14, lineHeight: 24 },
   small: { fontSize: 12, lineHeight: 20, color: P.inkSoft },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  statusStripCompact: { alignSelf: 'center', maxWidth: 420, paddingVertical: 3 },
   statusStrip: { backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 12, marginHorizontal: 12, paddingHorizontal: 12, paddingVertical: 7 },
   lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
+  controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
+  actionsCompact: { flex: 0, width: 300, marginLeft: 'auto' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
   bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
   fruitSwatch: { width: 22, height: 32, borderRadius: 10 },

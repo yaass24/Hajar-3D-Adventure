@@ -2,7 +2,7 @@ import { playSfx } from '@/constants/sound';
 import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { AppState, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AppState, Image, Modal, PanResponder, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -15,6 +15,7 @@ import { EmbroideryArt, PatternArt, Pose, SyrupBottle, Sparkles } from '@/compon
 import { Basket } from '@/components/Art';
 import { UqairSceneArtwork } from '@/components/adventure-3d/UqairMapLandmark';
 import { CameraMode, nextCameraMode } from '@/constants/cameraFollow';
+import { usePrefs } from '@/constants/prefs';
 
 export function useAdventure() {
   const { state } = useGame();
@@ -22,6 +23,12 @@ export function useAdventure() {
 }
 
 /** Pause state that also auto-pauses when the app leaves the foreground. */
+/** A phone held sideways: short screen, so the HUD and controls shrink to leave the scene visible. */
+export function useCompactLandscape() {
+  const { width, height } = useWindowDimensions();
+  return width > height && height < 520;
+}
+
 export function usePause() {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -172,6 +179,7 @@ export function PauseMenu({ visible, onResume, onRetry }: { visible: boolean; on
           <T weight="black" style={{ fontSize: 22, textAlign: 'center' }}>استراحة قصيرة</T>
           <T style={{ fontSize: 14, color: P.inkSoft, textAlign: 'center' }}>توقف الوقت والحركة. تقدّمك محفوظ.</T>
           {inv ? <InventoryPanel /> : null}
+          <PauseSettings />
           <View style={{ gap: 10, marginTop: 6 }}>
             <GameButton testID="pause-resume" label="استئناف" icon="play" onPress={onResume} small />
             <GameButton testID="pause-inventory" label={inv ? 'إخفاء الحقيبة' : 'الحقيبة'} icon="briefcase" variant="cream" onPress={() => setInv(!inv)} small />
@@ -182,6 +190,32 @@ export function PauseMenu({ visible, onResume, onRetry }: { visible: boolean; on
       </View>
     </Modal>
   );
+}
+
+/** Quick sound switches inside the game, without leaving the stage. Same settings as the home screen sheet. */
+function PauseSettings() {
+  const [prefs, update] = usePrefs();
+  const items: { key: 'sfx' | 'music' | 'vibration'; label: string; on: React.ComponentProps<typeof Feather>['name']; off: React.ComponentProps<typeof Feather>['name'] }[] = [
+    { key: 'sfx', label: 'المؤثرات', on: 'volume-2', off: 'volume-x' },
+    { key: 'music', label: 'الموسيقى', on: 'music', off: 'slash' },
+  ];
+  if (Platform.OS !== 'web' || (typeof navigator !== 'undefined' && 'vibrate' in navigator)) items.push({ key: 'vibration', label: 'الاهتزاز', on: 'smartphone', off: 'slash' });
+  const allOff = !prefs.sfx && !prefs.music;
+  return <View testID="pause-settings" style={st.pauseSettings}>
+    <Pressable testID="pause-mute-all" accessibilityRole="switch" accessibilityState={{ checked: allOff }} accessibilityLabel="كتم كل الأصوات"
+      onPress={() => update(allOff ? { sfx: true, music: true } : { sfx: false, music: false })}
+      style={[st.pauseToggle, st.pauseToggleWide, allOff && st.pauseToggleOff]}>
+      <Feather name={allOff ? 'volume-x' : 'volume-2'} size={18} color={allOff ? P.cream : P.palmDeep} />
+      <T weight="bold" style={[st.pauseToggleText, allOff && { color: P.cream }]}>{allOff ? 'الصوت مكتوم' : 'كتم الصوت'}</T>
+    </Pressable>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {items.map(it => <Pressable key={it.key} testID={`pause-setting-${it.key}`} accessibilityRole="switch" accessibilityState={{ checked: prefs[it.key] }} accessibilityLabel={it.label}
+        onPress={() => update({ [it.key]: !prefs[it.key] })} style={[st.pauseToggle, { flex: 1 }, !prefs[it.key] && st.pauseToggleDim]}>
+        <Feather name={prefs[it.key] ? it.on : it.off} size={16} color={prefs[it.key] ? P.palmDeep : P.inkSoft} />
+        <T weight="bold" style={[st.pauseToggleText, !prefs[it.key] && { color: P.inkSoft, textDecorationLine: 'line-through' }]}>{it.label}</T>
+      </Pressable>)}
+    </View>
+  </View>;
 }
 
 /** In-stage heads-up display. */
@@ -195,6 +229,27 @@ export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraMo
   cameraButtonTestID?: string;
 }) {
   const { top } = useEdges();
+  const compact = useCompactLandscape();
+  if (compact) return (
+    <View style={[st.hud, st.hudCompact, { paddingTop: Math.max(4, top) }]}>
+      <View testID="gameplay-header" style={st.hudCompactRow}>
+        <Pressable testID="pause-button" accessibilityLabel="إيقاف مؤقت" onPress={() => { tap(); onPause(); }} style={[st.round, st.roundSmall]} hitSlop={6}>
+          <Feather name="pause" size={16} color={P.cream} />
+        </Pressable>
+        <View testID="hud-objective" style={[st.objective, st.objectiveCompact]}>
+          <Feather name="flag" size={12} color={P.gold} />
+          <T weight="medium" numberOfLines={1} style={[st.objectiveText, { fontSize: 12.5, lineHeight: 18 }]}>{objective}</T>
+          {counter ? <View style={st.objectiveCounter} testID="hud-counter">
+            <T weight="black" numberOfLines={1} style={st.objectiveCounterText}>{counter}</T>
+          </View> : null}
+        </View>
+        <View testID="gameplay-title" pointerEvents="none" style={{ maxWidth: 170 }}>
+          <T weight="black" numberOfLines={1} style={[st.hudStageName, { fontSize: 14, lineHeight: 19 }]}>{stage.name}</T>
+        </View>
+        {cameraMode && onCameraModeChange ? <CameraModeButton mode={cameraMode} onChange={onCameraModeChange} testID={cameraButtonTestID} /> : null}
+      </View>
+    </View>
+  );
   return (
     <View style={[st.hud, { paddingTop: top + 4 }]}>
       <View testID="gameplay-header" style={st.hudHeader}>
@@ -388,6 +443,16 @@ export const gs = StyleSheet.create({
 });
 
 const st = StyleSheet.create({
+  hudCompact: { paddingBottom: 5, borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
+  hudCompactRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 },
+  roundSmall: { width: 34, height: 34, borderRadius: 17 },
+  objectiveCompact: { flex: 1, width: undefined, paddingVertical: 3 },
+  pauseSettings: { gap: 8, marginTop: 4 },
+  pauseToggle: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1.5, borderColor: P.palm, backgroundColor: P.cream },
+  pauseToggleWide: { minHeight: 44 },
+  pauseToggleOff: { backgroundColor: P.palmDeep, borderColor: P.palmDeep },
+  pauseToggleDim: { borderColor: '#CDBFA8', backgroundColor: '#F1EADD' },
+  pauseToggleText: { fontSize: 13, color: P.palmDeep },
   hud: { paddingHorizontal: 12, paddingBottom: 9, gap: 6, backgroundColor: P.palmDeep, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, borderBottomWidth: 1, borderColor: 'rgba(255,250,241,0.18)' },
   hudHeader: { height: 48, width: '100%', position: 'relative', alignItems: 'center', justifyContent: 'center' },
   hudTitle: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 56, gap: 0 },

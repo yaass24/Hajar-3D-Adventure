@@ -1,4 +1,5 @@
 import { installMusic } from '@/constants/sound';
+import { installGamepadUI } from '@/constants/gamepadUI';
 import React, { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -56,7 +57,7 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
-  useEffect(() => { installMusic(); }, []);
+  useEffect(() => { installMusic(); installGamepadUI(); }, []);
   const [fontsLoaded, fontError] = useFonts({
     IBMPlexSansArabic_400Regular,
     IBMPlexSansArabic_500Medium,

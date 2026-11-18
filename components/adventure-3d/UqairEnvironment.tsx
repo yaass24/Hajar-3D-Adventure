@@ -4,7 +4,7 @@ import { Palm3D } from '@/components/oasis-3d/models';
 import { useFrame } from '@/components/oasis-3d/runtime';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { palette as P } from '@/constants/colors';
-import { UQAIR_MERCHANT_BOAT, UQAIR_RETURN_VOYAGE_SECONDS, uqairDeliveryProgress, uqairVoyageOffset } from '@/constants/adventure3dLayout';
+import { UQAIR_INDIA_ISLAND, UQAIR_MERCHANT_BOAT, UQAIR_RETURN_VOYAGE_SECONDS, uqairDeliveryProgress, uqairVoyageOffset } from '@/constants/adventure3dLayout';
 
 const hullShape = new THREE.Shape();
 hullShape.moveTo(-2.3, -0.45);
@@ -388,17 +388,17 @@ function CargoTransfer({ slot }: { slot: number }) {
 
 /** Open sea beyond the harbour mouth: low-poly rolling swell, drifting foam and a wake behind the dhow. */
 function OpenSea({ sailing }: { sailing: boolean }) {
-  const geometry = useMemo(() => new THREE.PlaneGeometry(46, 72, 38, 60), []);
+  const geometry = useMemo(() => new THREE.PlaneGeometry(84, 72, 64, 56), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const foam = useRef<(THREE.Mesh | null)[]>([]);
-  const foamSpots = useMemo(() => Array.from({ length: 16 }, (_, i) => ({ x: 17 + ((i * 7.3) % 38), z: -40 + ((i * 11.7) % 70), w: 1.6 + (i % 4) * 0.6, phase: i * 0.7 })), []);
+  const foamSpots = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: 17 + ((i * 7.3) % 70), z: -40 + ((i * 11.7) % 70), w: 1.6 + (i % 4) * 0.6, phase: i * 0.7 })), []);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
     const pos = geometry.getAttribute('position') as THREE.BufferAttribute;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i);
-      // Swell grows away from the harbour mouth (local x -23 is the quay side).
-      const open = Math.min(1, (x + 23) / 10);
+      // Swell grows away from the harbour mouth (local x -42 is the quay side).
+      const open = Math.min(1, (x + 42) / 10);
       pos.setZ(i, open * (Math.sin(x * 0.55 + t * 1.3) * 0.13 + Math.sin(y * 0.42 - t * 0.9) * 0.1 + Math.sin((x + y) * 1.1 + t * 2.1) * 0.04));
     }
     pos.needsUpdate = true;
@@ -407,13 +407,13 @@ function OpenSea({ sailing }: { sailing: boolean }) {
       if (!m) return;
       const f = foamSpots[i];
       // Foam drifts toward the shore and fades in and out.
-      m.position.x = 15.5 + ((f.x - 15.5 - t * 0.6) % 39 + 39) % 39;
+      m.position.x = 15.5 + ((f.x - 15.5 - t * 0.6) % 70 + 70) % 70;
       m.position.y = 0.06 + Math.sin(m.position.x * 0.55 + t * 1.3) * 0.12;
       (m.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.3 * (0.5 + 0.5 * Math.sin(t * 0.8 + f.phase));
     });
   });
   return <group>
-    <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[38, -0.06, -8]} receiveShadow>
+    <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[57, -0.06, -8]} receiveShadow>
       <meshStandardMaterial color="#2E9AA6" roughness={0.3} metalness={0.08} flatShading />
     </mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[15.6, -0.05, -2.5]}>
@@ -451,6 +451,35 @@ function DhowWake() {
   return <group ref={group}>{Array.from({ length: 6 }, (_, i) => <mesh key={i} ref={m => { parts.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]}>
     <planeGeometry args={[0.9, 0.22]} /><meshBasicMaterial color="#F4FBF7" transparent opacity={0.5} depthWrite={false} />
   </mesh>)}</group>;
+}
+
+/** Gameplay stand-in for India: a green island with palms, huts and a jetty where the merchant waits. */
+function IndiaIsland() {
+  const { x, z, r } = UQAIR_INDIA_ISLAND;
+  const palms = useMemo(() => [[-2.2, -2.6, 4.6], [1.6, -3.2, 5.4], [3.4, 0.8, 4.8], [-0.4, 3.4, 5.0], [-3.6, 1.2, 4.2], [2.2, 3.0, 3.8]], []);
+  const rocks = useMemo(() => Array.from({ length: 9 }, (_, i) => { const a = i * 0.7 + 0.3; return { x: Math.cos(a) * (r + 0.3), z: Math.sin(a) * (r + 0.2), s: 0.35 + (i % 3) * 0.18 }; }), [r]);
+  return <group name="india-island" position={[x, 0, z]}>
+    {/* Sand shelf, beach and green interior. */}
+    <mesh position={[0, -0.25, 0]}><cylinderGeometry args={[r + 1.2, r + 2, 0.5, 11]} /><meshStandardMaterial color="#5FBFC0" roughness={0.6} flatShading /></mesh>
+    <mesh position={[0, 0.05, 0]}><cylinderGeometry args={[r, r + 0.9, 0.4, 11]} /><meshStandardMaterial color="#E2C99A" roughness={1} flatShading /></mesh>
+    <mesh position={[0.3, 0.32, 0.1]}><cylinderGeometry args={[r - 1.6, r - 0.8, 0.3, 10]} /><meshStandardMaterial color="#6F9B42" roughness={1} flatShading /></mesh>
+    <mesh position={[0.8, 0.7, -0.6]}><cylinderGeometry args={[1.6, r - 2.2, 0.6, 8]} /><meshStandardMaterial color="#5E8A3A" roughness={1} flatShading /></mesh>
+    {rocks.map((k, i) => <mesh key={i} position={[k.x, 0.08, k.z]} rotation={[i, i * 0.5, 0]}><dodecahedronGeometry args={[k.s, 0]} /><meshStandardMaterial color="#C7A17C" roughness={1} flatShading /></mesh>)}
+    {palms.map(([px, pz, h], i) => <group key={i} position={[px, 0.45, pz]}><Palm3D height={h} seed={40 + i} sway lush /></group>)}
+    {/* Two thatched huts. */}
+    {[[-1.2, -0.4, 0.3], [1.4, 1.4, -0.5]].map(([hx, hz, yaw], i) => <group key={i} position={[hx, 0.47, hz]} rotation={[0, yaw, 0]}>
+      <mesh position={[0, 0.55, 0]}><boxGeometry args={[1.5, 1.1, 1.2]} /><meshStandardMaterial color="#D9BE8C" roughness={1} /></mesh>
+      <mesh position={[0, 1.45, 0]} rotation={[0, Math.PI / 4, 0]}><coneGeometry args={[1.3, 0.9, 4]} /><meshStandardMaterial color="#9C7A45" roughness={1} flatShading /></mesh>
+      <mesh position={[0, 0.42, 0.61]}><boxGeometry args={[0.42, 0.8, 0.04]} /><meshStandardMaterial color="#6B4A2E" roughness={1} /></mesh>
+    </group>)}
+    {/* Spice sacks and a jar by the jetty: the goods that came back the other way. */}
+    {[[-3.4, -1.9, '#C77A2E'], [-3.0, -2.5, '#D9A441'], [-3.8, -2.4, '#9E3B2A']].map(([sx, sz, c], i) => <mesh key={i} position={[sx as number, 0.5, sz as number]}><cylinderGeometry args={[0.24, 0.3, 0.5, 7]} /><meshStandardMaterial color={c as string} roughness={1} flatShading /></mesh>)}
+    {/* Jetty reaching out toward the merchant boat. */}
+    <group position={[-r - 0.2, 0, -0.8]}>
+      {Array.from({ length: 9 }, (_, i) => <mesh key={i} position={[-i * 0.42 + 1.4, 0.42, 0]}><boxGeometry args={[0.36, 0.07, 1.1]} /><meshStandardMaterial color={i % 2 ? '#9A7148' : '#A97D50'} roughness={1} /></mesh>)}
+      {[-1, 1].flatMap(side => [0, 1, 2].map(j => <mesh key={`${side}-${j}`} position={[1.4 - j * 1.6, 0.15, side * 0.5]}><cylinderGeometry args={[0.07, 0.08, 0.8, 6]} /><meshStandardMaterial color="#5E4029" roughness={1} /></mesh>))}
+    </group>
+  </group>;
 }
 
 /** The buyer's boat that receives the date order out at sea. */
@@ -690,6 +719,7 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <Dhow loaded={loaded} sailing={sailing} voyageClock={voyageClock} />
     <OrderCrates sailing={sailing} clock={voyageClock} delivered={delivered} />
     <MerchantBoat delivered={delivered} />
+    <IndiaIsland />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[10.3, 0.025, -1.35]}>
       <ringGeometry args={[0.82, 0.91, 24]} /><meshBasicMaterial color="#C69B48" transparent opacity={0.66} />
     </mesh>

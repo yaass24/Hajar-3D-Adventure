@@ -1,3 +1,4 @@
+import { PAD } from '@/constants/gamepadUI';
 import { LOOK_STICK_PITCH, LOOK_STICK_YAW, nudgeLook } from '@/constants/look';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
@@ -151,14 +152,17 @@ export function renderPixelRatio(): [number, number] {
 export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean, onAction?: () => void, onPause?: () => void) {
   const [gamepad, setGamepad] = useState(false);
   const handlers = useRef({ onAction, onPause });
+  const buttonHistory = useRef<Record<number, boolean>>({});
   handlers.current = { onAction, onPause };
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof navigator === 'undefined' || !navigator.getGamepads) return;
     let frame = 0, steering = false, last = 0;
-    const prev: Record<number, boolean> = {};
+    // Button history outlives re-runs (pausing flips `active`), so a held button never fires twice.
+    const prev = buttonHistory.current;
     const tick = () => {
       frame = requestAnimationFrame(tick);
       const pad = Array.from(navigator.getGamepads() ?? []).find(p => p && p.connected);
+      PAD.playing = active;
       if (!pad) { if (steering) { input.current = { x: 0, y: 0 }; steering = false; } return; }
       const dead = (v: number) => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
       const pressed = (i: number) => !!pad.buttons[i]?.pressed;
@@ -178,7 +182,7 @@ export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean,
     frame = requestAnimationFrame(tick);
     const touch = (e: PointerEvent) => { if (e.pointerType === 'touch') setGamepad(false); };
     window.addEventListener('pointerdown', touch);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('pointerdown', touch); if (steering) input.current = { x: 0, y: 0 }; };
+    return () => { PAD.playing = false; cancelAnimationFrame(frame); window.removeEventListener('pointerdown', touch); if (steering) input.current = { x: 0, y: 0 }; };
   }, [active, input]);
   return { gamepad };
 }
