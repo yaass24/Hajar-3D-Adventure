@@ -186,3 +186,20 @@ export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean,
   }, [active, input]);
   return { gamepad };
 }
+
+/** Esc (or P) toggles pause on a keyboard, like Options on a controller. */
+export function usePauseKey(onPause: () => void) {
+  const handler = useRef(onPause);
+  handler.current = onPause;
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const down = (e: KeyboardEvent) => {
+      if (e.repeat || (e.code !== 'Escape' && e.code !== 'KeyP')) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      e.preventDefault(); handler.current();
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, []);
+}

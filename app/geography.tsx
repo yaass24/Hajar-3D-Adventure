@@ -62,7 +62,7 @@ export default function Geography() {
         {poor ? <T style={{ color: P.terracottaDeep, lineHeight: 24 }}>دقة الموقع منخفضة أو غير معروفة. موقعك والمسافة تقديريان؛ حدّث القراءة في مكان مكشوف.</T> : null}
         <GameButton testID="recenter-player" label="تمركز على آخر موقع" variant="cream" icon="crosshair" small onPress={() => recenter('player')} />
       </> : null}
-      <GameButton testID="show-all-landmarks" label="عرض المعالم الأربعة" icon="maximize" variant="cream" small onPress={() => recenter('overview')} />
+      <GameButton testID="show-all-landmarks" label="عرض كل المعالم" icon="maximize" variant="cream" small onPress={() => recenter('overview')} />
       <T weight="black" style={{ fontSize: 20 }}>اختر وجهتك</T>
       <View style={styles.choices}>
         {DESTINATIONS.map((p, i) => <Pressable key={p.id} testID={`destination-${p.id}`} accessibilityRole="button" accessibilityState={{ selected: selected === p.id }}

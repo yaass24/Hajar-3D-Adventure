@@ -29,6 +29,24 @@ export const DESTINATIONS: Destination[] = [
     description: 'سوق تراثي بممرات ومحلات. الإحداثيات نقطة الموقع المسجلة لدى اليونسكو، وليست بوابة أو موقف سيارات محددًا.',
     source: UNESCO, sourceName: 'اليونسكو · المكون 1563-005',
   },
+  {
+    id: 'jawatha', name: 'مسجد جواثا', pointName: 'مسجد جواثا · شمال شرق الأحساء',
+    latitude: 25 + 28 / 60 + 11.31 / 3600, longitude: 49 + 40 / 60 + 42.53 / 3600,
+    description: 'المسجد المرمّم وسوره المحيط به. الإحداثيات نقطة الموقع المسجلة لدى اليونسكو، ولا تضمن موضع البوابة أو موقف السيارات.',
+    source: UNESCO, sourceName: 'اليونسكو · المكون 1563-009',
+  },
+  {
+    id: 'asfar', name: 'بحيرة الأصفر', pointName: 'بحيرة الأصفر · شرق الواحة',
+    latitude: 25 + 31 / 60 + 54.16 / 3600, longitude: 49 + 47 / 60 + 39.69 / 3600,
+    description: 'منطقة بحيرة واسعة بين الكثبان تتجمع فيها مياه الصرف من الواحة. الإحداثيات نقطة المكون المسجلة لدى اليونسكو، والبحيرة أوسع من نقطة واحدة.',
+    source: UNESCO, sourceName: 'اليونسكو · المكون 1563-012',
+  },
+  {
+    id: 'uqair', name: 'ميناء العقير', pointName: 'ميناء العقير التاريخي · ساحل الخليج العربي',
+    latitude: 25 + 38 / 60 + 39 / 3600, longitude: 50 + 12 / 60 + 54 / 3600,
+    description: 'الميناء التاريخي على ساحل الخليج، ويبعد عن الواحة بالسيارة مسافة طويلة. الإحداثيات تقريبية لموقع العقير، وليست بوابة محددة.',
+    source: 'https://en.wikipedia.org/wiki/Uqair', sourceName: 'ويكيبيديا · العقير',
+  },
 ];
 // Great-circle distance, not driving distance or a routing service.
 export function distanceMeters(a: Coordinate, b: Coordinate) {

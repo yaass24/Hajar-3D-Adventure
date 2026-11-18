@@ -9,7 +9,7 @@ import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMi
 import { nearestNode } from '@/constants/worldPhysics';
 import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
 import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause, useCompactLandscape } from '@/components/Game';
-import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
+import { useGamepadMovement, useInputProfile, useKeyboardMovement, usePauseKey } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
 import { WorldHeartbeat, WorldView } from './WorldView';
@@ -87,6 +87,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const interactRef = useRef<() => void>(() => {});
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
+  usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.

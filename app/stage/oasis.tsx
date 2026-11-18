@@ -14,7 +14,7 @@ import {
 import { useGame } from '@/context/GameContext';
 import { Basket } from '@/components/Art';
 import { HUD, Joystick, KeyboardHint, PauseMenu, SceneComplete, usePause, useCompactLandscape } from '@/components/Game';
-import { useGamepadMovement, useInputProfile, useKeyboardMovement } from '@/hooks/useGameInput';
+import { useGamepadMovement, useInputProfile, useKeyboardMovement, usePauseKey } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
 import { OasisView } from '@/components/oasis-3d/OasisView';
@@ -129,6 +129,7 @@ export default function Oasis() {
   interactRef.current = interact;
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
+  usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.

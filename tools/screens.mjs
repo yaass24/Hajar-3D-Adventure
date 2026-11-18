@@ -45,7 +45,7 @@ for (const [name, url] of shots) {
 if (process.env.APP_SCREENS === '1') {
   await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2] })));
-  for (const [name, route] of [['home', ''], ['map', 'map'], ['achievements', 'achievements']]) {
+  for (const [name, route] of [['home', ''], ['map', 'map'], ['achievements', 'achievements'], ['howto', 'how-to'], ['geography', 'geography']]) {
     await page.goto(`http://localhost:8080${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
     await new Promise(r => setTimeout(r, 6000));
     await page.screenshot({ path: path.join(out, `app-${name}.png`) });
