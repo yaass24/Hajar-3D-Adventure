@@ -1,0 +1,40 @@
+info page title: هجر | مغامرة في قلب الأحساء
+info input media: {"fine":false,"coarse":false,"touchPoints":0}
+PASS desktop shows the keyboard hint once keys are used
+PASS desktop hides the touch joystick once keys are used
+PASS ArrowUp moves the character (scene changes)
+PASS ArrowLeft turns the character (camera follows)
+PASS W + D held together walk and turn
+FAIL character stops when keys are released (still 0.268 vs walking 0.474)
+PASS arrow keys do not scroll the page (scrollY 0)
+FAIL keys are ignored while the pause menu is open (0.705 vs walking 0.474)
+PASS hybrid laptop starts with the touch joystick
+PASS hybrid laptop switches to the key hint after a key press
+PASS hybrid laptop brings the joystick back on touch
+PASS iphone shows the touch joystick
+PASS iphone hides the keyboard hint
+PASS iphone joystick sits fully on screen
+PASS iphone joystick drag moves the character
+PASS iphone dragging the joystick does not scroll the page
+PASS iphone interact button is on screen and thumb-sized
+PASS iphone landscape keeps the joystick on screen
+PASS android shows the touch joystick
+PASS android hides the keyboard hint
+PASS android joystick sits fully on screen
+PASS android joystick drag moves the character
+PASS android dragging the joystick does not scroll the page
+PASS android interact button is on screen and thumb-sized
+PASS android landscape keeps the joystick on screen
+PASS qarah moves with the keyboard
+PASS qarah moves with the touch joystick
+PASS palace moves with the keyboard
+PASS palace moves with the touch joystick
+PASS market moves with the keyboard
+PASS market moves with the touch joystick
+PASS uqair moves with the keyboard
+PASS uqair moves with the touch joystick
+PASS factory moves with the keyboard
+PASS factory moves with the touch joystick
+PASS festival moves with the keyboard
+PASS festival moves with the touch joystick
+PASS map back arrow goes to the home screen (/Hajar-3D-Adventure/)
