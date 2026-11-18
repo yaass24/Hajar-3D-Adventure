@@ -11,7 +11,7 @@ import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPh
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import { renderPixelRatio } from '@/hooks/useGameInput';
-import { attachLookDrag, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
+import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
 export interface WorldHeartbeat extends Position3D {
@@ -25,6 +25,8 @@ export interface WorldViewProps extends EnvironmentsProps {
   orbit: React.RefObject<number>;
   cameraMode: CameraMode;
   active: boolean;
+  /** Stage intro: the camera circles Saud and Nakhool at the start instead of following. */
+  intro?: boolean;
   sailing?: boolean;
   animateSailing?: boolean;
   onPosition: (p: WorldHeartbeat) => void;
@@ -51,7 +53,7 @@ export function WorldView(props: WorldViewProps) {
   return <View style={StyleSheet.absoluteFill} testID={`world-3d-${props.stage}`}>
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas dpr={renderPixelRatio()} shadows gl={{ antialias: true }} frameloop={props.active || props.animateSailing ? 'always' : 'demand'}
+        <Canvas dpr={renderPixelRatio()} shadows gl={{ antialias: true }} frameloop={props.active || props.animateSailing || props.intro ? 'always' : 'demand'}
           camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: 110 }}
           onCreated={props.onReady}>
           <WorldScene {...props} />
@@ -69,6 +71,7 @@ function WorldScene(props: WorldViewProps) {
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
+  const introClock = useRef(0);
   const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
   const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
@@ -208,7 +211,7 @@ function WorldScene(props: WorldViewProps) {
     if (player.current) {
       player.current.position.set(p.x, playerY, p.z);
       player.current.rotation.y = p.yaw;
-      player.current.visible = cameraMode !== 'first-person';
+      player.current.visible = !!props.intro || cameraMode !== 'first-person';
     }
     if (stage === 'uqair' && sailing) {
       // Nakhool rides on the deck beside the player for the whole delivery voyage.
@@ -232,7 +235,9 @@ function WorldScene(props: WorldViewProps) {
     }
     cameraFollow.current = stepFollowCamera(cameraFollow.current, p.yaw, orbit.current, dt, obstructionDistance.current, profile);
     const elevatedPlayer = { ...p, y: playerY };
-    const cameraPose = cameraMode === 'first-person'
+    if (props.intro) introClock.current += dt; else introClock.current = 0;
+    const cameraPose = props.intro ? introCameraPose(elevatedPlayer, introClock.current)
+      : cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)
       : lookFollowPose(elevatedPlayer, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
     if (camera instanceof THREE.PerspectiveCamera) {
@@ -249,7 +254,7 @@ function WorldScene(props: WorldViewProps) {
       camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
       cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
     }
-    if (cameraMode === 'first-person') {
+    if (cameraMode === 'first-person' && !props.intro) {
       const step = stepFirstPersonView(firstPerson.current, elevatedPlayer, dt);
       firstPerson.current = step.view;
       camera.position.set(...step.pose.position);

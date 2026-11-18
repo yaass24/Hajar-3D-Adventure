@@ -10,7 +10,7 @@ import { HasawiRice3D } from './HasawiRice3D';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
-import { attachLookDrag, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
+import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
@@ -37,11 +37,14 @@ export interface OasisSceneProps {
   /** Art review only: hold the camera at a fixed pose instead of following the player. */
   fixedCamera?: { position: [number, number, number]; target: [number, number, number] };
   cameraMode?: CameraMode;
+  /** Stage intro: the camera circles Saud and Nakhool at the start. */
+  intro?: boolean;
   /** Art review only: omit animated characters from clean landscape map previews. */
   showActors?: boolean;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false }: OasisSceneProps) {
+  const introClock = useRef(0);
   const pr = finish === 'proposed';
   const player = useRef<THREE.Group>(null), companion = useRef<THREE.Group>(null);
   const farmer = useRef<THREE.Group>(null), farmerMotion = useRef<FarmerMotion>(farmerStart());
@@ -116,7 +119,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     if (player.current) {
       player.current.position.set(pos.x, 0, pos.z);
       player.current.rotation.y = pos.yaw;
-      player.current.visible = cameraMode !== 'first-person';
+      player.current.visible = intro || cameraMode !== 'first-person';
     }
     farmerMotion.current = advanceFarmer(farmerMotion.current, dt, pos, active);
     if (farmer.current) { farmer.current.position.set(farmerMotion.current.x, 0, farmerMotion.current.z); farmer.current.rotation.y = farmerMotion.current.yaw; }
@@ -145,7 +148,9 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         );
       }
       cameraFollow.current = stepFollowCamera(cameraFollow.current, pos.yaw, orbit?.current ?? 0, dt, obstructionDistance.current, profile);
-      const pose = cameraMode === 'first-person'
+      if (intro) introClock.current += dt; else introClock.current = 0;
+      const pose = intro ? introCameraPose(pos, introClock.current)
+        : cameraMode === 'first-person'
         ? firstPersonCameraPose(pos)
         : lookFollowPose(pos, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
       if (camera instanceof THREE.PerspectiveCamera) {
@@ -162,7 +167,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
         cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
       }
-      if (cameraMode === 'first-person') {
+      if (cameraMode === 'first-person' && !intro) {
         const step = stepFirstPersonView(firstPerson.current, pos, dt);
         firstPerson.current = step.view;
         camera.position.set(...step.pose.position);

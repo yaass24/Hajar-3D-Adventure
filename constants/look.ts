@@ -80,3 +80,18 @@ export function attachLookDrag(el: HTMLElement): () => void {
     el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
   };
 }
+
+/**
+ * Stage intro shot: the camera starts in front of Saud and Nakhool and slowly swings around them,
+ * aimed a little below them so they sit in the upper half, clear of the intro card.
+ */
+export function introCameraPose(player: { x: number; z: number; yaw: number; y?: number }, t: number): CameraPose {
+  const floor = player.y ?? 0;
+  const swing = 0.35 + Math.sin(t * 0.22) * 0.75 + t * 0.03;
+  const a = player.yaw + swing, d = 4.4 - Math.min(0.8, t * 0.08);
+  const cx = player.x - 0.35, cz = player.z;
+  return {
+    position: [cx + Math.sin(a) * d, floor + 2.1, cz + Math.cos(a) * d],
+    target: [cx, floor + 0.35, cz],
+  };
+}

@@ -300,11 +300,11 @@ export function Speech({ text, pose = 'idle', hint, children }: { text: string; 
 }
 
 /** Stage intro over the environment art. */
-export function SceneIntro({ stage, done, onStart }: { stage: StageInfo; done: boolean; onStart: () => void }) {
+export function SceneIntro({ stage, done, onStart, live = false }: { stage: StageInfo; done: boolean; onStart: () => void; live?: boolean }) {
   const { top, bottom } = useEdges();
   return (
     <View style={{ flex: 1 }} testID="stage-intro">
-      <SceneBackground stage={stage} dim={0.1} />
+      {live ? <LinearGradient pointerEvents="none" colors={['rgba(30,20,10,0.45)', 'rgba(30,20,10,0)', 'rgba(30,20,10,0)', 'rgba(30,20,10,0.35)']} locations={[0, 0.18, 0.6, 1]} style={StyleSheet.absoluteFill} /> : <SceneBackground stage={stage} dim={0.1} />}
       <View style={{ paddingTop: top + 8, paddingHorizontal: 14, flexDirection: 'row-reverse', justifyContent: 'space-between' }}>
         <Pressable testID="back-button" accessibilityLabel="رجوع" onPress={() => goToMap()} style={st.round}><Feather name="arrow-right" size={20} color={P.cream} /></Pressable>
         <View style={st.tag}><T weight="bold" style={{ color: P.cream, fontSize: 13 }}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ${STAGES.length.toLocaleString('ar-SA')}`}</T></View>

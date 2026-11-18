@@ -283,6 +283,11 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
       if (orient === 'portrait') {
         await page.goto(`http://localhost:8081${BASE}/stage/palace`, { waitUntil: 'networkidle0', timeout: 120000 });
         await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+        await sleep(3000);
+        const introA = await shot(page, { x: 0, y: 100, width: device.viewport.width, height: 400 }); await sleep(1500);
+        const introB = await shot(page, { x: 0, y: 100, width: device.viewport.width, height: 400 });
+        fs.writeFileSync(path.join(out, `intro-${label}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+        report(await frameDiff(page, introA, introB) > 0.02, `${label} stage intro shows the live scene (camera moving around the characters)`);
         await page.click('[data-testid="start-stage"]');
         for (let i = 0; i < 45 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
       }
