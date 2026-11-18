@@ -297,9 +297,11 @@ function HarahChannels() {
     <Merged geometry={g} />
     {strips.map(([x0, z0, x1, z1], i) => {
       const len = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
-      return <mesh key={i} ref={m => { flow.current[i] = m; }} position={[(x0 + x1) / 2, 0.16, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, -yaw]}>
-        <planeGeometry args={[1.05, len]} /><meshStandardMaterial color="#3FA6B0" emissive="#5FC4CC" emissiveIntensity={0.12} roughness={0.3} />
-      </mesh>;
+      return <group key={i} position={[(x0 + x1) / 2, 0.16, (z0 + z1) / 2]} rotation={[0, yaw, 0]}>
+        <mesh ref={m => { flow.current[i] = m; }} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.05, len]} /><meshStandardMaterial color="#3FA6B0" emissive="#5FC4CC" emissiveIntensity={0.12} roughness={0.3} />
+        </mesh>
+      </group>;
     })}
   </group>;
 }
