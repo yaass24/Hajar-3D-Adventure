@@ -361,7 +361,7 @@ const s = StyleSheet.create({
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 22, backgroundColor: 'rgba(42,64,25,0.88)', maxWidth: 300 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
-  actionsCompact: { flex: 0, width: 300, marginLeft: 'auto' },
+  actionsCompact: { flex: 0, width: 300 },
   controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center', backgroundColor: P.sand },
   modalBack: { flex: 1, backgroundColor: 'rgba(32,27,18,0.3)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },

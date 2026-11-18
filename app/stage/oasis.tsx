@@ -236,7 +236,7 @@ const s = StyleSheet.create({
   statusStrip: { backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 12, marginHorizontal: 12, paddingHorizontal: 12, paddingVertical: 7 },
   lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
-  actionsCompact: { flex: 0, width: 300, marginLeft: 'auto' },
+  actionsCompact: { flex: 0, width: 300 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
   bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
   fruitSwatch: { width: 22, height: 32, borderRadius: 10 },

@@ -253,6 +253,8 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
         const joy = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
         const header = await (await page.$('[data-testid="gameplay-header"]'))?.boundingBox();
         report(!!joy && joy.y >= 0 && joy.y + joy.height <= 390 && joy.x + joy.width <= 844, `${label} landscape phone keeps the joystick on screen`);
+        const act = await (await page.$('[data-testid="world-interact"]'))?.boundingBox();
+        report(!act || (act.x >= 0 && act.x + act.width <= 844 && act.y + act.height <= 390), `${label} landscape interact button is fully on screen`);
         report(!header || header.height < 390 * 0.4, `${label} landscape header leaves room for the scene (${header ? Math.round(header.height) : 0}px)`);
         fs.writeFileSync(path.join(out, `controls-${label}-landscape.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
       }
@@ -265,6 +267,42 @@ for (const [label, route, id] of [['qarah', 'stage/qarah', 2], ['palace', 'stage
     }
     await page.close();
   }
+}
+
+// ---- iPad: touch in both orientations, free look by dragging the scene, and a controller paired to it.
+for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-mini', KnownDevices['iPad Mini']]]) {
+  if (!device) { lines.push(`info ${label}: device profile missing`); continue; }
+  const page = await browser.newPage();
+  await page.emulate(device);
+  await page.evaluateOnNewDocument(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2] })); sessionStorage.setItem('seeded', '1'); } });
+  try {
+    for (const orient of ['portrait', 'landscape']) {
+      const { width, height } = device.viewport;
+      const vw = orient === 'portrait' ? width : height, vh = orient === 'portrait' ? height : width;
+      await page.setViewport({ ...device.viewport, width: vw, height: vh, isLandscape: orient === 'landscape' });
+      if (orient === 'portrait') {
+        await page.goto(`http://localhost:8081${BASE}/stage/palace`, { waitUntil: 'networkidle0', timeout: 120000 });
+        await page.waitForSelector('[data-testid="start-stage"]', { timeout: 60000 });
+        await page.click('[data-testid="start-stage"]');
+        for (let i = 0; i < 45 && await page.evaluate(() => document.body.innerText.includes('جاري تجهيز')); i++) await sleep(1000);
+      }
+      await sleep(2500);
+      const joy = await (await page.$('[data-testid="joystick"]'))?.boundingBox();
+      const act = await (await page.$('[data-testid="world-interact"]'))?.boundingBox();
+      report(!!joy && joy.y + joy.height <= vh && joy.x >= 0, `${label} ${orient} shows the touch joystick on screen`);
+      report(!!act && act.height >= 40 && act.y + act.height <= vh, `${label} ${orient} interact button is on screen and finger-sized`);
+      const clip = { x: 0, y: Math.round(vh * 0.2), width: vw, height: Math.round(vh * 0.4) };
+      const before = await shot(page, clip);
+      const cdp = await page.createCDPSession();
+      const cx = Math.round(vw * 0.6), cy = Math.round(vh * 0.45);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 2 }] });
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: cx - i * 14, y: cy + i * 6, id: 2 }] }); await sleep(30); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900);
+      report(await frameDiff(page, before, await shot(page, clip)) > 0.04, `${label} ${orient} finger drag on the scene looks around`);
+      fs.writeFileSync(path.join(out, `controls-${label}-${orient}.png`), Buffer.from(await page.screenshot({ encoding: 'base64' }), 'base64'));
+    }
+  } catch (e) { report(false, `${label}: ${e.message}`); }
+  await page.close();
 }
 
 // Controller in menus: ✕ presses the focused button (start the stage), Options opens pause, the mute switch works.
