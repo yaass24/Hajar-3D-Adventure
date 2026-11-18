@@ -1,0 +1,50 @@
+name: Deploy game to Cloudflare Pages
+
+# Publishes the game from main to Cloudflare Pages, which works with a private repository.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (permission: Account > Cloudflare Pages > Edit)
+# and CLOUDFLARE_ACCOUNT_ID. Until both are added, this workflow skips itself.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SECRETS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - name: Waiting for Cloudflare secrets
+        if: env.HAS_SECRETS != 'true'
+        run: echo "Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to the repository secrets to publish on Cloudflare Pages."
+      - uses: actions/checkout@v4
+        if: env.HAS_SECRETS == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_SECRETS == 'true'
+        with:
+          node-version: 22
+      - name: Install dependencies
+        if: env.HAS_SECRETS == 'true'
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Export web build (served at the site root)
+        if: env.HAS_SECRETS == 'true'
+        env:
+          EXPO_BASE_URL: ''
+        run: npx expo export --platform web --output-dir dist && cp dist/index.html dist/404.html
+      - name: Create the Pages project (first run only)
+        if: env.HAS_SECRETS == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages project create hajar-game --production-branch main || true
+      - name: Publish
+        if: env.HAS_SECRETS == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy dist --project-name hajar-game --branch main --commit-dirty=true
