@@ -153,7 +153,15 @@ function WorldScene(props: WorldViewProps) {
         motion.current.companion = Math.hypot(next.x - companionPos.current.x, next.z - companionPos.current.z) > 0.001;
         companionPos.current.yaw = Math.atan2(t.x - companionPos.current.x, t.z - companionPos.current.z);
         companionPos.current.x = next.x; companionPos.current.z = next.z;
+        // Blocked by a wall, a step or a doorway edge: skip that trail point instead of waiting behind it.
+        if (!motion.current.companion) trail.current.shift();
       }
+    }
+    // Never let Nakhool fall far behind (stairs, narrow gates): hop to a spot just behind the player.
+    if (active && Math.hypot(p.x - companionPos.current.x, p.z - companionPos.current.z) > 7) {
+      const bx = p.x - Math.sin(p.yaw) * 1.4, bz = p.z - Math.cos(p.yaw) * 1.4;
+      companionPos.current.x = bx; companionPos.current.z = bz; companionPos.current.yaw = p.yaw;
+      trail.current.length = 0;
     }
     motion.current.guide = false;
     if (active && stage === 'palace' && path.current.length && Math.hypot(p.x - g.x, p.z - g.z) < 6) {
