@@ -56,6 +56,12 @@ if (process.env.APP_SCREENS === '1') {
   await new Promise(r => setTimeout(r, 2500));
   await page.screenshot({ path: path.join(out, 'app-story-desktop.png') });
   await page.setViewport({ width: 390, height: 780, deviceScaleFactor: 2 });
+  // Trip bag opened from the map.
+  await page.goto(`http://localhost:8080${BASE}/map`, { waitUntil: 'networkidle0', timeout: 120000 });
+  await new Promise(r => setTimeout(r, 2500));
+  await page.click('[data-testid="open-inventory"]').catch(() => {});
+  await new Promise(r => setTimeout(r, 1500));
+  await page.screenshot({ path: path.join(out, 'app-bag.png') });
   // Settings sheet opened from the home screen.
   await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 3000));

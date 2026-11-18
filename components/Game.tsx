@@ -114,33 +114,34 @@ export function InventoryPanel() {
   const adv = useAdventure();
   const pk = PACKAGING_STYLES.find((x) => x.key === adv.packaging);
   const hasProduct = state.completed.includes(5);
-  const Row = ({ icon, title, value, children }: { icon: keyof typeof Feather.glyphMap; title: string; value: string; children?: ReactNode }) => (
-    <View style={st.invRow}>
-      <View style={st.invIcon}><Feather name={icon} size={18} color={P.cream} /></View>
+  // Every row has the same shape: icon, text, and a fixed picture slot on the left.
+  // Items not collected yet are faded with a lock, so the bag reads at a glance.
+  const Row = ({ icon, title, value, got, children }: { icon: keyof typeof Feather.glyphMap; title: string; value: string; got: boolean; children?: ReactNode }) => (
+    <View style={[st.invRow, !got && { opacity: 0.55 }]}>
+      <View style={[st.invIcon, { backgroundColor: got ? P.oasisGreen : '#B3AA9A' }]}><Feather name={icon} size={18} color={P.cream} /></View>
       <View style={{ flex: 1 }}>
         <T weight="black" style={{ fontSize: 15 }}>{title}</T>
-        <T style={{ fontSize: 14, color: P.inkSoft, lineHeight: 22 }}>{value}</T>
+        <T style={{ fontSize: 13, color: P.inkSoft, lineHeight: 21 }} numberOfLines={2}>{value}</T>
       </View>
-      {children}
+      <View style={st.invThumb}>{got ? (children ?? <Feather name="check" size={22} color={P.gold} />) : <Feather name="lock" size={18} color="#A79C8A" />}</View>
     </View>
   );
+  const discoveries = adv.oasisDiscoveries.length;
   return (
-    <View testID="inventory" style={{ gap: 10 }}>
-      <Row icon="sun" title="التمور المجموعة" value={adv.dates > 0 ? `${adv.dates.toLocaleString('ar-SA')} عذوق ناضجة` : 'لم تُجمع بعد'}>
-        <Basket size={58} fill={adv.dates} />
+    <View testID="inventory" style={{ gap: 8 }}>
+      <Row icon="sun" title="التمور المجموعة" got={adv.dates > 0} value={adv.dates > 0 ? `${adv.dates.toLocaleString('ar-SA')} عذوق ناضجة` : 'تُجمع في واحة الأحساء'}>
+        <Basket size={50} fill={adv.dates} />
       </Row>
-      <Row icon="feather" title="عناصر التصميم" value={adv.patterns.length ? adv.patterns.map((p) => (p === 'rock' ? 'نقش الصخر' : 'نقش القوس')).join(' · ') : 'لا توجد نقوش بعد'}>
-        <View style={{ flexDirection: 'row-reverse', gap: 4 }}>{adv.patterns.map((p) => <PatternArt key={p} kind={p} size={34} />)}</View>
+      <Row icon="feather" title="عناصر التصميم" got={adv.patterns.length > 0} value={adv.patterns.length ? adv.patterns.map((p) => (p === 'rock' ? 'نقش الصخر' : 'نقش القوس')).join(' · ') : 'تُكتشف في القارة وقصر إبراهيم'}>
+        {adv.patterns.length ? <View style={{ flexDirection: 'row-reverse', gap: 3 }}>{adv.patterns.map((p) => <PatternArt key={p} kind={p} size={28} />)}</View> : null}
       </Row>
-      <Row icon="box" title="مواد التغليف" value={adv.container ? `عبوة زجاجية شفافة${adv.motif !== 'none' ? ' مع زخرفة مختارة' : ''}` : 'تُختار في سوق القيصرية'} />
-      {adv.bishtDesign ? (
-        <Row icon="scissors" title="إلهام التطريز" value={`${BISHT_DESIGNS.find((d) => d.key === adv.bishtDesign)?.name ?? ''} · من دكان البشوت في القيصرية`}>
-          <EmbroideryArt design={adv.bishtDesign} width={56} height={16} />
-        </Row>
-      ) : null}
-      {adv.oasisDiscoveries.length > 0 ? <Row icon="compass" title="اكتشافات الواحة" value={`${adv.oasisDiscoveries.map(d => OASIS_DISCOVERY_LABELS[d]).join('، ')} · ${(adv.oasisDiscoveries.length * OASIS_DISCOVERY_POINTS).toLocaleString('ar-SA')} نقاط استكشاف. ليست مكونات للدبس.`} /> : null}
-      <Row icon="droplet" title="المنتج النهائي" value={hasProduct ? `دبس التمر · ${pk?.name ?? ''}` : 'يُصنع في مصنع دبس التمر'}>
-        {hasProduct ? <SyrupBottle embroidery={adv.bishtDesign} style={adv.packaging} motif={adv.motif} size={44} /> : null}
+      <Row icon="box" title="مواد التغليف" got={!!adv.container} value={adv.container ? `عبوة زجاجية شفافة${adv.motif !== 'none' ? ' مع زخرفة' : ''}` : 'تُختار في سوق القيصرية'} />
+      <Row icon="scissors" title="إلهام التطريز" got={!!adv.bishtDesign} value={adv.bishtDesign ? `${BISHT_DESIGNS.find((d) => d.key === adv.bishtDesign)?.name ?? ''} · دكان البشوت` : 'من دكان البشوت في القيصرية'}>
+        {adv.bishtDesign ? <EmbroideryArt design={adv.bishtDesign} width={52} height={15} /> : null}
+      </Row>
+      <Row icon="compass" title="اكتشافات الواحة" got={discoveries > 0} value={discoveries > 0 ? `${adv.oasisDiscoveries.map(d => OASIS_DISCOVERY_LABELS[d]).join('، ')} · ${(discoveries * OASIS_DISCOVERY_POINTS).toLocaleString('ar-SA')} نقطة` : 'استكشف الواحة لتجدها'} />
+      <Row icon="droplet" title="المنتج النهائي" got={hasProduct} value={hasProduct ? `دبس التمر · ${pk?.name ?? ''}` : 'يُصنع في مصنع التمور'}>
+        {hasProduct ? <SyrupBottle embroidery={adv.bishtDesign} style={adv.packaging} motif={adv.motif} size={40} /> : null}
       </Row>
     </View>
   );
@@ -152,7 +153,7 @@ export function InventoryModal({ visible, onClose }: { visible: boolean; onClose
       <View style={st.modalBack}>
         <View style={st.sheet}>
           <View style={st.sheetHead}>
-            <T weight="black" style={{ fontSize: 21 }}>حقيبة الرحلة</T>
+            <T weight="black" style={{ fontSize: 21, color: P.oasisGreen }}>حقيبة الرحلة</T>
             <Pressable testID="inventory-close" accessibilityLabel="إغلاق" onPress={onClose} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
           </View>
           <ScrollView contentContainerStyle={{ paddingBottom: 6 }}><InventoryPanel /></ScrollView>
@@ -407,6 +408,7 @@ const st = StyleSheet.create({
   sheetHead: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   invRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: P.sand, borderRadius: 16, padding: 10, borderWidth: 1, borderColor: P.dune },
   invIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
+  invThumb: { width: 64, height: 48, borderRadius: 12, backgroundColor: '#FFFDF7', borderWidth: 1, borderColor: '#E7D9C3', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   keys: { alignItems: 'center', gap: 3, paddingHorizontal: 8, paddingVertical: 6, borderRadius: 16, backgroundColor: 'rgba(255,250,241,0.82)', borderWidth: 1, borderColor: P.gold, minWidth: 96 },
   keyRow: { flexDirection: 'row', gap: 3 },
   keyCap: { width: 26, height: 24, borderRadius: 6, backgroundColor: P.cream, borderWidth: 1, borderBottomWidth: 3, borderColor: 'rgba(41,77,59,0.35)', alignItems: 'center', justifyContent: 'center' },
