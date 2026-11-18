@@ -316,7 +316,8 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
           <T style={{ fontSize: 15, lineHeight: 26 }}>{nameFact}</T>
         </Card> : null}
         <GameButton testID="complete-continue" label={next ? `إلى ${next.name}` : 'خريطة الرحلة'} icon="arrow-left" onPress={() => next ? router.replace(next.route as never) : goToMap()} />
-        <GameButton testID="complete-map" label="خريطة الرحلة" icon="map" variant="cream" small onPress={() => goToMap()} />
+        {next ? <GameButton testID="complete-map" label="خريطة الرحلة" icon="map" variant="cream" small onPress={() => goToMap()} />
+          : <GameButton testID="complete-achievements" label="أختام الرحلة" icon="award" variant="cream" small onPress={() => router.push('/achievements' as never)} />}
         <GameButton testID="complete-replay" label="العب مرة أخرى" icon="rotate-ccw" variant="replay" small onPress={onReplay} />
       </ScrollView>
     </View>
