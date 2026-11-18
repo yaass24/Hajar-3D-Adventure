@@ -41,11 +41,8 @@ export default function Home() {
 
   return (
     <View style={styles.appRoot}>
-      {/* Wider screens: the same art, softened, fills the space either side of the game column. */}
-      {width > frameWidth ? <>
-        <Image source={require('@/assets/images/welcome-intro.jpg')} style={StyleSheet.absoluteFill} resizeMode="cover" blurRadius={18} accessible={false} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(29,58,43,0.45)' }]} />
-      </> : null}
+      {/* Wider screens: sky-to-floor colours of the art continue either side of the game column. */}
+      {width > frameWidth ? <LinearGradient pointerEvents="none" colors={['#5FA6F4', '#9CCBF5', '#EAD8C2', '#EAD8C2']} locations={[0, 0.45, 0.72, 1]} style={{ position: 'absolute', left: 0, top: 0, width, height }} /> : null}
       <View style={[styles.screenFrame, { width: frameWidth }]}>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: '#41A5FD' }]} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 90, backgroundColor: '#EAD8C2' }} />
