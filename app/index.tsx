@@ -20,7 +20,8 @@ export default function Home() {
   const hasSave =
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
-  const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, height * (804 / 1748), 508);
+  // Sideways (iPad landscape, laptops) the column keeps at least 420px so the buttons never wrap.
+  const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, Math.max(420, height * (804 / 1748)), 508);
   // The art is placed from the panel's real position: Saud's and Nakhool's faces (Nakhool's chin is 86% down the picture)
   // sit just above the panel on every screen. The picture always covers the width; on tall screens it
   // grows so it also reaches the top, and on short phones only empty sky is trimmed off the top.
@@ -86,7 +87,7 @@ export default function Home() {
               <T style={[styles.lead, compact && styles.leadCompact]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>
               <View style={{ gap: compact ? 6 : 8, marginTop: compact ? 6 : 8, alignSelf: 'stretch' }}>
                 <GameButton testID="continue-button" label={hasSave && state.completed.length > 0 ? `تابع المغامرة · ${state.completed.length.toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : 'ابدأ المغامرة'} icon="play" variant="oasis" onPress={() => hasSave ? router.push(introSeen ? '/map' : '/story') : freshStart()} style={{ minHeight: compact ? 48 : 56 }} contentStyle={{ minHeight: compact ? 44 : 52 }} />
-                <View style={{ flexDirection: 'row-reverse', gap: compact ? 8 : 9 }}>
+                <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-start', gap: compact ? 8 : 9 }}>
                   <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => hasSave ? setConfirm(true) : freshStart()} />
                   <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => router.push('/how-to')} />
                 </View>
