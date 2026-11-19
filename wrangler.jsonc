@@ -2,6 +2,9 @@
   // Publishes the built web game (dist) as static files on Cloudflare.
   "name": "hajar-3d-adventure",
   "compatibility_date": "2025-06-01",
+  // Public link on workers.dev (the game is a public website).
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
