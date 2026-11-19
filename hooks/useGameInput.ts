@@ -150,11 +150,11 @@ export function renderPixelRatio(): [number, number] {
  * Cross / A interacts and Options / Start pauses. Polls only while `active` (pause still works).
  * Returns `gamepad: true` once a pad has been used, so the touch joystick can step aside.
  */
-export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean, onAction?: () => void, onPause?: () => void) {
+export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean, onAction?: () => void, onPause?: () => void, onFinish?: () => void) {
   const [gamepad, setGamepad] = useState(false);
-  const handlers = useRef({ onAction, onPause });
+  const handlers = useRef({ onAction, onPause, onFinish });
   const buttonHistory = useRef<Record<number, boolean>>({});
-  handlers.current = { onAction, onPause };
+  handlers.current = { onAction, onPause, onFinish };
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof navigator === 'undefined' || !navigator.getGamepads) return;
     let frame = 0, steering = false, last = 0;
@@ -169,8 +169,10 @@ export function useGamepadMovement(input: RefObject<MoveInput>, active: boolean,
       const pressed = (i: number) => !!pad.buttons[i];
       const edge = (i: number) => { const now = pressed(i); const was = prev[i]; prev[i] = now; return now && !was; };
       if (edge(9)) { setGamepad(true); handlers.current.onPause?.(); }
-      if (!active) { edge(0); if (steering) { input.current = { x: 0, y: 0 }; steering = false; } return; }
+      if (!active) { edge(0); edge(3); if (steering) { input.current = { x: 0, y: 0 }; steering = false; } return; }
       if (edge(0)) { setGamepad(true); handlers.current.onAction?.(); }
+      // △ saves the stage as soon as its tasks are done.
+      if (edge(3)) { setGamepad(true); handlers.current.onFinish?.(); }
       const now = performance.now(), dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
       const lx = dead(pad.axes[2]), ly = dead(pad.axes[3]);
       if (lx || ly) { nudgeLook(-lx * LOOK_STICK_YAW * dt, -ly * LOOK_STICK_PITCH * dt); setGamepad(true); }

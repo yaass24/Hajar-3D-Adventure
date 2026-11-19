@@ -126,10 +126,14 @@ export default function Oasis() {
     setPanel(null); setPaused(false); hideNotice(); setHarvest(null); setReady(false); setAwarded(false); setRound(n => n + 1); setPhase('play');
   };
   const interactRef = useRef(interact);
+  const finishPadRef = useRef<() => void>(() => {});
   // ✕ / E: interact with what is close; with nothing close and the basket full, it finishes the stage.
-  interactRef.current = () => { if (nearby) interact(); else if (data.picked.length >= HARVEST_TARGET && !panel && !paused) finish(); };
+  const canFinish = data.picked.length >= HARVEST_TARGET && !panel && !paused;
+  // With a full basket, ✕ by a palm finishes too (there is nothing left to pick).
+  interactRef.current = () => { if (canFinish && (!nearby || nearby.kind === 'palm')) finish(); else if (nearby) interact(); };
+  finishPadRef.current = () => { if (canFinish) finish(); };
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
-  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p), () => finishPadRef.current());
   usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
@@ -153,7 +157,7 @@ export default function Oasis() {
     {phase === 'intro' ? <View style={[s.card, { marginBottom: bottom + 12 }]} testID="oasis-3d-intro">
       <T weight="black" style={s.title}>امشِ في واحة الأحساء</T>
       <T style={s.body}>{OASIS_LINES.start}</T>
-      <T style={s.small}>عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة أو الفلاح (أو اضغط E). سلة اللومي مستقلة عن تمر الدبس.</T>
+      <T style={s.small}>عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة (أو اضغط E). ويد البلايستيشن: العصا للمشي و✕ للتفاعل، و△ ينهي المرحلة لما تكتمل السلة.</T>
           <T style={s.small} testID="lake-guidance-intro">{OASIS_LINES.lakeGuide}</T>
       <T style={[s.small, { fontSize: 10, lineHeight: 16 }]}>{OASIS_LINES.sceneNote}</T>
       <GameButton label={ready ? done ? 'استكشف وأعد اللعب' : 'ادخل الواحة' : 'بانتظار المشهد ثلاثي الأبعاد'} disabled={!ready} testID="start-stage" icon="play" onPress={() => { started.current = true; setPhase('play'); persist(); }} />
@@ -206,7 +210,7 @@ export default function Oasis() {
       </View> : null}
       <View style={[s.statusStrip, compact && s.statusStripCompact]} testID="oasis-progress-strip">
         <T weight="semi" numberOfLines={2} style={{ color: P.cream, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>
-          {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠ · اللومي ${data.limes.length.toLocaleString('ar-SA')}/٦`}
+          {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠`}
         </T>
       </View>
       {!adv.oasisDiscoveries.includes('lake') && position.z < -8 ? <View style={s.lakeHint} testID="lake-guidance">

@@ -87,7 +87,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const interactRef = useRef<() => void>(() => {});
   const finishRef = useRef<null | (() => void)>(null);
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
-  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p), () => finishRef.current?.());
   usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
@@ -140,7 +140,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     setPanel(nearby.id);
   };
   // ✕ / E: interact with what is close; with nothing close and every task done, it saves the stage.
-  interactRef.current = () => { if (nearby) interactNearby(); else if (finishRef.current) finishRef.current(); };
+  interactRef.current = () => { if (finishRef.current && (!nearby || data.done.includes(nearby.id))) finishRef.current(); else if (nearby) interactNearby(); else if (finishRef.current) finishRef.current(); };
   const allDone = missionComplete(world, data);
   const motif = String(data.values.motif ?? adv.motif) as DesignMotif;
   const packaging = ['heritage', 'modern', 'gift'].includes(String(data.values.packaging)) ? data.values.packaging as PackagingStyle : adv.packaging;
