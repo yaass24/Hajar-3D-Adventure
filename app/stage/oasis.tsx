@@ -218,11 +218,11 @@ export default function Oasis() {
         <T weight="medium" style={{ color: P.palmDeep, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
       </View> : null}
       <GameNotice text={notice} offset={174} />
-      <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
+      <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, wideScreen && !compact && { minHeight: 132 }, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
           {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
-        <View style={[{ flex: 1, gap: 7 }, compact && s.actionsCompact, wideScreen && !compact && s.actionsWide]}>
+        <View style={[{ flex: 1, gap: 7 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
           <GameButton testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
           {data.picked.length >= HARVEST_TARGET ? <GameButton testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
         </View>
@@ -244,7 +244,7 @@ const s = StyleSheet.create({
   lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
   actionsCompact: { flex: 0, width: 300 },
-  actionsWide: { flex: 0, width: 380 },
+  actionsWide: { position: 'absolute', right: 16, width: 380 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
   bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
   fruitSwatch: { width: 22, height: 32, borderRadius: 10 },

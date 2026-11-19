@@ -334,6 +334,20 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
   await page.close();
 }
 
+// Wide screens: the action buttons sit fully on screen in their side column.
+for (const vp of [{ width: 1180, height: 820, hasTouch: true }, { width: 1920, height: 1080 }]) {
+  const page = await browser.newPage();
+  await page.setViewport({ deviceScaleFactor: 1, ...vp });
+  try {
+    await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await page.waitForSelector('[data-testid="start-stage"]:not([aria-disabled="true"])', { timeout: 90000 });
+    await page.click('[data-testid="start-stage"]'); await sleep(2500);
+    const box = await (await page.$('[data-testid="oasis-interact"]'))?.boundingBox();
+    report(!!box && box.x >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height, `${vp.width}x${vp.height}: interact button fully on screen (${box ? `${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}w` : 'missing'})`);
+  } catch (e) { report(false, `${vp.width}x${vp.height} wide controls: ${e.message}`); }
+  await page.close();
+}
+
 // Controller in menus: ✕ presses the focused button (start the stage), Options opens pause, the mute switch works.
 {
   const page = await browser.newPage();

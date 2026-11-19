@@ -289,11 +289,11 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />
-      <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
+      <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, wideScreen && !compact && { minHeight: 132 }, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
         <View style={{ alignItems: 'center' }}>
           {showJoystick ? <Joystick disabled={!active} size={compact ? 84 : 96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
-      <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && s.actionsWide]}>
+      <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
         {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
@@ -380,7 +380,7 @@ const s = StyleSheet.create({
   loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 22, backgroundColor: 'rgba(42,64,25,0.88)', maxWidth: 300 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
   actionsCompact: { flex: 0, width: 300 },
-  actionsWide: { flex: 0, width: 380 },
+  actionsWide: { position: 'absolute', right: 16, width: 380 },
   controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center', backgroundColor: P.sand },
   modalBack: { flex: 1, backgroundColor: 'rgba(32,27,18,0.3)', justifyContent: 'flex-end' },
   sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },

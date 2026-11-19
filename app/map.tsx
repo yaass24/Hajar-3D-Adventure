@@ -23,13 +23,25 @@ export default function MapScreen() {
   const [hint, setHint] = useState<string | null>(null);
   const [inv, setInv] = useState(false);
   const n = STAGES.length;
-  const W = Math.min(width, W_MAX);
-  const cardW = Math.min(W * 0.58, 250);
-  const xs = STAGES.map((_, i) => (i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14));
-  const ys = STAGES.map((_, i) => 24 + i * ROW + IMG_H / 2);
-  const totalH = ys[n - 1] + IMG_H;
+  // Wide screens (laptops, iPad landscape): the journey snakes across the full width in rows,
+  // starting on the right like Arabic reading. Phones keep the vertical zigzag.
+  const wideMap = width >= 900;
+  const cols = width >= 1500 ? 5 : width >= 1100 ? 4 : 3;
+  const W = wideMap ? width : Math.min(width, W_MAX);
+  const colW = (W - 48) / cols;
+  const cardW = wideMap ? Math.min(330, colW - 40) : Math.min(W * 0.58, 250);
+  const imgH = wideMap ? Math.round(cardW * 0.52) : IMG_H;
+  const rowH = imgH + 104;
+  const xs = STAGES.map((_, i) => {
+    if (!wideMap) return i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14;
+    const r = Math.floor(i / cols), k = i % cols;
+    return r % 2 === 0 ? W - 24 - colW * (k + 0.5) : 24 + colW * (k + 0.5);
+  });
+  const ys = STAGES.map((_, i) => (wideMap ? 30 + Math.floor(i / cols) * rowH : 24 + i * ROW) + imgH / 2);
+  const totalH = ys[n - 1] + imgH;
   let d = `M ${xs[0]} ${ys[0]}`;
   for (let i = 1; i < n; i++) {
+    if (ys[i] === ys[i - 1]) { const mx = (xs[i - 1] + xs[i]) / 2; d += ` C ${mx} ${ys[i - 1] - 26}, ${mx} ${ys[i] + 26}, ${xs[i]} ${ys[i]}`; continue; }
     const my = (ys[i - 1] + ys[i]) / 2;
     d += ` C ${xs[i - 1]} ${my}, ${xs[i]} ${my}, ${xs[i]} ${ys[i]}`;
   }
@@ -61,7 +73,7 @@ export default function MapScreen() {
       <TopBar title="رحلة هجر" color={TOP_BROWN} onBack={() => router.replace('/')} progress={state.completed.length / n} step={`${state.completed.length.toLocaleString('ar-SA')}/${n.toLocaleString('ar-SA')}`}
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" color={P.cream} onPress={() => setInv(true)} /></View>} />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
-        <View style={{ width: '100%', maxWidth: 460, paddingHorizontal: 16, paddingTop: 8, gap: 4 }}>
+        <View style={{ width: '100%', maxWidth: wideMap ? 900 : 460, paddingHorizontal: 16, paddingTop: 8, gap: 4 }}>
           <GameButton testID="open-geography" label="الخريطة الجغرافية وموقعي" icon="map-pin" variant="cream" small onPress={() => router.push('/geography')} />
           <T style={{ color: P.inkSoft, fontSize: 12, textAlign: 'center' }}>اختيارية وتحتاج إنترنت · المغامرة تعمل دون موقع</T>
         </View>
@@ -78,8 +90,8 @@ export default function MapScreen() {
             const finale = st.id === 6;
             return (
               <Pressable key={st.id} testID={`map-stage-${st.key}`} accessibilityRole="button" accessibilityLabel={st.name} onPress={() => open(st)}
-                style={({ pressed }) => [s.node, { width: cardW, left: xs[i] - cardW / 2, top: ys[i] - IMG_H / 2, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
-                <View style={[s.island, isCur && s.islandCurrent, done && s.islandDone, finale && !locked && { borderColor: P.gold, borderWidth: 3 }]}>
+                style={({ pressed }) => [s.node, { width: cardW, left: xs[i] - cardW / 2, top: ys[i] - imgH / 2, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
+                <View style={[s.island, { height: imgH }, isCur && s.islandCurrent, done && s.islandDone, finale && !locked && { borderColor: P.gold, borderWidth: 3 }]}>
                   <Image source={st.mapImage ?? undefined} style={[{ width: '100%', height: '100%' }, locked && { opacity: 0.55 }]} resizeMode="cover" />
                   {locked ? <View style={s.lockVeil}><View style={s.lockBadge}><Feather name="lock" size={16} color={P.cream} /></View></View> : null}
                 </View>
@@ -98,8 +110,8 @@ export default function MapScreen() {
         </View>
         <T style={s.disclaimer}>خريطة توضيحية خيالية للمغامرة، وليست خريطة ملاحة.</T>
       </ScrollView>
-      <View style={[s.footer, { paddingBottom: bottom + 10 }]} testID="map-progress">
-        <T weight="semi" numberOfLines={2} style={{ fontSize: 13, color: hint ? P.terracottaDeep : P.inkSoft }}>{message}</T>
+      <View style={[s.footer, { paddingBottom: bottom + 10 }, wideMap && { paddingHorizontal: Math.max(16, (width - 820) / 2) }]} testID="map-progress">
+        <T weight="semi" numberOfLines={2} style={{ fontSize: wideMap ? 15 : 13, color: hint ? P.terracottaDeep : P.inkSoft, textAlign: 'center' }}>{message}</T>
         <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
           <GameButton testID="map-story" label="القصة" icon="book-open" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/story')} />
           <GameButton testID="map-achievements" label="الإنجازات" icon="award" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/achievements')} />
