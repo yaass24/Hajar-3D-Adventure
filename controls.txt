@@ -1,0 +1,102 @@
+info page title: هجر | مغامرة في قلب الأحساء
+info input media: {"fine":false,"coarse":false,"touchPoints":0}
+PASS desktop shows the keyboard hint once keys are used
+PASS desktop hides the touch joystick once keys are used
+PASS ArrowUp moves the character (scene changes)
+PASS ArrowLeft turns the character (camera follows)
+PASS W + D held together walk and turn
+PASS character stops when keys are released (still 0.075 vs walking 0.441)
+PASS arrow keys do not scroll the page (scrollY 0)
+PASS keys are ignored while the pause menu is open (0.003 vs walking 0.441)
+PASS dragging on the scene looks around (camera tilts up)
+PASS controller left stick walks the character
+PASS controller hint replaces the keyboard hint once the pad is used
+PASS controller Options button pauses
+PASS hybrid laptop starts with the touch joystick
+PASS hybrid laptop switches to the key hint after a key press
+PASS hybrid laptop brings the joystick back on touch
+PASS iphone shows the touch joystick
+PASS iphone hides the keyboard hint
+PASS iphone joystick sits fully on screen
+PASS iphone joystick drag moves the character
+PASS iphone dragging the joystick does not scroll the page
+PASS iphone interact button is on screen and thumb-sized
+PASS iphone landscape keeps the joystick on screen
+PASS android shows the touch joystick
+PASS android hides the keyboard hint
+PASS android joystick sits fully on screen
+PASS android joystick drag moves the character
+PASS android dragging the joystick does not scroll the page
+PASS android interact button is on screen and thumb-sized
+PASS android landscape keeps the joystick on screen
+PASS qarah moves with the keyboard
+PASS qarah moves with the touch joystick
+PASS qarah landscape phone keeps the joystick on screen
+PASS qarah landscape interact button is fully on screen
+PASS qarah landscape header leaves room for the scene (36px)
+PASS palace moves with the keyboard
+PASS palace moves with the touch joystick
+PASS palace landscape phone keeps the joystick on screen
+PASS palace landscape interact button is fully on screen
+PASS palace landscape header leaves room for the scene (36px)
+PASS market moves with the keyboard
+PASS market moves with the touch joystick
+PASS market landscape phone keeps the joystick on screen
+PASS market landscape interact button is fully on screen
+PASS market landscape header leaves room for the scene (36px)
+PASS uqair moves with the keyboard
+PASS uqair moves with the touch joystick
+PASS uqair landscape phone keeps the joystick on screen
+PASS uqair landscape interact button is fully on screen
+PASS uqair landscape header leaves room for the scene (36px)
+PASS factory moves with the keyboard
+PASS factory moves with the touch joystick
+PASS factory landscape phone keeps the joystick on screen
+PASS factory landscape interact button is fully on screen
+PASS factory landscape header leaves room for the scene (36px)
+PASS festival moves with the keyboard
+PASS festival moves with the touch joystick
+PASS festival landscape phone keeps the joystick on screen
+PASS festival landscape interact button is fully on screen
+PASS festival landscape header leaves room for the scene (36px)
+PASS jawatha moves with the keyboard
+PASS jawatha moves with the touch joystick
+PASS jawatha landscape phone keeps the joystick on screen
+PASS jawatha landscape interact button is fully on screen
+PASS jawatha landscape header leaves room for the scene (36px)
+PASS harah moves with the keyboard
+PASS harah moves with the touch joystick
+PASS harah landscape phone keeps the joystick on screen
+PASS harah landscape interact button is fully on screen
+PASS harah landscape header leaves room for the scene (36px)
+PASS farms moves with the keyboard
+PASS farms moves with the touch joystick
+PASS farms landscape phone keeps the joystick on screen
+PASS farms landscape interact button is fully on screen
+PASS farms landscape header leaves room for the scene (36px)
+PASS ipad stage intro shows the live scene (camera moving around the characters)
+PASS ipad portrait shows the touch joystick on screen
+PASS ipad portrait interact button is on screen and finger-sized
+PASS ipad portrait finger drag on the scene looks around
+PASS ipad landscape shows the touch joystick on screen
+PASS ipad landscape interact button is on screen and finger-sized
+PASS ipad landscape finger drag on the scene looks around
+PASS ipad-mini stage intro shows the live scene (camera moving around the characters)
+PASS ipad-mini portrait shows the touch joystick on screen
+PASS ipad-mini portrait interact button is on screen and finger-sized
+PASS ipad-mini portrait finger drag on the scene looks around
+PASS ipad-mini landscape shows the touch joystick on screen
+PASS ipad-mini landscape interact button is on screen and finger-sized
+PASS ipad-mini landscape finger drag on the scene looks around
+PASS DualSense raw layout: D-pad hat moves the focus ring
+PASS DualSense raw layout: ✕ (raw button 1) presses the focused button
+PASS 1180x820: interact button fully on screen (784,740 380w)
+PASS 1920x1080: interact button fully on screen (1524,1000 380w)
+PASS controller D-pad shows a focus ring on the menu
+info pad focus: start-stage BUTTON role=button tab=0
+PASS controller ✕ presses the focused button (stage starts)
+PASS controller Options opens the pause menu
+PASS pause menu has the sound switches
+PASS mute switch turns sound off ({"sfx":false,"music":false,"vibration":true})
+PASS controller ○ closes the pause menu
+PASS map back arrow goes to the home screen (/Hajar-3D-Adventure/)

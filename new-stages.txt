@@ -1,0 +1,20 @@
+PASS jawatha: guide completed and saved
+PASS jawatha: info1 completed and saved
+PASS jawatha: info2 completed and saved
+PASS jawatha: info3 completed and saved
+PASS jawatha timeline refuses a wrong order
+PASS jawatha: timeline completed and saved
+PASS jawatha: stage 8 recorded as completed
+PASS harah: farmer completed and saved
+PASS harah: spring completed and saved
+PASS harah: rivers completed and saved
+PASS harah refuses opening two gates together
+PASS harah: water completed and saved
+PASS harah: stage 9 recorded as completed
+PASS farms: farmer completed and saved
+PASS farms refuses picking a rose bud
+PASS farms: roses completed and saved
+PASS farms: lemon completed and saved
+PASS farms: rice completed and saved
+PASS farms: jameed completed and saved
+PASS farms: stage 10 recorded as completed
