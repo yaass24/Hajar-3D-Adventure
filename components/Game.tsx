@@ -29,6 +29,12 @@ export function useCompactLandscape() {
   return width > height && height < 520;
 }
 
+/** Laptops, desktops and tablets: action buttons sit in a side column instead of spanning the screen. */
+export function useWideScreen() {
+  const { width } = useWindowDimensions();
+  return width >= 900;
+}
+
 export function usePause() {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
