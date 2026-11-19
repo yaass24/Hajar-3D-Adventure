@@ -137,7 +137,7 @@ export function GameButton({
     >
       {({ pressed }) => (
         <View style={[s.btn, small && s.btnSmall, insetOutline && { borderRadius: 30.5 }, replayButton && { borderRadius: 30 }, { backgroundColor: buttonBg, transform: [{ translateY: pressed || replayButton || variant === 'ghost' || variant === 'cream' ? 0 : -3 }] }, contentStyle]}>
-          <T weight="semi" style={[s.btnText, small && { fontSize: 16 }, { color: fg }]} numberOfLines={small ? 1 : 2} adjustsFontSizeToFit minimumFontScale={0.8}>
+          <T weight="semi" style={[s.btnText, small && { fontSize: 16 }, { color: fg }]} numberOfLines={2}>
             {label}
           </T>
           {icon ? <Feather name={icon} size={small ? 18 : 22} color={fg} /> : null}
