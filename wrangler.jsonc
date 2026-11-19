@@ -1,0 +1,10 @@
+{
+  // Publishes the built web game (dist) as static files on Cloudflare.
+  "name": "hajar-3d-adventure",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
