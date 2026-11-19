@@ -13,6 +13,8 @@ export default function Home() {
   const { width, height } = useWindowDimensions();
   const { top, bottom } = useEdges();
   const compact = height < 780;
+  // Sideways screens wide enough for two halves: art on one side, title and buttons on the other.
+  const wide = width > height && width >= 900 && height >= 520;
   const { state, startGame, restart } = useGame();
   const [confirm, setConfirm] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
@@ -41,6 +43,98 @@ export default function Home() {
     router.push('/story');
   };
   const introSeen = !!state.adventure?.introSeen;
+
+  const overlays = <>
+      {creditsOpen ? (
+        <Modal transparent animationType="fade" onRequestClose={() => setCreditsOpen(false)}>
+          <View style={[styles.creditsOverlay, { paddingTop: top + 20, paddingBottom: bottom + 20 }]}>
+            <ScrollView
+              style={[styles.creditsScroll, { maxHeight: Math.max(180, height - top - bottom - 40) }]}
+              contentContainerStyle={styles.creditsScrollContent}
+              bounces={false}
+            >
+              <View style={styles.creditsCard} accessibilityViewIsModal testID="credits-panel">
+                <T weight="black" style={styles.creditsTitle} accessibilityRole="header">عن اللعبة</T>
+                <T weight="semi" style={styles.creditsTagline} testID="about-tagline">من أرض الحضارات «الحسا» إلى العالم 🌴</T>
+                <T style={styles.creditsDescription} testID="about-description">«هجر | HAJAR» لعبة مغامرات ثلاثية الأبعاد مستوحاة من تاريخ الأحساء وتراثها، تأخذ اللاعب في رحلة تفاعلية لاستكشاف معالمها وهويتها المحلية.</T>
+                <T style={styles.creditsCreator}>Created by: Yasmin Almomen</T>
+                <T style={styles.copyright}>© 2026 Yasmin Almomen. All rights reserved.</T>
+                <GameButton testID="close-credits" label="إغلاق" variant="cream" small onPress={() => setCreditsOpen(false)} />
+              </View>
+            </ScrollView>
+          </View>
+        </Modal>
+      ) : null}
+
+      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} onNewAdventure={() => { setSettingsOpen(false); setConfirm(true); }} />
+      <ConfirmModal
+        visible={confirm}
+        title="مغامرة جديدة؟"
+        message="سيُمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة."
+        confirmLabel="نعم، ابدأ من جديد"
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => {
+          setConfirm(false);
+          restart();
+          router.push('/story');
+        }}
+      />
+  </>;
+
+  const continueLabel = hasSave && state.completed.length > 0 ? `تابع المغامرة · ${state.completed.length.toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : 'ابدأ المغامرة';
+  const onContinue = () => (hasSave ? router.push(introSeen ? '/map' : '/story') : freshStart());
+
+  // Wide screens (laptops, desktops, iPad landscape): a full-screen composition instead of a phone column.
+  if (wide) {
+    const artW = Math.round(width * 0.56);
+    const imgH = Math.max(height, artW * (1672 / 941));
+    const imgW = imgH * (941 / 1672);
+    // Keep both faces in view: Nakhool's chin (86% down the picture) sits near the bottom of the screen.
+    const imgTop = Math.min(0, Math.max(height - imgH, height * 0.93 - 0.86 * imgH));
+    const big = height >= 900;
+    return (
+      <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: P.heritageCream }]} testID="home-wide">
+        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: artW, overflow: 'hidden', backgroundColor: '#41A5FD' }}>
+          <Image testID="welcome-intro-art" source={require('@/assets/images/welcome-intro.jpg')} resizeMode="cover"
+            style={{ position: 'absolute', width: imgW, height: imgH, left: (artW - imgW) / 2, top: imgTop }}
+            accessibilityLabel="سعود ونخول يرحبان بك في الأحساء" />
+          <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(246,240,229,0)', P.heritageCream]}
+            style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: Math.round(artW * 0.16) }} />
+        </View>
+        <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={() => setSettingsOpen(true)}
+          style={({ pressed }) => [styles.settingsBtn, { left: 18, top: top + 16, opacity: pressed ? 0.7 : 1 }]}>
+          <Feather name="settings" size={22} color={P.cream} />
+        </Pressable>
+        <ScrollView style={{ position: 'absolute', left: artW, right: 0, top: 0, bottom: 0 }}
+          contentContainerStyle={{ minHeight: height, justifyContent: 'center', alignItems: 'center', paddingTop: top + 24, paddingBottom: bottom + 24, paddingHorizontal: 28 }}
+          bounces={false} showsVerticalScrollIndicator={false}>
+          <Animated.View style={{ width: '100%', maxWidth: big ? 520 : 440, alignItems: 'center', opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+            <T weight="black" style={[styles.wideTitle, big && { fontSize: 112, lineHeight: 140 }]} testID="home-title" accessibilityRole="header">هجر</T>
+            <T weight="bold" style={[styles.wideSub, big && { fontSize: 28, lineHeight: 42 }]}>مغامرة في قلب الأحساء</T>
+            <View style={[styles.titleDivider, { width: 190, marginTop: 14 }]} accessible={false}>
+              <View style={[styles.dividerLine, { backgroundColor: P.gold }]} />
+              <View style={[styles.dividerDiamond, { backgroundColor: P.gold }]} />
+              <View style={[styles.dividerLine, { backgroundColor: P.gold }]} />
+            </View>
+            <T style={[styles.lead, styles.wideLead, big && { fontSize: 20, lineHeight: 32 }]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>
+            <View style={{ gap: 12, marginTop: 22, alignSelf: 'stretch' }}>
+              <GameButton testID="continue-button" label={continueLabel} icon="play" variant="oasis" onPress={onContinue} style={{ minHeight: 60 }} contentStyle={{ minHeight: 56 }} />
+              <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 12 }}>
+                <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: 52, borderRadius: 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: 48, borderRadius: 26, paddingHorizontal: 10 }} onPress={() => (hasSave ? setConfirm(true) : freshStart())} />
+                <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: 52, borderRadius: 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: 48, borderRadius: 26, paddingHorizontal: 10 }} onPress={() => router.push('/how-to')} />
+              </View>
+            </View>
+            <Pressable testID="credits-button" accessibilityRole="button" accessibilityLabel="عن اللعبة" onPress={() => setCreditsOpen(true)}
+              style={({ pressed }) => [styles.creditsLink, { marginTop: 18, opacity: pressed ? 0.65 : 1 }]}>
+              <T weight="semi" style={[styles.creditsLinkText, { fontSize: 16 }]}>عن اللعبة</T>
+            </Pressable>
+            <T style={[styles.welcomeCopyright, { fontSize: 12, lineHeight: 18 }]} testID="welcome-copyright">© 2026 Yasmin Almomen</T>
+          </Animated.View>
+        </ScrollView>
+        {overlays}
+      </View>
+    );
+  }
 
   return (
     <View style={styles.appRoot}>
@@ -86,7 +180,7 @@ export default function Home() {
             <View style={[styles.actionPanel, compact && styles.actionPanelCompact]}>
               <T style={[styles.lead, compact && styles.leadCompact]}>اكتشف الأحساء، وعش مغامرة بين معالمها وتاريخها.</T>
               <View style={{ gap: compact ? 6 : 8, marginTop: compact ? 6 : 8, alignSelf: 'stretch' }}>
-                <GameButton testID="continue-button" label={hasSave && state.completed.length > 0 ? `تابع المغامرة · ${state.completed.length.toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : 'ابدأ المغامرة'} icon="play" variant="oasis" onPress={() => hasSave ? router.push(introSeen ? '/map' : '/story') : freshStart()} style={{ minHeight: compact ? 48 : 56 }} contentStyle={{ minHeight: compact ? 44 : 52 }} />
+                <GameButton testID="continue-button" label={continueLabel} icon="play" variant="oasis" onPress={onContinue} style={{ minHeight: compact ? 48 : 56 }} contentStyle={{ minHeight: compact ? 44 : 52 }} />
                 <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-start', gap: compact ? 8 : 9 }}>
                   <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => hasSave ? setConfirm(true) : freshStart()} />
                   <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => router.push('/how-to')} />
@@ -107,45 +201,15 @@ export default function Home() {
         </ScrollView>
       </View>
 
-      {creditsOpen ? (
-        <Modal transparent animationType="fade" onRequestClose={() => setCreditsOpen(false)}>
-          <View style={[styles.creditsOverlay, { paddingTop: top + 20, paddingBottom: bottom + 20 }]}>
-            <ScrollView
-              style={[styles.creditsScroll, { maxHeight: Math.max(180, height - top - bottom - 40) }]}
-              contentContainerStyle={styles.creditsScrollContent}
-              bounces={false}
-            >
-              <View style={styles.creditsCard} accessibilityViewIsModal testID="credits-panel">
-                <T weight="black" style={styles.creditsTitle} accessibilityRole="header">عن اللعبة</T>
-                <T weight="semi" style={styles.creditsTagline} testID="about-tagline">من أرض الحضارات «الحسا» إلى العالم 🌴</T>
-                <T style={styles.creditsDescription} testID="about-description">«هجر | HAJAR» لعبة مغامرات ثلاثية الأبعاد مستوحاة من تاريخ الأحساء وتراثها، تأخذ اللاعب في رحلة تفاعلية لاستكشاف معالمها وهويتها المحلية.</T>
-                <T style={styles.creditsCreator}>Created by: Yasmin Almomen</T>
-                <T style={styles.copyright}>© 2026 Yasmin Almomen. All rights reserved.</T>
-                <GameButton testID="close-credits" label="إغلاق" variant="cream" small onPress={() => setCreditsOpen(false)} />
-              </View>
-            </ScrollView>
-          </View>
-        </Modal>
-      ) : null}
-
-      <SettingsSheet visible={settingsOpen} onClose={() => setSettingsOpen(false)} onNewAdventure={() => { setSettingsOpen(false); setConfirm(true); }} />
-      <ConfirmModal
-        visible={confirm}
-        title="مغامرة جديدة؟"
-        message="سيُمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة."
-        confirmLabel="نعم، ابدأ من جديد"
-        onCancel={() => setConfirm(false)}
-        onConfirm={() => {
-          setConfirm(false);
-          restart();
-          router.push('/story');
-        }}
-      />
+      {overlays}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wideTitle: { fontSize: 92, lineHeight: 116, color: P.oasisGreen, textAlign: 'center', fontFamily: 'IBMPlexSansArabic_700Bold' },
+  wideSub: { fontSize: 24, lineHeight: 36, color: P.palmDeep, textAlign: 'center' },
+  wideLead: { fontSize: 18, lineHeight: 29, maxWidth: 420, marginTop: 18 },
   settingsBtn: { position: 'absolute', left: 14, top: 10, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(41,77,59,0.85)', borderWidth: 1.5, borderColor: 'rgba(246,240,229,0.6)', alignItems: 'center', justifyContent: 'center' },
   appRoot: { flex: 1, alignItems: 'center', backgroundColor: P.sand },
   screenFrame: { flex: 1, position: 'relative', overflow: 'hidden', backgroundColor: P.sand },

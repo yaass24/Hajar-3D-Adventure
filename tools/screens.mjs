@@ -77,6 +77,23 @@ if (process.env.APP_SCREENS === '1') {
   await page.goto(`http://localhost:8080${BASE}/`, { waitUntil: 'networkidle0', timeout: 120000 });
   await new Promise(r => setTimeout(r, 2500));
   await page.screenshot({ path: path.join(out, 'app-home-desktop.png') });
+  // Responsive check at the brief's sizes: home, map and live gameplay.
+  for (const [name, vp] of [['1920x1080', { width: 1920, height: 1080 }], ['1366x768', { width: 1366, height: 768 }], ['1180x820', { width: 1180, height: 820, hasTouch: true }], ['820x1180', { width: 820, height: 1180, hasTouch: true }], ['390x844', { width: 390, height: 844, hasTouch: true, isMobile: true }]]) {
+    await page.setViewport({ deviceScaleFactor: 1, ...vp });
+    for (const [screen, route] of [['home', ''], ['map', 'map']]) {
+      await page.goto(`http://localhost:8080${BASE}/${route}`, { waitUntil: 'networkidle0', timeout: 120000 });
+      await new Promise(r => setTimeout(r, 2500));
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+      if (overflow) console.log('OVERFLOW', name, screen);
+      await page.screenshot({ path: path.join(out, `resp-${screen}-${name}.png`) });
+    }
+    await page.goto(`http://localhost:8080${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
+    try {
+      await page.waitForSelector('[data-testid="start-stage"]:not([aria-disabled="true"])', { timeout: 90000 });
+      await page.click('[data-testid="start-stage"]'); await new Promise(r => setTimeout(r, 3500));
+    } catch { /* screenshot whatever is there */ }
+    await page.screenshot({ path: path.join(out, `resp-play-${name}.png`) });
+  }
   // iPhone Safari with its toolbars (short visible area) and an iPad.
   for (const [name, vp] of [['iphone-safari', { width: 375, height: 600, deviceScaleFactor: 2 }], ['ipad', { width: 820, height: 1180, deviceScaleFactor: 2 }], ['ipad-landscape', { width: 1180, height: 820, deviceScaleFactor: 2 }]]) {
     await page.setViewport(vp);
