@@ -4,7 +4,7 @@
 
 ### مغامرة في قلب الأحساء 🌴
 
-**[▶️ العب الآن من متصفح الجوال](https://yaass24.github.io/Hajar-3D-Adventure/)**
+**[▶️ العب الآن من متصفح الجوال](https://hajar-3d-adventure.yaassmin38.workers.dev/)**
 
 </div>
 
