@@ -145,7 +145,7 @@ assets/images/         الصور المستخدمة فعليًا فقط
 
 - التقدم محفوظ بالمفتاح نفسه (`hajar.progress.v1`)، فالحفظ القديم يبقى متوافقًا.
 - الصور التاريخية في اللعبة مستوحاة من المعالم لأغراض فنية، وليست مخططات معمارية دقيقة.
-- © 2026 Yasmin Almomen.
+- © 2026 Yasmin Almomen. **جميع الحقوق محفوظة.** لا يُسمح بنسخ الكود أو الرسومات أو الشخصيات أو استخدامها دون إذن كتابي. انظر ملف [LICENSE](LICENSE).
 
 ---
 
@@ -158,3 +158,5 @@ assets/images/         الصور المستخدمة فعليًا فقط
 Run it: `npm install && npx expo install --fix && npm start`, then scan the QR code with Expo Go.
 
 This is a prototype and personal learning project, not a historically authoritative reconstruction. Created by Yasmin Almomen (2026).
+
+**All rights reserved.** The code, characters, artwork and content may not be copied, reused or redistributed without written permission. See [LICENSE](LICENSE).
