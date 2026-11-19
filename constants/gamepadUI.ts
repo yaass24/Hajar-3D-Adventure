@@ -1,3 +1,4 @@
+import { readPad } from './gamepadMap';
 /**
  * PlayStation / standard controller support for every screen outside free walking:
  * menus, the map, stage intros, mission panels, the pause menu and dialogs.
@@ -26,7 +27,7 @@ function scope(): ParentNode {
 }
 
 function focusables(): HTMLElement[] {
-  const sel = '[role="button"],button,a[href],[role="switch"],[role="link"],[role="checkbox"],[role="tab"],[data-testid="joystick"] ~ *[tabindex="0"]';
+  const sel = '[role="button"],button,a[href],[role="switch"],[role="link"],[role="checkbox"],[role="tab"],[tabindex="0"]';
   return Array.from(scope().querySelectorAll<HTMLElement>(sel)).filter(el => visible(el) && el.tagName !== 'CANVAS' && el.dataset.testid !== 'joystick');
 }
 
@@ -81,11 +82,11 @@ function press(el: HTMLElement) {
 
 function back() {
   const root = scope();
-  for (const id of ['inventory-close', 'confirm-no', 'pause-resume', 'settings-close', 'dialogue-close', 'panel-close', 'mission-close']) {
+  for (const id of ['inventory-close', 'confirm-no', 'pause-resume', 'settings-close', 'dialogue-close', 'panel-close', 'mission-close', 'oasis-close-panel', 'world-close-task']) {
     const el = root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
     if (el && visible(el)) { press(el); return; }
   }
-  const closeBtn = Array.from(root.querySelectorAll<HTMLElement>('[aria-label="إغلاق"],[aria-label="رجوع"]')).find(visible);
+  const closeBtn = Array.from(root.querySelectorAll<HTMLElement>('[aria-label^="إغلاق"],[aria-label^="رجوع"],[aria-label="close"],[data-testid$="-close"],[data-testid*="close-"]')).find(visible);
   if (closeBtn) { press(closeBtn); return; }
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
 }
@@ -103,14 +104,14 @@ export function installGamepadUI() {
   window.addEventListener('pointerdown', clear, true);
   const tick = (now: number) => {
     requestAnimationFrame(tick);
-    const pad = Array.from(navigator.getGamepads() ?? []).find(p => p && p.connected);
+    const pad = readPad();
     if (!pad) return;
-    const pressed = (i: number) => !!pad.buttons[i]?.pressed;
+    const pressed = (i: number) => !!pad.buttons[i];
     const edge = (i: number) => { const n = pressed(i), w = prev[i]; prev[i] = n; return n && !w; };
     const cross = edge(0), circle = edge(1);
     edge(9);
     if (PAD.playing) { held = null; if (current) mark(null); return; }
-    const ax = pad.axes[0] ?? 0, ay = pad.axes[1] ?? 0;
+    const ax = pad.axes[0], ay = pad.axes[1];
     const dir: Dir | null = pressed(12) || ay < -0.6 ? 'up' : pressed(13) || ay > 0.6 ? 'down' : pressed(14) || ax < -0.6 ? 'left' : pressed(15) || ax > 0.6 ? 'right' : null;
     if (dir) {
       PAD.used = true;

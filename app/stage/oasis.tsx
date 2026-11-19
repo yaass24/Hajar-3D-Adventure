@@ -126,7 +126,8 @@ export default function Oasis() {
     setPanel(null); setPaused(false); hideNotice(); setHarvest(null); setReady(false); setAwarded(false); setRound(n => n + 1); setPhase('play');
   };
   const interactRef = useRef(interact);
-  interactRef.current = interact;
+  // ✕ / E: interact with what is close; with nothing close and the basket full, it finishes the stage.
+  interactRef.current = () => { if (nearby) interact(); else if (data.picked.length >= HARVEST_TARGET && !panel && !paused) finish(); };
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
   usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
@@ -159,12 +160,12 @@ export default function Oasis() {
     </View> : <>
       {panel ? <View style={[s.card, s.interaction]} testID={`oasis-panel-${panel.kind}`}>
         <View style={s.row}><T weight="black" style={[s.title, { flex: 1 }]}>{LABELS[panel.kind]}</T>
-          <Pressable testID="oasis-close-panel" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable></View>
+          <Pressable testID="oasis-close-panel" accessibilityRole="button" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable></View>
         <ScrollView style={{ maxHeight: 310 }} contentContainerStyle={{ gap: 10, paddingBottom: 6 }}>
           {panel.kind === 'palm' ? <>
             <T weight="black" style={s.title}>تمر</T>
             <T style={s.small}>تفحّص اللون والحالة، ثم اقطف المناسب. التمر الناضج بني كهرماني، لا أخضر أو متضرر.</T>
-            {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
+            {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} accessibilityRole="button" accessibilityLabel={`اقطف: ${BUNCH_TEXT[b.kind].look}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
               <View style={[s.fruitSwatch, { backgroundColor: b.kind === 'ripe' ? '#93531E' : b.kind === 'unripe' ? '#B6B545' : '#4D3121' }]} />
               <T style={[s.body, { flex: 1 }]}>{BUNCH_TEXT[b.kind].look}</T>
               <Feather name={data.rejected.includes(b.id) ? 'alert-circle' : 'download'} size={21} color={P.palm} />

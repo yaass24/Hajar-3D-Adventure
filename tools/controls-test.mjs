@@ -310,6 +310,30 @@ for (const [label, device] of [['ipad', KnownDevices['iPad Pro 11']], ['ipad-min
   await page.close();
 }
 
+// DualSense in its raw layout (Firefox / some Bluetooth setups): ✕ is raw button 1 and the D-pad is a hat axis.
+{
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  await page.evaluateOnNewDocument(() => {
+    const pad = { connected: true, id: '054c-0ce6-DualSense Wireless Controller', mapping: '', index: 0,
+      axes: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1.2857], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) };
+    window.__pad = pad;
+    navigator.getGamepads = () => [pad];
+  });
+  try {
+    await page.goto(`http://localhost:8081${BASE}/stage/oasis`, { waitUntil: 'networkidle0', timeout: 120000 });
+    await page.waitForSelector('[data-testid="start-stage"]:not([aria-disabled="true"])', { timeout: 90000 });
+    await sleep(1200);
+    await page.evaluate(() => { window.__pad.axes[9] = 0.1428; }); await sleep(450); // hat: down
+    await page.evaluate(() => { window.__pad.axes[9] = 1.2857; }); await sleep(400);
+    report(await page.evaluate(() => !!document.querySelector('.hajar-pad-focus')), 'DualSense raw layout: D-pad hat moves the focus ring');
+    await page.evaluate(() => { window.__pad.buttons[1].pressed = true; }); await sleep(450);
+    await page.evaluate(() => { window.__pad.buttons[1].pressed = false; }); await sleep(2500);
+    report(!(await exists(page, 'start-stage')), 'DualSense raw layout: ✕ (raw button 1) presses the focused button');
+  } catch (e) { report(false, `DualSense raw layout: ${e.message}`); }
+  await page.close();
+}
+
 // Controller in menus: ✕ presses the focused button (start the stage), Options opens pause, the mute switch works.
 {
   const page = await browser.newPage();

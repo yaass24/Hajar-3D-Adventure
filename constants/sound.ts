@@ -1,3 +1,4 @@
+import { rumble } from './gamepadMap';
 import { Platform } from 'react-native';
 import { getPrefs, subscribePrefs } from './prefs';
 
@@ -37,6 +38,7 @@ function note(freq: number, start: number, dur: number, vol: number, type: Oscil
 
 export type Sfx = 'light' | 'success' | 'warn' | 'stamp';
 export function playSfx(kind: Sfx) {
+  rumble(kind === 'light' ? 'tap' : kind);
   if (!getPrefs().sfx) return;
   const c = audio(); if (!c) return;
   const t = c.currentTime + 0.01;

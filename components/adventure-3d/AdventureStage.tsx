@@ -85,6 +85,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const animateSailing = sailing && phase === 'play' && !paused && !panel && ready && !failed;
   const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending;
   const interactRef = useRef<() => void>(() => {});
+  const finishRef = useRef<null | (() => void)>(null);
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p));
   usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
@@ -138,7 +139,8 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     if ((world === 'jawatha' && ['info1', 'info2', 'info3'].includes(nearby.id)) || (world === 'harah' && ['spring', 'rivers'].includes(nearby.id))) { solve(nearby.id); return; }
     setPanel(nearby.id);
   };
-  interactRef.current = interactNearby;
+  // ✕ / E: interact with what is close; with nothing close and every task done, it saves the stage.
+  interactRef.current = () => { if (nearby) interactNearby(); else if (finishRef.current) finishRef.current(); };
   const allDone = missionComplete(world, data);
   const motif = String(data.values.motif ?? adv.motif) as DesignMotif;
   const packaging = ['heritage', 'modern', 'gift'].includes(String(data.values.packaging)) ? data.values.packaging as PackagingStyle : adv.packaging;
@@ -199,6 +201,8 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       if (world === 'market' && target === 'bisht') setAdventure({ bishtDesign: String(updated.values.embroidery) as BishtDesign });
     }
   };
+  const finishReady = allDone && !paused && ready && !failed;
+  useEffect(() => { finishRef.current = finishReady ? finish : null; });
   const finish = () => {
     if (!missionComplete(world, live.current) || completeLock.current) return;
     completeLock.current = true;
@@ -297,7 +301,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       <View style={s.modalBack}>
         <View style={[s.sheet, { paddingBottom: bottom + 12 }]}>
           <View style={s.panelHeader}><T weight="black" style={{ fontSize: 19, flex: 1 }}>{node?.name}</T>
-            <Pressable accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
           </View>
           <T style={{ fontSize: 11, color: P.inkSoft }}>نشاط تعليمي ضمن مشهد خيالي مستلهم من الأحساء</T>
           {message ? <T testID="task-feedback" weight="medium" style={{ fontSize: 14, lineHeight: 22, color: P.terracottaDeep }}>{message}</T> : null}
