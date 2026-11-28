@@ -90,11 +90,14 @@ export default function Home() {
     const imgW = Math.max(width, height * (1920 / 1080));
     const imgH = imgW * (1080 / 1920);
     const panelW = Math.min(500, Math.max(400, width * 0.36));
+    // On narrower screens (iPad landscape, square windows) slide the picture left so both characters
+    // (about 27%–50% across the render) stay clear of the card.
+    const imgLeft = Math.max(width - imgW, Math.min(0, width - panelW - 80 - 0.5 * imgW));
     const big = height >= 900;
     return (
       <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: '#54A3ED' }]} testID="home-wide">
         <Image testID="welcome-intro-art" source={require('@/assets/images/home-game-landscape.jpg')} resizeMode="cover"
-          style={{ position: 'absolute', width: imgW, height: imgH, left: 0, top: Math.min(0, (height - imgH) * 0.6) }}
+          style={{ position: 'absolute', width: imgW, height: imgH, left: imgLeft, top: Math.min(0, (height - imgH) * 0.6) }}
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء" />
         <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(246,240,229,0)', 'rgba(246,240,229,0.55)']}
           style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: panelW + 120 }} />
