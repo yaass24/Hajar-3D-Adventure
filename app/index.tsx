@@ -9,6 +9,8 @@ import { ConfirmModal, GameButton, T, useEdges } from '@/components/ui';
 import { useGame } from '@/context/GameContext';
 import { STAGES } from '@/constants/content';
 
+const SKY_TOP = '#5CA8EF';
+
 export default function Home() {
   const { width, height } = useWindowDimensions();
   const { top, bottom } = useEdges();
@@ -87,18 +89,19 @@ export default function Home() {
   // Wide screens (laptops, desktops, iPad landscape): a full-screen composition instead of a phone column.
   if (wide) {
     // Full-screen game render; Saud and Nakhool stand on the left, the panel floats on the right.
-    const imgW = Math.max(width, height * (1920 / 1080));
+    // Full-screen game render. It fills the width; on screens squarer than 16:9 (iPad landscape,
+    // square windows) the sky continues above it instead of zooming in and cutting Saud off.
+    const imgW = width;
     const imgH = imgW * (1080 / 1920);
+    const imgTop = height - imgH;
     const panelW = Math.min(500, Math.max(400, width * 0.36));
-    // On narrower screens (iPad landscape, square windows) slide the picture left so both characters
-    // (about 19%–52% across the render) stay clear of the card.
-    const imgLeft = Math.max(width - imgW, Math.min(0, Math.max(30 - 0.19 * imgW, width - panelW - 80 - 0.52 * imgW)));
     const big = height >= 900;
     return (
-      <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: '#54A3ED' }]} testID="home-wide">
+      <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: SKY_TOP }]} testID="home-wide">
         <Image testID="welcome-intro-art" source={require('@/assets/images/home-game-landscape.jpg')} resizeMode="cover"
-          style={{ position: 'absolute', width: imgW, height: imgH, left: imgLeft, top: Math.min(0, (height - imgH) * 0.6) }}
+          style={{ position: 'absolute', width: imgW, height: imgH, left: 0, top: imgTop }}
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء" />
+        {imgTop > 0 ? <LinearGradient pointerEvents="none" colors={[SKY_TOP, 'rgba(92,168,239,0)']} style={{ position: 'absolute', left: 0, right: 0, top: imgTop - 1, height: Math.min(80, imgH * 0.12) }} /> : null}
         <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(246,240,229,0)', 'rgba(246,240,229,0.55)']}
           style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: panelW + 120 }} />
         <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={() => setSettingsOpen(true)}
