@@ -23,16 +23,16 @@ export default function Home() {
     state.started || state.completed.length > 0 || state.points > 0 || Object.keys(state.stageProgress).length > 0 || !!state.product;
   const fade = useRef(new Animated.Value(0)).current;
   // Sideways (iPad landscape, laptops) the column keeps at least 420px so the buttons never wrap.
-  const frameWidth = height >= width ? Math.min(width, 508) : Math.min(width, Math.max(420, height * (804 / 1748)), 508);
+  const frameWidth = height >= width ? width : Math.min(width, Math.max(420, height * (804 / 1748)), 508);
   // The art is placed from the panel's real position: Saud's and Nakhool's faces (Nakhool's chin is 86% down the picture)
   // sit just above the panel on every screen. The picture always covers the width; on tall screens it
   // grows so it also reaches the top, and on short phones only empty sky is trimmed off the top.
   const [panelTop, setPanelTop] = useState<number | null>(null);
-  const CHIN = 0.86; // Nakhool's chin (he is shorter than Saud), so both faces clear the panel
-  const coverH = frameWidth * (1672 / 941);
-  const introH = panelTop === null ? Math.max(height, coverH) : Math.max(coverH, (panelTop + 6) / CHIN);
-  const introW = introH * (941 / 1672);
-  const introTop = panelTop === null ? -introH * (compact ? 0.12 : 0.17) : Math.min(0, panelTop + 6 - CHIN * introH);
+  const CHIN = 0.73; // Nakhool's chin in the game render (he is shorter than Saud), so both faces clear the panel
+  const coverH = frameWidth * (1920 / 1080);
+  const introH = coverH;
+  const introW = introH * (1080 / 1920);
+  const introTop = panelTop === null ? 0 : Math.min(0, panelTop + 6 - CHIN * introH);
 
   useEffect(() => {
     Animated.timing(fade, { toValue: 1, duration: 650, useNativeDriver: Platform.OS !== 'web' }).start();
@@ -86,29 +86,26 @@ export default function Home() {
 
   // Wide screens (laptops, desktops, iPad landscape): a full-screen composition instead of a phone column.
   if (wide) {
-    const artW = Math.round(width * 0.56);
-    const imgH = Math.max(height, artW * (1672 / 941));
-    const imgW = imgH * (941 / 1672);
-    // Keep both faces in view: Nakhool's chin (86% down the picture) sits near the bottom of the screen.
-    const imgTop = Math.min(0, Math.max(height - imgH, height * 0.93 - 0.86 * imgH));
+    // Full-screen game render; Saud and Nakhool stand on the left, the panel floats on the right.
+    const imgW = Math.max(width, height * (1920 / 1080));
+    const imgH = imgW * (1080 / 1920);
+    const panelW = Math.min(500, Math.max(400, width * 0.36));
     const big = height >= 900;
     return (
-      <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: P.heritageCream }]} testID="home-wide">
-        <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: artW, overflow: 'hidden', backgroundColor: '#41A5FD' }}>
-          <Image testID="welcome-intro-art" source={require('@/assets/images/welcome-intro.jpg')} resizeMode="cover"
-            style={{ position: 'absolute', width: imgW, height: imgH, left: (artW - imgW) / 2, top: imgTop }}
-            accessibilityLabel="سعود ونخول يرحبان بك في الأحساء" />
-          <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(246,240,229,0)', P.heritageCream]}
-            style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: Math.round(artW * 0.16) }} />
-        </View>
+      <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: '#54A3ED' }]} testID="home-wide">
+        <Image testID="welcome-intro-art" source={require('@/assets/images/home-game-landscape.jpg')} resizeMode="cover"
+          style={{ position: 'absolute', width: imgW, height: imgH, left: 0, top: Math.min(0, (height - imgH) * 0.6) }}
+          accessibilityLabel="سعود ونخول يرحبان بك في الأحساء" />
+        <LinearGradient pointerEvents="none" start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(246,240,229,0)', 'rgba(246,240,229,0.55)']}
+          style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: panelW + 120 }} />
         <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={() => setSettingsOpen(true)}
           style={({ pressed }) => [styles.settingsBtn, { left: 18, top: top + 16, opacity: pressed ? 0.7 : 1 }]}>
           <Feather name="settings" size={22} color={P.cream} />
         </Pressable>
-        <ScrollView style={{ position: 'absolute', left: artW, right: 0, top: 0, bottom: 0 }}
-          contentContainerStyle={{ minHeight: height, justifyContent: 'center', alignItems: 'center', paddingTop: top + 24, paddingBottom: bottom + 24, paddingHorizontal: 28 }}
+        <ScrollView style={{ position: 'absolute', width: panelW + 56, right: 0, top: 0, bottom: 0 }}
+          contentContainerStyle={{ minHeight: height, justifyContent: 'center', alignItems: 'center', paddingTop: top + 24, paddingBottom: bottom + 24, paddingRight: 32, paddingLeft: 24 }}
           bounces={false} showsVerticalScrollIndicator={false}>
-          <Animated.View style={{ width: '100%', maxWidth: big ? 520 : 440, alignItems: 'center', opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }}>
+          <Animated.View style={[styles.widePanel, { width: '100%', maxWidth: panelW, opacity: fade, transform: [{ translateY: fade.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) }] }]}>
             <T weight="black" style={[styles.wideTitle, big && { fontSize: 112, lineHeight: 140 }]} testID="home-title" accessibilityRole="header">هجر</T>
             <T weight="bold" style={[styles.wideSub, big && { fontSize: 28, lineHeight: 42 }]}>مغامرة في قلب الأحساء</T>
             <View style={[styles.titleDivider, { width: 190, marginTop: 14 }]} accessible={false}>
@@ -139,18 +136,18 @@ export default function Home() {
   return (
     <View style={styles.appRoot}>
       {/* Wider screens: sky-to-floor colours of the art continue either side of the game column. */}
-      {width > frameWidth ? <LinearGradient pointerEvents="none" colors={['#5FA6F4', '#9CCBF5', '#EAD8C2', '#EAD8C2']} locations={[0, 0.45, 0.72, 1]} style={{ position: 'absolute', left: 0, top: 0, width, height }} /> : null}
+      {width > frameWidth ? <LinearGradient pointerEvents="none" colors={['#54A3ED', '#8FC3F2', '#CDAD78', '#CDAD78']} locations={[0, 0.42, 0.7, 1]} style={{ position: 'absolute', left: 0, top: 0, width, height }} /> : null}
       <View style={[styles.screenFrame, { width: frameWidth }]}>
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#41A5FD' }]} />
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 90, backgroundColor: '#EAD8C2' }} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: '#54A3ED' }]} />
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: Math.max(0, height - (introTop + introH)) + 90, backgroundColor: '#CDAD78' }} />
         <Image
           testID="welcome-intro-art"
-          source={require('@/assets/images/welcome-intro.jpg')}
+          source={require('@/assets/images/home-game-portrait.jpg')}
           style={{ position: 'absolute', width: introW, height: introH, left: (frameWidth - introW) / 2, top: introTop }}
           resizeMode="cover"
           accessibilityLabel="سعود ونخول يرحبان بك في الأحساء"
         />
-        <LinearGradient pointerEvents="none" colors={['rgba(234,216,194,0)', '#EAD8C2']} style={{ position: 'absolute', left: 0, right: 0, top: introTop + introH - 90, height: 92 }} />
+        <LinearGradient pointerEvents="none" colors={['rgba(205,173,120,0)', '#CDAD78']} style={{ position: 'absolute', left: 0, right: 0, top: introTop + introH - 90, height: 92 }} />
         <ScrollView
           style={StyleSheet.absoluteFill}
           contentContainerStyle={[
@@ -207,6 +204,7 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
+  widePanel: { alignItems: 'center', backgroundColor: 'rgba(246,240,229,0.94)', borderRadius: 28, paddingHorizontal: 28, paddingVertical: 26, borderWidth: 1, borderColor: 'rgba(220,199,159,0.9)', shadowColor: '#1D3A2B', shadowOpacity: 0.22, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 8 },
   wideTitle: { fontSize: 92, lineHeight: 116, color: P.oasisGreen, textAlign: 'center', fontFamily: 'IBMPlexSansArabic_700Bold' },
   wideSub: { fontSize: 24, lineHeight: 36, color: P.palmDeep, textAlign: 'center' },
   wideLead: { fontSize: 18, lineHeight: 29, maxWidth: 420, marginTop: 18 },

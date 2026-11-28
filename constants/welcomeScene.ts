@@ -12,11 +12,11 @@ export const WELCOME_ACTOR_CAMERA_TARGET = WELCOME_CAMERA.target;
 
 export const WELCOME_ACTORS = {
   boy: {
-    position: [-3.6, 0, 10] as [number, number, number],
+    position: [-2.9, 0, 11] as [number, number, number],
     scale: 3.0,
   },
   nakhool: {
-    position: [0.55, 0, 10] as [number, number, number],
-    scale: 4.3,
+    position: [0.9, 0, 11.4] as [number, number, number],
+    scale: 4.0,
   },
 };

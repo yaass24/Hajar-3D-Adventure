@@ -5,7 +5,8 @@ import { Safe3D } from '@/components/Safe3D';
 import * as THREE from 'three';
 import { Canvas } from '@/components/oasis-3d/runtime';
 import { GroundShadow, Palm3D, PalmFoliageColors } from '@/components/oasis-3d/models';
-import { FinishProvider, QarahBenchmarkScene, StageEnvironment } from '@/components/adventure-3d/Environments';
+import { FinishProvider, StageEnvironment } from '@/components/adventure-3d/Environments';
+import { Merged, rockGeometry, useMerged } from '@/components/adventure-3d/Architecture';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { WELCOME_ACTOR_CAMERA_TARGET, WELCOME_CAMERA } from '@/constants/welcomeScene';
 import { WelcomeCharacters } from '@/components/WelcomeCharacters';
@@ -148,8 +149,34 @@ function WelcomeLake() {
   </group>;
 }
 
+/**
+ * Jabal Al-Qarah as a backdrop massif, built from the same sandstone rock geometry as the Qarah
+ * stage: a broad base mound with tall eroded towers rising toward the middle of the ridge.
+ */
+function QarahMassif() {
+  const geo = useMerged(k => {
+    // base mound
+    for (let i = 0; i < 18; i++) {
+      const x = -16 + i * 1.9 + Math.sin(i * 2.3) * 0.6, z = Math.cos(i * 1.7) * 1.6;
+      k.add(rockGeometry(200 + i, 3.2 + (i % 3) * 0.9, 2.3, 2.2, 'proposed'), '#FFFFFF', [x, 0, z], [0, i * 0.7, 0]);
+    }
+    // eroded towers: taller toward the ridge centre
+    for (let i = 0; i < 26; i++) {
+      const t = i / 25, x = -14 + t * 28 + Math.sin(i * 3.1) * 0.8;
+      const peak = Math.exp(-((t - 0.45) ** 2) / 0.06);
+      const h = 5 + peak * 8 + (i % 4) * 0.9, r = 1.2 + (i % 3) * 0.3;
+      const z = -2.5 - (i % 3) * 1.4 + Math.cos(i * 1.3) * 0.6;
+      k.add(rockGeometry(300 + i, h, r, r * 0.95, 'proposed'), '#FFFFFF', [x, 1.2, z], [0, i * 1.1, 0]);
+    }
+  }, []);
+  return <Merged geometry={geo} roughness={0.95} />;
+}
+
 /** Live welcome-world scenery; landmark geometry and lighting are shared with playable stages. */
-export function WelcomeBackground() {
+export type WelcomeShot = { position: [number, number, number]; target: [number, number, number]; fov: number };
+
+export function WelcomeBackground({ shot, capture = false }: { shot?: WelcomeShot; capture?: boolean } = {}) {
+  const cam = shot ?? { position: WELCOME_CAMERA.position, target: WELCOME_ACTOR_CAMERA_TARGET, fov: WELCOME_CAMERA.fov };
   const groundTexture = useMemo(() => {
     const texture = makeTexture('sand');
     texture.repeat.set(44, 110);
@@ -162,20 +189,21 @@ export function WelcomeBackground() {
     <View pointerEvents="none" style={StyleSheet.absoluteFill} testID="welcome-background">
       <Safe3D fallback={<WelcomeStillFallback />}>
       <Canvas
-        dpr={1}
-        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: false }}
+        dpr={capture ? 2 : 1}
+        gl={{ antialias: true, alpha: true, preserveDrawingBuffer: capture }}
         shadows
-        camera={{ position: WELCOME_CAMERA.position, fov: WELCOME_CAMERA.fov, near: WELCOME_CAMERA.near, far: WELCOME_CAMERA.far }}
+        camera={{ position: cam.position, fov: cam.fov, near: WELCOME_CAMERA.near, far: WELCOME_CAMERA.far }}
         style={StyleSheet.absoluteFill}
         onCreated={({ camera, gl, scene }) => {
-          camera.lookAt(...WELCOME_ACTOR_CAMERA_TARGET);
+          camera.lookAt(...cam.target);
           camera.updateProjectionMatrix();
           scene.background = null;
           gl.setClearColor(0x000000, 0);
         }}
       >
           <hemisphereLight args={['#D7EBFB', '#668C4C', 1.36]} />
-          <directionalLight position={[-10, 17, -18]} intensity={1.48} color="#FFE8CC" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+          <directionalLight position={[-10, 17, -18]} intensity={1.48} color="#FFE8CC" castShadow shadow-mapSize-width={capture ? 2048 : 1024} shadow-mapSize-height={capture ? 2048 : 1024} />
+          {capture ? <directionalLight position={[-6, 12, 24]} intensity={1.1} color="#FFF2DE" /> : null}
           <directionalLight position={[0, 9, 14]} intensity={0.98} color="#F2F7FF" />
           <pointLight position={[3.8, 2.8, -3.5]} intensity={0.58} color="#A7EAE3" distance={14} decay={2} />
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
@@ -187,17 +215,8 @@ export function WelcomeBackground() {
             <meshStandardMaterial color="#6B9A48" roughness={1} />
           </mesh>
         <FinishProvider value="proposed">
-            <group position={[-23.5, -0.25, -20.5]} scale={0.92}>
-            <QarahBenchmarkScene
-              finish="current"
-              disableLights
-              palmFoliageColors={WELCOME_FOLIAGE}
-              shrubColors={WELCOME_SHRUB_GREENS}
-              palmHeightFactor={1.58}
-              palmCrownScale={1.2}
-            />
-          </group>
-            <group position={[13.5, 0, -18]} scale={0.9}>
+            <group position={[-4, -0.3, -34]} scale={1.35}><QarahMassif /></group>
+            <group position={[17, 0, -20]} scale={0.9}>
             <StageEnvironment
               stage="palace"
               completed={NONE}
@@ -255,6 +274,9 @@ export function WelcomeBackground() {
           <group position={[-2, 0, -10.2]}><OasisShrub size={0.78} variant={4} /></group>
           <group position={[-2.8, 0, -10.2]}><OasisShrub size={0.68} variant={4} /></group>
           <group position={[1.2, 0, -14.8]}><OasisShrub size={0.72} variant={2} /></group>
+        {/* big foreground palm framing the left edge, as on the approved artwork */}
+        <group position={[-8.6, 0, 12.5]} scale={0.95}><WelcomePalm height={7.6} heightFactor={1.35} seed={71} sway /></group>
+        <group position={[9.6, 0, 9.5]} scale={0.7}><WelcomePalm height={7.4} heightFactor={1.4} seed={73} sway /></group>
         <WelcomeCharacters />
       </Canvas>
       </Safe3D>
