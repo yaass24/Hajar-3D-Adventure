@@ -91,8 +91,8 @@ export default function Home() {
     const imgH = imgW * (1080 / 1920);
     const panelW = Math.min(500, Math.max(400, width * 0.36));
     // On narrower screens (iPad landscape, square windows) slide the picture left so both characters
-    // (about 27%–50% across the render) stay clear of the card.
-    const imgLeft = Math.max(width - imgW, Math.min(0, width - panelW - 80 - 0.5 * imgW));
+    // (about 19%–52% across the render) stay clear of the card.
+    const imgLeft = Math.max(width - imgW, Math.min(0, Math.max(30 - 0.19 * imgW, width - panelW - 80 - 0.52 * imgW)));
     const big = height >= 900;
     return (
       <View style={[styles.appRoot, { alignItems: 'stretch', backgroundColor: '#54A3ED' }]} testID="home-wide">
