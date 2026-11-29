@@ -226,6 +226,18 @@ export function Hand({ side, skin }: { side: 1 | -1; skin: THREE.Material }) {
  * Open-front U-shaped shell extruded upward (bisht body, ghutra drape): outer half-width W,
  * half-depth D, wall thickness T, front opening half-width `gap`. Flares towards the bottom.
  */
+/** Reverse the winding of every triangle of a non-indexed geometry (after a mirror transform). */
+function flipWinding(g: THREE.BufferGeometry) {
+  for (const name of Object.keys(g.attributes)) {
+    const a = g.getAttribute(name) as THREE.BufferAttribute, n = a.itemSize;
+    for (let t = 0; t + 2 < a.count; t += 3) for (let c = 0; c < n; c++) {
+      const i1 = (t + 1) * n + c, i2 = (t + 2) * n + c, v = a.array[i1];
+      (a.array as Float32Array)[i1] = a.array[i2]; (a.array as Float32Array)[i2] = v;
+    }
+    a.needsUpdate = true;
+  }
+}
+
 export function uShell(W: number, D: number, T: number, gap: number, height: number, flareX: number, flareZ: number) {
   const s = new THREE.Shape(), r = Math.min(0.12, D * 0.6), ri = Math.max(0.02, r - T);
   s.moveTo(gap, D); s.lineTo(W - r, D); s.quadraticCurveTo(W, D, W, D - r); s.lineTo(W, -D + r); s.quadraticCurveTo(W, -D, W - r, -D);
@@ -239,6 +251,9 @@ export function uShell(W: number, D: number, T: number, gap: number, height: num
     const y = p.getY(i), k = (height - y) / height;
     p.setX(i, p.getX(i) * (1 + k * flareX)); p.setZ(i, -p.getZ(i) * (1 + k * flareZ));
   }
+  // Mirroring z (to turn the opening to the front) flips every triangle's winding, which made the
+  // renderer cull the back wall: the cloak was see-through from behind. Restore the winding.
+  flipWinding(g);
   g.computeVertexNormals();
   return g;
 }

@@ -110,7 +110,7 @@ async function shootSequence(query, name, frames = 12, gapMs = 110) {
 if (process.env.CAPTURE_OASIS_ONLY !== '1') {
   for (const c of ['saud', 'nakhool']) for (const a of ['idle', 'walk', 'run', 'wave', 'talk']) await shootSequence(`char=${c}&view=threequarter&anim=${a}`, `${c}-${a}`);
   // One visual direction (no presets): in-game views with Saud and Nakhool.
-  for (const v of ['heroes', 'heroes-close', 'overview', 'palms', 'lake', 'house'])
+  for (const v of process.env.CAPTURE_CHARACTERS_ONLY === '1' ? ['heroes-close'] : ['heroes', 'heroes-close', 'overview', 'palms', 'lake', 'house'])
     report.captures.push(await capture({ look: 'pilot', view: v, tier: 'high', name: `oasis-${v}` }));
 }
 if (process.env.CAPTURE_CHARACTERS_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }

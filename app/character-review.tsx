@@ -24,11 +24,11 @@ const ANIMS: HeroAction[] = ['idle', 'walk', 'run', 'wave', 'talk', 'smile', 'su
 const VIEWS: [ViewKey, string][] = [['front', 'أمام'], ['threequarter', '٣/٤'], ['side', 'جانب'], ['back', 'خلف'], ['face', 'الوجه']];
 
 function camera(view: ViewKey, char: Char): { position: [number, number, number]; target: [number, number, number]; fov: number } {
-  const faceY = char === 'nakhool' ? 0.8 : isCast(char) ? 1.48 : 1.28;
+  const faceY = char === 'nakhool' ? 0.8 : isCast(char) ? 1.57 : 1.28;
   if (view === 'face') return { position: [0, faceY + 0.02, char === 'nakhool' ? 1.1 : 1.35], target: [0, faceY, 0], fov: 32 };
   if (char === 'lineup') {
     const a = view === 'threequarter' ? Math.PI / 9 : 0;
-    return { position: [Math.sin(a) * 9.5, 1.3, Math.cos(a) * 9.5], target: [0, 0.95, 0], fov: 40 };
+    return { position: [Math.sin(a) * 8.2, 1.35, Math.cos(a) * 8.2], target: [0, 1.0, 0], fov: 36 };
   }
   const dist = char === 'both' ? 3.9 : isCast(char) ? 3.6 : 3.1, y = 0.95, ty = char === 'nakhool' ? 0.6 : isCast(char) ? 1.0 : 0.85;
   const a = view === 'front' ? 0 : view === 'threequarter' ? Math.PI / 5 : view === 'side' ? Math.PI / 2 : Math.PI;

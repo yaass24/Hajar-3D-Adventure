@@ -40,9 +40,9 @@ export interface PersonLook {
 
 const BUILD: Record<Build, { bodyW: number; bodyH: number; bodyD: number; head: number; arm: number; posture: number }> = {
   child: { bodyW: 0.68, bodyH: 0.64, bodyD: 0.48, head: 1, arm: 1, posture: 0 },
-  adult: { bodyW: 0.72, bodyH: 0.86, bodyD: 0.5, head: 0.93, arm: 1.12, posture: 0 },
-  stout: { bodyW: 0.84, bodyH: 0.82, bodyD: 0.6, head: 0.95, arm: 1.12, posture: 0 },
-  elder: { bodyW: 0.72, bodyH: 0.82, bodyD: 0.52, head: 0.93, arm: 1.08, posture: 0.07 },
+  adult: { bodyW: 0.74, bodyH: 1.04, bodyD: 0.52, head: 0.93, arm: 1.2, posture: 0 },
+  stout: { bodyW: 0.86, bodyH: 1.0, bodyD: 0.62, head: 0.95, arm: 1.2, posture: 0 },
+  elder: { bodyW: 0.74, bodyH: 0.98, bodyD: 0.54, head: 0.93, arm: 1.16, posture: 0.06 },
 };
 
 /* ---------------- fabric patterns (sRGB DataTextures, shared) ---------------- */
@@ -237,7 +237,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
         {/* head */}
         <group ref={rig.head} position={[0, headY, 0]} scale={b.head}>
           <mesh geometry={rbox(0.76, 0.6, 0.6, 0.24, 4)} material={skin} position={[0, 0.32, 0]} castShadow />
-          {head.kind === 'kufi' ? <mesh geometry={rbox(0.78, 0.36, 0.5, 0.16, 3)} material={mat(head.hair, 0.8)} position={[0, 0.42, -0.07]} /> : null}
+          {head.kind === 'kufi' ? <mesh geometry={rbox(0.78, 0.26, 0.46, 0.12, 3)} material={mat(head.hair, 0.8)} position={[0, 0.5, -0.09]} /> : null}
           <group position={[0, 0.31, 0.302]}>
             <Eye x={-0.145} y={0.04} z={0} scale={1.2} eyeRef={gr => { rig.eyes[0] = gr; }} />
             <Eye x={0.145} y={0.04} z={0} scale={1.2} eyeRef={gr => { rig.eyes[1] = gr; }} />
@@ -259,13 +259,13 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
           </group>
           {/* headwear */}
           {head.kind === 'kufi'
-            ? <mesh geometry={rbox(0.74, 0.22, 0.62, 0.1, 3)} material={fabric('#FFFFFF', 'crochet', 2)} position={[0, 0.66, -0.01]} castShadow />
+            ? <mesh geometry={rbox(0.74, 0.26, 0.62, 0.16, 4)} material={fabric('#FFFFFF', 'crochet', 2)} position={[0, 0.67, -0.01]} castShadow />
             : cloth ? <>
               <mesh geometry={rbox(0.82, 0.12, 0.68, 0.055, 3)} material={cloth} position={[0, 0.585, 0.005]} castShadow />
               <mesh geometry={rbox(0.68, 0.26, 0.56, 0.13, 4)} material={cloth} position={[0, 0.75, -0.005]} castShadow />
               <group ref={gr => { rig.cloth[1] = gr; }} position={[0, 0.58, 0]}>
                 {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.075, 0.62, 0.42, 0.034, 3)} material={cloth} position={[s * 0.415, -0.28, -0.07]} rotation={[0.04, 0, s * 0.07]} castShadow />)}
-                <mesh geometry={vDrape(0.86, 0.95)} material={cloth} position={[0, -0.02, -0.335]} rotation={[-0.16, 0, 0]} castShadow />
+                <mesh geometry={vDrape(0.84, 0.95)} material={cloth} position={[0, -0.02, -0.33]} rotation={[0.1, 0, 0]} castShadow />
               </group>
               {head.kind === 'ghutra' && head.agal ? [0.66, 0.745].map(y => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.06, 0.92, 1.0]} castShadow />) : null}
               {head.kind === 'wrap' ? <mesh geometry={cached('wrap-roll', () => new THREE.TorusGeometry(0.35, 0.06, 8, 28))} material={cloth} position={[0, 0.66, 0]} rotation={[Math.PI / 2, 0, 0.1]} scale={[1.05, 0.92, 1]} castShadow /> : null}
