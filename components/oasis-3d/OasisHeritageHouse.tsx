@@ -1,4 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { ENVIRONMENT_ASSETS } from '@/assets/environment';
+import { useTextureSet } from '@/components/assets/loaders';
 import { Kit, Merged, archWallGeometry, useMerged } from '@/components/adventure-3d/Architecture';
 import { HERITAGE_HOUSE, mulberry32 } from '@/constants/oasisWorld';
 import { Palm3D } from './models';
@@ -18,7 +21,40 @@ function room(k: Kit, w: number, d: number, h: number, y: number, front: number,
   k.box(w + 0.2, 0.22, d + 0.2, TRIM, [0, y + h + 0.11, 0]);
 }
 
-export function OasisHeritageHouse() {
+/**
+ * Planar texture coordinates in metres, picked per face from its dominant normal axis (box mapping),
+ * so a tiling scanned plaster can cover the merged house without hand-made UVs.
+ */
+function addBoxUVs(geometry: THREE.BufferGeometry, metresPerTile: number) {
+  const pos = geometry.getAttribute('position'), nor = geometry.getAttribute('normal');
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const ax = Math.abs(nor.getX(i)), ay = Math.abs(nor.getY(i)), az = Math.abs(nor.getZ(i));
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const [u, v] = ay >= ax && ay >= az ? [x, z] : ax >= az ? [z, y] : [x, y];
+    uv[i * 2] = u / metresPerTile; uv[i * 2 + 1] = v / metresPerTile;
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+/** House walls with scanned plaster (Poly Haven, CC0) multiplied by the original paint colours. */
+function PlasteredHouse({ geometry }: { geometry: THREE.BufferGeometry }) {
+  const set = useTextureSet(ENVIRONMENT_ASSETS.wall_plaster, 1);
+  const material = useMemo(() => {
+    if (!set?.map) return null;
+    if (!geometry.getAttribute('uv')) addBoxUVs(geometry, 2.2);
+    return new THREE.MeshStandardMaterial({ vertexColors: true, map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
+  }, [set, geometry]);
+  useEffect(() => () => material?.dispose(), [material]);
+  if (!material) return <Merged geometry={geometry} />;
+  return <mesh geometry={geometry} material={material} castShadow receiveShadow />;
+}
+
+/**
+ * `pilot` (visual upgrade): scanned plaster on the walls, and the surrounding palms drawn by the
+ * caller (detailed instanced grove or professional palm model) instead of the old block palms.
+ */
+export function OasisHeritageHouse({ pilot }: { pilot?: { renderPalms: (palms: { x: number; z: number; h: number }[]) => React.ReactNode } } = {}) {
   const house = useMerged((k: Kit) => {
     k.at([HERITAGE_HOUSE.x, 0, HERITAGE_HOUSE.z], HERITAGE_HOUSE.yaw, () => {
       // Shaded rooms behind the ground-floor arches.
@@ -70,6 +106,13 @@ export function OasisHeritageHouse() {
     return spots.map(([x, z]) => ({ x, z, h: 5.6 + r() * 2.6 }));
   }, []);
 
+  if (pilot) return <group>
+    <PlasteredHouse geometry={house} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HERITAGE_HOUSE.x - 1.5, -0.015, HERITAGE_HOUSE.z - 3]} receiveShadow userData={{ noCast: true }}>
+      <circleGeometry args={[10.5, 32]} /><meshStandardMaterial color="#9EA466" roughness={1} transparent opacity={0.55} depthWrite={false} />
+    </mesh>
+    {pilot.renderPalms([...housePalms, ...grove])}
+  </group>;
   return <group>
     <Merged geometry={house} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[HERITAGE_HOUSE.x - 1.5, -0.015, HERITAGE_HOUSE.z - 3]}>

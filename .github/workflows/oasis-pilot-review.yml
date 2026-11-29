@@ -54,7 +54,9 @@ jobs:
       - name: Fetch CC0 environment assets (Poly Haven)
         run: |
           set +e
-          if [ ! -f assets/environment/manifest.json ]; then
+          want=$(grep -Eo 'PIPELINE_VERSION = [0-9]+' scripts/assets/polyhaven.mjs | grep -Eo '[0-9]+')
+          have=$(grep -Eo '"version": [0-9]+' assets/environment/manifest.json 2>/dev/null | grep -Eo '[0-9]+')
+          if [ "$want" != "$have" ]; then
             node scripts/assets/polyhaven.mjs > review/logs/assets-polyhaven.log 2>&1
             echo "assets_polyhaven=$?" >> review/status.txt
           else

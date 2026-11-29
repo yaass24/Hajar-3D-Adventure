@@ -13,7 +13,7 @@ const REEDS: [number, number][] = [
  * `waterMaterial` (visual upgrade pilot) replaces the flat water finish with animated ripples;
  * without it the lake looks exactly as before.
  */
-export function AlAsfarLake3D({ waterMaterial }: { waterMaterial?: THREE.Material } = {}) {
+export function AlAsfarLake3D({ waterMaterial, mounds }: { waterMaterial?: THREE.Material; mounds?: React.ReactNode } = {}) {
   const waterGeometry = useMemo(() => {
     const lake = new THREE.Shape();
     lake.moveTo(-9.2, -1.8);
@@ -44,6 +44,7 @@ export function AlAsfarLake3D({ waterMaterial }: { waterMaterial?: THREE.Materia
           </mesh>
         ))}
 
+        {mounds ?? <>
         <mesh position={[-11.2, 0.35, -0.3]} rotation={[0, 0, -0.09]} scale={[5.2, 1.15, 8.2]} castShadow receiveShadow>
           <sphereGeometry args={[1, 32, 20]} />
           <meshStandardMaterial color="#D8B57B" roughness={1} />
@@ -60,6 +61,7 @@ export function AlAsfarLake3D({ waterMaterial }: { waterMaterial?: THREE.Materia
           <sphereGeometry args={[1, 36, 18]} />
           <meshStandardMaterial color="#CEAA70" roughness={1} />
         </mesh>
+        </>}
       </group>
 
       {REEDS.map(([x, z], i) => <ReedClump key={`${x}-${z}`} position={[x, 0, z]} seed={i} />)}

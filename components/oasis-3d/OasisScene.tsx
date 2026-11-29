@@ -8,8 +8,8 @@ import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
 import { palmCrownHeight } from './HeritagePalm3D';
-import { heroPalmAvailable, OasisNakhool, OasisPalms, OasisSaud, OasisSkyAndScatter } from './OasisAssetLayer';
-import { GroundCover, IrrigationChannel, OasisGround, OrchardPathsPilot, PalmBasins, useWaterMaterial } from './OasisSurfaces';
+import { GrovePalms, heroPalmAvailable, OasisNakhool, OasisPalms, OasisSaud, OasisSkyAndScatter } from './OasisAssetLayer';
+import { GroundCover, IrrigationChannel, LakeDunes, OasisGround, OrchardPathsPilot, PalmBasins, useWaterMaterial } from './OasisSurfaces';
 import { environmentActive, FollowSun, QualityGovernor, RendererSetup, SceneClock } from '@/components/rendering/SceneRendering';
 import { useGraphics } from '@/hooks/useGraphics';
 import { getPrefs } from '@/constants/prefs';
@@ -222,6 +222,12 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
     <Fence />
   </>;
+  const pilotLandmarks = <>
+    <OasisHeritageHouse pilot={{ renderPalms: palms => <GrovePalms palms={palms} profile={graphics} /> }} />
+    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
+    <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
+    <Fence />
+  </>;
   const harvestRings = HARVEST_PALMS.map((p, i) => <mesh key={`ring-${p.id}`} rotation={[-Math.PI / 2, 0, 0]} position={[p.x + 1, 0.03, p.z]} userData={{ noCast: true }}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>);
   const bunchesFor = (id: string) => BUNCHES.filter(b => b.palm === id && !picked.includes(b.id));
   const pilotActors = showActors ? <>
@@ -258,7 +264,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     </group>)}
     {harvestRings}
     <GroundCover profile={graphics} />
-    {landmarks}
+    {pilotLandmarks}
     {pilotActors}
   </>;
   return <>
@@ -290,7 +296,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
 /** Al-Asfar lake with the animated water finish of the pilot. */
 function LakeWithRipples({ profile }: { profile: GraphicsProfile }) {
   const water = useWaterMaterial(profile, [0.25, 0.25], '#4B8B8F', environmentActive(profile));
-  return <AlAsfarLake3D waterMaterial={water} />;
+  return <AlAsfarLake3D waterMaterial={water} mounds={<LakeDunes profile={profile} />} />;
 }
 
 /** Fruit stalk (العرجون) from the crown down to a gameplay date bunch, so bunches no longer float. */

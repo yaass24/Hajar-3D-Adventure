@@ -5,7 +5,7 @@ import { HDRISky, Placement, ScatteredModel, SkinnedCharacter } from '@/componen
 import { assetsSupported, useGLB } from '@/components/assets/loaders';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { DECORATIVE_PALMS, HARVEST_PALMS, HERITAGE_HOUSE, LAKE_CENTER, mulberry32 } from '@/constants/oasisWorld';
-import { HeritagePalm3D, palmCrownHeight } from './HeritagePalm3D';
+import { HeritagePalm3D, HeritagePalmGrove, palmCrownHeight } from './HeritagePalm3D';
 
 /**
  * Professional-asset layer of the oasis pilot. Every element here comes from a real asset file
@@ -90,4 +90,11 @@ export function OasisNakhool({ walking, fallback }: { walking: React.RefObject<b
   const gltf = useGLB(HERO_ASSETS.nakhool);
   if (!gltf) return <>{fallback}</>;
   return <SkinnedCharacter module={HERO_ASSETS.nakhool} walkModule={HERO_ASSETS.nakhool_walk} walking={walking} height={1.1} />;
+}
+
+/** Background grove around the heritage house: professional palm model when bundled, else the instanced detailed grove. */
+export function GrovePalms({ palms, profile }: { palms: { x: number; z: number; h: number }[]; profile: GraphicsProfile }) {
+  const a = useGLB(HERO_ASSETS.date_palm_a ?? HERO_ASSETS.date_palm_b);
+  if (a) return <ScatteredModel module={HERO_ASSETS.date_palm_a ?? HERO_ASSETS.date_palm_b} placements={palms.map((p, i) => ({ x: p.x, z: p.z, rot: i * 2.39, scale: palmCrownHeight(p.h) + 1.4 }))} height={1} wind={profile.wind ? 0.06 : 0} />;
+  return <HeritagePalmGrove palms={palms} profile={profile} />;
 }

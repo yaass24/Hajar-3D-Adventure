@@ -292,3 +292,41 @@ export function HeritagePalm3D({ height = 6, seed = 0, profile, fruit = false, l
     </group>
   </group>;
 }
+
+/* ---------------- instanced grove (background palms) ---------------- */
+
+/**
+ * Many detailed palms in two draw calls (trunks + crowns), for the deep background grove.
+ * Trunks share one 4 m geometry stretched to each height; crowns alternate between two variants.
+ */
+export function HeritagePalmGrove({ palms, profile }: { palms: { x: number; z: number; h: number }[]; profile: GraphicsProfile }) {
+  const trunk = useMemo(() => trunkGeometry(4.2, 0, 1), []);
+  const crownA = useMemo(() => crownGeometry(0, profile.frondCount, Math.max(7, profile.frondLeaflets - 4)), [profile.frondCount, profile.frondLeaflets]);
+  const crownB = useMemo(() => crownGeometry(2, profile.frondCount, Math.max(7, profile.frondLeaflets - 4)), [profile.frondCount, profile.frondLeaflets]);
+  const bark = useMemo(() => barkMaterial(profile.textureSize), [profile.textureSize]);
+  const leaves = useMemo(frondMaterial, []);
+  const refs = { t: useRef<THREE.InstancedMesh>(null), a: useRef<THREE.InstancedMesh>(null), b: useRef<THREE.InstancedMesh>(null) };
+  const half = (k: 0 | 1) => palms.filter((_, i) => i % 2 === k);
+  React.useEffect(() => {
+    const o = new THREE.Object3D();
+    palms.forEach((p, i) => {
+      const top = palmCrownHeight(p.h);
+      o.position.set(p.x, 0, p.z); o.rotation.set(0, i * 2.39, 0); o.scale.set(1, top / 4.2, 1); o.updateMatrix();
+      refs.t.current?.setMatrixAt(i, o.matrix);
+    });
+    ([0, 1] as const).forEach(k => {
+      const mesh = k === 0 ? refs.a.current : refs.b.current;
+      half(k).forEach((p, i) => {
+        o.position.set(p.x, palmCrownHeight(p.h) + 0.05, p.z); o.rotation.set(0, i * 1.7 + k, 0); o.scale.setScalar(1 + (p.h % 1) * 0.15); o.updateMatrix();
+        mesh?.setMatrixAt(i, o.matrix);
+      });
+      if (mesh) { mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere(); }
+    });
+    if (refs.t.current) { refs.t.current.instanceMatrix.needsUpdate = true; refs.t.current.computeBoundingSphere(); }
+  });
+  return <group>
+    <instancedMesh ref={refs.t} args={[trunk, bark, palms.length]} castShadow receiveShadow />
+    <instancedMesh ref={refs.a} args={[crownA, leaves, half(0).length]} castShadow />
+    <instancedMesh ref={refs.b} args={[crownB, leaves, half(1).length]} castShadow />
+  </group>;
+}

@@ -308,3 +308,44 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
   if (grassModel) return <ScatteredModel module={ENVIRONMENT_ASSETS.grass} placements={placements} height={0.42} castShadow={false} wind={profile.wind ? 0.04 : 0} userData={{ cameraIgnore: true }} />;
   return <instancedMesh key={count} ref={mesh} args={[geometry, material, Math.max(1, count)]} receiveShadow frustumCulled={false} userData={{ noCast: true, cameraIgnore: true }} />;
 }
+
+/* ---------------- sculpted sand dunes (lake shore) ---------------- */
+
+/** The four lake-shore mounds of AlAsfarLake3D (same footprint as their colliders), in lake-local metres. */
+const LAKE_DUNES: { x: number; z: number; rx: number; rz: number; h: number; rot: number }[] = [
+  { x: -11.2, z: -0.3, rx: 5.6, rz: 8.6, h: 1.5, rot: 0.1 },
+  { x: 14.5, z: 0.2, rx: 5.2, rz: 8.2, h: 1.55, rot: -0.08 },
+  { x: -0.5, z: 9.6, rx: 10.8, rz: 3.4, h: 0.92, rot: 0.04 },
+  { x: -0.4, z: -9.0, rx: 10.0, rz: 3.7, h: 1.35, rot: -0.05 },
+];
+
+function duneGeometry(rx: number, rz: number, h: number, seed: number) {
+  const g = new THREE.PlaneGeometry(rx * 2.4, rz * 2.4, 48, 48);
+  g.rotateX(-Math.PI / 2);
+  const pos = g.getAttribute('position'), uv = g.getAttribute('uv');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const d = Math.hypot(x / rx, z / rz);
+    // Soft wind-shaped dune: smooth falloff, steeper lee side, low-frequency undulation.
+    const fall = Math.max(0, 1 - d);
+    const body = fall * fall * (3 - 2 * fall);
+    const lee = 1 + 0.25 * Math.tanh(x / rx * 2);
+    const ripple = (worldNoise(x * 0.35 + seed, z * 0.35, 31) - 0.5) * 0.35 + (worldNoise(x * 1.3, z * 1.3 + seed, 37) - 0.5) * 0.08;
+    pos.setY(i, Math.max(0, h * body * lee + ripple * body));
+    uv.setXY(i, x / 4, z / 4);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Sculpted sand dunes with the scanned sand texture, replacing the ellipsoid mounds at the lake. */
+export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
+  const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 1, profile.anisotropy);
+  const geometries = useMemo(() => LAKE_DUNES.map((d, i) => duneGeometry(d.rx, d.rz, d.h, i * 7.1)), []);
+  useEffect(() => () => geometries.forEach(g => g.dispose()), [geometries]);
+  const material = useMemo(() => (scanned?.map
+    ? scannedMaterial(scanned, { tint: '#F2E6D2' })
+    : new THREE.MeshStandardMaterial({ color: '#D8BC8A', roughness: 1 })), [scanned]);
+  useEffect(() => () => material.dispose(), [material]);
+  return <>{LAKE_DUNES.map((d, i) => <mesh key={i} geometry={geometries[i]} material={material} position={[d.x, -0.02, d.z]} rotation={[0, d.rot, 0]} castShadow receiveShadow />)}</>;
+}
