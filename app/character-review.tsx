@@ -37,8 +37,8 @@ function Turntable({ yaw, spin, children }: { yaw: React.RefObject<number>; spin
 function Stage() {
   return <>
     <color attach="background" args={['#9FD3F7']} />
-    <hemisphereLight args={['#E8F4FF', '#F3DDB8', 1.15]} />
-    <directionalLight position={[2.5, 4.5, 3.5]} intensity={2.4} color="#FFF1DC" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={4}
+    <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.2]} />
+    <directionalLight position={[2.5, 4.5, 3.5]} intensity={3.0} color="#FFFAF2" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={4}
       shadow-camera-left={-2.5} shadow-camera-right={2.5} shadow-camera-top={2.5} shadow-camera-bottom={-2.5} shadow-bias={-0.0004} />
     <directionalLight position={[-3, 2, -2]} intensity={0.7} color="#CFE6FF" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[6, 48]} /><meshStandardMaterial color="#EBD6B5" roughness={0.95} /></mesh>
@@ -67,7 +67,11 @@ export default function CharacterReview() {
   return <View style={s.root} testID="character-review" {...pan.panHandlers}>
     <Canvas key={`${char}-${view}`} shadows dpr={Platform.OS === 'web' ? [1, 2] : 1} gl={{ antialias: true, preserveDrawingBuffer: true }}
       camera={{ position: cam.position, fov: cam.fov, near: 0.05, far: 50 }}
-      onCreated={({ camera: c }) => { c.lookAt(...cam.target); c.updateProjectionMatrix(); }}>
+      onCreated={({ camera: c, gl }) => {
+        // Same neutral tone mapping as the game, so colours read as authored.
+        gl.toneMapping = (THREE as unknown as { NeutralToneMapping?: THREE.ToneMapping }).NeutralToneMapping ?? THREE.ACESFilmicToneMapping;
+        c.lookAt(...cam.target); c.updateProjectionMatrix();
+      }}>
       <Stage />
       <Turntable yaw={yaw} spin={spin}>
         {char !== 'nakhool' ? <group position={[char === 'both' ? -0.42 : 0, 0, 0]}><SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} /></group> : null}

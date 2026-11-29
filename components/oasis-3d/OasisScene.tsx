@@ -14,8 +14,6 @@ import { environmentActive, FollowSun, QualityGovernor, RendererSetup, SceneCloc
 import { useGraphics } from '@/hooks/useGraphics';
 import { getPrefs } from '@/constants/prefs';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
-import { DEFAULT_GRADE, GRADES, GradeKey, isGradeKey } from '@/constants/colorGrade';
-import { Platform } from 'react-native';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
@@ -65,7 +63,6 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
-  const grade = GRADES[currentGradeKey()];
   const sunFocus = useRef<Vec2>({ x: engine.current.x, z: engine.current.z });
   // True once the photographed HDR sky is applied: the painted dome hides and lights rebalance.
   const [hdrSky, setHdrSky] = useState(false);
@@ -241,19 +238,19 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <FlyingFruit event={harvest} engine={engine} />
   </> : null;
   if (upgrade) return <>
-    {/* Stylized painted sky with soft white clouds as the visible background; the photographed HDR
-        sky (when bundled) only lights the materials. Light and grade come from the colour-grade preset. */}
+    {/* One direction: neutral white daylight, painted sky with soft clouds, no colour grade.
+        Colour comes from the materials themselves (see MATERIAL_COLOURS in OasisSurfaces). */}
     <color attach="background" args={['#8CC4F0']} />
-    <fog attach="fog" args={[grade.fog.color, grade.fog.near, grade.fog.far]} />
-    <RendererSetup profile={graphics} grade={grade} environment={hdrSky ? null : 'oasis-day'} />
+    <fog attach="fog" args={['#DCEAF5', 50, 130]} />
+    <RendererSetup profile={graphics} exposure={1.0} neutral environment={hdrSky ? null : 'oasis-day'} />
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
-    <hemisphereLight args={[grade.hemisphere.sky, grade.hemisphere.ground, grade.hemisphere.intensity]} />
-    {grade.ambient > 0 ? <ambientLight color="#FFF6E8" intensity={grade.ambient} /> : null}
-    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color={grade.sun.color} intensity={grade.sun.intensity} profile={graphics} extent={17} />
-    <directionalLight position={[8, 6, -6]} color="#FFE8C8" intensity={grade.fill} />
+    <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.2]} />
+    <ambientLight color="#FFFFFF" intensity={0.2} />
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFFAF2" intensity={3.0} profile={graphics} extent={17} />
+    <directionalLight position={[8, 6, -6]} color="#FFFFFF" intensity={0.45} />
     <OasisGround profile={graphics} />
     <OrchardPathsPilot profile={graphics} />
     <PalmBasins profile={graphics} />
@@ -301,16 +298,9 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   </>;
 }
 
-/** Colour grade for this session: `?grade=vibrant|warm|cinematic` on web (review), else the default. */
-function currentGradeKey(): GradeKey {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return DEFAULT_GRADE;
-  const m = /[?&]grade=([a-z]+)/.exec(window.location?.search ?? '');
-  return m && isGradeKey(m[1]) ? m[1] : DEFAULT_GRADE;
-}
-
 /** Al-Asfar lake with the animated water finish of the pilot. */
 function LakeWithRipples({ profile }: { profile: GraphicsProfile }) {
-  const water = useWaterMaterial(profile, [0.25, 0.25], '#25B3B0', environmentActive(profile));
+  const water = useWaterMaterial(profile, [0.25, 0.25], '#2CC6C2', environmentActive(profile));
   return <AlAsfarLake3D waterMaterial={water} mounds={<LakeDunes profile={profile} />} />;
 }
 

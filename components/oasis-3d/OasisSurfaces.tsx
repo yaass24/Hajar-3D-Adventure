@@ -73,7 +73,8 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
   const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
   const material = useMemo(() => {
-    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FFE7C2', normalScale: 0.8 });
+    // Scanned sand averages #90857A (neutral beige): it needs light, not tint (measured).
+    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FDFFF3', normalScale: 0.8 });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
@@ -101,7 +102,8 @@ function disposeMaterial(m: THREE.MeshStandardMaterial) {
 function useSurfaceMaterial(kind: 'path' | 'soil' | 'mud', size: number, repeat: number, tint = '#FFFFFF') {
   const scanned = useTextureSet(kind === 'path' ? ENVIRONMENT_ASSETS.ground_path : ENVIRONMENT_ASSETS.ground_soil, repeat);
   const material = useMemo(() => {
-    if (scanned?.map) return scannedMaterial(scanned, { tint: kind === 'mud' ? '#B8AA98' : tint });
+    // The gravel path scan averages #926E4C (orange): a cool tint brings it back to warm beige (measured).
+    if (scanned?.map) return scannedMaterial(scanned, { tint: kind === 'path' ? '#CBE7FF' : kind === 'mud' ? '#D8D8D8' : tint });
     // Paths, soil and mud cover small areas: 256 px is enough, and keeps scene start-up quick.
     const set = surfaceTextures(kind, Math.min(256, size));
     return new THREE.MeshStandardMaterial({
@@ -160,7 +162,7 @@ export function useWaterMaterial(profile: GraphicsProfile, repeat: [number, numb
 /** Irrigation channel: flowing water between muddy banks. */
 export function IrrigationChannel({ profile, environment }: { profile: GraphicsProfile; environment: boolean }) {
   const width = CHANNEL.x1 - CHANNEL.x0, length = 40;
-  const water = useWaterMaterial(profile, [width / 2, length / 2], '#22ADA8', environment);
+  const water = useWaterMaterial(profile, [width / 2, length / 2], '#2AC2BE', environment);
   const banks = useSurfaceMaterial('mud', profile.textureSize, 1);
   return <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.01, -10]} receiveShadow userData={{ noCast: true }}>
@@ -337,7 +339,7 @@ export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
   const geometries = useMemo(() => LAKE_DUNES.map((d, i) => duneGeometry(d.rx, d.rz, d.h, i * 7.1)), []);
   useEffect(() => () => geometries.forEach(g => g.dispose()), [geometries]);
   const material = useMemo(() => (scanned?.map
-    ? scannedMaterial(scanned, { tint: '#FFE7C2' })
+    ? scannedMaterial(scanned, { tint: '#FDFFF3' })
     : new THREE.MeshStandardMaterial({ color: '#D8BC8A', roughness: 1 })), [scanned]);
   useEffect(() => () => material.dispose(), [material]);
   return <>{LAKE_DUNES.map((d, i) => <mesh key={i} geometry={geometries[i]} material={material} position={[d.x, -0.02, d.z]} rotation={[0, d.rot, 0]} castShadow receiveShadow />)}</>;

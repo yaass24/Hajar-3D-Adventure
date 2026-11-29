@@ -19,12 +19,12 @@ import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constant
 export type HeroAction = 'idle' | 'walk' | 'run' | 'wave' | 'talk' | 'smile' | 'surprise' | 'celebrate' | 'harvest' | 'craft' | 'point';
 
 const C = {
-  skin: '#F89A48', skinShade: '#E2914E', ink: '#1E171A', white: '#FFFFFF', brow: '#5A3622',
+  skin: '#F6B183', skinShade: '#E99B6C', ink: '#1E171A', white: '#FFFFFF', brow: '#5A3622',
   mouth: '#5E0E0B', tongue: '#E8392F', teeth: '#FFF8F0',
   thobe: '#F6F1EC', ghutra: '#FBF7F4', agal: '#2B282B', bisht: '#2D2A2F', gold: '#F0BE3C', goldLight: '#F6DE86',
   shoe: '#6B4A33',
   nkTrunk: '#B4733A', nkTrunk2: '#C4843F', nkGroove: '#8E5426', nkFace: '#F6BF82', nkFace2: '#ECAE6E',
-  nkLimb: '#E99B52', nkBand: '#F4C531', leaf: '#8CCB34', leafDark: '#5DAA26',
+  nkLimb: '#E99B52', nkBand: '#F8CC2E', leaf: '#7CCB34', leafDark: '#4FA82A',
 };
 
 /* ---------------- shared geometry & materials ---------------- */
@@ -73,11 +73,11 @@ function embroidery() {
     const diamond = d < 7 && d > 4;
     const core = d <= 2;
     const stitch = (x + y) % 6 === 0 && !edge;
-    let c = [230, 181, 58];
-    if (edge) c = [246, 222, 134];
+    let c = [246, 200, 52];
+    if (edge) c = [255, 232, 140];
     else if (diamond) c = [45, 40, 44];
     else if (core) c = [250, 248, 240];
-    else if (stitch) c = [214, 156, 40];
+    else if (stitch) c = [232, 178, 40];
     data.set([c[0], c[1], c[2], 255], i);
   }
   goldTex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
@@ -253,7 +253,7 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
   useHeroAnimation(rig, act, { armRest: 0.16, stride: 0.42, hop: 0.22 });
   const robe = mat(o.fabricColor ?? C.thobe, 0.7);
   const bishtMat = mat(C.bisht, 0.55);
-  const goldMat = useMemo(() => new THREE.MeshStandardMaterial({ map: embroidery(), roughness: 0.4, metalness: 0.12, emissive: new THREE.Color('#3A2A06') }), []);
+  const goldMat = useMemo(() => new THREE.MeshStandardMaterial({ map: embroidery(), roughness: 0.4, metalness: 0.08 }), []);
   useEffect(() => () => goldMat.dispose(), [goldMat]);
   const skin = mat(C.skin, 0.55);
   // Chunky thobe body flaring towards the hem.

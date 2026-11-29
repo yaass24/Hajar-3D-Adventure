@@ -43,7 +43,8 @@ function PlasteredHouse({ geometry }: { geometry: THREE.BufferGeometry }) {
   const material = useMemo(() => {
     if (!set?.map) return null;
     if (!geometry.getAttribute('uv')) addBoxUVs(geometry, 2.2);
-    return new THREE.MeshStandardMaterial({ vertexColors: true, color: '#FDE6C6', map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
+    return new THREE.MeshStandardMaterial({ // Plaster scan (#9D8B78) x baked wall colour (#E4D5B9) reads brown; this cool tint lands on cream sandstone (measured).
+    vertexColors: true, color: '#B6D1FF', map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
   }, [set, geometry]);
   useEffect(() => () => material?.dispose(), [material]);
   if (!material) return <Merged geometry={geometry} />;
