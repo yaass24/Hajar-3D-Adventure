@@ -1,5 +1,6 @@
 {
-  "generatedAt": "2026-11-29T17:25:14.127Z",
+  "version": 2,
+  "generatedAt": "2026-11-29T17:40:19.468Z",
   "source": "Poly Haven (polyhaven.com), CC0 1.0",
   "assets": [
     {
@@ -50,7 +51,7 @@
         "assets/environment/textures/ground_soil/normal.jpg",
         "assets/environment/textures/ground_soil/rough.jpg"
       ],
-      "bytes": 8061152
+      "bytes": 2346871
     },
     {
       "slot": "ground_path",
@@ -67,7 +68,7 @@
         "assets/environment/textures/ground_path/normal.jpg",
         "assets/environment/textures/ground_path/rough.jpg"
       ],
-      "bytes": 12184091
+      "bytes": 2870159
     },
     {
       "slot": "wall_plaster",
@@ -85,7 +86,7 @@
         "assets/environment/textures/wall_plaster/normal.jpg",
         "assets/environment/textures/wall_plaster/rough.jpg"
       ],
-      "bytes": 1707743
+      "bytes": 337764
     },
     {
       "slot": "wood_weathered",
@@ -103,7 +104,7 @@
         "assets/environment/textures/wood_weathered/normal.jpg",
         "assets/environment/textures/wood_weathered/rough.jpg"
       ],
-      "bytes": 6559987
+      "bytes": 1499935
     },
     {
       "slot": "rock_large",
