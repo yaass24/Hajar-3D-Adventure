@@ -37,7 +37,7 @@ function Turntable({ yaw, spin, children }: { yaw: React.RefObject<number>; spin
 function Stage() {
   return <>
     <color attach="background" args={['#9FD3F7']} />
-    <hemisphereLight args={['#DDF0FF', '#E9CFA4', 1.35]} />
+    <hemisphereLight args={['#E8F4FF', '#F3DDB8', 1.15]} />
     <directionalLight position={[2.5, 4.5, 3.5]} intensity={2.4} color="#FFF1DC" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={4}
       shadow-camera-left={-2.5} shadow-camera-right={2.5} shadow-camera-top={2.5} shadow-camera-bottom={-2.5} shadow-bias={-0.0004} />
     <directionalLight position={[-3, 2, -2]} intensity={0.7} color="#CFE6FF" />

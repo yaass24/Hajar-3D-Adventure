@@ -238,14 +238,14 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   if (upgrade) return <>
     {hdrSky ? null : <color attach="background" args={['#C7DEEF']} />}
     <fog attach="fog" args={[hdrSky ? '#D9E0E3' : '#C7DEEF', hdrSky ? 30 : 26, hdrSky ? 85 : 70]} />
-    <RendererSetup profile={graphics} exposure={hdrSky ? 0.9 : 1.02} environment={hdrSky ? null : 'oasis-day'} />
+    <RendererSetup profile={graphics} exposure={hdrSky ? 1.3 : 1.02} environment={hdrSky ? null : 'oasis-day'} />
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
     {hdrSky ? null : <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />}
     {/* With sky light from an environment map, the flat hemisphere fill is lowered to keep contrast. */}
-    <hemisphereLight args={['#DCE6E4', '#6F6A48', hdrSky ? 0.35 : environmentActive(graphics) ? 0.8 : 1.45]} />
-    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={hdrSky ? 2.4 : 2.8} profile={graphics} />
+    <hemisphereLight args={['#E4EEF2', '#C9B48A', hdrSky ? 1.1 : environmentActive(graphics) ? 0.8 : 1.45]} />
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={hdrSky ? 3.2 : 2.8} profile={graphics} />
     <OasisGround profile={graphics} />
     <OrchardPathsPilot profile={graphics} />
     <PalmBasins profile={graphics} />

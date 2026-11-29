@@ -19,7 +19,7 @@ import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey } from '@/constant
 export type HeroAction = 'idle' | 'walk' | 'run' | 'wave' | 'talk' | 'smile' | 'surprise' | 'celebrate' | 'harvest' | 'craft' | 'point';
 
 const C = {
-  skin: '#F7A55A', skinShade: '#E2914E', ink: '#1E171A', white: '#FFFFFF', brow: '#5A3622',
+  skin: '#F89A48', skinShade: '#E2914E', ink: '#1E171A', white: '#FFFFFF', brow: '#5A3622',
   mouth: '#5E0E0B', tongue: '#E8392F', teeth: '#FFF8F0',
   thobe: '#F6F1EC', ghutra: '#FBF7F4', agal: '#2B282B', bisht: '#2D2A2F', gold: '#F0BE3C', goldLight: '#F6DE86',
   shoe: '#6B4A33',
@@ -257,16 +257,16 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
   useEffect(() => () => goldMat.dispose(), [goldMat]);
   const skin = mat(C.skin, 0.55);
   // Chunky thobe body flaring towards the hem.
-  const body = useMemo(() => cached('saud-body-v2', () => {
-    const g = new RoundedBoxGeometry(0.62, 0.66, 0.46, 3, 0.14);
+  const body = useMemo(() => cached('saud-body-v3', () => {
+    const g = new RoundedBoxGeometry(0.68, 0.64, 0.48, 3, 0.15);
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = 1 + (0.33 - y) * 0.14; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * (1 + (0.33 - y) * 0.08)); }
     g.computeVertexNormals();
     return g;
   }), []);
-  const bisht = useMemo(() => cached('saud-bisht-v2', () => uShell(0.36, 0.265, 0.04, 0.13, 0.7, 0.13, 0.08)), []);
-  const drape = useMemo(() => cached('saud-drape-v2', () => uShell(0.4, 0.345, 0.05, 0.29, 0.8, 0.14, 0.1)), []);
-  const agal = useMemo(() => cached('saud-agal-v2', () => new THREE.TorusGeometry(0.36, 0.05, 7, 32)), []);
+  const bisht = useMemo(() => cached('saud-bisht-v3', () => uShell(0.4, 0.28, 0.045, 0.13, 0.7, 0.16, 0.1)), []);
+  const drape = useMemo(() => cached('saud-drape-v3', () => uShell(0.43, 0.355, 0.07, 0.31, 0.82, 0.34, 0.16)), []);
+  const agal = useMemo(() => cached('saud-agal-v3', () => new THREE.TorusGeometry(0.385, 0.052, 7, 32)), []);
   const showBisht = o.bisht;
   const ghutra = o.headwear === 'ghutra' || o.headwear === 'light-drape' || o.headwear === 'farmer-shemagh';
   const headCloth = mat(o.headwearColor ?? C.ghutra, 0.78);
@@ -286,10 +286,10 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
         {showBisht ? <group ref={g => { rig.cloth[0] = g; }} position={[0, 0.76, 0]}>
           <mesh geometry={bisht} material={bishtMat} position={[0, -0.72, 0]} castShadow />
           {/* wide gold embroidered borders down both front edges, meeting behind the neck */}
-          {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.085, 0.74, 0.02, 0.01)} material={goldMat} position={[s * 0.17, -0.36, 0.285]} rotation={[0.06, 0, s * -0.1]} />)}
-          {([-1, 1] as const).map(s => <mesh key={`sh${s}`} geometry={rbox(0.26, 0.13, 0.54, 0.06)} material={bishtMat} position={[s * 0.25, -0.01, 0]} rotation={[0, 0, s * -0.28]} castShadow />)}
+          {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.085, 0.74, 0.02, 0.01)} material={goldMat} position={[s * 0.17, -0.36, 0.3]} rotation={[0.06, 0, s * -0.1]} />)}
+          {([-1, 1] as const).map(s => <mesh key={`sh${s}`} geometry={rbox(0.3, 0.15, 0.58, 0.07)} material={bishtMat} position={[s * 0.27, -0.01, 0]} rotation={[0, 0, s * -0.28]} castShadow />)}
         </group> : null}
-        {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.37, 0.7, 0]}>
+        {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.41, 0.7, 0]}>
           <mesh geometry={rbox(0.18, 0.26, 0.19, 0.08)} material={showBisht ? bishtMat : robe} position={[s * 0.02, -0.11, 0]} castShadow />
           <group ref={s < 0 ? rig.foreL : rig.foreR} position={[s * 0.02, -0.23, 0]}>
             <mesh geometry={rbox(0.15, 0.18, 0.16, 0.065)} material={robe} position={[0, -0.07, 0]} />
@@ -297,10 +297,10 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
           </group>
         </group>)}
         <group ref={rig.head} position={[0, 0.82, 0]}>
-          <mesh geometry={rbox(0.7, 0.62, 0.58, 0.2, 4)} material={skin} position={[0, 0.33, 0]} castShadow />
-          <group position={[0, 0.33, 0.292]}>
-            <Eye x={-0.135} y={0.04} z={0} scale={1.15} eyeRef={g => { rig.eyes[0] = g; }} />
-            <Eye x={0.135} y={0.04} z={0} scale={1.15} eyeRef={g => { rig.eyes[1] = g; }} />
+          <mesh geometry={rbox(0.76, 0.6, 0.6, 0.24, 4)} material={skin} position={[0, 0.32, 0]} castShadow />
+          <group position={[0, 0.31, 0.302]}>
+            <Eye x={-0.145} y={0.04} z={0} scale={1.2} eyeRef={g => { rig.eyes[0] = g; }} />
+            <Eye x={0.145} y={0.04} z={0} scale={1.2} eyeRef={g => { rig.eyes[1] = g; }} />
             <group ref={rig.brows}>
               {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.11, 0.026, 0.02, 0.01)} material={mat(C.brow, 0.6)} position={[s * 0.135, 0.155, 0.004]} rotation={[0, 0, s * -0.14]} />)}
             </group>
@@ -316,12 +316,12 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
           </group>
           {ghutra ? <>
             {/* ghutra: thick forehead band, crown, wrap-around drape framing the face and falling to the shoulders */}
-            <mesh geometry={rbox(0.76, 0.11, 0.66, 0.05, 3)} material={headCloth} position={[0, 0.6, 0.005]} castShadow />
-            <mesh geometry={rbox(0.76, 0.32, 0.66, 0.15, 4)} material={headCloth} position={[0, 0.78, -0.005]} castShadow />
+            <mesh geometry={rbox(0.82, 0.12, 0.68, 0.055, 3)} material={headCloth} position={[0, 0.585, 0.005]} castShadow />
+            <mesh geometry={rbox(0.8, 0.26, 0.66, 0.13, 4)} material={headCloth} position={[0, 0.75, -0.005]} castShadow />
             <group ref={g => { rig.cloth[1] = g; }} position={[0, 0.62, -0.01]}>
               <mesh geometry={drape} material={headCloth} position={[0, -0.8, 0]} castShadow />
             </group>
-            {o.agal ? [0.69, 0.785].map(y => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.07, 0.93, 1.1]} castShadow />) : null}
+            {o.agal ? [0.665, 0.765].map(y => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.07, 0.93, 1.1]} castShadow />) : null}
           </> : <mesh geometry={rbox(0.72, 0.18, 0.6, 0.08)} material={mat('#2A1D16', 0.8)} position={[0, 0.62, -0.01]} />}
         </group>
       </group>
@@ -391,9 +391,14 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
   ] as const, []);
   const leaves = useMemo(() => {
     const list: { a: number; tilt: number; g: 'big' | 'mid' | 'top'; dark: boolean }[] = [];
-    for (let i = 0; i < 9; i++) list.push({ a: i * Math.PI * 2 / 9, tilt: 1.62 + (i % 3) * 0.14, g: 'big', dark: i % 2 === 1 });
-    for (let i = 0; i < 5; i++) list.push({ a: i * Math.PI * 0.4 + 0.35, tilt: 1.15, g: 'mid', dark: i % 2 === 0 });
-    for (let i = 0; i < 3; i++) list.push({ a: i * Math.PI * 2 / 3 + 0.5, tilt: 0.5, g: 'top', dark: false });
+    // Big leaves splay out sideways and back and droop at the tips; the leaves over the face are
+    // short and raised so the face stays clear, as in the reference.
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI * 2 / 9 + 0.35, front = Math.max(0, Math.cos(a));
+      list.push({ a, tilt: 1.32 + (i % 3) * 0.1 - front * 0.55, g: front > 0.6 ? 'mid' : 'big', dark: i % 2 === 1 });
+    }
+    for (let i = 0; i < 5; i++) list.push({ a: i * Math.PI * 0.4 + 0.7, tilt: 0.95, g: 'mid', dark: i % 2 === 0 });
+    for (let i = 0; i < 3; i++) list.push({ a: i * Math.PI * 2 / 3 + 0.5, tilt: 0.45, g: 'top', dark: false });
     return list;
   }, []);
   return <group>
@@ -409,7 +414,7 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
         {[0.3, 0.64, 0.92].map(y => <mesh key={y} geometry={ring(y, 0.014, 0.022, 0.03)} material={mat(C.nkGroove, 0.8)} position={[0, y, 0]} />)}
         {patches.map(([x, y, light, back], i) => <mesh key={i} geometry={rbox(0.09, 0.07, 0.03, 0.012)} material={mat(light ? C.nkTrunk2 : C.nkGroove, 0.75)}
           position={[x * nkWidth(y), y, (back ? -1 : 1) * (NK.d * nkWidth(y) / 2 - 0.004)]} />)}
-        {[0.35, 0.49].map(y => <mesh key={y} geometry={ring(y, 0.04, 0.055, 0.03)} material={mat(C.nkBand, 0.3, 0.3)} position={[0, y, 0]} castShadow />)}
+        {[0.32, 0.5].map(y => <mesh key={y} geometry={ring(y, 0.022, 0.05, 0.022)} material={mat(C.nkBand, 0.3, 0.3)} position={[0, y, 0]} castShadow />)}
         <group position={[0, faceY, faceZ]}>
           <mesh geometry={rbox(0.44, 0.4, 0.03, 0.014)} material={mat(C.nkFace, 0.6)} />
           {[[-0.23, 0.1], [0.23, -0.05], [-0.2, -0.17], [0.21, 0.16], [0.02, 0.21], [-0.08, -0.21]].map(([x, y], i) => <mesh key={i} geometry={rbox(0.07, 0.065, 0.03, 0.01)} material={mat(i % 2 ? C.nkFace2 : C.nkFace, 0.6)} position={[x, y, -0.002]} />)}
@@ -427,13 +432,13 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
           </group>
         </group>
         {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.31, 0.64, 0]}>
-          <mesh geometry={rbox(0.15, 0.2, 0.15, 0.07)} material={limb} position={[s * 0.02, -0.08, 0]} castShadow />
+          <mesh geometry={rbox(0.17, 0.24, 0.17, 0.08)} material={limb} position={[s * 0.02, -0.09, 0]} castShadow />
           <group ref={s < 0 ? rig.foreL : rig.foreR} position={[s * 0.02, -0.17, 0]}>
-            <mesh geometry={rbox(0.14, 0.15, 0.14, 0.065)} material={limb} position={[0, -0.05, 0]} />
-            <mesh geometry={sphere(0.09, 16, 12)} material={limb} position={[0, -0.16, 0.01]} scale={[1, 0.95, 0.85]} />
+            <mesh geometry={rbox(0.16, 0.18, 0.16, 0.075)} material={limb} position={[0, -0.06, 0]} />
+            <mesh geometry={sphere(0.1, 16, 12)} material={limb} position={[0, -0.17, 0.01]} scale={[1.05, 0.95, 0.9]} />
           </group>
         </group>)}
-        <group ref={g => { rig.cloth[0] = g; }} position={[0, NK.base + NK.height - 0.02, 0]}>
+        <group ref={g => { rig.cloth[0] = g; }} position={[0, NK.base + NK.height + 0.03, -0.04]}>
           {leaves.map((l, i) => <group key={i} rotation={[0, l.a, 0]}>
             <group rotation={[l.tilt, 0, 0]}>
               <mesh geometry={l.g === 'big' ? leafBig : l.g === 'mid' ? leafMid : leafTop} material={mat(l.dark ? C.leafDark : C.leaf, 0.6, 0, { side: THREE.DoubleSide, flatShading: true })} castShadow />
