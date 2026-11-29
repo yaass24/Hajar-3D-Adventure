@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "generatedAt": "2026-11-29T17:40:19.468Z",
+  "version": 3,
+  "generatedAt": "2026-11-29T18:08:59.225Z",
   "source": "Poly Haven (polyhaven.com), CC0 1.0",
   "assets": [
     {
@@ -121,7 +121,7 @@
         "assets/environment/models/rock_large.glb"
       ],
       "sourceTriangles": 117622,
-      "bytes": 745028
+      "bytes": 637424
     },
     {
       "slot": "rock_small",
@@ -138,7 +138,7 @@
         "assets/environment/models/rock_small.glb"
       ],
       "sourceTriangles": 160716,
-      "bytes": 673616
+      "bytes": 615580
     },
     {
       "slot": "shrub",
@@ -155,24 +155,7 @@
         "assets/environment/models/shrub.glb"
       ],
       "sourceTriangles": 841648,
-      "bytes": 1902820
-    },
-    {
-      "slot": "grass",
-      "type": "models",
-      "polyhavenId": "grass_medium_01",
-      "name": "Grass Medium 01",
-      "authors": [
-        "Rob Tuytel",
-        "Rico Cilliers"
-      ],
-      "license": "CC0 1.0",
-      "url": "https://polyhaven.com/a/grass_medium_01",
-      "files": [
-        "assets/environment/models/grass.glb"
-      ],
-      "sourceTriangles": 1606633,
-      "bytes": 550968
+      "bytes": 416248
     },
     {
       "slot": "crate",

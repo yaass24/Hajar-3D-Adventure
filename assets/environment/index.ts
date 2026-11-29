@@ -11,6 +11,5 @@ export const ENVIRONMENT_ASSETS: EnvironmentAssets = {
   rock_large: require('./models/rock_large.glb'),
   rock_small: require('./models/rock_small.glb'),
   shrub: require('./models/shrub.glb'),
-  grass: require('./models/grass.glb'),
   crate: require('./models/crate.glb'),
 };
