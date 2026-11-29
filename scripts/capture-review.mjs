@@ -13,14 +13,14 @@ const BASE = process.env.REVIEW_BASE ?? 'http://localhost:8080';
 const OUT = 'review';
 fs.mkdirSync(`${OUT}/shots`, { recursive: true });
 const VIEWS = ['overview', 'start', 'palms', 'harvest', 'channel', 'lake', 'house'];
-const report = { generatedAt: new Date().toISOString(), viewport: '1280x720', renderer: null, captures: [], tiers: [], gameplay: null, errors: [] };
+const report = { generatedAt: new Date().toISOString(), viewport: '960x540', renderer: null, captures: [], tiers: [], gameplay: null, errors: [] };
 
 const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 
 async function openPage(tier) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
   await context.addInitScript(t => {
     localStorage.setItem('hajar.prefs.v1', JSON.stringify({ sfx: false, music: false, vibration: false, graphics: t, reduceMotion: false }));
   }, tier);
@@ -31,7 +31,7 @@ async function openPage(tier) {
   return { context, page, errors };
 }
 
-async function waitFrames(page, frames, timeout = 150000) {
+async function waitFrames(page, frames, timeout = 100000) {
   await page.waitForFunction(n => (window.__hajarStats?.frames ?? 0) >= n, frames, { timeout });
 }
 
@@ -44,7 +44,7 @@ async function capture({ look, view, tier, name }) {
   const entry = { name, look, view, tier, ok: false, stats: null, errors };
   try {
     await page.goto(`${BASE}/art-review?stage=oasis&look=${look}&view=${view}&capture=1`, { waitUntil: 'load', timeout: 60000 });
-    await waitFrames(page, 25);
+    await waitFrames(page, 12);
     if (!report.renderer) {
       report.renderer = await page.evaluate(() => {
         const c = document.createElement('canvas').getContext('webgl2');
@@ -53,7 +53,7 @@ async function capture({ look, view, tier, name }) {
       });
     }
     const start = (await stats(page))?.frames ?? 0;
-    await waitFrames(page, start + 40);
+    await waitFrames(page, start + 20);
     entry.stats = await stats(page);
     await page.screenshot({ path: `${OUT}/shots/${name}.png` });
     entry.ok = true;

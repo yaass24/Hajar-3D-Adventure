@@ -5,6 +5,9 @@ import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { BRIDGE, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, HARVEST_PALMS, LAKE_CENTER, LAKE_TRAIL, NAME_STONE, mulberry32 } from '@/constants/oasisWorld';
 import { surfaceTextures, withRepeat, worldNoise } from '@/components/rendering/proceduralTextures';
 import { SCENE_TIME, WIND_STRENGTH } from '@/components/rendering/SceneRendering';
+import { ENVIRONMENT_ASSETS } from '@/assets/environment';
+import { LoadedTextureSet, useGLB, useTextureSet } from '@/components/assets/loaders';
+import { Placement, ScatteredModel } from '@/components/assets/AssetComponents';
 
 /**
  * Ground, paths, water and ground cover of the oasis pilot (Stage 1).
@@ -68,16 +71,28 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return g;
   }, []);
+  // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
+  const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
   const material = useMemo(() => {
+    if (scanned?.map) return scannedMaterial(scanned, { vertexColors: true, normalScale: 1 });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
       roughnessMap: withRepeat(set.roughnessMap, 16), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 0,
     });
-  }, [profile.textureSize]);
+  }, [profile.textureSize, scanned]);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  useEffect(() => () => disposeMaterial(material), [material]);
+  useEffect(() => () => { if (!scanned) disposeMaterial(material); else material.dispose(); }, [material, scanned]);
   return <mesh geometry={geometry} material={material} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -10]} receiveShadow userData={{ noCast: true }} />;
+}
+
+/** Material over a loaded scanned set. The textures belong to useTextureSet, which disposes them. */
+function scannedMaterial(set: LoadedTextureSet, opts: { vertexColors?: boolean; tint?: string; normalScale?: number }) {
+  return new THREE.MeshStandardMaterial({
+    vertexColors: !!opts.vertexColors, color: opts.tint ?? '#FFFFFF',
+    map: set.map ?? null, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null,
+    normalScale: new THREE.Vector2(opts.normalScale ?? 1, opts.normalScale ?? 1), roughness: 1, metalness: 0,
+  });
 }
 
 function disposeMaterial(m: THREE.MeshStandardMaterial) {
@@ -85,15 +100,17 @@ function disposeMaterial(m: THREE.MeshStandardMaterial) {
 }
 
 function useSurfaceMaterial(kind: 'path' | 'soil' | 'mud', size: number, repeat: number, tint = '#FFFFFF') {
+  const scanned = useTextureSet(kind === 'path' ? ENVIRONMENT_ASSETS.ground_path : ENVIRONMENT_ASSETS.ground_soil, repeat);
   const material = useMemo(() => {
+    if (scanned?.map) return scannedMaterial(scanned, { tint: kind === 'mud' ? '#B8AA98' : tint });
     // Paths, soil and mud cover small areas: 256 px is enough, and keeps scene start-up quick.
     const set = surfaceTextures(kind, Math.min(256, size));
     return new THREE.MeshStandardMaterial({
       color: tint, map: withRepeat(set.map, repeat), normalMap: withRepeat(set.normalMap, repeat),
       roughnessMap: withRepeat(set.roughnessMap, repeat), roughness: 1, metalness: 0,
     });
-  }, [kind, size, repeat, tint]);
-  useEffect(() => () => disposeMaterial(material), [material]);
+  }, [kind, size, repeat, tint, scanned]);
+  useEffect(() => () => { if (!scanned) disposeMaterial(material); else material.dispose(); }, [material, scanned]);
   return material;
 }
 
@@ -273,6 +290,13 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
     }
     return out;
   }, [count]);
+  // Photoscanned grass clumps (Poly Haven, CC0) at the same spots when bundled.
+  const grassModel = useGLB(ENVIRONMENT_ASSETS.grass);
+  const placements = useMemo<Placement[]>(() => transforms.map(m => {
+    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+    m.decompose(p, q, sc);
+    return { x: p.x, z: p.z, rot: new THREE.Euler().setFromQuaternion(q).y, scale: sc.x };
+  }), [transforms]);
   const mesh = React.useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     if (!mesh.current) return;
@@ -281,5 +305,6 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
     mesh.current.instanceMatrix.needsUpdate = true;
   }, [transforms]);
   if (count <= 0) return null;
+  if (grassModel) return <ScatteredModel module={ENVIRONMENT_ASSETS.grass} placements={placements} height={0.42} castShadow={false} wind={profile.wind ? 0.04 : 0} userData={{ cameraIgnore: true }} />;
   return <instancedMesh key={count} ref={mesh} args={[geometry, material, Math.max(1, count)]} receiveShadow frustumCulled={false} userData={{ noCast: true, cameraIgnore: true }} />;
 }

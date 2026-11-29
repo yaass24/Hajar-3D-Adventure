@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from './runtime';
 import { cameraObstructionDistance, collectCameraOccluders } from '@/components/cameraObstruction';
@@ -7,7 +7,8 @@ import { OasisHeritageHouse } from './OasisHeritageHouse';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
-import { HeritagePalm3D, palmCrownHeight } from './HeritagePalm3D';
+import { palmCrownHeight } from './HeritagePalm3D';
+import { heroPalmAvailable, OasisNakhool, OasisPalms, OasisSaud, OasisSkyAndScatter } from './OasisAssetLayer';
 import { GroundCover, IrrigationChannel, OasisGround, OrchardPathsPilot, PalmBasins, useWaterMaterial } from './OasisSurfaces';
 import { environmentActive, FollowSun, QualityGovernor, RendererSetup, SceneClock } from '@/components/rendering/SceneRendering';
 import { useGraphics } from '@/hooks/useGraphics';
@@ -61,6 +62,10 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const pr = finish === 'proposed';
   const graphics = useGraphics();
   const sunFocus = useRef<Vec2>({ x: engine.current.x, z: engine.current.z });
+  // True once the photographed HDR sky is applied: the painted dome hides and lights rebalance.
+  const [hdrSky, setHdrSky] = useState(false);
+  const onSky = useCallback((ready: boolean) => setHdrSky(ready), []);
+  const companionWalking = useRef(false);
   const player = useRef<THREE.Group>(null), companion = useRef<THREE.Group>(null);
   const farmer = useRef<THREE.Group>(null), farmerMotion = useRef<FarmerMotion>(farmerStart());
   const following = useRef<Vec2>(companionStart(engine.current));
@@ -154,6 +159,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       if (trail.current.length > 80) trail.current.splice(0, trail.current.length - 80);
     }
     if (companion.current) companion.current.position.set(following.current.x, 0, following.current.z);
+    companionWalking.current = active && trail.current.length > 3;
     if (!fixedCamera) {
       cameraCheck.current -= dt;
       if (cameraCheck.current <= 0) {
@@ -218,15 +224,22 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   </>;
   const harvestRings = HARVEST_PALMS.map((p, i) => <mesh key={`ring-${p.id}`} rotation={[-Math.PI / 2, 0, 0]} position={[p.x + 1, 0.03, p.z]} userData={{ noCast: true }}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>);
   const bunchesFor = (id: string) => BUNCHES.filter(b => b.palm === id && !picked.includes(b.id));
+  const pilotActors = showActors ? <>
+    <group ref={player}><OasisSaud walking={walking} fallback={<AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} />} /></group>
+    <group ref={companion}><OasisNakhool walking={companionWalking} fallback={<NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} />} /></group>
+    <FlyingFruit event={harvest} engine={engine} />
+  </> : null;
   if (upgrade) return <>
-    <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 26, 70]} />
-    <RendererSetup profile={graphics} exposure={1.02} environment="oasis-day" />
+    {hdrSky ? null : <color attach="background" args={['#C7DEEF']} />}
+    <fog attach="fog" args={[hdrSky ? '#D9E0E3' : '#C7DEEF', hdrSky ? 30 : 26, hdrSky ? 85 : 70]} />
+    <RendererSetup profile={graphics} exposure={hdrSky ? 0.9 : 1.02} environment={hdrSky ? null : 'oasis-day'} />
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
-    <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
-    {/* With sky light from the environment map, the flat hemisphere fill is lowered to keep contrast. */}
-    <hemisphereLight args={['#DCE6E4', '#6F6A48', environmentActive(graphics) ? 0.8 : 1.45]} />
-    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={2.8} profile={graphics} />
+    <OasisSkyAndScatter profile={graphics} onSky={onSky} />
+    {hdrSky ? null : <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />}
+    {/* With sky light from an environment map, the flat hemisphere fill is lowered to keep contrast. */}
+    <hemisphereLight args={['#DCE6E4', '#6F6A48', hdrSky ? 0.35 : environmentActive(graphics) ? 0.8 : 1.45]} />
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={hdrSky ? 2.4 : 2.8} profile={graphics} />
     <OasisGround profile={graphics} />
     <OrchardPathsPilot profile={graphics} />
     <PalmBasins profile={graphics} />
@@ -236,19 +249,17 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#8E6E4A" roughness={0.9} /></mesh>
       {Array.from({ length: 7 }, (_, j) => <mesh key={j} position={[0, 0.09, (j / 6 - 0.5) * (bridge.z1 - bridge.z0 - 0.12)]}><boxGeometry args={[1.65, 0.025, 0.12]} /><meshStandardMaterial color={j % 2 ? '#A8875C' : '#B38F61'} roughness={0.85} /></mesh>)}
     </group>)}
+    <OasisPalms profile={graphics} backdrop={backdrop} />
     {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
-      <HeritagePalm3D height={p.height} seed={p.rot} profile={graphics} />
       {bunchesFor(p.id).map(b => <React.Fragment key={b.id}>
-        <FruitStalk crown={palmCrownHeight(p.height)} angle={b.angle} y={b.y} />
+        {heroPalmAvailable() ? null : <FruitStalk crown={palmCrownHeight(p.height)} angle={b.angle} y={b.y} />}
         <group position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>
       </React.Fragment>)}
     </group>)}
     {harvestRings}
-    {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><HeritagePalm3D height={p.h} seed={i + 0.3} profile={graphics} fruit={i % 3 === 0} lean={((i * 37) % 7 - 3) * 0.05} /></group>)}
-    {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><HeritagePalm3D height={p.height} seed={i * 0.8} profile={graphics} fruit={i % 2 === 0} lean={((i * 53) % 5 - 2) * 0.06} /></group>)}
     <GroundCover profile={graphics} />
     {landmarks}
-    {actors}
+    {pilotActors}
   </>;
   return <>
     <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 24, 66]} />
