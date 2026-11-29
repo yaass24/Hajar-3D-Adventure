@@ -44,7 +44,7 @@ async function capture({ look, view, tier, name }) {
   const entry = { name, look, view, tier, ok: false, stats: null, errors };
   try {
     await page.goto(`${BASE}/art-review?stage=oasis&look=${look}&view=${view}&capture=1`, { waitUntil: 'load', timeout: 60000 });
-    await waitFrames(page, 12);
+    await waitFrames(page, 8);
     if (!report.renderer) {
       report.renderer = await page.evaluate(() => {
         const c = document.createElement('canvas').getContext('webgl2');
@@ -53,7 +53,7 @@ async function capture({ look, view, tier, name }) {
       });
     }
     const start = (await stats(page))?.frames ?? 0;
-    await waitFrames(page, start + 20);
+    await waitFrames(page, start + 8);
     entry.stats = await stats(page);
     await page.screenshot({ path: `${OUT}/shots/${name}.png` });
     entry.ok = true;
@@ -66,18 +66,44 @@ async function capture({ look, view, tier, name }) {
   return entry;
 }
 
-// 1. Before / After for every view at the High tier.
+// 0. Characters (small scene, fast): every view and the key animations.
+report.characters = [];
+async function shootCharacter(query, name) {
+  const { context, page, errors } = await openPage('high');
+  const entry = { name, query, ok: false, errors };
+  try {
+    await page.goto(`${BASE}/character-review?${query}&capture=1`, { waitUntil: 'load', timeout: 60000 });
+    await waitFrames(page, 20, 90000);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `${OUT}/shots/char-${name}.png` });
+    entry.ok = true;
+  } catch (e) { entry.errors.push(String(e).slice(0, 300)); }
+  await context.close();
+  report.characters.push(entry);
+  console.log('char', name, entry.ok ? 'ok' : 'FAILED');
+}
+for (const [q, n] of [
+  ['char=both&view=front&anim=wave', 'both-front-wave'], ['char=both&view=threequarter&anim=idle', 'both-threequarter'],
+  ['char=saud&view=front&anim=idle', 'saud-front'], ['char=saud&view=side&anim=idle', 'saud-side'], ['char=saud&view=back&anim=idle', 'saud-back'],
+  ['char=saud&view=threequarter&anim=wave', 'saud-wave'], ['char=saud&view=face&anim=smile', 'saud-face'], ['char=saud&view=face&anim=surprise', 'saud-face-surprise'],
+  ['char=saud&view=threequarter&anim=run', 'saud-run'], ['char=saud&view=threequarter&anim=celebrate', 'saud-celebrate'], ['char=saud&view=threequarter&anim=talk', 'saud-talk'],
+  ['char=nakhool&view=front&anim=idle', 'nakhool-front'], ['char=nakhool&view=side&anim=idle', 'nakhool-side'], ['char=nakhool&view=back&anim=idle', 'nakhool-back'],
+  ['char=nakhool&view=face&anim=smile', 'nakhool-face'], ['char=nakhool&view=threequarter&anim=wave', 'nakhool-wave'], ['char=nakhool&view=threequarter&anim=celebrate', 'nakhool-celebrate'],
+]) await shootCharacter(q, n);
+if (process.env.CAPTURE_CHARACTERS_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }
+
+// 1. Before / After for every view at the High tier (Before only when asked: the shipped look does not change).
+const looks = process.env.CAPTURE_BEFORE === '1' ? ['proposed', 'pilot'] : ['pilot'];
 for (const view of VIEWS) {
-  for (const look of ['proposed', 'pilot']) {
+  for (const look of looks) {
     report.captures.push(await capture({ look, view, tier: 'high', name: `${view}-${look === 'pilot' ? 'after' : 'before'}` }));
   }
 }
 
-// 2. Graphics tiers on the pilot overview (and the shipped look for reference).
-for (const tier of ['low', 'medium', 'high', 'ultra']) {
+// 2. Graphics tiers on the pilot overview.
+for (const tier of ['low', 'ultra']) {
   report.tiers.push(await capture({ look: 'pilot', view: 'overview', tier, name: `tier-${tier}-after` }));
 }
-report.tiers.push(await capture({ look: 'proposed', view: 'overview', tier: 'high', name: 'tier-reference-before' }));
 
 // 3. Real gameplay screen: start the oasis, walk forward until an interaction is offered, open it.
 {

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/runtime';
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
 import { CHARACTER_DEPTH } from '@/constants/characterDepth';
+import { NakhoolHero3D, SaudHero3D } from './HeroCharacters';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
 
 /**
@@ -396,10 +397,11 @@ function Feet({ lf, rf, color }: { lf: React.RefObject<THREE.Group | null>; rf: 
 
 /* ---------------- Saud (player) ---------------- */
 
+/** Saud, rebuilt to the approved character reference (see HeroCharacters.tsx). */
 export function Saud3D({ costume = MAIN_MENU_COSTUME, walking = false, action = 'idle', dates = 0, limes = 0 }: {
   costume?: PlayerCostumeKey; walking?: boolean; action?: Action; dates?: number; limes?: number;
 }) {
-  return <SaudPrimitive3D costume={costume} walking={walking} action={action} dates={dates} limes={limes} />;
+  return <SaudHero3D costume={costume} walking={walking} action={action} dates={dates} limes={limes} />;
 }
 
 /** Primitive-built Saud kept as a fallback reference; not used in gameplay. */
@@ -446,8 +448,9 @@ function Hair({ color = '#1F1712' }: { color?: string }) {
 
 /* ---------------- Nakhool ---------------- */
 
+/** Nakhool, rebuilt to the approved character reference (see HeroCharacters.tsx). */
 export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
-  return <NakhoolPrimitive3D walking={walking} pose={pose} />;
+  return <group scale={0.8}><NakhoolHero3D walking={walking} pose={pose} /></group>;
 }
 
 export function NakhoolPrimitive3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
