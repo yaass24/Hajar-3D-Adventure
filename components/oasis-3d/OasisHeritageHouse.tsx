@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { ENVIRONMENT_ASSETS } from '@/assets/environment';
 import { useTextureSet } from '@/components/assets/loaders';
+import { applyAlbedoGain } from './OasisSurfaces';
 import { Kit, Merged, archWallGeometry, useMerged } from '@/components/adventure-3d/Architecture';
 import { HERITAGE_HOUSE, mulberry32 } from '@/constants/oasisWorld';
 import { Palm3D } from './models';
@@ -43,8 +44,12 @@ function PlasteredHouse({ geometry }: { geometry: THREE.BufferGeometry }) {
   const material = useMemo(() => {
     if (!set?.map) return null;
     if (!geometry.getAttribute('uv')) addBoxUVs(geometry, 2.2);
-    return new THREE.MeshStandardMaterial({ // Plaster scan (#9D8B78) x baked wall colour (#E4D5B9) reads brown; this cool tint lands on cream sandstone (measured).
-    vertexColors: true, color: '#B6D1FF', map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
+    // Plaster scan, linear (0.34, 0.262, 0.188), x baked wall colour (#E4D5B9) = (0.265, 0.174, 0.091):
+    // brown. This gain lands the walls on light cream sandstone (~#EFE3CF) and keeps the baked dark
+    // room interiors and timber proportionally darker.
+    applyAlbedoGain(m, [3.0, 4.1, 6.3]);
+    return m;
   }, [set, geometry]);
   useEffect(() => () => material?.dispose(), [material]);
   if (!material) return <Merged geometry={geometry} />;

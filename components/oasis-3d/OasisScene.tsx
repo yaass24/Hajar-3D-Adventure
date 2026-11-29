@@ -247,10 +247,10 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
-    <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.2]} />
+    <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.45]} />
     <ambientLight color="#FFFFFF" intensity={0.2} />
     <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFFAF2" intensity={3.0} profile={graphics} extent={17} />
-    <directionalLight position={[8, 6, -6]} color="#FFFFFF" intensity={0.45} />
+    <directionalLight position={[8, 6, -6]} color="#FFFFFF" intensity={0.7} />
     <OasisGround profile={graphics} />
     <OrchardPathsPilot profile={graphics} />
     <PalmBasins profile={graphics} />

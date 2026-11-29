@@ -73,8 +73,8 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
   const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
   const material = useMemo(() => {
-    // Scanned sand averages #90857A (neutral beige): it needs light, not tint (measured).
-    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FDFFF3', normalScale: 0.8 });
+    // Scanned sand averages #90857A: neutral but dark, so it gets an albedo gain, not a tint.
+    if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: SAND_GAIN });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
@@ -87,23 +87,44 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
 }
 
 /** Material over a loaded scanned set. The textures belong to useTextureSet, which disposes them. */
-function scannedMaterial(set: LoadedTextureSet, opts: { vertexColors?: boolean; tint?: string; normalScale?: number }) {
-  return new THREE.MeshStandardMaterial({
+function scannedMaterial(set: LoadedTextureSet, opts: { vertexColors?: boolean; tint?: string; normalScale?: number; gain?: [number, number, number] }) {
+  const m = new THREE.MeshStandardMaterial({
     vertexColors: !!opts.vertexColors, color: opts.tint ?? '#FFFFFF',
     map: set.map ?? null, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null,
     normalScale: new THREE.Vector2(opts.normalScale ?? 1, opts.normalScale ?? 1), roughness: 1, metalness: 0,
   });
+  if (opts.gain) applyAlbedoGain(m, opts.gain);
+  return m;
 }
+
+/**
+ * Per-material albedo gain (linear RGB). A scanned photo can be darker than the target surface,
+ * and a colour tint can only darken; this lifts the base colour of this one material, keeping the
+ * texture's detail. Values are derived from measured texture averages (see comments at call sites).
+ */
+export function applyAlbedoGain(m: THREE.MeshStandardMaterial, gain: [number, number, number]) {
+  const g = gain.map(v => v.toFixed(3)).join(', ');
+  m.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>',
+      `#include <map_fragment>\n  diffuseColor.rgb = min( diffuseColor.rgb * vec3( ${g} ), vec3( 0.9 ) );`);
+  };
+  m.customProgramCacheKey = () => `hajar-albedo-gain-${g}`;
+}
+
+/** Measured: sand scan averages linear (0.283, 0.237, 0.196); target creamy beige #EADBC0. */
+const SAND_GAIN: [number, number, number] = [2.75, 2.8, 2.55];
+/** Paths use the same sand scan, a little warmer and darker so they read as packed earth. */
+const PATH_GAIN: [number, number, number] = [2.35, 2.2, 1.85];
 
 function disposeMaterial(m: THREE.MeshStandardMaterial) {
   m.map?.dispose(); m.normalMap?.dispose(); m.roughnessMap?.dispose(); m.dispose();
 }
 
 function useSurfaceMaterial(kind: 'path' | 'soil' | 'mud', size: number, repeat: number, tint = '#FFFFFF') {
-  const scanned = useTextureSet(kind === 'path' ? ENVIRONMENT_ASSETS.ground_path : ENVIRONMENT_ASSETS.ground_soil, repeat);
+  const scanned = useTextureSet(kind === 'path' ? ENVIRONMENT_ASSETS.ground_sand : ENVIRONMENT_ASSETS.ground_soil, repeat);
   const material = useMemo(() => {
-    // The gravel path scan averages #926E4C (orange): a cool tint brings it back to warm beige (measured).
-    if (scanned?.map) return scannedMaterial(scanned, { tint: kind === 'path' ? '#CBE7FF' : kind === 'mud' ? '#D8D8D8' : tint });
+    // The gravel scan averages #926E4C (orange, too dark): paths use the sand scan with their own gain.
+    if (scanned?.map) return kind === 'path' ? scannedMaterial(scanned, { gain: PATH_GAIN }) : scannedMaterial(scanned, { tint: kind === 'mud' ? '#D8D8D8' : tint });
     // Paths, soil and mud cover small areas: 256 px is enough, and keeps scene start-up quick.
     const set = surfaceTextures(kind, Math.min(256, size));
     return new THREE.MeshStandardMaterial({
@@ -339,7 +360,7 @@ export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
   const geometries = useMemo(() => LAKE_DUNES.map((d, i) => duneGeometry(d.rx, d.rz, d.h, i * 7.1)), []);
   useEffect(() => () => geometries.forEach(g => g.dispose()), [geometries]);
   const material = useMemo(() => (scanned?.map
-    ? scannedMaterial(scanned, { tint: '#FDFFF3' })
+    ? scannedMaterial(scanned, { gain: SAND_GAIN })
     : new THREE.MeshStandardMaterial({ color: '#D8BC8A', roughness: 1 })), [scanned]);
   useEffect(() => () => material.dispose(), [material]);
   return <>{LAKE_DUNES.map((d, i) => <mesh key={i} geometry={geometries[i]} material={material} position={[d.x, -0.02, d.z]} rotation={[0, d.rot, 0]} castShadow receiveShadow />)}</>;
