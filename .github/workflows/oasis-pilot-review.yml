@@ -123,6 +123,8 @@ jobs:
           npx playwright install --with-deps chromium >> review/logs/capture-install.log 2>&1
           npx serve -l 8080 dist > review/logs/serve.log 2>&1 &
           sleep 3
+          # A file flag keeps quick iteration runs to the character captures only.
+          if [ -f scripts/capture-characters-only.flag ]; then export CAPTURE_CHARACTERS_ONLY=1; fi
           node scripts/capture-review.mjs > review/logs/capture.log 2>&1
           echo "capture=$?" >> review/status.txt
 

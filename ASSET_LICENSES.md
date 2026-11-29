@@ -15,6 +15,39 @@ no third-party images, scans, HDRIs, models or sounds were downloaded or embedde
 | Date palm "HeritagePalm3D" (trunk, fronds, fruit stalks, date bunches) | Procedural 3D geometry | Original code | As above | Project licence | Unrestricted | None | Replaces `Palm3D` in the oasis pilot only | `components/oasis-3d/HeritagePalm3D.tsx` |
 | Grass tufts, irrigation basins, palm contact shadow | Procedural 3D geometry / texture | Original code | As above | Project licence | Unrestricted | None | n/a | `components/oasis-3d/OasisSurfaces.tsx`, `HeritagePalm3D.tsx` |
 
+## Downloaded CC0 assets (Poly Haven)
+
+Fetched by `scripts/assets/polyhaven.mjs` in CI on 2026-11-29 (log: `review/logs/assets-polyhaven.log`
+on branch `review/oasis-pilot`). Poly Haven releases every asset under CC0 1.0; credit is given here
+and in-game credits voluntarily: "Assets: Poly Haven (polyhaven.com)".
+
+| Asset Name | Asset Type | Source | Creator | License | Usage Rights | Attribution | Modifications | File Path |
+|---|---|---|---|---|---|---|---|---|
+| Kloofendal 48d Partly Cloudy (Pure Sky) (`kloofendal_48d_partly_cloudy_puresky`) | HDRI sky | Poly Haven — https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/hdri/sky_day.hdr` |
+| Aerial Beach 01 (`aerial_beach_01`) | PBR texture set (albedo/normal/roughness) | Poly Haven — https://polyhaven.com/a/aerial_beach_01 | Rob Tuytel | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/textures/ground_sand/albedo.jpg`, `assets/environment/textures/ground_sand/normal.jpg`, `assets/environment/textures/ground_sand/rough.jpg` |
+| Brown Mud 02 (`brown_mud_02`) | PBR texture set (albedo/normal/roughness) | Poly Haven — https://polyhaven.com/a/brown_mud_02 | Rob Tuytel | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/textures/ground_soil/albedo.jpg`, `assets/environment/textures/ground_soil/normal.jpg`, `assets/environment/textures/ground_soil/rough.jpg` |
+| Gravelly Sand (`gravelly_sand`) | PBR texture set (albedo/normal/roughness) | Poly Haven — https://polyhaven.com/a/gravelly_sand | Dario Barresi | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/textures/ground_path/albedo.jpg`, `assets/environment/textures/ground_path/normal.jpg`, `assets/environment/textures/ground_path/rough.jpg` |
+| Beige Wall 001 (`beige_wall_001`) | PBR texture set (albedo/normal/roughness) | Poly Haven — https://polyhaven.com/a/beige_wall_001 | Dimitrios Savva, Rico Cilliers | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/textures/wall_plaster/albedo.jpg`, `assets/environment/textures/wall_plaster/normal.jpg`, `assets/environment/textures/wall_plaster/rough.jpg` |
+| Weathered Planks (`weathered_planks`) | PBR texture set (albedo/normal/roughness) | Poly Haven — https://polyhaven.com/a/weathered_planks | Dario Barresi, Dimitrios Savva | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; unmodified | `assets/environment/textures/wood_weathered/albedo.jpg`, `assets/environment/textures/wood_weathered/normal.jpg`, `assets/environment/textures/wood_weathered/rough.jpg` |
+| Namaqualand Boulder 05 (`namaqualand_boulder_05`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/namaqualand_boulder_05 | Jenelle van Heerden, Dario Barresi | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/rock_large.glb` |
+| Namaqualand Rocks 01 (`namaqualand_rocks_01`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/namaqualand_rocks_01 | Greg Zaal, Jenelle van Heerden | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/rock_small.glb` |
+| Searsia Lucida (`searsia_lucida`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/searsia_lucida | James Ray Cock, Jenelle van Heerden | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/shrub.glb` |
+| Grass Medium 01 (`grass_medium_01`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/grass_medium_01 | Rob Tuytel, Rico Cilliers | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/grass.glb` |
+| Wooden Crate 01 (`wooden_crate_01`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/wooden_crate_01 | James Ray Cock | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/crate.glb` |
+
+## Characters (Saud, Nakhool)
+
+| Asset Name | Asset Type | Source | Creator | License | Usage Rights | Attribution | Modifications | File Path |
+|---|---|---|---|---|---|---|---|---|
+| Saud, Nakhool (3D) | Code-built 3D characters | Original code following the owner's approved reference image | Written with Claude (AI assistant), directed by Yasmin Almomen; design by Yasmin Almomen | Project licence | Owner's | None | n/a | `components/characters/HeroCharacters.tsx` |
+| Character reference image | 2D art (review reference only, not shown in the game) | Supplied by the owner | Owner (origin to be recorded by the owner, incl. any AI tool used) | Owner's | Review only | — | none | `assets/images/reference/hajar-characters-reference.png` |
+
+## AI-generated assets
+
+None generated yet: the Meshy step runs only when the `MESHY_API_KEY` secret exists
+(`assets_meshy=0` with "skipping generation" in the CI log). Every generated asset will be listed
+here from `assets/hero/meshy-tasks.json` with task id, prompt, date and Meshy plan.
+
 ## Assets that existed before the upgrade (not re-audited yet)
 
 The images in `assets/images/` (character portraits, map and stage renders, signs, home screen art,
