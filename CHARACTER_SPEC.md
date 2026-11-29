@@ -63,3 +63,38 @@ and ghutra panels lag and sway; Nakhool's leaves bounce.
 Put files in `assets/incoming/` named `saud.glb`, `saud_walk.glb`, `nakhool.glb`, `nakhool_walk.glb`
 (FBX / BLEND also accepted). The CI pipeline optimizes them and the game switches to them automatically
 on the web build (`OasisSaud` / `OasisNakhool`); the code-built characters remain the fallback.
+
+## Unified cast (design system)
+
+All human characters are built by `HajarPerson` (`components/characters/HajarCast.tsx`) from one shared
+kit (`characterKit.tsx`): same head and face construction, eye design, bevels, materials, rig and
+animation driver. Owner sheets in `assets/images/reference/*-sheet.png`.
+
+| Character | Sheet | Identity kept | In-game NPC role (to confirm) |
+|---|---|---|---|
+| Saud | saud-sheet.png | white ghutra + double black agal, white thobe, black bisht with gold embroidery, black shoes | player |
+| Nakhool | nakhool-sheet.png | palm trunk body, stepped face patch, drooping leaf crown, two gold bands, chunky limbs | companion |
+| Grandfather (الجد) | grandfather-sheet.png | white beard and brows, white ghutra + agal, brown bisht with gold trim, cane | `grandfather` (palace) |
+| Craftsman / tailor (الخياط) | craftsman-sheet.png | mustache + goatee, ghutra + agal, brown vest with gold trim, measuring tape, thread spools, back bow | `craftsman` |
+| Merchant (التاجر) | merchant-sheet.png | full beard, red-check shemagh + agal, brown vest, leather pouch, sack | `host` (souq)? |
+| Farmer (الفلاح) | farmer-sheet.png | red-check shemagh wrap, **red wizar** (per owner), mustache + goatee, sandals | `farmer` |
+| Worker / sailor (البحّار) | worker-wizar-sheet.png | crochet kufi, full beard, short-sleeve shirt, blue plaid wizar, striped shoulder cloth, sandals | `nokhatha` crew / `friend`? |
+
+Not yet designed (no sheet supplied): `girl`, `mother`, `elder` (distinct from the grandfather).
+
+## Image-to-3D input pack (optional external path)
+
+`assets/images/reference/image-to-3d/<character>/<view>.png` — every view cut out of the owner's
+sheets, centred on white, 1024×1024: front, three-quarter, side, back (and back three-quarter where
+the sheet has it). 31 images for 7 characters.
+
+Meshy (web app, no API needed): **Multi-Image to 3D** with `front`, `side`, `back`, `threequarter`.
+Settings: Meshy 7.1 (latest), PBR on, A-pose off (sheets are in a relaxed T/A stance), remesh on,
+triangle topology, target faces — Saud 16k, Nakhool 14k, adults 18k, merchant 20k. Then **Auto-Rig**
+(humanoid, Mixamo skeleton, height: Saud 1.25 m, adults 1.7 m; Nakhool may need manual weights) and
+add animations: idle, walk, run, wave, talk, celebrate (+ harvest for the farmer, carry for the worker).
+Tripo: same images with its multi-view mode.
+
+Export GLB and put it in `assets/incoming/<character>.glb` (and `<character>_walk.glb` etc. for
+clips). CI optimizes it (meshopt + WebP ≤ 1024 px) into `assets/hero/`. Saud and Nakhool switch to
+the GLB automatically on the web build; NPCs will be wired the same way after lineup approval.
