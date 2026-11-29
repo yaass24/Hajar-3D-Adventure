@@ -196,7 +196,7 @@ function barkMaterial(size: number) {
   const set = surfaceTextures('bark', size);
   const m = new THREE.MeshStandardMaterial({
     map: withRepeat(set.map, 2, 1), normalMap: withRepeat(set.normalMap, 2, 1), roughnessMap: withRepeat(set.roughnessMap, 2, 1),
-    color: '#D49A62', normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, metalness: 0,
+    color: '#E3B68C', normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, metalness: 0,
   });
   materials.set(key, m);
   return m;

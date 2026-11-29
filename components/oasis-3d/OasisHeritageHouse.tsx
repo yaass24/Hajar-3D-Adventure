@@ -43,7 +43,7 @@ function PlasteredHouse({ geometry }: { geometry: THREE.BufferGeometry }) {
   const material = useMemo(() => {
     if (!set?.map) return null;
     if (!geometry.getAttribute('uv')) addBoxUVs(geometry, 2.2);
-    return new THREE.MeshStandardMaterial({ vertexColors: true, color: '#F7CF9C', map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
+    return new THREE.MeshStandardMaterial({ vertexColors: true, color: '#FDE6C6', map: set.map, normalMap: set.normalMap ?? null, roughnessMap: set.roughnessMap ?? null, roughness: 1, metalness: 0 });
   }, [set, geometry]);
   useEffect(() => () => material?.dispose(), [material]);
   if (!material) return <Merged geometry={geometry} />;

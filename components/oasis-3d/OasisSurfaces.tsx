@@ -73,7 +73,7 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
   const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
   const material = useMemo(() => {
-    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FFD99A', normalScale: 0.8 });
+    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FFE7C2', normalScale: 0.8 });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
@@ -337,7 +337,7 @@ export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
   const geometries = useMemo(() => LAKE_DUNES.map((d, i) => duneGeometry(d.rx, d.rz, d.h, i * 7.1)), []);
   useEffect(() => () => geometries.forEach(g => g.dispose()), [geometries]);
   const material = useMemo(() => (scanned?.map
-    ? scannedMaterial(scanned, { tint: '#FFD99A' })
+    ? scannedMaterial(scanned, { tint: '#FFE7C2' })
     : new THREE.MeshStandardMaterial({ color: '#D8BC8A', roughness: 1 })), [scanned]);
   useEffect(() => () => material.dispose(), [material]);
   return <>{LAKE_DUNES.map((d, i) => <mesh key={i} geometry={geometries[i]} material={material} position={[d.x, -0.02, d.z]} rotation={[0, d.rot, 0]} castShadow receiveShadow />)}</>;

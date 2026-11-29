@@ -18,7 +18,7 @@ const ANIMS: HeroAction[] = ['idle', 'walk', 'run', 'wave', 'talk', 'smile', 'su
 const VIEWS: [ViewKey, string][] = [['front', 'أمام'], ['threequarter', '٣/٤'], ['side', 'جانب'], ['back', 'خلف'], ['face', 'الوجه']];
 
 function camera(view: ViewKey, char: Char): { position: [number, number, number]; target: [number, number, number]; fov: number } {
-  const faceY = char === 'nakhool' ? 0.62 : 1.28;
+  const faceY = char === 'nakhool' ? 0.8 : 1.28;
   if (view === 'face') return { position: [0, faceY + 0.02, char === 'nakhool' ? 1.1 : 1.35], target: [0, faceY, 0], fov: 32 };
   const dist = char === 'both' ? 3.9 : 3.1, y = 0.95, ty = char === 'nakhool' ? 0.6 : 0.85;
   const a = view === 'front' ? 0 : view === 'threequarter' ? Math.PI / 5 : view === 'side' ? Math.PI / 2 : Math.PI;

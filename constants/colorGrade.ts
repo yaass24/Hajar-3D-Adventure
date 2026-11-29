@@ -27,19 +27,19 @@ export interface GradePreset {
 
 export const GRADES: Record<GradeKey, GradePreset> = {
   vibrant: {
-    key: 'vibrant', label: 'Vibrant Stylized', exposure: 1.18, saturation: 1.3, contrast: 1.1, whiteBalance: [1.02, 1.0, 0.97],
-    hemisphere: { sky: '#DDEBFA', ground: '#D9B57A', intensity: 1.05 }, ambient: 0.12,
-    sun: { color: '#FFF0D6', intensity: 3.3 }, fill: 0.55, fog: { color: '#CFE3F2', near: 45, far: 120 },
+    key: 'vibrant', label: 'Vibrant Stylized', exposure: 1.2, saturation: 1.22, contrast: 1.06, whiteBalance: [0.99, 1.0, 1.02],
+    hemisphere: { sky: '#D8E9FB', ground: '#D6C29A', intensity: 1.1 }, ambient: 0.14,
+    sun: { color: '#FFF6E6', intensity: 3.2 }, fill: 0.55, fog: { color: '#CFE3F2', near: 45, far: 120 },
   },
   warm: {
-    key: 'warm', label: 'Warm Adventure', exposure: 1.16, saturation: 1.24, contrast: 1.08, whiteBalance: [1.07, 1.0, 0.89],
-    hemisphere: { sky: '#E6EBF0', ground: '#E0B272', intensity: 1.05 }, ambient: 0.12,
-    sun: { color: '#FFE0AE', intensity: 3.3 }, fill: 0.5, fog: { color: '#EADBC0', near: 42, far: 115 },
+    key: 'warm', label: 'Warm Adventure', exposure: 1.17, saturation: 1.16, contrast: 1.06, whiteBalance: [1.04, 1.0, 0.93],
+    hemisphere: { sky: '#E3EAF1', ground: '#DCC291', intensity: 1.08 }, ambient: 0.14,
+    sun: { color: '#FFE8C2', intensity: 3.2 }, fill: 0.5, fog: { color: '#E8DDC8', near: 42, far: 115 },
   },
   cinematic: {
-    key: 'cinematic', label: 'Rich Cinematic Daylight', exposure: 1.06, saturation: 1.2, contrast: 1.17, whiteBalance: [1.0, 1.0, 0.98],
-    hemisphere: { sky: '#D3E4F5', ground: '#C99E62', intensity: 0.9 }, ambient: 0.05,
-    sun: { color: '#FFF3E0', intensity: 3.6 }, fill: 0.4, fog: { color: '#C9DDEE', near: 50, far: 130 },
+    key: 'cinematic', label: 'Rich Cinematic Daylight', exposure: 1.08, saturation: 1.12, contrast: 1.15, whiteBalance: [1.0, 1.0, 1.0],
+    hemisphere: { sky: '#D0E2F6', ground: '#C7AE82', intensity: 0.95 }, ambient: 0.06,
+    sun: { color: '#FFF4E4', intensity: 3.6 }, fill: 0.42, fog: { color: '#C9DDEE', near: 50, far: 130 },
   },
 };
 
