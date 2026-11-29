@@ -18,8 +18,11 @@ import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey }
  * Read-only art review / capture route. Renders the real stage environments (same components as
  * gameplay) at fixed cameras. No game context, input, or save calls. Not linked from any menu.
  * Optional player closeup: ?closeup=player&costume=formal|farmer|explorer|merchant|worker|sailor (fixed camera, animated).
- * Query: ?stage=oasis|qarah|palace|market|factory|exhibition&look=current|proposed&view=overview|detail&capture=1
+ * Query: ?stage=oasis|qarah|palace|market|factory|exhibition&look=current|proposed|pilot&view=overview|detail&capture=1
+ * look=pilot (default) is the visual-upgrade pilot on the oasis; look=proposed is the previously shipped
+ * oasis, for Before / After captures of the same camera. Other stages treat pilot as proposed.
  */
+type LookKey = 'current' | 'proposed' | 'pilot';
 type StageKey = 'oasis' | WorldKey;
 type ViewKey = 'overview' | 'detail' | 'map' | 'start';
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
@@ -82,11 +85,11 @@ const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDe
 const NONE: string[] = [];
 const noop = () => {};
 
-function OasisCapture({ finish, cam, showActors }: { finish: Finish; cam: Cam; showActors: boolean }) {
+function OasisCapture({ finish, cam, showActors, upgrade }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean }) {
   const engine = useRef<EnginePosition>({ x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
   const input = useRef({ x: 0, y: 0 });
   return <OasisScene engine={engine} input={input} active={false} picked={NONE} limes={NONE} harvest={null}
-    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} />;
+    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} upgrade={upgrade} />;
 }
 
 export default function ArtReview() {
@@ -96,12 +99,13 @@ export default function ArtReview() {
   if (params.closeup === 'lineup') return <Lineup angle={Number(params.action ?? 0) || 0} />;
   if (params.closeup === 'player') return <PlayerCloseup action={params.action} side={params.side} costume={costume} />;
   if (params.preview && params.preview in NEW_STAGE_CAMERAS) return <NewStagePreview which={params.preview as PreviewKey} view={params.view ?? 'overview'} />;
-  const look: Finish = params.look === 'current' ? 'current' : 'proposed';
+  const lookKey: LookKey = params.look === 'current' ? 'current' : params.look === 'proposed' ? 'proposed' : 'pilot';
+  const look: Finish = lookKey === 'current' ? 'current' : 'proposed';
   const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
   const capture = params.capture === '1';
-  const set = (next: { look?: Finish; view?: ViewKey; stage?: StageKey }) =>
-    router.setParams({ look: next.look ?? look, view: next.view ?? view, stage: next.stage ?? stage });
+  const set = (next: { look?: LookKey; view?: ViewKey; stage?: StageKey }) =>
+    router.setParams({ look: next.look ?? lookKey, view: next.view ?? view, stage: next.stage ?? stage });
   // 'start' frames the scene like the follow camera at the stage's spawn point.
   const spawn = stage === 'oasis' ? PLAYER_START : WORLD_STARTS[stage];
   const dir = { x: Math.sin(spawn.yaw), z: Math.cos(spawn.yaw) };
@@ -114,10 +118,10 @@ export default function ArtReview() {
   const exhibitionPreview = stage === 'exhibition';
 
   return <View style={s.root} testID="art-review">
-    <Canvas key={`${stage}-${look}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
+    <Canvas key={`${stage}-${lookKey}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
-    {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map'} /> : <FinishProvider value={look}>
+    {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map'} upgrade={lookKey === 'pilot'} /> : <FinishProvider value={look}>
         <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
           layout={exhibitionPreview ? 'podium' : null}
@@ -150,7 +154,8 @@ export default function ArtReview() {
         </ScrollView>
         <View style={s.row}>
           <Seg label="المشهد" items={[['overview', 'عام'], ['detail', 'قريب'], ['map', 'صورة الخريطة']]} value={view} onPick={v => set({ view: v as ViewKey })} />
-          <Seg label="المظهر" items={[['current', 'الأصلي'], ['proposed', 'المعتمد']]} value={look} onPick={v => set({ look: v as Finish })} />
+          <Seg label="المظهر" items={stage === 'oasis' ? [['current', 'الأصلي'], ['proposed', 'المعتمد'], ['pilot', 'التطوير']] : [['current', 'الأصلي'], ['proposed', 'المعتمد']]}
+            value={stage === 'oasis' ? lookKey : look} onPick={v => set({ look: v as LookKey })} />
           <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.back} testID="art-review-back">
             <T weight="bold" style={s.backText}>رجوع</T>
           </Pressable>

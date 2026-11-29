@@ -1,11 +1,11 @@
-import React, { Component } from 'react';
+import React, { Component, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Canvas } from './runtime';
 import { OasisScene, OasisSceneProps } from './OasisScene';
 import { GameButton, T } from '@/components/ui';
 import { CAMERA_FOLLOW_PROFILES, createFollowCameraState, followCameraPose } from '@/constants/cameraFollow';
 import { ENTRANCE_CAMERA } from '@/constants/oasisWorld';
-import { renderPixelRatio } from '@/hooks/useGameInput';
+import { useGraphics } from '@/hooks/useGraphics';
 import { CameraMode, profileForCameraMode } from '@/constants/cameraFollow';
 
 class RenderBoundary extends Component<{ children: React.ReactNode; onRetry: () => void; onFailure: () => void }, { failed: boolean }> {
@@ -22,6 +22,9 @@ class RenderBoundary extends Component<{ children: React.ReactNode; onRetry: () 
 
 export function OasisView(props: OasisSceneProps & { onRetry: () => void; onReady: () => void; onFailure: () => void; cameraMode?: CameraMode }) {
   const profile = profileForCameraMode(CAMERA_FOLLOW_PROFILES.oasis, props.cameraMode ?? 'follow');
+  const graphics = useGraphics();
+  // MSAA is fixed when the GL context is created; later tier changes only adjust resolution and effects.
+  const [antialias] = useState(graphics.antialias);
   const initial = followCameraPose(
     props.engine.current,
     createFollowCameraState(props.engine.current.yaw, props.orbit?.current ?? 0, profile),
@@ -30,7 +33,7 @@ export function OasisView(props: OasisSceneProps & { onRetry: () => void; onRead
   return <View style={StyleSheet.absoluteFill} testID="oasis-3d-scene">
     <RenderBoundary onRetry={props.onRetry} onFailure={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas shadows frameloop={props.active || props.intro ? 'always' : 'demand'} dpr={renderPixelRatio()} gl={{ antialias: true }} onCreated={props.onReady}
+        <Canvas shadows frameloop={props.active || props.intro ? 'always' : 'demand'} dpr={graphics.dpr} gl={{ antialias }} onCreated={props.onReady}
           camera={{ position: initial.position, fov: ENTRANCE_CAMERA.fov, near: 0.1, far: 100 }}>
           <OasisScene {...props} />
         </Canvas>

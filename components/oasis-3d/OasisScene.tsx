@@ -7,6 +7,12 @@ import { OasisHeritageHouse } from './OasisHeritageHouse';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { makeTexture } from './materials';
 import { AlAsfarLake3D } from './AlAsfarLake3D';
+import { HeritagePalm3D, palmCrownHeight } from './HeritagePalm3D';
+import { GroundCover, IrrigationChannel, OasisGround, OrchardPathsPilot, PalmBasins, useWaterMaterial } from './OasisSurfaces';
+import { environmentActive, FollowSun, QualityGovernor, RendererSetup, SceneClock } from '@/components/rendering/SceneRendering';
+import { useGraphics } from '@/hooks/useGraphics';
+import { getPrefs } from '@/constants/prefs';
+import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
@@ -40,11 +46,19 @@ export interface OasisSceneProps {
   intro?: boolean;
   /** Art review only: omit animated characters from clean landscape map previews. */
   showActors?: boolean;
+  /**
+   * Visual upgrade pilot (feature/hajar-visual-upgrade): detailed palms, PBR ground, flowing water,
+   * image-based light and a player-following sun. Gameplay default; `false` renders the previous
+   * look unchanged, for side-by-side review in /art-review.
+   */
+  upgrade?: boolean;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
+  const graphics = useGraphics();
+  const sunFocus = useRef<Vec2>({ x: engine.current.x, z: engine.current.z });
   const player = useRef<THREE.Group>(null), companion = useRef<THREE.Group>(null);
   const farmer = useRef<THREE.Group>(null), farmerMotion = useRef<FarmerMotion>(farmerStart());
   const following = useRef<Vec2>(companionStart(engine.current));
@@ -69,8 +83,10 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   }, []);
   useEffect(() => () => sand.dispose(), [sand]);
   useEffect(() => {
+    // Everything solid casts a shadow, except surfaces flagged `noCast` (ground, water, grass):
+    // flat ground never shadows anything visible and only costs shadow-map draw calls.
     scene.traverse(object => {
-      if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) object.castShadow = true;
+      if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial && !object.userData.noCast) object.castShadow = true;
     });
   }, [scene]);
   useEffect(() => {
@@ -87,6 +103,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   useFrame((_, delta) => {
     const dt = Math.min(0.05, delta);
     const pos = engine.current;
+    if (fixedCamera) { sunFocus.current.x = fixedCamera.target[0]; sunFocus.current.z = fixedCamera.target[2]; }
+    else { sunFocus.current.x = pos.x; sunFocus.current.z = pos.z; }
     const a = cameraFollow.current.azimuth;
     const move = input.current;
     let velocity = { vx: 0, vz: 0, mag: 0 };
@@ -147,8 +165,9 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
         );
       }
       cameraFollow.current = stepFollowCamera(cameraFollow.current, pos.yaw, orbit?.current ?? 0, dt, obstructionDistance.current, profile);
-      if (intro) introClock.current += dt; else introClock.current = 0;
-      const pose = intro ? introCameraPose(pos, introClock.current)
+      const circling = intro && !getPrefs().reduceMotion;
+      if (circling) introClock.current += dt; else introClock.current = 0;
+      const pose = circling ? introCameraPose(pos, introClock.current)
         : cameraMode === 'first-person'
         ? firstPersonCameraPose(pos)
         : lookFollowPose(pos, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
@@ -183,6 +202,52 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       }
     }
   });
+  const actors = showActors ? <>
+    <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group>
+    <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group>
+    <FlyingFruit event={harvest} engine={engine} />
+  </> : null;
+  const landmarks = <>
+    <OasisHeritageHouse />
+    {/* The oasis is palms and dates only: Hasawi lemon, the farmer and the rice field live in the farms stage. */}
+    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
+    <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
+    <Fence />
+  </>;
+  const harvestRings = HARVEST_PALMS.map((p, i) => <mesh key={`ring-${p.id}`} rotation={[-Math.PI / 2, 0, 0]} position={[p.x + 1, 0.03, p.z]} userData={{ noCast: true }}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>);
+  const bunchesFor = (id: string) => BUNCHES.filter(b => b.palm === id && !picked.includes(b.id));
+  if (upgrade) return <>
+    <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 26, 70]} />
+    <RendererSetup profile={graphics} exposure={1.02} environment="oasis-day" />
+    <SceneClock wind={graphics.wind} />
+    <QualityGovernor enabled={active} />
+    <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
+    {/* With sky light from the environment map, the flat hemisphere fill is lowered to keep contrast. */}
+    <hemisphereLight args={['#DCE6E4', '#6F6A48', environmentActive(graphics) ? 0.8 : 1.45]} />
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={2.8} profile={graphics} />
+    <OasisGround profile={graphics} />
+    <OrchardPathsPilot profile={graphics} />
+    <PalmBasins profile={graphics} />
+    <LakeWithRipples profile={graphics} />
+    <IrrigationChannel profile={graphics} environment={environmentActive(graphics)} />
+    {[BRIDGE, ENTRANCE_BRIDGE].map((bridge, i) => <group key={i} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.16, (bridge.z0 + bridge.z1) / 2]}>
+      <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#8E6E4A" roughness={0.9} /></mesh>
+      {Array.from({ length: 7 }, (_, j) => <mesh key={j} position={[0, 0.09, (j / 6 - 0.5) * (bridge.z1 - bridge.z0 - 0.12)]}><boxGeometry args={[1.65, 0.025, 0.12]} /><meshStandardMaterial color={j % 2 ? '#A8875C' : '#B38F61'} roughness={0.85} /></mesh>)}
+    </group>)}
+    {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
+      <HeritagePalm3D height={p.height} seed={p.rot} profile={graphics} />
+      {bunchesFor(p.id).map(b => <React.Fragment key={b.id}>
+        <FruitStalk crown={palmCrownHeight(p.height)} angle={b.angle} y={b.y} />
+        <group position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>
+      </React.Fragment>)}
+    </group>)}
+    {harvestRings}
+    {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><HeritagePalm3D height={p.h} seed={i + 0.3} profile={graphics} fruit={i % 3 === 0} lean={((i * 37) % 7 - 3) * 0.05} /></group>)}
+    {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><HeritagePalm3D height={p.height} seed={i * 0.8} profile={graphics} fruit={i % 2 === 0} lean={((i * 53) % 5 - 2) * 0.06} /></group>)}
+    <GroundCover profile={graphics} />
+    {landmarks}
+    {actors}
+  </>;
   return <>
     <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 24, 66]} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
@@ -197,22 +262,37 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#9A7851" /></mesh>
       {Array.from({ length: 7 }, (_, j) => <mesh key={j} position={[0, 0.09, (j / 6 - 0.5) * (bridge.z1 - bridge.z0 - 0.12)]}><boxGeometry args={[1.65, 0.025, 0.12]} /><meshStandardMaterial color="#B79462" /></mesh>)}
     </group>)}
-    {HARVEST_PALMS.map((p, i) => <group key={p.id} position={[p.x, 0, p.z]}>
+    {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
       <Palm3D height={p.height} seed={p.rot} sway lush />
-      {BUNCHES.filter(b => b.palm === p.id && !picked.includes(b.id)).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>)}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[1, 0.03, 0]}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>
+      {bunchesFor(p.id).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>)}
     </group>)}
-    <OasisHeritageHouse />
+    {harvestRings}
     {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={i} sway lush /></group>)}
     {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.height} seed={i * 0.8} sway lush /></group>)}
-    {/* The oasis is palms and dates only: Hasawi lemon, the farmer and the rice field live in the farms stage. */}
-    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
-    <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
-    {showActors ? <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group> : null}
-    {showActors ? <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group> : null}
-    {showActors ? <FlyingFruit event={harvest} engine={engine} /> : null}
-    <Fence />
+    {landmarks}
+    {actors}
   </>;
+}
+
+/** Al-Asfar lake with the animated water finish of the pilot. */
+function LakeWithRipples({ profile }: { profile: GraphicsProfile }) {
+  const water = useWaterMaterial(profile, [0.25, 0.25], '#4B8B8F', environmentActive(profile));
+  return <AlAsfarLake3D waterMaterial={water} />;
+}
+
+/** Fruit stalk (العرجون) from the crown down to a gameplay date bunch, so bunches no longer float. */
+function FruitStalk({ crown, angle, y }: { crown: number; angle: number; y: number }) {
+  const geometry = useMemo(() => {
+    const dx = Math.sin(angle), dz = Math.cos(angle);
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(dx * 0.14, crown - 0.05, dz * 0.14),
+      new THREE.Vector3(dx * 0.62, crown - 0.15, dz * 0.62),
+      new THREE.Vector3(dx * 0.6, y + 0.34, dz * 0.6),
+    );
+    return new THREE.TubeGeometry(curve, 10, 0.024, 5, false);
+  }, [crown, angle, y]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <mesh geometry={geometry} castShadow><meshStandardMaterial color="#C49A4A" roughness={0.8} /></mesh>;
 }
 
 function AnimatedFarmer({ motion }: { motion: React.RefObject<FarmerMotion> }) {
