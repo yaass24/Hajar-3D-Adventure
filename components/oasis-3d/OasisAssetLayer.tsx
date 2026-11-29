@@ -40,7 +40,7 @@ export function OasisSkyAndScatter({ profile, onSky }: { profile: GraphicsProfil
   const env = ENVIRONMENT_ASSETS;
   const shrubs = useMemo(() => SHRUBS.slice(0, profile.tier === 'low' ? 8 : SHRUBS.length), [profile.tier]);
   return <>
-    <HDRISky module={env.sky_day} onReady={onSky} />
+    <HDRISky module={env.sky_day} onReady={onSky} background={false} />
     <ScatteredModel module={env.rock_large} placements={ROCKS_LARGE} height={1.9} />
     <ScatteredModel module={env.rock_small} placements={profile.tier === 'low' ? ROCKS_SMALL.slice(0, 8) : ROCKS_SMALL} height={0.45} castShadow={profile.tier !== 'low'} />
     <ScatteredModel module={env.shrub} placements={shrubs} height={1.1} wind={profile.wind ? 0.05 : 0} castShadow={profile.tier !== 'low'} />

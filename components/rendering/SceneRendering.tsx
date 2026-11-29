@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { GraphicsProfile, createGovernor, stepGovernor } from '@/constants/graphicsQuality';
+import { GradePreset, gradeGLSL } from '@/constants/colorGrade';
 import { graphicsDowngrades, reportSlowFrames } from '@/hooks/useGraphics';
 import { releaseSurfaces, setAnisotropy } from './proceduralTextures';
 
@@ -65,13 +66,29 @@ function buildEnvironmentScene(preset: EnvironmentPreset) {
  *   reliable on every Expo GL device, so the native app keeps the existing hemisphere lighting).
  * - Frees the shared procedural textures when the canvas goes away.
  */
-export function RendererSetup({ profile, exposure = 1, environment }: { profile: GraphicsProfile; exposure?: number; environment?: EnvironmentPreset | null }) {
+const CUSTOM_PLACEHOLDER = 'vec3 CustomToneMapping( vec3 color ) { return color; }';
+let originalToneMappingChunk: string | null = null;
+
+export function RendererSetup({ profile, exposure = 1, environment, grade }: { profile: GraphicsProfile; exposure?: number; environment?: EnvironmentPreset | null; grade?: GradePreset }) {
   const { gl, scene } = useThree();
   useEffect(() => {
-    gl.toneMapping = THREE.ACESFilmicToneMapping;
-    gl.toneMappingExposure = exposure;
+    // Colour grade (white balance, saturation, contrast) inside three's tone-mapping hook:
+    // no extra render pass, same result on web and native. Falls back to plain ACES if the
+    // hook is not where this three version is expected to have it.
+    originalToneMappingChunk ??= THREE.ShaderChunk.tonemapping_pars_fragment;
+    const graded = !!grade && originalToneMappingChunk.includes(CUSTOM_PLACEHOLDER);
+    THREE.ShaderChunk.tonemapping_pars_fragment = graded && grade
+      ? originalToneMappingChunk.replace(CUSTOM_PLACEHOLDER, gradeGLSL(grade))
+      : originalToneMappingChunk;
+    gl.toneMapping = graded ? THREE.CustomToneMapping : THREE.ACESFilmicToneMapping;
+    gl.toneMappingExposure = grade ? grade.exposure : exposure;
     gl.outputColorSpace = THREE.SRGBColorSpace;
-  }, [gl, exposure]);
+    scene.traverse(o => {
+      const m = (o as THREE.Mesh).material;
+      (Array.isArray(m) ? m : m ? [m] : []).forEach(x => { x.needsUpdate = true; });
+    });
+    return () => { if (originalToneMappingChunk) THREE.ShaderChunk.tonemapping_pars_fragment = originalToneMappingChunk; };
+  }, [gl, scene, exposure, grade]);
   useEffect(() => {
     gl.shadowMap.type = profile.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     gl.shadowMap.needsUpdate = true;

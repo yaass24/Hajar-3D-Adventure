@@ -39,11 +39,11 @@ async function stats(page) {
   return page.evaluate(() => window.__hajarStats ?? null);
 }
 
-async function capture({ look, view, tier, name }) {
+async function capture({ look, view, tier, name, grade }) {
   const { context, page, errors } = await openPage(tier);
   const entry = { name, look, view, tier, ok: false, stats: null, errors };
   try {
-    await page.goto(`${BASE}/art-review?stage=oasis&look=${look}&view=${view}&capture=1`, { waitUntil: 'load', timeout: 60000 });
+    await page.goto(`${BASE}/art-review?stage=oasis&look=${look}&view=${view}&capture=1${grade ? `&grade=${grade}` : ''}`, { waitUntil: 'load', timeout: 60000 });
     await waitFrames(page, 8);
     if (!report.renderer) {
       report.renderer = await page.evaluate(() => {
@@ -106,7 +106,10 @@ async function shootSequence(query, name, frames = 16, gapMs = 100) {
 }
 if (process.env.CAPTURE_OASIS_ONLY !== '1') {
   for (const c of ['saud', 'nakhool']) for (const a of ['idle', 'walk', 'run', 'wave', 'talk']) await shootSequence(`char=${c}&view=threequarter&anim=${a}`, `${c}-${a}`);
-  for (const v of ['heroes', 'heroes-close']) report.captures.push(await capture({ look: 'pilot', view: v, tier: 'high', name: `oasis-${v}` }));
+  // Colour-grade presets: identical cameras, resolution and tier; Saud and Nakhool in the hero views.
+  for (const grade of ['vibrant', 'warm', 'cinematic'])
+    for (const v of ['heroes', 'heroes-close', 'overview', 'palms', 'lake', 'house'])
+      report.captures.push(await capture({ look: 'pilot', view: v, tier: 'high', name: `grade-${grade}-${v}`, grade }));
 }
 if (process.env.CAPTURE_CHARACTERS_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }
 

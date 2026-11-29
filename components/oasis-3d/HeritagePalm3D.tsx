@@ -96,11 +96,11 @@ function trunkGeometry(top: number, lean: number, seed: number) {
 type Tier = { share: number; elev: [number, number]; len: [number, number]; droop: [number, number]; base: string; tip: string; lift: number };
 const TIERS: Tier[] = [
   // Young heart leaves: short, nearly upright, lighter yellow-green.
-  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#86A853', tip: '#B2C274', lift: 0.45 },
+  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#5FA632', tip: '#95CC48', lift: 0.45 },
   // Mature fronds: long, rising then arching over.
-  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#5E8A47', tip: '#8DB061', lift: 0.32 },
+  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#3E8A2C', tip: '#6DB23A', lift: 0.32 },
   // Old lower fronds: drooping, darker, some leaflet tips drying.
-  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#5C7A43', tip: '#93905A', lift: 0.12 },
+  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#3F7A2C', tip: '#8C9E3E', lift: 0.12 },
 ];
 
 function crownGeometry(variant: number, frondCount: number, leaflets: number) {
@@ -111,7 +111,7 @@ function crownGeometry(variant: number, frondCount: number, leaflets: number) {
   const P: number[] = [], C: number[] = [], S: number[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   const push = (v: THREE.Vector3, c: THREE.Color, sway: number) => { P.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); S.push(sway); };
-  const rachis = new THREE.Color('#9D9A60'), dry = new THREE.Color('#A48F5C');
+  const rachis = new THREE.Color('#8E9A3E'), dry = new THREE.Color('#B08A48');
   const a = new THREE.Vector3(), b = new THREE.Vector3(), tng = new THREE.Vector3(), dir = new THREE.Vector3(), tip = new THREE.Vector3();
   const mid = new THREE.Vector3(), ml = new THREE.Vector3(), mr = new THREE.Vector3(), q = new THREE.Vector3();
   const c = new THREE.Color();
@@ -196,7 +196,7 @@ function barkMaterial(size: number) {
   const set = surfaceTextures('bark', size);
   const m = new THREE.MeshStandardMaterial({
     map: withRepeat(set.map, 2, 1), normalMap: withRepeat(set.normalMap, 2, 1), roughnessMap: withRepeat(set.roughnessMap, 2, 1),
-    normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, metalness: 0,
+    color: '#D49A62', normalScale: new THREE.Vector2(1.1, 1.1), roughness: 1, metalness: 0,
   });
   materials.set(key, m);
   return m;
