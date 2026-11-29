@@ -40,7 +40,7 @@ type Cam = { position: [number, number, number]; target: [number, number, number
 const STAGES: [StageKey, string][] = [
   ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'], ['farms', 'المزارع'],
 ];
-const ART_REVIEW_CAMERAS: Record<StageKey, Record<Exclude<ViewKey, 'start'>, Cam>> = {
+const ART_REVIEW_CAMERAS: Record<StageKey, Record<'overview' | 'detail' | 'map', Cam>> = {
   oasis: {
     overview: { position: [-0.6, 7, 16.5], target: [-0.6, 1, 3.5], fov: 62 },
     detail: { position: [-1.2, 2.6, 5.2], target: [2.2, 1.2, -1.5], fov: 54 },
