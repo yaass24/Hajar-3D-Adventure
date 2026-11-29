@@ -4,23 +4,33 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as THREE from 'three';
 import { Canvas, useFrame } from '@/components/oasis-3d/runtime';
 import { HeroAction, NakhoolHero3D, SaudHero3D } from '@/components/characters/HeroCharacters';
+import { CAST, HajarPerson } from '@/components/characters/HajarCast';
 import { StatsProbe } from '@/components/rendering/StatsProbe';
 import { T } from '@/components/ui';
 
 /**
  * Read-only character review: Saud and Nakhool from fixed views, every animation, and a 360°
  * turntable (drag to rotate). Not linked from any menu; no game state is read or written.
- * Query: ?char=saud|nakhool|both&view=front|threequarter|side|back|face&anim=<action>&spin=1&capture=1
+ * Query: ?char=saud|nakhool|both|lineup|grandfather|craftsman|merchant|farmer|worker&view=front|threequarter|side|back|face&anim=<action>&spin=1&capture=1
  */
-type Char = 'saud' | 'nakhool' | 'both';
+type CastKey = keyof typeof CAST;
+type Char = 'saud' | 'nakhool' | 'both' | 'lineup' | CastKey;
+const CAST_KEYS = Object.keys(CAST) as CastKey[];
+const isCast = (c: string): c is CastKey => (CAST_KEYS as string[]).includes(c);
+/** Lineup order and spacing: everyone at true relative scale, identical neutral light. */
+const LINEUP: Char[] = ['grandfather', 'craftsman', 'saud', 'nakhool', 'merchant', 'farmer', 'worker'];
 type ViewKey = 'front' | 'threequarter' | 'side' | 'back' | 'face';
 const ANIMS: HeroAction[] = ['idle', 'walk', 'run', 'wave', 'talk', 'smile', 'surprise', 'celebrate', 'harvest'];
 const VIEWS: [ViewKey, string][] = [['front', 'أمام'], ['threequarter', '٣/٤'], ['side', 'جانب'], ['back', 'خلف'], ['face', 'الوجه']];
 
 function camera(view: ViewKey, char: Char): { position: [number, number, number]; target: [number, number, number]; fov: number } {
-  const faceY = char === 'nakhool' ? 0.8 : 1.28;
+  const faceY = char === 'nakhool' ? 0.8 : isCast(char) ? 1.48 : 1.28;
   if (view === 'face') return { position: [0, faceY + 0.02, char === 'nakhool' ? 1.1 : 1.35], target: [0, faceY, 0], fov: 32 };
-  const dist = char === 'both' ? 3.9 : 3.1, y = 0.95, ty = char === 'nakhool' ? 0.6 : 0.85;
+  if (char === 'lineup') {
+    const a = view === 'threequarter' ? Math.PI / 9 : 0;
+    return { position: [Math.sin(a) * 9.5, 1.3, Math.cos(a) * 9.5], target: [0, 0.95, 0], fov: 40 };
+  }
+  const dist = char === 'both' ? 3.9 : isCast(char) ? 3.6 : 3.1, y = 0.95, ty = char === 'nakhool' ? 0.6 : isCast(char) ? 1.0 : 0.85;
   const a = view === 'front' ? 0 : view === 'threequarter' ? Math.PI / 5 : view === 'side' ? Math.PI / 2 : Math.PI;
   return { position: [Math.sin(a) * dist, y, Math.cos(a) * dist], target: [0, ty, 0], fov: 36 };
 }
@@ -39,7 +49,7 @@ function Stage() {
     <color attach="background" args={['#9FD3F7']} />
     <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.2]} />
     <directionalLight position={[2.5, 4.5, 3.5]} intensity={3.0} color="#FFFAF2" castShadow shadow-mapSize={[2048, 2048]} shadow-radius={4}
-      shadow-camera-left={-2.5} shadow-camera-right={2.5} shadow-camera-top={2.5} shadow-camera-bottom={-2.5} shadow-bias={-0.0004} />
+      shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={3} shadow-camera-bottom={-3} shadow-bias={-0.0004} />
     <directionalLight position={[-3, 2, -2]} intensity={0.7} color="#CFE6FF" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[6, 48]} /><meshStandardMaterial color="#EBD6B5" roughness={0.95} /></mesh>
   </>;
@@ -47,7 +57,7 @@ function Stage() {
 
 export default function CharacterReview() {
   const p = useLocalSearchParams<{ char?: string; view?: string; anim?: string; spin?: string; capture?: string }>();
-  const char: Char = p.char === 'saud' || p.char === 'nakhool' ? p.char : 'both';
+  const char: Char = p.char === 'saud' || p.char === 'nakhool' || p.char === 'lineup' ? p.char : p.char && isCast(p.char) ? p.char : 'both';
   const view: ViewKey = VIEWS.some(([k]) => k === p.view) ? p.view as ViewKey : 'front';
   const anim: HeroAction = ANIMS.includes(p.anim as HeroAction) ? p.anim as HeroAction : 'idle';
   const spin = p.spin === '1';
@@ -73,17 +83,25 @@ export default function CharacterReview() {
         c.lookAt(...cam.target); c.updateProjectionMatrix();
       }}>
       <Stage />
-      <Turntable yaw={yaw} spin={spin}>
+      {char === 'lineup' ? LINEUP.map((c, i) => <group key={c} position={[(i - (LINEUP.length - 1) / 2) * 1.25, 0, 0]}>
+        {c === 'saud' ? <SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} />
+          : c === 'nakhool' ? <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />
+          : isCast(c) ? <HajarPerson look={CAST[c]} action={anim} walking={anim === 'walk'} /> : null}
+      </group>) : null}
+      {isCast(char) ? <Turntable yaw={yaw} spin={spin}><HajarPerson look={CAST[char]} action={anim} walking={anim === 'walk'} /></Turntable> : null}
+      {char === 'saud' || char === 'nakhool' || char === 'both' ? <Turntable yaw={yaw} spin={spin}>
         {char !== 'nakhool' ? <group position={[char === 'both' ? -0.42 : 0, 0, 0]}><SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} /></group> : null}
         {char !== 'saud' ? <group position={[char === 'both' ? 0.5 : 0, 0, char === 'both' ? 0.1 : 0]}>
           <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />
         </group> : null}
-      </Turntable>
+      </Turntable> : null}
       <StatsProbe />
     </Canvas>
     {capture ? null : <View style={s.bar}>
       <T weight="black" style={s.title}>مراجعة الشخصيات</T>
-      <Row items={[['both', 'معًا'], ['saud', 'سعود'], ['nakhool', 'نخول']]} value={char} onPick={v => set({ char: v as Char })} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <Row items={[['lineup', 'الكل'], ['both', 'معًا'], ['saud', 'سعود'], ['nakhool', 'نخول'], ...CAST_KEYS.map(k => [k, CAST[k].name] as [string, string])]} value={char} onPick={v => set({ char: v as Char })} />
+      </ScrollView>
       <Row items={VIEWS} value={view} onPick={v => set({ view: v as ViewKey })} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         <Row items={ANIMS.map(a => [a, a])} value={anim} onPick={v => set({ anim: v as HeroAction })} />

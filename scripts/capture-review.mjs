@@ -89,6 +89,9 @@ if (process.env.CAPTURE_OASIS_ONLY !== '1') for (const [q, n] of [
   ['char=saud&view=threequarter&anim=run', 'saud-run'], ['char=saud&view=threequarter&anim=celebrate', 'saud-celebrate'], ['char=saud&view=threequarter&anim=talk', 'saud-talk'],
   ['char=nakhool&view=front&anim=idle', 'nakhool-front'], ['char=nakhool&view=side&anim=idle', 'nakhool-side'], ['char=nakhool&view=back&anim=idle', 'nakhool-back'],
   ['char=nakhool&view=face&anim=smile', 'nakhool-face'], ['char=nakhool&view=threequarter&anim=wave', 'nakhool-wave'], ['char=nakhool&view=threequarter&anim=celebrate', 'nakhool-celebrate'],
+  // Unified cast lineup (identical neutral light, true relative scale) and each member's turnaround.
+  ['char=lineup&view=front&anim=idle', 'lineup-front'], ['char=lineup&view=threequarter&anim=idle', 'lineup-threequarter'],
+  ...['grandfather', 'craftsman', 'merchant', 'farmer', 'worker'].flatMap(c => ['front', 'side', 'back', 'face'].map(v => [`char=${c}&view=${v}&anim=idle`, `${c}-${v}`])),
 ]) await shootCharacter(q, n);
 // Animation previews: frame sequences turned into GIFs after download.
 async function shootSequence(query, name, frames = 12, gapMs = 110) {
