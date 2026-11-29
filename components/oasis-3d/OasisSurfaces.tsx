@@ -73,7 +73,7 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
   const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
   const material = useMemo(() => {
-    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FFE9C8', normalScale: 0.8 });
+    if (scanned?.map) return scannedMaterial(scanned, { tint: '#FFF2DC', normalScale: 0.8 });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),

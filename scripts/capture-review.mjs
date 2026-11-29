@@ -82,7 +82,7 @@ async function shootCharacter(query, name) {
   report.characters.push(entry);
   console.log('char', name, entry.ok ? 'ok' : 'FAILED');
 }
-for (const [q, n] of [
+if (process.env.CAPTURE_OASIS_ONLY !== '1') for (const [q, n] of [
   ['char=both&view=front&anim=wave', 'both-front-wave'], ['char=both&view=threequarter&anim=idle', 'both-threequarter'],
   ['char=saud&view=front&anim=idle', 'saud-front'], ['char=saud&view=side&anim=idle', 'saud-side'], ['char=saud&view=back&anim=idle', 'saud-back'],
   ['char=saud&view=threequarter&anim=wave', 'saud-wave'], ['char=saud&view=face&anim=smile', 'saud-face'], ['char=saud&view=face&anim=surprise', 'saud-face-surprise'],

@@ -125,6 +125,7 @@ jobs:
           sleep 3
           # A file flag keeps quick iteration runs to the character captures only.
           if [ -f scripts/capture-characters-only.flag ]; then export CAPTURE_CHARACTERS_ONLY=1; fi
+          if [ -f scripts/capture-oasis-only.flag ]; then export CAPTURE_OASIS_ONLY=1; export CAPTURE_BEFORE=1; fi
           node scripts/capture-review.mjs > review/logs/capture.log 2>&1
           echo "capture=$?" >> review/status.txt
 

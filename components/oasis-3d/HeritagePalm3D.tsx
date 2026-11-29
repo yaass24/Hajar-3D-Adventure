@@ -96,11 +96,11 @@ function trunkGeometry(top: number, lean: number, seed: number) {
 type Tier = { share: number; elev: [number, number]; len: [number, number]; droop: [number, number]; base: string; tip: string; lift: number };
 const TIERS: Tier[] = [
   // Young heart leaves: short, nearly upright, lighter yellow-green.
-  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#7E9650', tip: '#A6B26E', lift: 0.45 },
+  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#86A853', tip: '#B2C274', lift: 0.45 },
   // Mature fronds: long, rising then arching over.
-  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#58764A', tip: '#7F9A5A', lift: 0.32 },
+  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#5E8A47', tip: '#8DB061', lift: 0.32 },
   // Old lower fronds: drooping, darker, some leaflet tips drying.
-  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#55683F', tip: '#868253', lift: 0.12 },
+  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#5C7A43', tip: '#93905A', lift: 0.12 },
 ];
 
 function crownGeometry(variant: number, frondCount: number, leaflets: number) {

@@ -237,15 +237,22 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   </> : null;
   if (upgrade) return <>
     {hdrSky ? null : <color attach="background" args={['#C7DEEF']} />}
-    <fog attach="fog" args={[hdrSky ? '#D9E0E3' : '#C7DEEF', hdrSky ? 30 : 26, hdrSky ? 85 : 70]} />
-    <RendererSetup profile={graphics} exposure={hdrSky ? 1.3 : 1.02} environment={hdrSky ? null : 'oasis-day'} />
+    {/* Light warm daylight haze rather than grey fog, so distance reads airy, not murky. */}
+    <fog attach="fog" args={[hdrSky ? '#E9E6DC' : '#C7DEEF', hdrSky ? 36 : 26, hdrSky ? 100 : 70]} />
+    {/* Bright Al-Ahsa daylight: higher exposure lifts the shaded areas; ACES keeps the highlights from clipping. */}
+    <RendererSetup profile={graphics} exposure={hdrSky ? 1.45 : 1.02} environment={hdrSky ? null : 'oasis-day'} />
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
     {hdrSky ? null : <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />}
     {/* With sky light from an environment map, the flat hemisphere fill is lowered to keep contrast. */}
-    <hemisphereLight args={['#E4EEF2', '#C9B48A', hdrSky ? 1.1 : environmentActive(graphics) ? 0.8 : 1.45]} />
-    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFE3BC" intensity={hdrSky ? 3.2 : 2.8} profile={graphics} />
+    {/* Indirect light: pale sky from above, warm bounce from the sand below, plus a soft ambient lift. */}
+    <hemisphereLight args={hdrSky ? ['#EEF5F8', '#EAD6AE', 1.6] : ['#DCE6E4', '#6F6A48', environmentActive(graphics) ? 0.8 : 1.45]} />
+    {hdrSky ? <ambientLight color="#FFF6E8" intensity={0.35} /> : null}
+    {/* Sun: warm white, slightly lower than before so shadows stay readable rather than black. */}
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color={hdrSky ? '#FFF2DC' : '#FFE3BC'} intensity={hdrSky ? 3.0 : 2.8} profile={graphics} extent={hdrSky ? 17 : 15} />
+    {/* Skylight bounce from the opposite side (no shadows): keeps facades and palm trunks in shade legible. */}
+    {hdrSky ? <directionalLight position={[8, 6, -6]} color="#FFE8C8" intensity={0.8} /> : null}
     <OasisGround profile={graphics} />
     <OrchardPathsPilot profile={graphics} />
     <PalmBasins profile={graphics} />
