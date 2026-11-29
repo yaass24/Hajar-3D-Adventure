@@ -27,13 +27,16 @@ type LookKey = 'current' | 'proposed' | 'pilot';
 type StageKey = 'oasis' | WorldKey;
 type ViewKey = 'overview' | 'detail' | 'map' | 'start' | OasisExtraView;
 /** Extra oasis close-ups for the visual-upgrade pilot review (identical in both looks). */
-type OasisExtraView = 'palms' | 'harvest' | 'channel' | 'lake' | 'house';
+type OasisExtraView = 'palms' | 'harvest' | 'channel' | 'lake' | 'house' | 'heroes' | 'heroes-close';
 const OASIS_EXTRA: Record<OasisExtraView, Cam & { player?: { x: number; z: number; yaw: number } }> = {
   palms: { position: [-1.3, 2.3, 4.9], target: [-3.6, 2.7, 2.2], fov: 50 },
   harvest: { position: [-0.55, 1.95, 4.95], target: [-3.4, 1.9, 2.4], fov: 55, player: { x: -2.55, z: 3.15, yaw: -2.31 } },
   channel: { position: [5.6, 1.8, -2], target: [3.2, 0.2, -12], fov: 55 },
   lake: { position: [11.5, 2.6, -39.5], target: [-0.5, 0, -50], fov: 55 },
   house: { position: [-4.5, 2.4, -26.5], target: [-11.8, 2.2, -30], fov: 52 },
+  // Saud (facing the camera, waving) and Nakhool together at the oasis entrance.
+  heroes: { position: [-1.0, 1.55, 10.6], target: [-1.05, 0.95, 6.5], fov: 45, player: { x: -0.6, z: 6.5, yaw: 0 } },
+  'heroes-close': { position: [-1.05, 1.25, 8.9], target: [-1.05, 0.95, 6.55], fov: 40, player: { x: -0.6, z: 6.5, yaw: 0 } },
 };
 const isOasisExtra = (v: string): v is OasisExtraView => v in OASIS_EXTRA;
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
@@ -96,7 +99,7 @@ const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDe
 const NONE: string[] = [];
 const noop = () => {};
 
-function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean; player?: { x: number; z: number; yaw: number }; reviewAction?: 'harvest' }) {
+function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean; player?: { x: number; z: number; yaw: number }; reviewAction?: 'harvest' | 'wave' }) {
   const engine = useRef<EnginePosition>(player ? { ...player } : { x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
   const input = useRef({ x: 0, y: 0 });
   return <OasisScene engine={engine} input={input} active={false} picked={NONE} limes={NONE} harvest={null}
@@ -135,7 +138,7 @@ export default function ArtReview() {
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
     {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map' && view !== 'palms' && view !== 'channel' && view !== 'lake' && view !== 'house'} upgrade={lookKey === 'pilot'}
-      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : undefined} /> : <FinishProvider value={look}>
+      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : view === 'heroes' || view === 'heroes-close' ? 'wave' : undefined} /> : <FinishProvider value={look}>
         <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
           layout={exhibitionPreview ? 'podium' : null}
@@ -169,7 +172,7 @@ export default function ArtReview() {
         </ScrollView>
         <View style={s.row}>
           <Seg label="المشهد" items={stage === 'oasis'
-            ? [['overview', 'عام'], ['start', 'اللاعب'], ['palms', 'النخيل'], ['harvest', 'الحصاد'], ['channel', 'الساقية'], ['lake', 'البحيرة'], ['house', 'البيت']]
+            ? [['overview', 'عام'], ['start', 'اللاعب'], ['heroes', 'الشخصيات'], ['palms', 'النخيل'], ['harvest', 'الحصاد'], ['channel', 'الساقية'], ['lake', 'البحيرة'], ['house', 'البيت']]
             : [['overview', 'عام'], ['detail', 'قريب'], ['map', 'صورة الخريطة']]} value={view} onPick={v => set({ view: v as ViewKey })} />
           <Seg label="المظهر" items={stage === 'oasis' ? [['current', 'الأصلي'], ['proposed', 'المعتمد'], ['pilot', 'التطوير']] : [['current', 'الأصلي'], ['proposed', 'المعتمد']]}
             value={stage === 'oasis' ? lookKey : look} onPick={v => set({ look: v as LookKey })} />

@@ -54,7 +54,7 @@ export interface OasisSceneProps {
    */
   upgrade?: boolean;
   /** Art review only: hold the player in a pose (e.g. reaching for dates) for close-up captures. */
-  reviewAction?: 'harvest';
+  reviewAction?: 'harvest' | 'wave';
 }
 
 export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction }: OasisSceneProps) {
@@ -345,7 +345,7 @@ function OrchardPaths() {
   </mesh>)}</group>;
 }
 
-function AnimatedPlayer({ walking, harvest, dates, limes, forceAction }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number; forceAction?: 'harvest' }) {
+function AnimatedPlayer({ walking, harvest, dates, limes, forceAction }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number; forceAction?: 'harvest' | 'wave' }) {
   // The small UI heartbeat updates walking props; all articulation itself runs in useFrame.
   return <Saud3D costume={costumeForLevel('oasis')} walking={walking.current} action={forceAction ?? (harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle')} dates={dates} limes={limes} />;
 }

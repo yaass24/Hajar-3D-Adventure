@@ -90,6 +90,24 @@ if (process.env.CAPTURE_OASIS_ONLY !== '1') for (const [q, n] of [
   ['char=nakhool&view=front&anim=idle', 'nakhool-front'], ['char=nakhool&view=side&anim=idle', 'nakhool-side'], ['char=nakhool&view=back&anim=idle', 'nakhool-back'],
   ['char=nakhool&view=face&anim=smile', 'nakhool-face'], ['char=nakhool&view=threequarter&anim=wave', 'nakhool-wave'], ['char=nakhool&view=threequarter&anim=celebrate', 'nakhool-celebrate'],
 ]) await shootCharacter(q, n);
+// Animation previews: frame sequences turned into GIFs after download.
+async function shootSequence(query, name, frames = 16, gapMs = 100) {
+  const { context, page, errors } = await openPage('high');
+  try {
+    await page.goto(`${BASE}/character-review?${query}&capture=1`, { waitUntil: 'load', timeout: 60000 });
+    await waitFrames(page, 15, 90000);
+    for (let i = 0; i < frames; i++) {
+      await page.screenshot({ path: `${OUT}/shots/anim-${name}-${String(i).padStart(2, '0')}.png`, clip: { x: 180, y: 0, width: 600, height: 540 } });
+      await page.waitForTimeout(gapMs);
+    }
+    console.log('anim', name, 'ok');
+  } catch (e) { console.log('anim', name, 'FAILED', String(e).slice(0, 200), errors.slice(0, 3)); }
+  await context.close();
+}
+if (process.env.CAPTURE_OASIS_ONLY !== '1') {
+  for (const c of ['saud', 'nakhool']) for (const a of ['idle', 'walk', 'run', 'wave', 'talk']) await shootSequence(`char=${c}&view=threequarter&anim=${a}`, `${c}-${a}`);
+  for (const v of ['heroes', 'heroes-close']) report.captures.push(await capture({ look: 'pilot', view: v, tier: 'high', name: `oasis-${v}` }));
+}
 if (process.env.CAPTURE_CHARACTERS_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }
 
 // 1. Before / After for every view at the High tier (Before only when asked: the shipped look does not change).
