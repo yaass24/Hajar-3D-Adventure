@@ -22,7 +22,7 @@ const OUT = 'assets/environment';
 const TMP = '/tmp/polyhaven';
 const UA = { 'User-Agent': 'hajar-asset-pipeline/1.0 (build-time download)' };
 /** Bump to make CI re-fetch everything (e.g. after changing resolutions). */
-export const PIPELINE_VERSION = 2;
+export const PIPELINE_VERSION = 3;
 
 /**
  * Slots the oasis needs. `prefer` ids are tried first; if none exists, the best match by name / tag
@@ -35,10 +35,9 @@ const SLOTS = [
   { slot: 'ground_path', type: 'textures', res: '1k', prefer: ['gravelly_sand', 'dirt', 'dry_riverbed_rock'], terms: ['gravel', 'dirt', 'path'] },
   { slot: 'wall_plaster', type: 'textures', res: '1k', prefer: ['beige_wall_001', 'plastered_wall_02', 'yellow_plaster', 'clay_plaster'], terms: ['plaster', 'stucco', 'clay wall'] },
   { slot: 'wood_weathered', type: 'textures', res: '1k', prefer: ['weathered_planks', 'wood_planks_grey', 'old_planks_02', 'brown_planks_03'], terms: ['planks', 'weathered wood'] },
-  { slot: 'rock_large', type: 'models', res: '2k', prefer: ['namaqualand_boulder_05', 'namaqualand_boulder_03', 'boulder_01'], terms: ['boulder'], simplify: 0.08 },
-  { slot: 'rock_small', type: 'models', res: '1k', prefer: ['namaqualand_rocks_01', 'sand_rocks_small_01', 'rock_moss_set_01'], terms: ['rocks'], simplify: 0.15 },
-  { slot: 'shrub', type: 'models', res: '1k', prefer: ['searsia_lucida', 'wild_rooibos_bush', 'shrub_01'], terms: ['bush', 'shrub'], simplify: 0.25 },
-  { slot: 'grass', type: 'models', res: '1k', prefer: ['grass_medium_01', 'grass_medium_02'], terms: ['grass'], simplify: 0.4 },
+  { slot: 'rock_large', type: 'models', res: '2k', prefer: ['namaqualand_boulder_05', 'namaqualand_boulder_03', 'boulder_01'], terms: ['boulder'], simplify: 0.06 },
+  { slot: 'rock_small', type: 'models', res: '1k', prefer: ['namaqualand_rocks_01', 'sand_rocks_small_01', 'rock_moss_set_01'], terms: ['rocks'], simplify: 0.04 },
+  { slot: 'shrub', type: 'models', res: '1k', prefer: ['searsia_lucida', 'wild_rooibos_bush', 'shrub_01'], terms: ['bush', 'shrub'], simplify: 0.015 },
   { slot: 'crate', type: 'models', res: '1k', prefer: ['wooden_crate_01', 'wooden_crate_02'], terms: ['crate'], simplify: 0.5 },
 ];
 
@@ -73,6 +72,7 @@ const lists = {};
 for (const type of ['hdris', 'textures', 'models']) lists[type] = await json(`${API}/assets?t=${type}`);
 fs.mkdirSync(TMP, { recursive: true });
 fs.rmSync(OUT + '/textures', { recursive: true, force: true });
+fs.rmSync(OUT + '/models', { recursive: true, force: true });
 fs.writeFileSync(`${TMP}/catalogue-sizes.json`, JSON.stringify(Object.fromEntries(Object.entries(lists).map(([k, v]) => [k, Object.keys(v).length]))));
 
 for (const slot of SLOTS) {
@@ -103,7 +103,7 @@ for (const slot of SLOTS) {
       const out = `${OUT}/models/${slot.slot}.glb`;
       fs.mkdirSync(path.dirname(out), { recursive: true });
       const opt = ['optimize', src, out, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024'];
-      if (slot.simplify) opt.push('--simplify', 'true', '--simplify-ratio', String(slot.simplify), '--simplify-error', '0.002');
+      if (slot.simplify) opt.push('--simplify', 'true', '--simplify-ratio', String(slot.simplify), '--simplify-error', '0.03');
       gltfTransform(...opt);
       entry.files.push(out);
       entry.sourceTriangles = info.polycount ?? null;

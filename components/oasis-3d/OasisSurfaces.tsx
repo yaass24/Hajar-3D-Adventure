@@ -6,8 +6,7 @@ import { BRIDGE, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, HARVEST_PALMS, LAKE
 import { surfaceTextures, withRepeat, worldNoise } from '@/components/rendering/proceduralTextures';
 import { SCENE_TIME, WIND_STRENGTH } from '@/components/rendering/SceneRendering';
 import { ENVIRONMENT_ASSETS } from '@/assets/environment';
-import { LoadedTextureSet, useGLB, useTextureSet } from '@/components/assets/loaders';
-import { Placement, ScatteredModel } from '@/components/assets/AssetComponents';
+import { LoadedTextureSet, useTextureSet } from '@/components/assets/loaders';
 
 /**
  * Ground, paths, water and ground cover of the oasis pilot (Stage 1).
@@ -290,13 +289,8 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
     }
     return out;
   }, [count]);
-  // Photoscanned grass clumps (Poly Haven, CC0) at the same spots when bundled.
-  const grassModel = useGLB(ENVIRONMENT_ASSETS.grass);
-  const placements = useMemo<Placement[]>(() => transforms.map(m => {
-    const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
-    m.decompose(p, q, sc);
-    return { x: p.x, z: p.z, rot: new THREE.Euler().setFromQuaternion(q).y, scale: sc.x };
-  }), [transforms]);
+  // Poly Haven's grass is a 1.6M-triangle field patch, not a tuft, so it is not used here: the
+  // light procedural tufts stay (measured: 17.7M triangles in view with the patch instanced).
   const mesh = React.useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     if (!mesh.current) return;
@@ -305,7 +299,6 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
     mesh.current.instanceMatrix.needsUpdate = true;
   }, [transforms]);
   if (count <= 0) return null;
-  if (grassModel) return <ScatteredModel module={ENVIRONMENT_ASSETS.grass} placements={placements} height={0.42} castShadow={false} wind={profile.wind ? 0.04 : 0} userData={{ cameraIgnore: true }} />;
   return <instancedMesh key={count} ref={mesh} args={[geometry, material, Math.max(1, count)]} receiveShadow frustumCulled={false} userData={{ noCast: true, cameraIgnore: true }} />;
 }
 
