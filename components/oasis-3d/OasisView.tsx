@@ -6,6 +6,7 @@ import { GameButton, T } from '@/components/ui';
 import { CAMERA_FOLLOW_PROFILES, createFollowCameraState, followCameraPose } from '@/constants/cameraFollow';
 import { ENTRANCE_CAMERA } from '@/constants/oasisWorld';
 import { useGraphics } from '@/hooks/useGraphics';
+import { PerfOverlay, perfRequested, StatsProbe } from '@/components/rendering/StatsProbe';
 import { CameraMode, profileForCameraMode } from '@/constants/cameraFollow';
 
 class RenderBoundary extends Component<{ children: React.ReactNode; onRetry: () => void; onFailure: () => void }, { failed: boolean }> {
@@ -36,8 +37,10 @@ export function OasisView(props: OasisSceneProps & { onRetry: () => void; onRead
         <Canvas shadows frameloop={props.active || props.intro ? 'always' : 'demand'} dpr={graphics.dpr} gl={{ antialias }} onCreated={props.onReady}
           camera={{ position: initial.position, fov: ENTRANCE_CAMERA.fov, near: 0.1, far: 100 }}>
           <OasisScene {...props} />
+          <StatsProbe />
         </Canvas>
       </View>
+      {perfRequested() ? <PerfOverlay /> : null}
     </RenderBoundary>
   </View>;
 }

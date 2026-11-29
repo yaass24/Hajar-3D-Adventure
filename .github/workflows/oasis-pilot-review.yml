@@ -1,0 +1,96 @@
+# Builds the visual-upgrade branch, type-checks it, captures Before / After screenshots of the oasis
+# and publishes the results (logs, screenshots, report.json and the built web preview) to the
+# separate branch `review/oasis-pilot`. It never deploys anything and never touches `main` or the
+# production Cloudflare site.
+name: Oasis pilot review
+
+on:
+  push:
+    branches: [feature/hajar-visual-upgrade]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oasis-pilot-review
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          mkdir -p review/logs review/shots
+          set +e
+          npm install --no-audit --no-fund > review/logs/npm-install.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "--- retry with --legacy-peer-deps ---" >> review/logs/npm-install.log
+            npm install --no-audit --no-fund --legacy-peer-deps >> review/logs/npm-install.log 2>&1
+            code=$?
+          fi
+          echo "install=$code" >> review/status.txt
+          npm ls --depth=0 > review/logs/npm-ls.log 2>&1 || true
+          npx expo install --check > review/logs/expo-install-check.log 2>&1; echo "expo_check=$?" >> review/status.txt
+          exit $code
+
+      - name: TypeScript check
+        run: |
+          set +e
+          npm run typecheck > review/logs/typecheck.log 2>&1
+          echo "typecheck=$?" >> review/status.txt
+
+      - name: Unit tests
+        run: |
+          set +e
+          npx --yes tsx scripts/graphicsQuality.test.ts > review/logs/unit-tests.log 2>&1
+          echo "unit_tests=$?" >> review/status.txt
+
+      - name: Web build
+        run: |
+          set +e
+          EXPO_BASE_URL='' npx expo export --platform web > review/logs/web-build.log 2>&1
+          code=$?
+          echo "web_build=$code" >> review/status.txt
+          du -sh dist >> review/logs/web-build.log 2>&1 || true
+          exit $code
+
+      - name: Capture screenshots and render stats
+        run: |
+          set +e
+          npm install --no-save --no-audit --no-fund playwright@1.49.1 serve@14.2.4 > review/logs/capture-install.log 2>&1
+          npx playwright install --with-deps chromium >> review/logs/capture-install.log 2>&1
+          npx serve -l 8080 dist > review/logs/serve.log 2>&1 &
+          sleep 3
+          node scripts/capture-review.mjs > review/logs/capture.log 2>&1
+          echo "capture=$?" >> review/status.txt
+
+      - name: Publish results to review/oasis-pilot
+        if: always()
+        run: |
+          echo "source=${GITHUB_SHA}" >> review/status.txt
+          cat review/status.txt
+          rm -rf /tmp/out && mkdir -p /tmp/out
+          cp -r review /tmp/out/review
+          if [ -d dist ]; then cp -r dist /tmp/out/preview; fi
+          cd /tmp/out
+          git init -q -b review/oasis-pilot
+          git config user.name "hajar-review-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Oasis pilot review for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" review/oasis-pilot
+
+      - name: Fail if checks failed
+        run: |
+          grep -E '^(typecheck|web_build)=' review/status.txt
+          ! grep -E '^(typecheck|web_build)=[1-9]' review/status.txt

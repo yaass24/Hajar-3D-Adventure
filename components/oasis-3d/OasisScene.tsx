@@ -52,9 +52,11 @@ export interface OasisSceneProps {
    * look unchanged, for side-by-side review in /art-review.
    */
   upgrade?: boolean;
+  /** Art review only: hold the player in a pose (e.g. reaching for dates) for close-up captures. */
+  reviewAction?: 'harvest';
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
@@ -203,7 +205,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     }
   });
   const actors = showActors ? <>
-    <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} /></group>
+    <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} /></group>
     <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group>
     <FlyingFruit event={harvest} engine={engine} />
   </> : null;
@@ -319,9 +321,9 @@ function OrchardPaths() {
   </mesh>)}</group>;
 }
 
-function AnimatedPlayer({ walking, harvest, dates, limes }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number }) {
+function AnimatedPlayer({ walking, harvest, dates, limes, forceAction }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number; forceAction?: 'harvest' }) {
   // The small UI heartbeat updates walking props; all articulation itself runs in useFrame.
-  return <Saud3D costume={costumeForLevel('oasis')} walking={walking.current} action={harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle'} dates={dates} limes={limes} />;
+  return <Saud3D costume={costumeForLevel('oasis')} walking={walking.current} action={forceAction ?? (harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle')} dates={dates} limes={limes} />;
 }
 
 function FlyingFruit({ event, engine }: { event: OasisSceneProps['harvest']; engine: OasisSceneProps['engine'] }) {

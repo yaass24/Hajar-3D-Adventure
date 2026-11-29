@@ -9,6 +9,7 @@ import { Finish, FinishProvider, StageEnvironment } from '@/components/adventure
 import { OUTDOOR_GATE_Z, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
 import { PLAYER_START } from '@/constants/oasisWorld';
 import { T } from '@/components/ui';
+import { StatsProbe } from '@/components/rendering/StatsProbe';
 import { HarahPreview, JawathaPreview } from '@/components/adventure-3d/NewStagesPreview';
 import { AmiriyaPreview, AsfarPreview, BoothPreview, FarmsPreview } from '@/components/adventure-3d/ExpansionPreview';
 import { palette } from '@/constants/colors';
@@ -24,7 +25,17 @@ import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey }
  */
 type LookKey = 'current' | 'proposed' | 'pilot';
 type StageKey = 'oasis' | WorldKey;
-type ViewKey = 'overview' | 'detail' | 'map' | 'start';
+type ViewKey = 'overview' | 'detail' | 'map' | 'start' | OasisExtraView;
+/** Extra oasis close-ups for the visual-upgrade pilot review (identical in both looks). */
+type OasisExtraView = 'palms' | 'harvest' | 'channel' | 'lake' | 'house';
+const OASIS_EXTRA: Record<OasisExtraView, Cam & { player?: { x: number; z: number; yaw: number } }> = {
+  palms: { position: [-1.3, 2.3, 4.9], target: [-3.6, 2.7, 2.2], fov: 50 },
+  harvest: { position: [-0.55, 1.95, 4.95], target: [-3.4, 1.9, 2.4], fov: 55, player: { x: -2.55, z: 3.15, yaw: -2.31 } },
+  channel: { position: [5.6, 1.8, -2], target: [3.2, 0.2, -12], fov: 55 },
+  lake: { position: [11.5, 2.6, -39.5], target: [-0.5, 0, -50], fov: 55 },
+  house: { position: [-4.5, 2.4, -26.5], target: [-11.8, 2.2, -30], fov: 52 },
+};
+const isOasisExtra = (v: string): v is OasisExtraView => v in OASIS_EXTRA;
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
 const STAGES: [StageKey, string][] = [
   ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'], ['farms', 'المزارع'],
@@ -85,11 +96,11 @@ const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDe
 const NONE: string[] = [];
 const noop = () => {};
 
-function OasisCapture({ finish, cam, showActors, upgrade }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean }) {
-  const engine = useRef<EnginePosition>({ x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
+function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean; player?: { x: number; z: number; yaw: number }; reviewAction?: 'harvest' }) {
+  const engine = useRef<EnginePosition>(player ? { ...player } : { x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
   const input = useRef({ x: 0, y: 0 });
   return <OasisScene engine={engine} input={input} active={false} picked={NONE} limes={NONE} harvest={null}
-    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} upgrade={upgrade} />;
+    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} upgrade={upgrade} reviewAction={reviewAction} />;
 }
 
 export default function ArtReview() {
@@ -101,17 +112,19 @@ export default function ArtReview() {
   if (params.preview && params.preview in NEW_STAGE_CAMERAS) return <NewStagePreview which={params.preview as PreviewKey} view={params.view ?? 'overview'} />;
   const lookKey: LookKey = params.look === 'current' ? 'current' : params.look === 'proposed' ? 'proposed' : 'pilot';
   const look: Finish = lookKey === 'current' ? 'current' : 'proposed';
-  const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view : 'overview';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
+  const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view
+    : stage === 'oasis' && params.view && isOasisExtra(params.view) ? params.view : 'overview';
   const capture = params.capture === '1';
   const set = (next: { look?: LookKey; view?: ViewKey; stage?: StageKey }) =>
     router.setParams({ look: next.look ?? lookKey, view: next.view ?? view, stage: next.stage ?? stage });
   // 'start' frames the scene like the follow camera at the stage's spawn point.
   const spawn = stage === 'oasis' ? PLAYER_START : WORLD_STARTS[stage];
   const dir = { x: Math.sin(spawn.yaw), z: Math.cos(spawn.yaw) };
-  const cam: Cam = view === 'start'
+  const extra = isOasisExtra(view) ? OASIS_EXTRA[view] : null;
+  const cam: Cam = extra ?? (view === 'start'
     ? { position: [spawn.x - dir.x * 5.6, 3.3, spawn.z - dir.z * 5.6], target: [spawn.x + dir.x * 6, 1.7, spawn.z + dir.z * 6], fov: 56 }
-    : ART_REVIEW_CAMERAS[stage][view as Exclude<ViewKey, 'start'>];
+    : ART_REVIEW_CAMERAS[stage][view as 'overview' | 'detail' | 'map']);
   const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;
   const bottom = (Platform.OS === 'web' ? 34 : insets.bottom) + 10;
   const title = STAGES.find(([k]) => k === stage)?.[1] ?? '';
@@ -121,7 +134,8 @@ export default function ArtReview() {
     <Canvas key={`${stage}-${lookKey}-${view}`} dpr={1} shadows gl={{ antialias: false, preserveDrawingBuffer: true }} frameloop="always"
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
-    {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map'} upgrade={lookKey === 'pilot'} /> : <FinishProvider value={look}>
+    {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map' && view !== 'palms' && view !== 'channel' && view !== 'lake' && view !== 'house'} upgrade={lookKey === 'pilot'}
+      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : undefined} /> : <FinishProvider value={look}>
         <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
           layout={exhibitionPreview ? 'podium' : null}
@@ -132,6 +146,7 @@ export default function ArtReview() {
           <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>
         </> : null}
       </FinishProvider>}
+      <StatsProbe />
     </Canvas>
 
     {capture && stage === 'exhibition' && view === 'map' ? <View pointerEvents="none" style={{ position: 'absolute', top: '35%', left: '10%', width: '80%', alignItems: 'center' }}>
@@ -153,7 +168,9 @@ export default function ArtReview() {
           </Pressable>)}
         </ScrollView>
         <View style={s.row}>
-          <Seg label="المشهد" items={[['overview', 'عام'], ['detail', 'قريب'], ['map', 'صورة الخريطة']]} value={view} onPick={v => set({ view: v as ViewKey })} />
+          <Seg label="المشهد" items={stage === 'oasis'
+            ? [['overview', 'عام'], ['start', 'اللاعب'], ['palms', 'النخيل'], ['harvest', 'الحصاد'], ['channel', 'الساقية'], ['lake', 'البحيرة'], ['house', 'البيت']]
+            : [['overview', 'عام'], ['detail', 'قريب'], ['map', 'صورة الخريطة']]} value={view} onPick={v => set({ view: v as ViewKey })} />
           <Seg label="المظهر" items={stage === 'oasis' ? [['current', 'الأصلي'], ['proposed', 'المعتمد'], ['pilot', 'التطوير']] : [['current', 'الأصلي'], ['proposed', 'المعتمد']]}
             value={stage === 'oasis' ? lookKey : look} onPick={v => set({ look: v as LookKey })} />
           <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={s.back} testID="art-review-back">
