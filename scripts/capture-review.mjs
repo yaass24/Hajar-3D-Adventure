@@ -91,7 +91,7 @@ if (process.env.CAPTURE_OASIS_ONLY !== '1') for (const [q, n] of [
   ['char=nakhool&view=face&anim=smile', 'nakhool-face'], ['char=nakhool&view=threequarter&anim=wave', 'nakhool-wave'], ['char=nakhool&view=threequarter&anim=celebrate', 'nakhool-celebrate'],
 ]) await shootCharacter(q, n);
 // Animation previews: frame sequences turned into GIFs after download.
-async function shootSequence(query, name, frames = 16, gapMs = 100) {
+async function shootSequence(query, name, frames = 12, gapMs = 110) {
   const { context, page, errors } = await openPage('high');
   try {
     await page.goto(`${BASE}/character-review?${query}&capture=1`, { waitUntil: 'load', timeout: 60000 });
@@ -108,7 +108,7 @@ if (process.env.CAPTURE_OASIS_ONLY !== '1') {
   for (const c of ['saud', 'nakhool']) for (const a of ['idle', 'walk', 'run', 'wave', 'talk']) await shootSequence(`char=${c}&view=threequarter&anim=${a}`, `${c}-${a}`);
   // Colour-grade presets: identical cameras, resolution and tier; Saud and Nakhool in the hero views.
   for (const grade of ['vibrant', 'warm', 'cinematic'])
-    for (const v of ['heroes', 'heroes-close', 'overview', 'palms', 'lake', 'house'])
+    for (const v of ['heroes', 'heroes-close', 'overview', 'house'])
       report.captures.push(await capture({ look: 'pilot', view: v, tier: 'high', name: `grade-${grade}-${v}`, grade }));
 }
 if (process.env.CAPTURE_CHARACTERS_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }

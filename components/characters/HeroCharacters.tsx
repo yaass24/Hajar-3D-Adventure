@@ -24,7 +24,7 @@ const C = {
   thobe: '#F6F1EC', ghutra: '#FBF7F4', agal: '#2B282B', bisht: '#2D2A2F', gold: '#F0BE3C', goldLight: '#F6DE86',
   shoe: '#6B4A33',
   nkTrunk: '#B4733A', nkTrunk2: '#C4843F', nkGroove: '#8E5426', nkFace: '#F6BF82', nkFace2: '#ECAE6E',
-  nkLimb: '#E99B52', nkBand: '#F4C531', leaf: '#9CC93F', leafDark: '#6FAE2E',
+  nkLimb: '#E99B52', nkBand: '#F4C531', leaf: '#8CCB34', leafDark: '#5DAA26',
 };
 
 /* ---------------- shared geometry & materials ---------------- */
@@ -265,7 +265,6 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
     return g;
   }), []);
   const bisht = useMemo(() => cached('saud-bisht-v3', () => uShell(0.4, 0.28, 0.045, 0.13, 0.7, 0.16, 0.1)), []);
-  const drape = useMemo(() => cached('saud-drape-v3', () => uShell(0.43, 0.355, 0.07, 0.31, 0.82, 0.34, 0.16)), []);
   const agal = useMemo(() => cached('saud-agal-v3', () => new THREE.TorusGeometry(0.385, 0.052, 7, 32)), []);
   const showBisht = o.bisht;
   const ghutra = o.headwear === 'ghutra' || o.headwear === 'light-drape' || o.headwear === 'farmer-shemagh';
@@ -286,8 +285,9 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
         {showBisht ? <group ref={g => { rig.cloth[0] = g; }} position={[0, 0.76, 0]}>
           <mesh geometry={bisht} material={bishtMat} position={[0, -0.72, 0]} castShadow />
           {/* wide gold embroidered borders down both front edges, meeting behind the neck */}
-          {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.085, 0.74, 0.02, 0.01)} material={goldMat} position={[s * 0.17, -0.36, 0.3]} rotation={[0.06, 0, s * -0.1]} />)}
-          {([-1, 1] as const).map(s => <mesh key={`sh${s}`} geometry={rbox(0.3, 0.15, 0.58, 0.07)} material={bishtMat} position={[s * 0.27, -0.01, 0]} rotation={[0, 0, s * -0.28]} castShadow />)}
+          <mesh geometry={rbox(0.9, 0.13, 0.6, 0.065, 3)} material={bishtMat} position={[0, -0.02, -0.005]} castShadow />
+          {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.09, 0.82, 0.022, 0.011)} material={goldMat} position={[s * 0.15, -0.38, 0.302]} rotation={[0.05, 0, s * -0.13]} />)}
+          {([-1, 1] as const).map(s => <mesh key={`y${s}`} geometry={rbox(0.09, 0.022, 0.3, 0.011)} material={goldMat} position={[s * 0.1, 0.05, 0.12]} rotation={[0, s * 0.35, 0]} />)}
         </group> : null}
         {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.41, 0.7, 0]}>
           <mesh geometry={rbox(0.18, 0.26, 0.19, 0.08)} material={showBisht ? bishtMat : robe} position={[s * 0.02, -0.11, 0]} castShadow />
@@ -302,13 +302,12 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
             <Eye x={-0.145} y={0.04} z={0} scale={1.2} eyeRef={g => { rig.eyes[0] = g; }} />
             <Eye x={0.145} y={0.04} z={0} scale={1.2} eyeRef={g => { rig.eyes[1] = g; }} />
             <group ref={rig.brows}>
-              {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.11, 0.026, 0.02, 0.01)} material={mat(C.brow, 0.6)} position={[s * 0.135, 0.155, 0.004]} rotation={[0, 0, s * -0.14]} />)}
+              {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.085, 0.022, 0.02, 0.01)} material={mat(C.brow, 0.6)} position={[s * 0.14, 0.125, 0.004]} rotation={[0, 0, s * -0.22]} />)}
             </group>
             <mesh geometry={sphere(0.046, 14, 10)} material={mat(C.skinShade, 0.55)} position={[0, -0.05, 0.024]} scale={[1, 0.85, 0.8]} />
-            <group ref={rig.mouth} position={[0, -0.115, 0]} scale={1.1}>
+            <group ref={rig.mouth} position={[0, -0.11, 0]} scale={1.22}>
               <mesh geometry={MOUTH()} material={mat(C.mouth, 0.5)} />
               <mesh geometry={TONGUE()} material={mat(C.tongue, 0.5)} position={[0, -0.04, 0.02]} />
-              <mesh geometry={rbox(0.12, 0.016, 0.006, 0.003)} material={mat(C.teeth, 0.4)} position={[0, -0.009, 0.019]} />
             </group>
             <group ref={rig.mouthO} position={[0, -0.14, 0.008]} visible={false}>
               <mesh geometry={sphere(0.038, 14, 10)} scale={[0.85, 1.1, 0.3]} material={mat(C.mouth, 0.5)} />
@@ -317,9 +316,10 @@ export function SaudHero3D({ costume = MAIN_MENU_COSTUME, action = 'idle', walki
           {ghutra ? <>
             {/* ghutra: thick forehead band, crown, wrap-around drape framing the face and falling to the shoulders */}
             <mesh geometry={rbox(0.82, 0.12, 0.68, 0.055, 3)} material={headCloth} position={[0, 0.585, 0.005]} castShadow />
-            <mesh geometry={rbox(0.8, 0.26, 0.66, 0.13, 4)} material={headCloth} position={[0, 0.75, -0.005]} castShadow />
-            <group ref={g => { rig.cloth[1] = g; }} position={[0, 0.62, -0.01]}>
-              <mesh geometry={drape} material={headCloth} position={[0, -0.8, 0]} castShadow />
+            <mesh geometry={rbox(0.72, 0.24, 0.6, 0.12, 4)} material={headCloth} position={[0, 0.74, -0.005]} castShadow />
+            <group ref={g => { rig.cloth[1] = g; }} position={[0, 0.58, 0]}>
+              {([-1, 1] as const).map(s => <mesh key={s} geometry={rbox(0.075, 0.6, 0.42, 0.034, 3)} material={headCloth} position={[s * 0.415, -0.27, -0.07]} rotation={[0.04, 0, s * 0.07]} castShadow />)}
+              <mesh geometry={rbox(0.86, 0.68, 0.075, 0.034, 3)} material={headCloth} position={[0, -0.3, -0.335]} rotation={[-0.14, 0, 0]} castShadow />
             </group>
             {o.agal ? [0.665, 0.765].map(y => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.07, 0.93, 1.1]} castShadow />) : null}
           </> : <mesh geometry={rbox(0.72, 0.18, 0.6, 0.08)} material={mat('#2A1D16', 0.8)} position={[0, 0.62, -0.01]} />}
@@ -345,7 +345,7 @@ function leafGeometry(len: number, wid: number) {
   g.translate(0, 0, -0.012);
   // Fold along the midrib (V) and arc down towards the tip.
   const p = g.getAttribute('position');
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + Math.abs(x) * 0.4 + (y / len) ** 2 * 0.22); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, p.getZ(i) + Math.abs(x) * 0.45 + (y / len) ** 2 * 0.34); }
   g.computeVertexNormals();
   return g;
 }
@@ -365,27 +365,27 @@ function bandGeometry(w: number, d: number, h: number, wall = 0.035) {
 
 export type NakhoolPose = 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' | 'talk' | 'surprise' | 'smile' | 'run';
 
-const NK = { base: 0.17, height: 0.88, w: 0.6, d: 0.54, taper: 0.16 };
+const NK = { base: 0.17, height: 1.0, w: 0.62, d: 0.56, taper: 0.2 };
 const nkWidth = (y: number) => 1 - ((y - NK.base) / NK.height) * NK.taper;
 
 export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: NakhoolPose }) {
   const rig = useRigRefs();
   const act: HeroAction = walking && (pose === 'idle') ? 'walk' : pose === 'discover' ? 'surprise' : pose === 'run' ? 'run' : pose;
   useHeroAnimation(rig, act, { armRest: 0.3, stride: 0.5, hop: 0.2 });
-  const trunk = useMemo(() => cached('nk-trunk-v2', () => {
-    const g = new RoundedBoxGeometry(NK.w, NK.height, NK.d, 3, 0.17);
+  const trunk = useMemo(() => cached('nk-trunk-v4', () => {
+    const g = new RoundedBoxGeometry(NK.w, NK.height, NK.d, 4, 0.24);
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) { const k = nkWidth(p.getY(i) + NK.base + NK.height / 2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); }
     g.computeVertexNormals();
     return g;
   }), []);
-  const leafBig = useMemo(() => cached('nk-leaf-big', () => leafGeometry(0.64, 0.17)), []);
-  const leafMid = useMemo(() => cached('nk-leaf-mid', () => leafGeometry(0.5, 0.14)), []);
-  const leafTop = useMemo(() => cached('nk-leaf-top', () => leafGeometry(0.36, 0.11)), []);
+  const leafBig = useMemo(() => cached('nk-leaf-big-v4', () => leafGeometry(0.62, 0.25)), []);
+  const leafMid = useMemo(() => cached('nk-leaf-mid-v4', () => leafGeometry(0.48, 0.21)), []);
+  const leafTop = useMemo(() => cached('nk-leaf-top-v4', () => leafGeometry(0.36, 0.16)), []);
   const ring = (y: number, extra: number, h: number, wall: number) => cached(`nk-ring:${y}:${extra}:${h}`, () => bandGeometry(NK.w * nkWidth(y) + extra, NK.d * nkWidth(y) + extra, h, wall));
   const limb = mat(C.nkLimb, 0.55);
   const cy = NK.base + NK.height / 2;
-  const faceY = 0.78, faceZ = NK.d * nkWidth(faceY) / 2 + 0.006;
+  const faceY = 0.8, faceZ = NK.d * nkWidth(faceY) / 2 + 0.006;
   const patches = useMemo(() => [
     [-0.24, 0.98, 1, 0], [0.24, 0.92, 0, 1], [-0.27, 0.62, 1, 1], [0.26, 0.58, 0, 0], [0.18, 1.0, 1, 1], [-0.12, 0.27, 0, 1], [0.15, 0.24, 1, 0],
   ] as const, []);
@@ -393,36 +393,36 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
     const list: { a: number; tilt: number; g: 'big' | 'mid' | 'top'; dark: boolean }[] = [];
     // Big leaves splay out sideways and back and droop at the tips; the leaves over the face are
     // short and raised so the face stays clear, as in the reference.
-    for (let i = 0; i < 9; i++) {
-      const a = i * Math.PI * 2 / 9 + 0.35, front = Math.max(0, Math.cos(a));
-      list.push({ a, tilt: 1.32 + (i % 3) * 0.1 - front * 0.55, g: front > 0.6 ? 'mid' : 'big', dark: i % 2 === 1 });
+    for (let i = 0; i < 11; i++) {
+      const a = i * Math.PI * 2 / 11 + 0.2, front = Math.max(0, Math.cos(a));
+      list.push({ a, tilt: 1.42 + (i % 3) * 0.12 - front * 0.5, g: front > 0.75 ? 'mid' : 'big', dark: i % 2 === 1 });
     }
-    for (let i = 0; i < 5; i++) list.push({ a: i * Math.PI * 0.4 + 0.7, tilt: 0.95, g: 'mid', dark: i % 2 === 0 });
-    for (let i = 0; i < 3; i++) list.push({ a: i * Math.PI * 2 / 3 + 0.5, tilt: 0.45, g: 'top', dark: false });
+    for (let i = 0; i < 6; i++) list.push({ a: i * Math.PI / 3 + 0.5, tilt: 0.95, g: 'mid', dark: i % 2 === 0 });
+    for (let i = 0; i < 4; i++) list.push({ a: i * Math.PI / 2 + 0.3, tilt: 0.42, g: 'top', dark: i % 2 === 1 });
     return list;
   }, []);
   return <group>
     <mesh geometry={sphere(0.5, 20, 6)} scale={[0.66, 0.02, 0.6]} position={[0, 0.005, 0]} material={mat('#000000', 1, 0, { transparent: true, opacity: 0.18, depthWrite: false })} />
     <group ref={rig.root}>
       {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.legL : rig.legR} position={[s * 0.13, 0.17, 0]}>
-        <mesh geometry={rbox(0.16, 0.16, 0.17, 0.07)} material={limb} position={[0, -0.03, 0]} />
-        <mesh geometry={rbox(0.18, 0.09, 0.23, 0.045)} material={mat(C.skinShade, 0.6)} position={[0, -0.12, 0.03]} />
+        <mesh geometry={rbox(0.19, 0.22, 0.19, 0.09)} material={limb} position={[0, -0.03, 0]} />
+        <mesh geometry={rbox(0.21, 0.11, 0.26, 0.055)} material={limb} position={[0, -0.115, 0.035]} />
       </group>)}
       <group ref={rig.torso}>
         <mesh geometry={trunk} material={mat(C.nkTrunk, 0.72)} position={[0, cy, 0]} castShadow />
         {/* layered bark: soft grooves and stepped lighter / darker patches */}
-        {[0.3, 0.64, 0.92].map(y => <mesh key={y} geometry={ring(y, 0.014, 0.022, 0.03)} material={mat(C.nkGroove, 0.8)} position={[0, y, 0]} />)}
+        {[0.25, 0.42].map(y => <mesh key={y} geometry={ring(y, 0.012, 0.02, 0.03)} material={mat(C.nkGroove, 0.8)} position={[0, y, 0]} />)}
         {patches.map(([x, y, light, back], i) => <mesh key={i} geometry={rbox(0.09, 0.07, 0.03, 0.012)} material={mat(light ? C.nkTrunk2 : C.nkGroove, 0.75)}
           position={[x * nkWidth(y), y, (back ? -1 : 1) * (NK.d * nkWidth(y) / 2 - 0.004)]} />)}
-        {[0.32, 0.5].map(y => <mesh key={y} geometry={ring(y, 0.022, 0.05, 0.022)} material={mat(C.nkBand, 0.3, 0.3)} position={[0, y, 0]} castShadow />)}
+        {[0.34, 0.52].map(y => <mesh key={y} geometry={ring(y, 0.024, 0.055, 0.024)} material={mat(C.nkBand, 0.32, 0.25)} position={[0, y, 0]} castShadow />)}
         <group position={[0, faceY, faceZ]}>
-          <mesh geometry={rbox(0.44, 0.4, 0.03, 0.014)} material={mat(C.nkFace, 0.6)} />
+          <mesh geometry={rbox(0.44, 0.42, 0.03, 0.014)} material={mat(C.nkFace, 0.6)} position={[0, 0, -0.008]} />
           {[[-0.23, 0.1], [0.23, -0.05], [-0.2, -0.17], [0.21, 0.16], [0.02, 0.21], [-0.08, -0.21]].map(([x, y], i) => <mesh key={i} geometry={rbox(0.07, 0.065, 0.03, 0.01)} material={mat(i % 2 ? C.nkFace2 : C.nkFace, 0.6)} position={[x, y, -0.002]} />)}
           <group position={[0, 0, 0.022]}>
-            <Eye x={-0.09} y={0.045} z={0} scale={0.95} eyeRef={g => { rig.eyes[0] = g; }} />
-            <Eye x={0.09} y={0.045} z={0} scale={0.95} eyeRef={g => { rig.eyes[1] = g; }} />
+            <Eye x={-0.095} y={0.05} z={0} scale={1.08} eyeRef={g => { rig.eyes[0] = g; }} />
+            <Eye x={0.095} y={0.05} z={0} scale={1.08} eyeRef={g => { rig.eyes[1] = g; }} />
             <group ref={rig.brows} />
-            <group ref={rig.mouth} position={[0, -0.055, 0]} scale={0.95}>
+            <group ref={rig.mouth} position={[0, -0.06, 0]} scale={1.05}>
               <mesh geometry={MOUTH()} material={mat(C.mouth, 0.5)} />
               <mesh geometry={TONGUE()} material={mat(C.tongue, 0.5)} position={[0, -0.04, 0.02]} />
             </group>
@@ -431,11 +431,10 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
             </group>
           </group>
         </group>
-        {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.31, 0.64, 0]}>
-          <mesh geometry={rbox(0.17, 0.24, 0.17, 0.08)} material={limb} position={[s * 0.02, -0.09, 0]} castShadow />
-          <group ref={s < 0 ? rig.foreL : rig.foreR} position={[s * 0.02, -0.17, 0]}>
-            <mesh geometry={rbox(0.16, 0.18, 0.16, 0.075)} material={limb} position={[0, -0.06, 0]} />
-            <mesh geometry={sphere(0.1, 16, 12)} material={limb} position={[0, -0.17, 0.01]} scale={[1.05, 0.95, 0.9]} />
+        {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * 0.33, 0.66, 0]}>
+          <mesh geometry={rbox(0.18, 0.3, 0.18, 0.088, 3)} material={limb} position={[s * 0.02, -0.12, 0]} castShadow />
+          <group ref={s < 0 ? rig.foreL : rig.foreR} position={[s * 0.02, -0.2, 0]}>
+            <mesh geometry={sphere(0.115, 18, 14)} material={limb} position={[0, -0.09, 0.01]} scale={[1, 1.05, 0.92]} />
           </group>
         </group>)}
         <group ref={g => { rig.cloth[0] = g; }} position={[0, NK.base + NK.height + 0.03, -0.04]}>

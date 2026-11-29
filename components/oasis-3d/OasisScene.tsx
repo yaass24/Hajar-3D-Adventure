@@ -20,7 +20,7 @@ import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
-import { costumeForLevel } from '@/constants/playerCostumes';
+import { costumeForLevel, PlayerCostumeKey } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_FARM_LABEL,
@@ -57,9 +57,11 @@ export interface OasisSceneProps {
   upgrade?: boolean;
   /** Art review only: hold the player in a pose (e.g. reaching for dates) for close-up captures. */
   reviewAction?: 'harvest' | 'wave';
+  /** Art review only: show Saud in this outfit instead of the stage's costume. */
+  reviewCostume?: PlayerCostumeKey;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction, reviewCostume }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
@@ -214,7 +216,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     }
   });
   const actors = showActors ? <>
-    <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} /></group>
+    <group ref={player}><AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} costume={reviewCostume} /></group>
     <group ref={companion}><NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} /></group>
     <FlyingFruit event={harvest} engine={engine} />
   </> : null;
@@ -234,7 +236,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const harvestRings = HARVEST_PALMS.map((p, i) => <mesh key={`ring-${p.id}`} rotation={[-Math.PI / 2, 0, 0]} position={[p.x + 1, 0.03, p.z]} userData={{ noCast: true }}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>);
   const bunchesFor = (id: string) => BUNCHES.filter(b => b.palm === id && !picked.includes(b.id));
   const pilotActors = showActors ? <>
-    <group ref={player}><OasisSaud walking={walking} fallback={<AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} />} /></group>
+    <group ref={player}><OasisSaud walking={walking} fallback={<AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} costume={reviewCostume} />} /></group>
     <group ref={companion}><OasisNakhool walking={companionWalking} fallback={<NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} />} /></group>
     <FlyingFruit event={harvest} engine={engine} />
   </> : null;
@@ -351,9 +353,9 @@ function OrchardPaths() {
   </mesh>)}</group>;
 }
 
-function AnimatedPlayer({ walking, harvest, dates, limes, forceAction }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number; forceAction?: 'harvest' | 'wave' }) {
+function AnimatedPlayer({ walking, harvest, dates, limes, forceAction, costume }: { walking: React.RefObject<boolean>; harvest: OasisSceneProps['harvest']; dates: number; limes: number; forceAction?: 'harvest' | 'wave'; costume?: PlayerCostumeKey }) {
   // The small UI heartbeat updates walking props; all articulation itself runs in useFrame.
-  return <Saud3D costume={costumeForLevel('oasis')} walking={walking.current} action={forceAction ?? (harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle')} dates={dates} limes={limes} />;
+  return <Saud3D costume={costume ?? costumeForLevel('oasis')} walking={walking.current} action={forceAction ?? (harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle')} dates={dates} limes={limes} />;
 }
 
 function FlyingFruit({ event, engine }: { event: OasisSceneProps['harvest']; engine: OasisSceneProps['engine'] }) {

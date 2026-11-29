@@ -99,11 +99,11 @@ const BOTTLE = { packaging: 'heritage' as const, motif: 'both' as const, bishtDe
 const NONE: string[] = [];
 const noop = () => {};
 
-function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean; player?: { x: number; z: number; yaw: number }; reviewAction?: 'harvest' | 'wave' }) {
+function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction, reviewCostume }: { finish: Finish; cam: Cam; showActors: boolean; upgrade: boolean; player?: { x: number; z: number; yaw: number }; reviewAction?: 'harvest' | 'wave'; reviewCostume?: PlayerCostumeKey }) {
   const engine = useRef<EnginePosition>(player ? { ...player } : { x: PLAYER_START.x, z: PLAYER_START.z, yaw: PLAYER_START.yaw });
   const input = useRef({ x: 0, y: 0 });
   return <OasisScene engine={engine} input={input} active={false} picked={NONE} limes={NONE} harvest={null}
-    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} upgrade={upgrade} reviewAction={reviewAction} />;
+    onPosition={noop} finish={finish} fixedCamera={{ position: cam.position, target: cam.target }} showActors={showActors} upgrade={upgrade} reviewAction={reviewAction} reviewCostume={reviewCostume} />;
 }
 
 export default function ArtReview() {
@@ -138,7 +138,8 @@ export default function ArtReview() {
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
     {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map' && view !== 'palms' && view !== 'channel' && view !== 'lake' && view !== 'house'} upgrade={lookKey === 'pilot'}
-      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : view === 'heroes' || view === 'heroes-close' ? 'wave' : undefined} /> : <FinishProvider value={look}>
+      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : view === 'heroes' || view === 'heroes-close' ? 'wave' : undefined}
+      reviewCostume={view === 'heroes' || view === 'heroes-close' ? 'formal' : undefined} /> : <FinishProvider value={look}>
         <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
           layout={exhibitionPreview ? 'podium' : null}
