@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the emulator step of .github/workflows/native-poc.yml.
 set +e
-APK=android/app/build/outputs/apk/release/app-release.apk
+APK=/tmp/app-release.apk
 PKG=com.hajar.landmarkquest
 adb install -r "$APK" > out/logs/adb-install.log 2>&1; echo "android_install=$?" >> out/status.txt
 adb logcat -c

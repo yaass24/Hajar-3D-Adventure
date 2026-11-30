@@ -45,6 +45,12 @@ jobs:
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon > ../out/logs/gradle.log 2>&1
           echo "android_build=$?" >> ../out/status.txt
           ls -la app/build/outputs/apk/release/ >> ../out/logs/gradle.log 2>&1
+      - name: Free disk space for the emulator image
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/app-release.apk
+          rm -rf android node_modules ~/.gradle/caches
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy" || true
+          df -h / | tail -1 >> out/logs/disk.log
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
