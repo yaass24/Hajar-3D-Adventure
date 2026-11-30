@@ -128,6 +128,8 @@ export default function TechPoc() {
     const r = result.current;
     r.phase = phase;
     r.loadMs = { ...ASSET_STATS.loadMs };
+    if (phase === 'done' && !r.firstFrameMs) r.errors.push('no model frame');
+    r.errors = [...r.errors.filter(e => e.startsWith('timeout')), ...ASSET_STATS.errors];
     r.cache = { loads: ASSET_STATS.loads, hits: ASSET_STATS.cacheHits, disposed: ASSET_STATS.disposed, cachedNow: cachedModelCount() };
     const mem = (globalThis as { performance?: { memory?: { usedJSHeapSize: number } } }).performance?.memory;
     r.jsHeapMB = mem ? +(mem.usedJSHeapSize / 1048576).toFixed(1) : null;

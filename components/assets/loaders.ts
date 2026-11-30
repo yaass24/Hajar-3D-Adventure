@@ -58,7 +58,12 @@ function loader() {
 const gltfCache = new Map<string, Promise<GLTF>>();
 const refs = new Map<string, number>();
 const purgeTimers = new Map<string, ReturnType<typeof setTimeout>>();
-export const ASSET_STATS = { loads: 0, cacheHits: 0, disposed: 0, failed: 0, loadMs: {} as Record<string, number> };
+export const ASSET_STATS = { loads: 0, cacheHits: 0, disposed: 0, failed: 0, loadMs: {} as Record<string, number>, errors: [] as string[] };
+function noteError(where: string, e: unknown) {
+  const msg = `${where}: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300);
+  if (ASSET_STATS.errors.length < 20) ASSET_STATS.errors.push(msg);
+  console.warn(`[assets] ${msg}`);
+}
 let graceMs = 4000;
 /** Grace period before an unused model is disposed (tests set 0). */
 export function setModelGraceMs(ms: number) { graceMs = ms; }
@@ -72,7 +77,7 @@ export function loadGLB(module: AssetModule): Promise<GLTF> {
   p = (Platform.OS === 'web' ? loader().then(l => l.loadAsync(uri)) : loadGLBNative(module, uri))
     .then(g => { ASSET_STATS.loadMs[uri.split('/').pop()!.split('?')[0]] = Date.now() - t0; return g; });
   gltfCache.set(uri, p);
-  p.catch(() => { ASSET_STATS.failed++; gltfCache.delete(uri); });
+  p.catch(e => { ASSET_STATS.failed++; noteError(`load ${uri.slice(-60)}`, e); gltfCache.delete(uri); });
   return p;
 }
 
@@ -122,12 +127,19 @@ function release(uri: string) {
 /** Models currently cached (loaded or loading). */
 export function cachedModelCount() { return gltfCache.size; }
 
+/** Reads a local file: new expo-file-system API, then fetch() as a fallback (release builds keep assets in the APK / app bundle). */
+async function readBytes(localUri: string): Promise<Uint8Array> {
+  try { return await new File(localUri).bytes(); } catch (e) { noteError(`File.bytes ${localUri.slice(0, 80)}`, e); }
+  const res = await fetch(localUri);
+  return new Uint8Array(await res.arrayBuffer());
+}
+
 /** Native: read the bundled GLB file and parse it with textures routed through local files. */
 async function loadGLBNative(module: AssetModule, uri: string): Promise<GLTF> {
   ensureTextDecoder();
   const asset = typeof module === 'object' && 'uri' in module ? null : await Asset.fromModule(module as number | string).downloadAsync();
   const localUri = asset?.localUri ?? uri;
-  const bytes = await new File(localUri).bytes();
+  const bytes = await readBytes(localUri);
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   const key = `hajar-${(asset?.hash ?? String(bytes.byteLength)).slice(0, 16)}`;
   const writeImage = async (data: Uint8Array, mime: string, name: string) => {
@@ -148,7 +160,7 @@ export function useGLB(module: AssetModule | undefined): GLTF | null {
     let alive = true;
     const uri = uriOf(module);
     acquire(uri);
-    loadGLB(module).then(g => { if (alive) setGltf(g); }).catch(e => { if (__DEV__) console.warn('[assets] model failed', e); });
+    loadGLB(module).then(g => { if (alive) setGltf(g); }).catch(() => { /* recorded in ASSET_STATS.errors */ });
     return () => { alive = false; release(uri); setGltf(null); };
   }, [module]);
   return gltf;
