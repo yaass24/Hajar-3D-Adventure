@@ -1,0 +1,57 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 260702 Realtime: 260702
+
+** MEMINFO in pid 3067 [com.hajar.landmarkquest] **
+                   Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap   106748   106736        0    72480   108044   196012   182341     9462
+  Dalvik Heap    15652    15636        0      584    16592    10664     5348     5316
+ Dalvik Other     1920     1852        0      171     2276                           
+        Stack      548      548        0      248      556                           
+       Ashmem        9        0        0        0      552                           
+    Other dev        5        0        4        0      248                           
+     .so mmap     2046      124      152      151    35948                           
+    .jar mmap      937        0        4        0    28692                           
+    .apk mmap    10830      520     9856      244    14008                           
+    .ttf mmap      108        0       52        0      432                           
+    .dex mmap     2947        0     2940        4     3704                           
+    .oat mmap      561        0        0        0    13804                           
+    .art mmap      850      540       12      108    19860                           
+   Other mmap       31        8        0        0     1312                           
+      Unknown    15050    15048        0     1116    15412                           
+        TOTAL   233348   141012    13020    75106   261440   206676   187689    14778
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:    16188                          36452
+         Native Heap:   106736                         108044
+                Code:    13648                          96740
+               Stack:      548                            556
+            Graphics:        0                              0
+       Private Other:    16912
+              System:    79316
+             Unknown:                                   19648
+ 
+           TOTAL PSS:   233348            TOTAL RSS:   261440       TOTAL SWAP PSS:    75106
+ 
+ Objects
+               Views:       32         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:       20        AssetManagers:        0
+       Local Binders:       16        Proxy Binders:       39
+       Parcel memory:        7         Parcel count:       29
+    Death Recipients:        1             WebViews:        0
+ 
+ SQL
+         MEMORY_USED:       88
+  PAGECACHE_OVERFLOW:       29          MALLOC_SIZE:       46
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b) cache hits cache misses cache size  Dbname
+PER CONNECTION STATS
+         4       20             34     3    31     4  /data/user/0/com.hajar.landmarkquest/databases/RKStorage
+POOL STATS
+     cache hits  cache misses    cache size  Dbname
+              3            32            35  /data/user/0/com.hajar.landmarkquest/databases/RKStorage

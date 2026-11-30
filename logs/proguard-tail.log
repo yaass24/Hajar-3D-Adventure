@@ -1,0 +1,6 @@
+# Add any project specific keep options here:
+
+# HAJAR: expo-gl views are constructed by reflection (see plugins/withGlProguard.js)
+-keep class expo.modules.gl.** { *; }
+-keepclassmembers class * extends android.view.View { public <init>(android.content.Context, expo.modules.kotlin.AppContext); }
+android/app/build.gradle:118:            minifyEnabled enableMinifyInReleaseBuilds

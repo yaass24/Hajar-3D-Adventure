@@ -1,0 +1,7 @@
+Starting: Intent { act=android.intent.action.VIEW dat=hajar://tech-poc/... pkg=com.hajar.landmarkquest }
+Status: ok
+LaunchState: COLD
+Activity: com.hajar.landmarkquest/.MainActivity
+TotalTime: 5670
+WaitTime: 5925
+Complete
