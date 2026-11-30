@@ -90,9 +90,11 @@ const DENSE = (() => {
 function DenseField({ lod, sample }: { lod: boolean; sample: React.MutableRefObject<Sample> }) {
   const { camera, gl } = useThree();
   const t = useRef(0);
+  const start = useRef(Date.now());
   useFrame((_, dt) => {
+    // Warm-up (wall clock): shader compilation and first uploads are not part of the measurement.
+    if (Date.now() - start.current < 2000) return;
     t.current += Math.min(dt, 0.1);
-    if (t.current < 2) return; // warm-up: shader compilation and first uploads are not part of the measurement
     camera.position.set(Math.sin(t.current * 0.25) * 20, 6, 12 - t.current * 6);
     camera.lookAt(camera.position.x * 0.5, 0, camera.position.z - 30);
     const sm = sample.current;
@@ -220,7 +222,8 @@ export default function TechPoc() {
         skeletalClips: r.clips.length >= 2,
         pbrTextures: (r.textureMB.loaded ?? 0) > 1 && (r.textureMB.largest ?? []).some(t => /nor/i.test(t)),
         collision: r.collision.minGap !== null && !r.collision.penetrated && r.collision.minGap < 0.05,
-        disposal: ASSET_STATS.disposed >= 2 && (g.afterDispose?.geometries ?? 1e9) < (g.loaded?.geometries ?? 0) && (g.afterDispose?.textures ?? 1e9) <= (g.before?.textures ?? 0),
+        // After unmount only the ground plane geometry and the shadow map texture may remain.
+        disposal: ASSET_STATS.disposed >= 2 && (g.afterDispose?.geometries ?? 1e9) <= 1 && (g.afterDispose?.textures ?? 1e9) <= 1,
         cacheSharing: ASSET_STATS.cacheHits >= 1,
         noGrowthOverCycles: r.cycles.length >= 3 && r.cycles[r.cycles.length - 1].geometries <= r.cycles[0].geometries && r.cycles[r.cycles.length - 1].textures <= r.cycles[0].textures,
         lodReducesTriangles: !!r.dense.lod && !!r.dense.flat && r.dense.lod.avgTriangles < r.dense.flat.avgTriangles * 0.6,
