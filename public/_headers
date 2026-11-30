@@ -1,0 +1,9 @@
+# Cloudflare Workers static assets: Expo writes content-hashed file names under /assets and /_expo/static,
+# so they never change in place and can be cached for a year (a new build gets new names).
+# HTML stays revalidated (Cloudflare default), so players always get the newest build.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.hdr
+  Content-Type: image/vnd.radiance

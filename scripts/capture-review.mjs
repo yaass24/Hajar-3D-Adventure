@@ -120,6 +120,8 @@ if (process.env.CAPTURE_TECH === '1') {
   // Repeated stage transitions inside one page (client-side navigation), JS heap after forced GC.
   const STAGES = ['oasis', 'qarah', 'palace', 'market', 'jawatha', 'harah', 'farms', 'factory', 'uqair'].map(s => `/stage/${s}`).concat(['/festival', '/map']);
   const { context, page, errors } = await openPage('low');
+  // Every stage unlocked and completed, so each route shows its live 3D world (completion screen keeps the scene running).
+  await context.addInitScript(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })));
   const trans = { visits: [], errors };
   try {
     await page.goto(`${BASE}/map`, { waitUntil: 'load', timeout: 60000 });

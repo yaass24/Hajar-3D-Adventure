@@ -164,6 +164,7 @@ jobs:
           echo "== largest files in dist (Workers static assets limit: 25 MiB per file, 20,000 files)" > $L
           find dist -type f -printf '%s\t%p\n' | sort -rn | head -8 >> $L
           echo "files: $(find dist -type f | wc -l)" >> $L
+          echo "_headers in build: $([ -f dist/_headers ] && echo yes || echo no)" >> $L; cat dist/_headers >> $L 2>/dev/null
           big=$(find dist -type f -size +25M | wc -l); echo "files_over_25MiB=$big" >> $L
           echo "== GLB / texture files in dist" >> $L
           find dist -type f \( -name '*.glb' -o -name '*.hdr' -o -name '*.webp' -o -name '*.ktx2' \) | head -20 >> $L

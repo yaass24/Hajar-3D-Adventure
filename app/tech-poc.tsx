@@ -5,6 +5,7 @@ import { Canvas, useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { ScatteredModel, SkinnedCharacter } from '@/components/assets/AssetComponents';
 import { ASSET_STATS, cachedModelCount, modelsSupported, setModelGraceMs, useGLB } from '@/components/assets/loaders';
 import { StatsProbe, RENDER_STATS, TEXTURE_PROBE } from '@/components/rendering/StatsProbe';
+import { measureTextureMemory } from '@/components/rendering/textureMemory';
 import { moveWithCollision, PLAYER_RADIUS } from '@/constants/oasisWorld';
 import { TEST_ASSETS } from '@/assets/test';
 
@@ -35,6 +36,7 @@ const ROCKS = Array.from({ length: 24 }, (_, i) => ({ x: Math.cos(i / 24 * Math.
 const T0 = Date.now();
 const WALK_MS = 9000;
 const LAST_GPU: { current: Gpu | null } = { current: null };
+const LAST_SCENE: { current: THREE.Scene | null } = { current: null };
 const CYCLES = 5;
 
 function report(r: PocResult) {
@@ -43,7 +45,8 @@ function report(r: PocResult) {
 }
 
 function GpuProbe({ onGpu }: { onGpu: (g: Gpu) => void }) {
-  const { gl } = useThree();
+  const { gl, scene } = useThree();
+  LAST_SCENE.current = scene;
   useFrame(() => onGpu({ geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, calls: gl.info.render.calls, triangles: gl.info.render.triangles }));
   return null;
 }
@@ -170,7 +173,6 @@ export default function TechPoc() {
         const avg = { avgTriangles: Math.round(sm.tris / n), avgCalls: Math.round(sm.calls / n), avgFrameMs: +(sm.ms / n).toFixed(1) };
         if (phase === 'dense') {
           result.current.dense.lod = { ...avg, levelCounts: (globalThis as { __hajarLod?: number[] }).__hajarLod };
-          result.current.textureMB.dense = RENDER_STATS.current?.textureMB;
           setPhase('denseFlat');
         } else { result.current.dense.flat = avg; setPhase('done'); }
       });
@@ -195,10 +197,13 @@ export default function TechPoc() {
         if (g && phase === 'cycleOff') r.cycles.push({ geometries: g.geometries, textures: g.textures, heapMB: r.jsHeapMB });
       }, 1600);
     }
-    if (phase === 'remount' && RENDER_STATS.current) {
-      r.textureMB.loaded = RENDER_STATS.current.textureMB; r.textureMB.shadowMB = RENDER_STATS.current.shadowMB;
-      r.textureMB.duplicates = RENDER_STATS.current.duplicateTextures; r.textureMB.largest = RENDER_STATS.current.largestTextures;
-    }
+    if (phase === 'remount') setTimeout(() => {
+      // Decoded texture memory of the full test scene (two characters + rocks), measured directly.
+      if (!LAST_SCENE.current) return;
+      const m = measureTextureMemory(LAST_SCENE.current);
+      r.textureMB.loaded = m.textureMB; r.textureMB.shadowMB = m.shadowMB; r.textureMB.duplicates = m.duplicateTextures; r.textureMB.largest = m.largest;
+    }, 2500);
+    if (phase === 'denseFlat' && LAST_SCENE.current) r.textureMB.dense = measureTextureMemory(LAST_SCENE.current).textureMB;
     if (phase === 'done') {
       const g = r.gpu;
       r.pass = {

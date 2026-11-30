@@ -41,7 +41,7 @@ export function measureTextureMemory(scene: THREE.Object3D, extra: (THREE.Textur
   let shadow = 0;
   scene.traverse(o => {
     const l = o as THREE.DirectionalLight;
-    if (l.isLight && l.castShadow && l.shadow?.map) shadow += l.shadow.mapSize.x * l.shadow.mapSize.y * 4;
+    if (l.isLight && l.castShadow && l.shadow) shadow += l.shadow.mapSize.x * l.shadow.mapSize.y * 4;
   });
   const keys = new Map<string, number>();
   let dup = 0;

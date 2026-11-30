@@ -267,6 +267,12 @@ export function SkinnedCharacter({ module, walkModule, walking, height, onModel 
     }
     mixer.update(Math.min(delta, 0.1));
   });
-  useEffect(() => () => { mixer?.stopAllAction(); if (model) mixer?.uncacheRoot(model); }, [mixer, model]);
+  useEffect(() => () => {
+    mixer?.stopAllAction();
+    if (!model) return;
+    mixer?.uncacheRoot(model);
+    // Each clone owns its skeleton, whose bone texture lives on the GPU: free it (it leaked one texture per mount).
+    model.traverse(o => { const sm = o as THREE.SkinnedMesh; if (sm.isSkinnedMesh) sm.skeleton.dispose(); });
+  }, [mixer, model]);
   return model ? <primitive object={model} /> : null;
 }
