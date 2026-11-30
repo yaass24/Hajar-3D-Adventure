@@ -1,0 +1,223 @@
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+warn: instance: Instancing is not currently supported for animated models.
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 1ms
+[33m❯[39m weld
+[32m✔[39m weld                 7ms
+[33m❯[39m simplify
+[32m✔[39m simplify             5ms
+[33m❯[39m resample
+[32m✔[39m resample             5ms
+[33m❯[39m prune
+[32m✔[39m prune                29ms
+[33m❯[39m sparse
+[32m✔[39m sparse               2ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      67ms
+[33m❯[39m meshopt
+[32m✔[39m meshopt              18ms
+
+info: character.glb (162.85 KB) → character.glb (73.31 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+warn: instance: Instancing is not currently supported for animated models.
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              2ms
+[33m❯[39m join
+[32m✔[39m join                 1ms
+[33m❯[39m weld
+[32m✔[39m weld                 6ms
+[33m❯[39m simplify
+[32m✔[39m simplify             5ms
+[33m❯[39m resample
+[32m✔[39m resample             24ms
+[33m❯[39m prune
+[32m✔[39m prune                19ms
+[33m❯[39m sparse
+[32m✔[39m sparse               2ms
+[33m❯[39m quantize
+[32m✔[39m quantize             14ms
+
+info: character.glb (162.85 KB) → character-q.glb (87.61 KB)
+info: character-q.glb (87.61 KB) → character.glb (87.61 KB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+[33m❯[39m dedup
+[32m✔[39m dedup                1ms
+[33m❯[39m instance
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 11ms
+[33m❯[39m weld
+[32m✔[39m weld                 11ms
+[33m❯[39m simplify
+[32m✔[39m simplify             18ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                87ms
+[33m❯[39m sparse
+[32m✔[39m sparse               6ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      291ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              19ms
+
+info: environment.glb (637.42 KB) → environment.glb (607.63 KB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+[33m❯[39m dedup
+[32m✔[39m dedup                1ms
+[33m❯[39m instance
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 11ms
+[33m❯[39m weld
+[32m✔[39m weld                 10ms
+[33m❯[39m simplify
+[32m✔[39m simplify             20ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                90ms
+[33m❯[39m sparse
+[32m✔[39m sparse               6ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             15ms
+
+info: environment.glb (637.42 KB) → environment-q.glb (697.27 KB)
+info: environment-q.glb (697.27 KB) → environment.glb (6.27 MB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+info: environment.glb (637.42 KB) → env-lod1.glb (626.17 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 6ms
+[33m❯[39m weld
+[32m✔[39m weld                 4ms
+[33m❯[39m simplify
+[32m✔[39m simplify             7ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                84ms
+[33m❯[39m sparse
+[32m✔[39m sparse               4ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      308ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              11ms
+
+info: env-lod1.glb (626.17 KB) → environment-lod1.glb (580.59 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                3ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              0ms
+[33m❯[39m join
+[32m✔[39m join                 7ms
+[33m❯[39m weld
+[32m✔[39m weld                 7ms
+[33m❯[39m simplify
+[32m✔[39m simplify             7ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                89ms
+[33m❯[39m sparse
+[32m✔[39m sparse               3ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             12ms
+
+info: env-lod1.glb (626.17 KB) → env-lod1-q.glb (630.81 KB)
+info: env-lod1-q.glb (630.81 KB) → environment-lod1.glb (6.2 MB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+info: environment.glb (637.42 KB) → env-lod2.glb (604.65 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 2ms
+[33m❯[39m weld
+[32m✔[39m weld                 3ms
+[33m❯[39m simplify
+[32m✔[39m simplify             3ms
+[33m❯[39m resample
+[32m✔[39m resample             20ms
+[33m❯[39m prune
+[32m✔[39m prune                72ms
+[33m❯[39m sparse
+[32m✔[39m sparse               1ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      286ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              10ms
+
+info: env-lod2.glb (604.65 KB) → environment-lod2.glb (570.01 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 2ms
+[33m❯[39m weld
+[32m✔[39m weld                 3ms
+[33m❯[39m simplify
+[32m✔[39m simplify             3ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                87ms
+[33m❯[39m sparse
+[32m✔[39m sparse               1ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             5ms
+
+info: env-lod2.glb (604.65 KB) → env-lod2-q.glb (606.46 KB)
+info: env-lod2-q.glb (606.46 KB) → environment-lod2.glb (6.18 MB)
+web character 73312 bytes
+web environment 607628 bytes
+native character 87612 bytes
+native environment 6266884 bytes

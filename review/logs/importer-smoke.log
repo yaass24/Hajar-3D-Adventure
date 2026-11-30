@@ -1,0 +1,209 @@
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+[33m❯[39m dedup
+[32m✔[39m dedup                1ms
+[33m❯[39m instance
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 8ms
+[33m❯[39m weld
+[32m✔[39m weld                 13ms
+[33m❯[39m simplify
+[32m✔[39m simplify             11ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                102ms
+[33m❯[39m sparse
+[32m✔[39m sparse               6ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      291ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              17ms
+
+info: oasis.rock-set.glb (637.42 KB) → oasis.rock-set.glb (607.63 KB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+[33m❯[39m dedup
+[32m✔[39m dedup                1ms
+[33m❯[39m instance
+[32m✔[39m instance             0ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 8ms
+[33m❯[39m weld
+[32m✔[39m weld                 13ms
+[33m❯[39m simplify
+[32m✔[39m simplify             11ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                100ms
+[33m❯[39m sparse
+[32m✔[39m sparse               6ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             18ms
+
+info: oasis.rock-set.glb (637.42 KB) → native-oasis.rock-set.glb (697.27 KB)
+info: native-oasis.rock-set.glb (697.27 KB) → oasis.rock-set.glb (6.27 MB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+info: oasis.rock-set.glb (637.42 KB) → lod1-oasis.rock-set.glb (626.17 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 5ms
+[33m❯[39m weld
+[32m✔[39m weld                 5ms
+[33m❯[39m simplify
+[32m✔[39m simplify             5ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                89ms
+[33m❯[39m sparse
+[32m✔[39m sparse               3ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      286ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              14ms
+
+info: lod1-oasis.rock-set.glb (626.17 KB) → oasis.rock-set@lod1.glb (580.59 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                3ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              1ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 11ms
+[33m❯[39m weld
+[32m✔[39m weld                 10ms
+[33m❯[39m simplify
+[32m✔[39m simplify             8ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                87ms
+[33m❯[39m sparse
+[32m✔[39m sparse               3ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             12ms
+
+info: lod1-oasis.rock-set.glb (626.17 KB) → native-oasis.rock-set@lod1.glb (630.81 KB)
+info: native-oasis.rock-set@lod1.glb (630.81 KB) → oasis.rock-set@lod1.glb (6.2 MB)
+warn: Decoded EXT_meshopt_compression. Further compression will be lossy.
+info: oasis.rock-set.glb (637.42 KB) → lod2-oasis.rock-set.glb (604.65 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 2ms
+[33m❯[39m weld
+[32m✔[39m weld                 3ms
+[33m❯[39m simplify
+[32m✔[39m simplify             5ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                86ms
+[33m❯[39m sparse
+[32m✔[39m sparse               1ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      289ms
+[33m❯[39m meshopt
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m meshopt              10ms
+
+info: lod2-oasis.rock-set.glb (604.65 KB) → oasis.rock-set@lod2.glb (570.01 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                2ms
+[33m❯[39m instance
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              1ms
+[33m❯[39m join
+[32m✔[39m join                 2ms
+[33m❯[39m weld
+[32m✔[39m weld                 4ms
+[33m❯[39m simplify
+[32m✔[39m simplify             3ms
+[33m❯[39m resample
+[32m✔[39m resample             0ms
+[33m❯[39m prune
+[32m✔[39m prune                87ms
+[33m❯[39m sparse
+[32m✔[39m sparse               1ms
+[33m❯[39m quantize
+warn: quantize: Skipping TEXCOORD_0; out of [0,1] range.
+[32m✔[39m quantize             6ms
+
+info: lod2-oasis.rock-set.glb (604.65 KB) → native-oasis.rock-set@lod2.glb (606.46 KB)
+info: native-oasis.rock-set@lod2.glb (606.46 KB) → oasis.rock-set@lod2.glb (6.18 MB)
+[import] oasis.rock-set.glb -> /tmp/fx/models/terrain/oasis.rock-set.glb
+[import] 1 imported/checked, 1 rejected, 3 web / 3 native in library
+importer_exit=0
+{
+  "importedAt": "2026-11-30T16:37:18.726Z",
+  "assets": [
+    {
+      "id": "oasis.rock-set",
+      "clip": null,
+      "out": "/tmp/fx/models/terrain/oasis.rock-set.glb",
+      "outNative": "/tmp/fx/models-native/terrain/oasis.rock-set.glb",
+      "bytes": 607628,
+      "nativeBytes": 6266884,
+      "triangles": 184277,
+      "budget": 1500,
+      "overBudget": true
+    }
+  ],
+  "rejected": [
+    {
+      "file": "not-in-inventory.glb",
+      "reason": "id not in assets/inventory/assets.json"
+    }
+  ]
+}/tmp/fx/models-native/terrain:
+total 18220
+drwxr-xr-x 2 runner runner    4096 Nov 30 16:37 .
+drwxr-xr-x 3 runner runner    4096 Nov 30 16:37 ..
+-rw-r--r-- 1 runner runner 6266884 Nov 30 16:37 oasis.rock-set.glb
+-rw-r--r-- 1 runner runner 6200428 Nov 30 16:37 oasis.rock-set@lod1.glb
+-rw-r--r-- 1 runner runner 6176084 Nov 30 16:37 oasis.rock-set@lod2.glb
+
+/tmp/fx/models/terrain:
+total 1732
+drwxr-xr-x 2 runner runner   4096 Nov 30 16:37 .
+drwxr-xr-x 3 runner runner   4096 Nov 30 16:37 ..
+-rw-r--r-- 1 runner runner 607628 Nov 30 16:37 oasis.rock-set.glb
+-rw-r--r-- 1 runner runner 580588 Nov 30 16:37 oasis.rock-set@lod1.glb
+-rw-r--r-- 1 runner runner 570012 Nov 30 16:37 oasis.rock-set@lod2.glb
+// Generated by scripts/assets/import-models.mjs. Do not edit by hand.
+import type { AssetModule } from '@/components/assets/assetTypes';
+
+/** Every model in the library, keyed by inventory id (clips as id@clip). */
+export const MODELS: Record<string, AssetModule> = {

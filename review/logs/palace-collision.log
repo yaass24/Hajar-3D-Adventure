@@ -1,0 +1,9 @@
+ok   player start is clear of every planter
+ok   walking into planter (-3.6, 7.6) stops at its edge (x = -4.48)
+ok   walking into planter (3.6, 7.6) stops at its edge (x = 4.48)
+ok   walking into planter (-3.6, 11.6) stops at its edge (x = -4.48)
+ok   walking into planter (3.6, 11.6) stops at its edge (x = 4.48)
+ok   walking into planter (-3.6, 15.6) stops at its edge (x = -4.48)
+ok   walking into planter (3.6, 15.6) stops at its edge (x = 4.48)
+ok   central approach to the gate is open (reached z = 3.04)
+ok   guide path from the gate to the start avoids the planters (35 points)

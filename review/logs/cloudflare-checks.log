@@ -1,0 +1,74 @@
+== largest files in dist (Workers static assets limit: 25 MiB per file, 20,000 files)
+5451493	dist/assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+2440114	dist/_expo/static/js/web/__common-e4b0fd560f2d65a97f25bb01783a9101.js
+1397011	dist/assets/assets/environment/textures/ground_soil/normal.880720109b4fe95652137b2243e41ca4.jpg
+1387739	dist/assets/assets/environment/textures/ground_path/normal.92053a3e135c938def2dc974c76e3763.jpg
+1307660	dist/assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/MaterialCommunityIcons.6e435534bd35da5fef04168860a9b8fa.ttf
+1129375	dist/_expo/static/js/web/entry-abd91c5bb8198cef7cd8871ff06576c6.js
+1113648	dist/_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js
+1062525	dist/assets/assets/environment/textures/ground_path/albedo.16b7593a26ce1bd43f1d95e61dc25f05.jpg
+files: 159
+_headers in build: yes
+# Cloudflare Workers static assets: Expo writes content-hashed file names under /assets and /_expo/static,
+# so they never change in place and can be cached for a year (a new build gets new names).
+# HTML stays revalidated (Cloudflare default), so players always get the newest build.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/_expo/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.hdr
+  Content-Type: image/vnd.radiance
+files_over_25MiB=0
+== GLB / texture files in dist
+dist/assets/assets/test/web/environment-lod1.13526a04c261acd17a1b8f9230bb4113.glb
+dist/assets/assets/test/web/environment-lod2.28469bf70a16ab773e2675a33e85d1f1.glb
+dist/assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+dist/assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+dist/assets/assets/environment/models/crate.fe796e4c8fc59a1cc575b789db93574d.glb
+dist/assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+dist/assets/assets/environment/models/shrub.e62aa8b8943f8a622677851c9d4929e5.glb
+dist/assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+dist/assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+== wrangler dry run (validates config + asset upload set; no auth, no deploy)
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+ ⛅️ wrangler 4.169.1
+────────────────────
+✨ Read 201 files from the assets directory /home/runner/work/Hajar-3D-Adventure/Hajar-3D-Adventure/dist
+Total Upload: 0.34 KiB / gzip: 0.25 KiB
+No bindings found.
+--dry-run: exiting now.
+
+Cloudflare collects anonymous telemetry about your usage of Wrangler. Learn more at https://github.com/cloudflare/workers-sdk/tree/main/packages/wrangler/telemetry.md
+dry_run_exit=0
+== production headers (read-only HEAD requests)
+prod_index_http=200 bytes=36634
+src="/_expo/static/js/web/__expo-metro-runtime-b6df207378fad70f7d5676de945fdb11.js"
+src="/_expo/static/js/web/_layout-193b7ad0133e8a673414b7ef7daeb53f.js"
+src="/_expo/static/js/web/index-c95c21213082f738be71f5c16a231dcf.js"
+src="/_expo/static/js/web/__common-3f62ceb9c69d7a762584ee7cb37d7adf.js"
+src="/_expo/static/js/web/entry-8de7d3469a70aca055758198a353f64d.js"
+prod_js_bytes=5883477
+-- /assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+HTTP/2 200 
+cache-control: public, max-age=0, must-revalidate
+etag: "dc116e22ebf4e0c8d4835f2a8e101a67"
+-- /assets/assets/environment/models/crate.fe796e4c8fc59a1cc575b789db93574d.glb
+HTTP/2 200 
+content-type: model/gltf-binary
+cache-control: public, max-age=0, must-revalidate
+etag: "53eabb62b96d0afbcd99c83dd40c1ca9"
+-- /assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+HTTP/2 200 
+content-type: model/gltf-binary
+cache-control: public, max-age=0, must-revalidate
+etag: "f30cf309debb41a6ea30151e38806740"
+-- /assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+HTTP/2 200 
+content-type: model/gltf-binary
+cache-control: public, max-age=0, must-revalidate
+etag: "4809babbdbcdd526d79e47e0f39f279b"
+-- index.html
+HTTP/2 200 
+content-type: text/html
+cache-control: public, max-age=0, must-revalidate
