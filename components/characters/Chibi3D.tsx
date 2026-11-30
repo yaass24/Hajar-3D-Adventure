@@ -4,6 +4,8 @@ import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/ru
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
 import { CHARACTER_DEPTH } from '@/constants/characterDepth';
 import { NakhoolHero3D, SaudHero3D } from './HeroCharacters';
+import { CAST, CastKey, HajarPerson } from './HajarCast';
+import type { HeroAction } from './characterKit';
 import { LibraryCharacter } from '@/components/assets/LibraryCharacter';
 import type { AssetId } from '@/components/assets/assetIds';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
@@ -524,9 +526,22 @@ const NPC_ASSET: Record<NpcKind, AssetId> = {
   girl: 'char.girl', mother: 'char.mother', host: 'char.merchant', craftsman: 'char.craftsman',
 };
 
+/** Each in-game NPC role on the unified HAJAR character design system (HajarCast). */
+const NPC_LOOK: Record<NpcKind, CastKey> = {
+  grandfather: 'grandfather', elder: 'elder', nokhatha: 'nokhatha', farmer: 'farmer', friend: 'friend',
+  girl: 'girl', mother: 'mother', host: 'host', craftsman: 'craftsman',
+};
+/** Scale that keeps the unified models close to the size the stages were laid out for. */
+const NPC_SCALE = 0.86;
+
 export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
-  return <LibraryCharacter id={NPC_ASSET[kind]} walking={walking} fallback={<NpcPrimitive3D kind={kind} walking={walking} action={action} />} />;
+  return <LibraryCharacter id={NPC_ASSET[kind]} walking={walking} fallback={<group scale={NPC_SCALE}>
+    <HajarPerson look={CAST[NPC_LOOK[kind]]} walking={walking} action={toHeroAction(action)} />
+  </group>} />;
 }
+
+/** Gameplay actions are a subset of the shared animation driver's actions. */
+const toHeroAction = (a: Action): HeroAction => a;
 
 export function NpcPrimitive3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
   const rig = useRig(walking, action);
