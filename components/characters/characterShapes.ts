@@ -110,7 +110,9 @@ export function drapeShell(key: string, rTop: number, rBottom: number, height: n
       // the cloth falls lower down the back in a soft V (as on the Saud sheet)
       const back = (1 - Math.cos(Math.atan2(x, z))) / 2;
       const drop = backDrop * Math.pow(back, 2.2) * Math.pow(k, 1.6);
-      p.setXYZ(i, x * bow, y - drop, z * zScale * bow);
+      // soft vertical folds that grow towards the hem
+      const fold = 1 + Math.sin(Math.atan2(x, z) * 11) * 0.022 * k;
+      p.setXYZ(i, x * bow * fold, y - drop, z * zScale * bow * fold);
     }
     g.translate(0, -height / 2, 0);
     g.computeVertexNormals();

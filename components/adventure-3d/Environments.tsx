@@ -377,6 +377,9 @@ function QarahExtras() {
 
 const PLASTER = '#F2F0E9', SHADE = '#E2E0D8', TIMBER = '#74573B';
 
+/** Planter palms lining the palace approach (colliders in constants/adventure3dLayout.ts). */
+const PALACE_PLANTERS: [number, number][] = [[-3.6, 7.6], [3.6, 7.6], [-3.6, 11.6], [3.6, 11.6], [-3.6, 15.6], [3.6, 15.6]];
+
 function PalaceWorld({ completed, captureFocus = false }: { completed: string[]; captureFocus?: boolean }) {
   const walls = useMerged(k => {
     const mx = (x: number) => x + (captureFocus ? 3 : 0);
@@ -460,7 +463,14 @@ function PalaceWorld({ completed, captureFocus = false }: { completed: string[];
   }, []);
   return <group>
     <StageGround color="#DCCDB1" sand proposed="#E2D3B6" ripple={3} repeat={16} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, -2]} receiveShadow><planeGeometry args={[2.6, 26]} /><meshStandardMaterial color="#CFC2AA" roughness={1} /></mesh>
+    {/* Update 1: stone approach and courtyard walk, palms in plaster planters along the approach */}
+    <group position={[0, 0.002, 0]}><FlagstonePath width={3.4} length={14.5} z={11.4} /></group>
+    <FlagstonePath width={2.8} length={15.4} z={-4.4} />
+    {PALACE_PLANTERS.map(([x, z], i) => <group key={i} position={[x, 0, z]}>
+      <mesh position={[0, 0.24, 0]} castShadow receiveShadow><boxGeometry args={[0.95, 0.48, 0.95]} /><meshStandardMaterial color="#EDE3D2" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.8, 0.03, 0.8]} /><meshStandardMaterial color="#8A6A45" roughness={1} /></mesh>
+      <group position={[0, 0.48, 0]}><Palm3D height={3.4 + (i % 3) * 0.35} seed={120 + i} lush sway /></group>
+    </group>)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -15.8]}><planeGeometry args={[6.8, 6.2]} /><meshStandardMaterial color="#D9C7A8" roughness={1} /></mesh>
     <Surface geometry={walls} weather={WEATHER.palace} roughness={0.95} />
     <Merged geometry={glow} glow />

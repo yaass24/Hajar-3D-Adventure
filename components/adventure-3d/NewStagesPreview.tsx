@@ -1,3 +1,4 @@
+import { GrassTufts, ScatterArea } from './Decor';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
@@ -328,6 +329,9 @@ function HarahTown() {
   return <Merged geometry={g} roughness={0.95} />;
 }
 
+/** Lawn tufts (Update 1): the flat green field gets texture and colour variation. */
+const HARAH_LAWN: ScatterArea[] = [{ x0: -17.5, x1: 21.5, z0: 4.4, z1: 17.6, count: 260 }];
+
 export function HarahPreview({ actors = true, lights = true, gates = 0 }: { actors?: boolean; lights?: boolean; gates?: number }) {
   // Ground with an opening for the sunken spring basin.
   const ground = useMerged((k: Kit) => {
@@ -347,6 +351,7 @@ export function HarahPreview({ actors = true, lights = true, gates = 0 }: { acto
     <HarahPool />
     <HarahChannels gates={actors ? 7 : gates} />
     {palms.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={820 + i} sway={i < 9} lush /></group>)}
+    <GrassTufts areas={HARAH_LAWN} seed={31} />
     {actors ? <>
       <group position={[HARAH_START.x, 0, HARAH_START.z]} rotation={[0, HARAH_START.yaw, 0]}><Saud3D /></group>
       <group position={[HARAH_START.x + 0.9, 0, HARAH_START.z + 0.6]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>

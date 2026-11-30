@@ -77,8 +77,8 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
   const act: HeroAction = walking && (pose === 'idle') ? 'walk' : pose === 'discover' ? 'surprise' : pose === 'run' ? 'run' : pose;
   useHeroAnimation(rig, act, { armRest: 0.3, stride: 0.44, hop: 0.12 });
   const trunk = trunkGeometry();
-  const leafBig = useMemo(() => cached('nk-leaf-big-v6', () => leafGeometry(0.74, 0.26, 1.6)), []);
-  const leafMid = useMemo(() => cached('nk-leaf-mid-v6', () => leafGeometry(0.56, 0.21, 1.3)), []);
+  const leafBig = useMemo(() => cached('nk-leaf-big-v7', () => leafGeometry(0.74, 0.33, 2.3)), []);
+  const leafMid = useMemo(() => cached('nk-leaf-mid-v7', () => leafGeometry(0.56, 0.27, 1.9)), []);
   const leafTop = useMemo(() => cached('nk-leaf-top-v5', () => leafGeometry(0.38, 0.15, 1.1)), []);
   const band = (y: number) => cached(`nk-band-v6:${y}`, () => new THREE.TorusGeometry(trunkR(y) + 0.012, 0.028, 10, 44));
   const limb = mat(C.nkLimb, 0.55);
@@ -101,7 +101,7 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
     // Tilt is the starting angle from vertical; each leaf then arches over (bent geometry).
     for (let i = 0; i < 10; i++) {
       const a = i * Math.PI * 2 / 10 + 0.31, front = Math.max(0, Math.cos(a));
-      list.push({ a, tilt: 0.42 + (i % 2) * 0.12 - front * 0.18, g: front > 0.8 ? 'mid' : 'big', dark: i % 2 === 1 });
+      list.push({ a, tilt: 0.3 + (i % 2) * 0.12 - front * 0.12, g: front > 0.8 ? 'mid' : 'big', dark: i % 2 === 1 });
     }
     for (let i = 0; i < 6; i++) list.push({ a: i * Math.PI / 3, tilt: 0.22, g: 'mid', dark: i % 2 === 0 });
     for (let i = 0; i < 4; i++) list.push({ a: i * Math.PI / 2 + 0.6, tilt: 0.12, g: 'top', dark: i % 2 === 1 });

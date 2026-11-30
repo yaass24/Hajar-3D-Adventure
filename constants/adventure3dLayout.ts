@@ -153,6 +153,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: 8.6, z: -6.1, rx: 0.3, rz: 6.3 }, { x: 5.6, z: -12.2, rx: 3, rz: 0.3 },
     { x: -11.1, z: -5.5, rx: 0.5, rz: 7.5 },
     ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
+    // Update 1: planter palms along the approach (Environments.tsx PALACE_PLANTERS)
+    ...[7.6, 11.6, 15.6].flatMap(z => sym(3.6, z, 0.5, 0.5)),
   ],
   market: [
     // Al-Amiriya School beside the gate
