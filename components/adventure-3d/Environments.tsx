@@ -11,6 +11,8 @@ import { QarahBookSign } from './QarahBookSign';
 import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { FarmsPreview } from './ExpansionPreview';
 import { SkyDome, SkyPreset } from './SkyDome';
+import { applySurfaceDetail } from '@/components/rendering/surfaceDetail';
+import { Bunting, FloorGuide, ScatterArea, Shrubs } from './Decor';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
 import {
@@ -49,20 +51,26 @@ const useFinish = () => useContext(FinishContext);
 
 /** Stylized-realism lighting: warm, slightly lower sun; cooler, dimmer sky fill so shade reads cool. */
 const PROPOSED_LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: number; sun: string; sunI: number; sunPos: V3 }> = {
-  qarah: { sky: '#C7DEEF', ground: '#A18A69', hemi: 1.62, sun: '#FFE5BF', sunI: 2.2, sunPos: [-10, 14, 6] },
-  palace: { sky: '#BFD8E9', ground: '#958269', hemi: 1.48, sun: '#FFEAC8', sunI: 2.3, sunPos: [8, 15, 8] },
-  market: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [-7, 15, 8] },
-  uqair: { sky: '#B9D7EE', ground: '#9D825E', hemi: 1.42, sun: '#FFEAC8', sunI: 2.05, sunPos: [-8, 14, 6] },
-  factory: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [6, 16, 7] },
-  exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.85, sun: '#FFE0AA', sunI: 1.75, sunPos: [-6, 16, 8] },
-  jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
-  harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
-  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  // Update 1: less flat sky fill and a stronger, lower sun so forms, arches and characters read with
+  // clear light and shade; each stage keeps its own time of day.
+  qarah: { sky: '#B7D3EA', ground: '#A98257', hemi: 1.05, sun: '#FFD9A8', sunI: 3.0, sunPos: [-11, 11, 7] },
+  palace: { sky: '#B5D2EA', ground: '#9C8466', hemi: 1.08, sun: '#FFE6C0', sunI: 3.0, sunPos: [9, 13, 9] },
+  market: { sky: '#9CC8F0', ground: '#A99384', hemi: 1.25, sun: '#FFE2B6', sunI: 2.4, sunPos: [-7, 15, 8] },
+  uqair: { sky: '#AED3F0', ground: '#9D825E', hemi: 1.05, sun: '#FFF0D6', sunI: 3.0, sunPos: [-9, 13, 6] },
+  factory: { sky: '#D8E6F2', ground: '#A99384', hemi: 1.35, sun: '#FFF1DE', sunI: 2.1, sunPos: [6, 16, 7] },
+  exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.55, sun: '#FFE0AA', sunI: 1.95, sunPos: [-6, 16, 8] },
+  jawatha: { sky: '#AFD2F0', ground: '#9C8A62', hemi: 1.05, sun: '#FFEACB', sunI: 3.0, sunPos: [-10, 14, 9] },
+  harah: { sky: '#AFD2F0', ground: '#8E9A5E', hemi: 1.05, sun: '#FFF0D2', sunI: 3.0, sunPos: [-10, 14, 9] },
+  farms: { sky: '#AFD2F0', ground: '#8E9A5E', hemi: 1.05, sun: '#FFF0D2', sunI: 3.0, sunPos: [-10, 14, 9] },
+};
+/** Outdoor stages get a light horizon haze for depth (covered souk, factory and hall stay clear). */
+const STAGE_FOG: Partial<Record<WorldKey, [string, number, number]>> = {
+  qarah: ['#D9E4EC', 26, 90], palace: ['#D6E5F1', 30, 95], uqair: ['#D3E6F4', 34, 110], jawatha: ['#D6E7F3', 30, 95], harah: ['#D6E7F3', 30, 95], farms: ['#D6E7F3', 30, 95],
 };
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
 const WEATHER: Record<'palace' | 'souk' | 'factory' | 'hall', WeatherOptions> = {
-  palace: { grade: 0.05, tint: '#E9E7DF', mottle: 0.045, grime: 0.1 },
+  palace: { grade: 0.05, tint: '#F0E3CB', mottle: 0.045, grime: 0.1 },
   souk: { grade: 0.02, tint: '#F3D2AA', mottle: 0.025, grime: 0.06, sootFrom: 4.2, soot: 0.1 },
   factory: { grade: 0.05, tint: '#F1DFC3', mottle: 0.025, grime: 0.06 },
   hall: { grade: 0.08, tint: '#D9C3A0', mottle: 0.025, grime: 0.06 },
@@ -95,9 +103,11 @@ function StageGround({ color, sand = false, proposed, ripple = 0, repeat = 14 }:
   const finish = useFinish();
   const tex = useMemo(() => (finish === 'proposed' ? makeFloorTexture([214, 192, 156], ripple, repeat) : null), [finish, ripple, repeat]);
   useEffect(() => () => tex?.dispose(), [tex]);
+  const mat = useMemo(() => applySurfaceDetail(new THREE.MeshStandardMaterial({ color: proposed, map: tex, roughness: 1 }), { scale: 0.9, strength: 0.3, occlusion: 0 }), [proposed, tex]);
+  useEffect(() => () => mat.dispose(), [mat]);
   if (finish !== 'proposed') return <Ground color={color} sand={sand} />;
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]} receiveShadow>
-    <planeGeometry args={[60, 64]} /><meshStandardMaterial color={proposed} map={tex} roughness={1} />
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]} receiveShadow material={mat}>
+    <planeGeometry args={[60, 64]} />
   </mesh>;
 }
 
@@ -106,6 +116,14 @@ function StageLights({ stage, finish: forced }: { stage: WorldKey; finish?: Qara
   const finish = forced ?? ctx;
   const L = finish === 'proposed' ? PROPOSED_LIGHTS[stage] : LIGHTS[stage];
   const sun = useRef<THREE.DirectionalLight>(null);
+  const { scene } = useThree();
+  useEffect(() => {
+    const f = finish === 'proposed' ? STAGE_FOG[stage] : undefined;
+    if (!f) return;
+    const prev = scene.fog;
+    scene.fog = new THREE.Fog(f[0], f[1], f[2]);
+    return () => { scene.fog = prev; };
+  }, [scene, stage, finish]);
   useEffect(() => {
     const s = sun.current; if (!s) return;
     const cam = s.shadow.camera as THREE.OrthographicCamera;
@@ -219,6 +237,12 @@ function ProposedGround() {
   </mesh>;
 }
 
+/** Shrub bands along the plateau edges (outside the walking area and the puzzle rocks). */
+const QARAH_SHRUBS: ScatterArea[] = [
+  { x0: -11.6, x1: -10.2, z0: -16, z1: 16, count: 26, avoid: [{ x: -10.4, z: 5, r: 3.2 }] }, { x0: 10.2, x1: 11.6, z0: -16, z1: 16, count: 26, avoid: [{ x: 9.8, z: -2, r: 3 }] },
+  { x0: -9, x1: 9, z0: 17.2, z1: 18.4, count: 14 },
+];
+
 function QarahWorld({
   completed,
   finish = 'current',
@@ -297,6 +321,8 @@ function QarahWorld({
   const shaft = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => { if (shaft.current) (shaft.current.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(clock.elapsedTime * 1.4) * 0.05 + (completed.includes('light') ? 0.15 : 0); });
   return <group>
+    {/* Update 1: desert shrubs along the edges of the plateau */}
+    <Shrubs areas={QARAH_SHRUBS} tone="desert" seed={23} />
     {pr ? <ProposedGround /> : <Ground color="#D9C4A1" sand />}
     {pr ? <FlagstonePath width={3.2} length={30} z={-3} /> : <Merged geometry={path} />}
     <Merged geometry={rocks} roughness={0.95} />
@@ -375,7 +401,11 @@ function QarahExtras() {
 
 /* ---------------- Ibrahim Palace ---------------- */
 
-const PLASTER = '#F2F0E9', SHADE = '#E2E0D8', TIMBER = '#74573B';
+// Update 1: warm Al-Ahsa lime-plaster cream (palette #F0DCC0) instead of grey-white
+const PLASTER = '#EFE3CC', SHADE = '#DDCEB3', TIMBER = '#74573B';
+
+/** Planter palms lining the palace approach (colliders in constants/adventure3dLayout.ts). */
+const PALACE_PLANTERS: [number, number][] = [[-3.6, 7.6], [3.6, 7.6], [-3.6, 11.6], [3.6, 11.6], [-3.6, 15.6], [3.6, 15.6]];
 
 function PalaceWorld({ completed, captureFocus = false }: { completed: string[]; captureFocus?: boolean }) {
   const walls = useMerged(k => {
@@ -460,7 +490,14 @@ function PalaceWorld({ completed, captureFocus = false }: { completed: string[];
   }, []);
   return <group>
     <StageGround color="#DCCDB1" sand proposed="#E2D3B6" ripple={3} repeat={16} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, -2]} receiveShadow><planeGeometry args={[2.6, 26]} /><meshStandardMaterial color="#CFC2AA" roughness={1} /></mesh>
+    {/* Update 1: stone approach and courtyard walk, palms in plaster planters along the approach */}
+    <group position={[0, 0.002, 0]}><FlagstonePath width={3.4} length={14.5} z={11.4} /></group>
+    <FlagstonePath width={2.8} length={15.4} z={-4.4} />
+    {PALACE_PLANTERS.map(([x, z], i) => <group key={i} position={[x, 0, z]}>
+      <mesh position={[0, 0.24, 0]} castShadow receiveShadow><boxGeometry args={[0.95, 0.48, 0.95]} /><meshStandardMaterial color="#EDE3D2" roughness={0.95} /></mesh>
+      <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.8, 0.03, 0.8]} /><meshStandardMaterial color="#8A6A45" roughness={1} /></mesh>
+      <group position={[0, 0.48, 0]}><Palm3D height={3.4 + (i % 3) * 0.35} seed={120 + i} lush sway /></group>
+    </group>)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -15.8]}><planeGeometry args={[6.8, 6.2]} /><meshStandardMaterial color="#D9C7A8" roughness={1} /></mesh>
     <Surface geometry={walls} weather={WEATHER.palace} roughness={0.95} />
     <Merged geometry={glow} glow />
@@ -572,6 +609,11 @@ function MarketWorld({ completed }: { completed: string[] }) {
     k.box(3.0, 3.9, 0.05, '#D7C6A8', [0, 1.95, -19.18]);
   }, []);
   return <group>
+    {/* Update 1: brass lanterns hung along the covered aisle */}
+    {[9, 4.5, 0, -5, -10].flatMap(z => [-4.6, 4.6].map(x => <group key={`${x}:${z}`}>
+      <mesh position={[x, 3.62, z]}><cylinderGeometry args={[0.012, 0.012, 0.7, 4]} /><meshStandardMaterial color="#3B2A1E" /></mesh>
+      <Lantern position={[x, 3.05, z]} scale={0.9} />
+    </group>))}
     <StageGround color="#C6BDAA" proposed="#D0C8B8" repeat={18} />
     <MarketEntrance />
     <AmiriyaSchool />
@@ -663,6 +705,9 @@ function BeltDates({ on }: { on: boolean }) {
   return <group ref={g}>{Array.from({ length: 6 }, (_, i) => <mesh key={i} scale={[0.8, 0.8, 1.3]}><sphereGeometry args={[0.07, 7, 5]} /><meshStandardMaterial color="#6E3818" roughness={0.5} /></mesh>)}</group>;
 }
 
+/** Factory route: entrance, then the stations in production order (WORLD_NODES.factory). */
+const FACTORY_ROUTE: [number, number][] = [[0, 11], [-7, 7], [7, 3], [-7, -3], [7, -9], [0, -16]];
+
 function FactoryWorld({ completed, process, bottle }: { completed: string[]; process: number; bottle: BottleSpec }) {
   const done = (id: string) => completed.includes(id);
   const active = ORDER.find(id => !done(id)) ?? null;
@@ -741,6 +786,8 @@ function FactoryWorld({ completed, process, bottle }: { completed: string[]; pro
   const fill = level('fill');
   const concentrate = level('concentrate');
   return <group>
+    {/* Update 1: painted route through the five stations, in production order */}
+    <FloorGuide points={FACTORY_ROUTE} doneCount={ORDER.findIndex(id => !done(id)) < 0 ? ORDER.length : ORDER.findIndex(id => !done(id))} />
     <StageGround color="#C9C1AB" proposed="#CFC9B6" repeat={20} />
     <FactoryEntrance />
     {[-10.4, 10.4].map((x, i) => <group key={`factory-entry-palm-${i}`} position={[x, 0, 17.5]} scale={0.6}>
@@ -946,6 +993,8 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
     [-1, 1].forEach(s => [-12, -8, -4, 0, 4, 8, 12].forEach(x => k.sphere(0.14, '#FFD08A', [s * 12.2, 3.6, -3 + x], [1, 1.5, 1], 6)));
   }, []);
   return <group>
+    {/* Update 1: celebration bunting across the hall (overhead, no colliders) */}
+    {[8, 3, -2, -7, -12].map(z => <Bunting key={z} from={[-11.5, 5.7, z]} to={[11.5, 5.7, z]} sag={0.7} flags={18} />)}
     <StageGround color="#E9D9BC" proposed="#EADCC2" repeat={20} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 1]} receiveShadow><planeGeometry args={[3, 22]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 16.2]} receiveShadow><planeGeometry args={[14, 7]} /><meshStandardMaterial color="#D8C7A5" roughness={1} /></mesh>

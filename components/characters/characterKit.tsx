@@ -51,7 +51,11 @@ const matCache = new Map<string, THREE.Material>();
 export function mat(color: string, roughness = 0.62, metalness = 0, extra?: Partial<THREE.MeshStandardMaterialParameters>) {
   const key = `${color}:${roughness}:${metalness}:${extra ? JSON.stringify(Object.keys(extra)) : ''}`;
   let m = matCache.get(key);
-  if (!m) { m = new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }); matCache.set(key, m); }
+  if (!m) {
+    m = new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    m.userData.hajarDetail = true; // characters keep clean materials (no stage surface detail)
+    matCache.set(key, m);
+  }
   return m;
 }
 export function unlit(color: string) {

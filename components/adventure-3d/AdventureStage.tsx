@@ -49,6 +49,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     ? 'ابدأ بمقابلة النوخذة، ثم اتبع علامات الجمارك والخان والفرضة.'
     : 'حرّك شخصيتك واستكشف المكان. نخول يمشي معك، والعلامات تدلّك على القرائن.';
   const [message, setMessage] = useState(initialMessage);
+  const [messageKind, setMessageKind] = useState<'info' | 'ok' | 'error'>('info');
   const { notice, showNotice, hideNotice } = useTransientNotice();
   const engine = useRef({ ...data.position });
   const input = useRef<MoveInput>({ x: 0, y: 0 }), orbit = useRef(0);
@@ -153,7 +154,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     commit({ ...live.current, values: { ...live.current.values, [name]: value } });
     if (world === 'uqair' && name === 'unloaded') { input.current = { x: 0, y: 0 }; setPanel(null); }
   };
-  const fail = (text: string) => { tap('warn'); setMessage(text); commit({ ...live.current, mistakes: live.current.mistakes + 1 }); };
+  const fail = (text: string) => { tap('warn'); setMessage(text); setMessageKind('error'); commit({ ...live.current, mistakes: live.current.mistakes + 1 }); };
   const solve = (target: string, values: MissionValues = {}) => {
     if (live.current.done.includes(target)) return;
     const added = target === 'load' && world === 'uqair' ? [target, 'prepare'] : [target];
@@ -195,7 +196,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'palace' ? 'اكتشفنا القرينة! اتبع الجد للعلامة التالية.'
       : target.startsWith('visitor') ? 'سُجلت ملاحظة الزائر. تابع الجولة.'
       : 'اكتشاف جديد محفوظ. تابع العلامة التالية.';
-    setMessage(successMessage);
+    setMessage(successMessage); setMessageKind('ok');
     showNotice(successMessage);
     if (!replay.current) {
       save.current(key, { ...updated, position: { ...engine.current } });
@@ -227,7 +228,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   };
   const reset = () => {
     completeLock.current = false; setPaused(false); setPanel(null);
-    arrivalAnnounced.current = false; orbit.current = 0; hideNotice(); setMessage(initialMessage); setAwarded(false);
+    arrivalAnnounced.current = false; orbit.current = 0; hideNotice(); setMessage(initialMessage); setMessageKind('info'); setAwarded(false);
     replay.current = done;
     const clean: WorldProgress = { version: 1, position: { ...WORLD_STARTS[world] }, done: [], values: { packaging: adv.packaging, motif: adv.motif, embroidery: adv.bishtDesign ?? 'gold' }, mistakes: 0 };
     engine.current = { ...clean.position }; commit(clean); setHeartbeat({ ...clean.position, guideX: 0, guideZ: 7, label: { x: 0, y: 0, visible: false } });
@@ -246,7 +247,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     commit(updated);
     if (!replay.current) save.current(key, updated);
     const text = 'وصل الدبس إلى الهند وتسلّمه التاجر، وعادت السفينة إلى ميناء العقير. انزل وتحدث مع النوخذة.';
-    setMessage(text); showNotice(text);
+    setMessage(text); setMessageKind('ok'); showNotice(text);
   };
   if (!isUnlocked(id)) return <LockedStage stage={stage} />;
   const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} intro={phase === 'intro'} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
@@ -294,7 +295,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
           {showJoystick ? <Joystick disabled={!active} size={compact ? 84 : 96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
       <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
-        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
+        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? `${nearby.name}${keyboard ? ' · E' : gamepad ? ' · ✕' : ''}` : 'اقترب من علامة للتفاعل'} icon={nearby ? 'mouse-pointer' : 'navigation'} testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
     </View>
@@ -305,7 +306,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
             <Pressable accessibilityRole="button" accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
           </View>
           <T style={{ fontSize: 11, color: P.inkSoft }}>نشاط تعليمي ضمن مشهد خيالي مستلهم من الأحساء</T>
-          {message ? <T testID="task-feedback" weight="medium" style={{ fontSize: 14, lineHeight: 22, color: P.terracottaDeep }}>{message}</T> : null}
+          {message ? <View testID="task-feedback-row" accessibilityLiveRegion="polite" style={[s.feedbackRow, messageKind === 'ok' && s.feedbackOk, messageKind === 'error' && s.feedbackError]}>
+            {messageKind !== 'info' ? <Feather name={messageKind === 'ok' ? 'check-circle' : 'alert-circle'} size={18} color={messageKind === 'ok' ? P.success : P.error} /> : null}
+            <T testID="task-feedback" weight="medium" style={{ flex: 1, fontSize: 14, lineHeight: 22, color: messageKind === 'ok' ? P.success : messageKind === 'error' ? P.error : P.terracottaDeep, writingDirection: 'rtl', textAlign: 'right' }}>{message}</T>
+          </View> : null}
           <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
             {node && !paused ? <MissionTasks stage={world} node={node} data={data} change={change} solve={solve} fail={fail} announce={showNotice} availableMotifs={availableMotifs} /> : null}
           </ScrollView>
@@ -371,6 +375,9 @@ function AchievementShare({ score }: { score: number }) {
   return <View style={{ gap: 10 }}><GameButton testID="share-achievement" label="شارك إنجازك" icon="share-2" onPress={share} />{feedback ? <T>{feedback}</T> : null}</View>;
 }
 const s = StyleSheet.create({
+  feedbackRow: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 8, borderRadius: 12, paddingVertical: 8, paddingHorizontal: 10 },
+  feedbackOk: { backgroundColor: 'rgba(63,122,69,0.1)' },
+  feedbackError: { backgroundColor: 'rgba(168,67,44,0.1)' },
   root: { flex: 1, backgroundColor: P.palmDeep },
   worldSignDone: { opacity: 0.72, borderColor: 'rgba(184,138,69,0.5)' },
   worldSign: { position: 'absolute', maxWidth: 170, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: P.palmDeep, borderRadius: 9, borderWidth: 1, borderColor: P.gold },

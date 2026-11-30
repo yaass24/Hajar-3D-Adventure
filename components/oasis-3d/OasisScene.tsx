@@ -1,3 +1,4 @@
+import { ScatterArea, Shrubs } from '@/components/adventure-3d/Decor';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from './runtime';
@@ -58,6 +59,8 @@ export interface OasisSceneProps {
   /** Art review only: show Saud in this outfit instead of the stage's costume. */
   reviewCostume?: PlayerCostumeKey;
 }
+
+const OASIS_HOUSE_SHRUBS: ScatterArea[] = [{ x0: -9.4, x1: -7.6, z0: -37, z1: -33.5, count: 9 }, { x0: -9.4, x1: -7.6, z0: -26.5, z1: -23, count: 9 }];
 
 export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction, reviewCostume }: OasisSceneProps) {
   const introClock = useRef(0);
@@ -269,6 +272,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     </group>)}
     {harvestRings}
     <GroundCover profile={graphics} />
+    {/* Update 1: garden shrubs framing the heritage house (left and right of its front, entrance clear) */}
+    <Shrubs areas={OASIS_HOUSE_SHRUBS} tone="oasis" seed={71} scale={1.1} />
     {pilotLandmarks}
     {pilotActors}
   </>;

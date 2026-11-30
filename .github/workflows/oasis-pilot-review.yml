@@ -14,7 +14,7 @@ name: Oasis pilot review
 
 on:
   push:
-    branches: [feature/hajar-visual-upgrade]
+    branches: [feature/hajar-visual-upgrade, feature/update-1]
   workflow_dispatch:
 
 permissions:
@@ -120,6 +120,10 @@ jobs:
           echo "library_gate=$?" >> review/status.txt
           npx --yes tsx scripts/lod.test.ts > review/logs/lod.log 2>&1
           echo "lod_unit=$?" >> review/status.txt
+          npx --yes tsx scripts/palaceCollision.test.ts > review/logs/palace-collision.log 2>&1
+          echo "palace_collision=$?" >> review/status.txt
+          npx --yes tsx scripts/stageReach.test.ts > review/logs/stage-reach.log 2>&1
+          echo "stage_reach=$?" >> review/status.txt
 
       - name: Importer + native model path smoke test (CC0 fixture, nothing committed)
         run: |
@@ -183,6 +187,7 @@ jobs:
           echo "cloudflare_checks=$([ "$big" = 0 ] && echo 0 || echo 1)" >> review/status.txt
 
       - name: Capture screenshots and render stats
+        if: hashFiles('scripts/capture-skip.flag') == ''
         run: |
           set +e
           npm install --no-save --no-audit --no-fund playwright@1.49.1 serve@14.2.4 > review/logs/capture-install.log 2>&1
@@ -197,6 +202,7 @@ jobs:
           echo "capture=$?" >> review/status.txt
 
       - name: Approval gate end to end (temporary test model as char.saud, separate build, nothing committed)
+        if: hashFiles('scripts/capture-skip.flag') == ''
         run: |
           set +e
           mkdir -p assets/incoming && cp /tmp/poc/character.glb assets/incoming/char.saud.glb
@@ -236,12 +242,13 @@ jobs:
           cp assets/hero/meshy-tasks.json /tmp/out/review/meshy-tasks.json 2>/dev/null || true
           if [ -d dist ]; then cp -r dist /tmp/out/preview; fi
           cd /tmp/out
-          git init -q -b review/oasis-pilot
+          RB=review/oasis-pilot; [ "${GITHUB_REF_NAME}" = feature/update-1 ] && RB=review/update-1
+          git init -q -b $RB
           git config user.name "hajar-review-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
           git commit -q -m "Oasis pilot review for ${GITHUB_SHA}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" review/oasis-pilot
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" $RB
 
       - name: Fail if checks failed
         run: |

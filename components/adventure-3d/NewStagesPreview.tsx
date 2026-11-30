@@ -1,3 +1,4 @@
+import { GrassTufts, PlanterPalm, ScatterArea, Shrubs } from './Decor';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
@@ -9,8 +10,8 @@ import { SkyDome } from './SkyDome';
 // Stages 8 (Jawatha Mosque) and 9 (Ain Al-Harah), approved from the preview renders.
 // Built with the same kit, palms, characters, sky and lighting as the seven existing stages.
 
-const PLASTER = '#F2EEE4';
-const PLASTER_SHADE = '#E3DCCD';
+const PLASTER = '#EEE3CD';
+const PLASTER_SHADE = '#DCCFB6';
 const TIMBER = '#B07A3E';
 export const RUBBLE = ['#CDBB9C', '#BFAE8E', '#D8C8AA', '#B8A584'];
 
@@ -20,6 +21,8 @@ export function Lights() {
   useEffect(() => {
     const prev = scene.background;
     scene.background = new THREE.Color('#78B9F3');
+    const prevFog = scene.fog;
+    scene.fog = new THREE.Fog('#D6E7F3', 30, 95);
     const s = sun.current;
     if (s) {
       const cam = s.shadow.camera as THREE.OrthographicCamera;
@@ -27,11 +30,12 @@ export function Lights() {
       s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0015; s.shadow.normalBias = 0.04;
       s.target.position.set(0, 0, -2); s.target.updateMatrixWorld();
     }
-    return () => { scene.background = prev; };
+    return () => { scene.background = prev; scene.fog = prevFog; };
   }, [scene]);
   return <group>
-    <hemisphereLight args={['#BFDDF5', '#A08560', 1.4]} />
-    <directionalLight ref={sun} position={[-10, 18, 9]} intensity={2.15} color="#FFEACB" castShadow />
+    {/* Update 1: lower sky fill, stronger sun: clearer form and shadow (same as PROPOSED_LIGHTS) */}
+    <hemisphereLight args={['#AFD2F0', '#8E9A5E', 1.05]} />
+    <directionalLight ref={sun} position={[-10, 14, 9]} intensity={3.0} color="#FFF0D2" castShadow />
   </group>;
 }
 
@@ -193,6 +197,9 @@ export function JawathaPreview({ actors = true, lights = true }: { actors?: bool
     <JawathaGrounds />
     <JawathaMosque />
     <JawathaPark />
+    {JAWATHA_PLANTERS.map(([x, z], i) => <PlanterPalm key={i} x={x} z={z} height={3.2 + (i % 2) * 0.4} seed={300 + i} />)}
+    <GrassTufts areas={JAWATHA_LAWN} seed={41} />
+    <Shrubs areas={JAWATHA_SHRUBS} tone="desert" seed={43} />
     {[[-16, -2, 7], [-15, 6, 6.2], [-17, -9, 6.8], [-13, 11, 5.8]].map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={760 + i} lush /></group>)}
     {actors ? <>
       <group position={[JAWATHA_START.x, 0, JAWATHA_START.z]} rotation={[0, JAWATHA_START.yaw, 0]}><Saud3D /></group>
@@ -328,6 +335,17 @@ function HarahTown() {
   return <Merged geometry={g} roughness={0.95} />;
 }
 
+/** Jawatha park lawn (the lake and the paved walk stay clear) and shrubs outside the low walls. */
+const JAWATHA_LAWN: ScatterArea[] = [
+  { x0: 15, x1: 43, z0: 8.5, z1: 17, count: 120 }, { x0: 15, x1: 43, z0: -21, z1: -14, count: 110 }, { x0: 35, x1: 43, z0: -14, z1: 8.5, count: 80 },
+];
+/** Palms in plaster planters at the inner corners of the forecourt (colliders in adventure3dLayout.ts). */
+export const JAWATHA_PLANTERS: [number, number][] = [[-9.4, 6.4], [9.4, 6.4], [-9.4, -8.4], [9.4, -8.6]];
+const JAWATHA_SHRUBS: ScatterArea[] = [{ x0: -11.8, x1: -11.2, z0: -9, z1: 7, count: 10 }, { x0: -10, x1: 10, z0: -10.9, z1: -10.4, count: 12 }];
+
+/** Lawn tufts (Update 1): the flat green field gets texture and colour variation. */
+const HARAH_LAWN: ScatterArea[] = [{ x0: -17.5, x1: 21.5, z0: 4.4, z1: 17.6, count: 260 }];
+
 export function HarahPreview({ actors = true, lights = true, gates = 0 }: { actors?: boolean; lights?: boolean; gates?: number }) {
   // Ground with an opening for the sunken spring basin.
   const ground = useMerged((k: Kit) => {
@@ -347,6 +365,7 @@ export function HarahPreview({ actors = true, lights = true, gates = 0 }: { acto
     <HarahPool />
     <HarahChannels gates={actors ? 7 : gates} />
     {palms.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={820 + i} sway={i < 9} lush /></group>)}
+    <GrassTufts areas={HARAH_LAWN} seed={31} />
     {actors ? <>
       <group position={[HARAH_START.x, 0, HARAH_START.z]} rotation={[0, HARAH_START.yaw, 0]}><Saud3D /></group>
       <group position={[HARAH_START.x + 0.9, 0, HARAH_START.z + 0.6]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>

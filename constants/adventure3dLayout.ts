@@ -153,6 +153,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: 8.6, z: -6.1, rx: 0.3, rz: 6.3 }, { x: 5.6, z: -12.2, rx: 3, rz: 0.3 },
     { x: -11.1, z: -5.5, rx: 0.5, rz: 7.5 },
     ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
+    // Update 1: planter palms along the approach (Environments.tsx PALACE_PLANTERS)
+    ...[7.6, 11.6, 15.6].flatMap(z => sym(3.6, z, 0.5, 0.5)),
   ],
   market: [
     // Al-Amiriya School beside the gate
@@ -170,6 +172,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...[-1, 1].map(side => ({ x: side * 11, z: 17, rx: 0.72, rz: 0.72 })),
   ],
   uqair: [
+    // Update 1: landward date palms (UqairEnvironment UQAIR_PALMS)
+    ...[[-10.6, 12.5], [-11.2, 6], [-10.8, -1.5], [-11.1, -9], [-7.5, 16.4], [-2.5, 17.2]].map(([x, z]) => ({ x, z, rx: 0.35, rz: 0.35 })),
     // Customs building, the khan and the small loading store leave a clear path through the yard.
     ...[-7.35, -2.25].map(x => ({ x, z: -1.1, rx: 0.22, rz: 2.2 })),
     { x: -4.8, z: -3.15, rx: 2.5, rz: 0.22 },
@@ -209,6 +213,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(3.35, 9.4, 1.05, 0.82),
   ],
   jawatha: [
+    // Update 1: forecourt planter palms (NewStagesPreview JAWATHA_PLANTERS)
+    ...[[-9.4, 6.4], [9.4, 6.4], [-9.4, -8.4], [9.4, -8.6]].map(([x, z]) => ({ x, z, rx: 0.5, rz: 0.5 })),
     // Prayer hall, porch, corner towers and the east annex.
     { x: 0, z: -2, rx: 5.6, rz: 3.8 },
     { x: -1.6, z: 2.3, rx: 1.7, rz: 0.9 },
