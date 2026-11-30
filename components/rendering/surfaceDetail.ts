@@ -20,7 +20,7 @@ float hdNoise(vec3 x) {
 
 export function applySurfaceDetail(material: THREE.Material, o: SurfaceDetail = {}) {
   const m = material as THREE.MeshStandardMaterial;
-  const scale = (o.scale ?? 1.4).toFixed(3), strength = (o.strength ?? 0.16).toFixed(3);
+  const scale = (o.scale ?? 1.4).toFixed(3), strength = (o.strength ?? 0.22).toFixed(3);
   const occ = (o.occlusion ?? 0.24).toFixed(3), occH = (o.occlusionHeight ?? 0.9).toFixed(3);
   m.onBeforeCompile = shader => {
     shader.vertexShader = shader.vertexShader

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useGraphics } from '@/hooks/useGraphics';
+import { Palm3D } from '@/components/oasis-3d/models';
 
 /**
  * Shared, instanced environment decoration (Update 1). One draw call per decoration type,
@@ -180,4 +181,13 @@ function arrowGeometry() {
   s.moveTo(0, 0.22); s.lineTo(0.22, -0.06); s.lineTo(0.1, -0.06); s.lineTo(0, 0.07); s.lineTo(-0.1, -0.06); s.lineTo(-0.22, -0.06); s.closePath();
   arrowGeo = new THREE.ShapeGeometry(s);
   return arrowGeo;
+}
+
+/** Date palm in a lime-plaster planter (add a matching collider of about 0.5 m half-width). */
+export function PlanterPalm({ x, z, height = 3.4, seed = 0 }: { x: number; z: number; height?: number; seed?: number }) {
+  return <group position={[x, 0, z]}>
+    <mesh position={[0, 0.24, 0]} castShadow receiveShadow><boxGeometry args={[0.95, 0.48, 0.95]} /><meshStandardMaterial color="#EDE0C8" roughness={0.95} /></mesh>
+    <mesh position={[0, 0.49, 0]}><boxGeometry args={[0.8, 0.03, 0.8]} /><meshStandardMaterial color="#8A6A45" roughness={1} /></mesh>
+    <group position={[0, 0.48, 0]}><Palm3D height={height} seed={seed} lush sway /></group>
+  </group>;
 }

@@ -300,7 +300,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
               </group>
               {head.kind !== 'wrap' ? <group ref={gr => { rig.cloth[1] = gr; }} position={[0, HEAD.cy + (scarf ? 0.16 : 0.12), -0.015]}>
                 {/* ghutra: hugs the head at the top, then flares over the shoulders and falls in a wide V down the back */}
-                <mesh geometry={drapeShell(scarf ? 'scarf-v3' : 'ghutra-v5', HEAD.rx + (scarf ? 0.05 : 0.035), HEAD.rx + (scarf ? 0.18 : 0.22), scarf ? 0.66 : 0.52, scarf ? 0.62 : 0.9, 0.88, scarf ? 0.1 : 0.5, scarf ? 0 : 0.42, scarf ? 0.022 : 0.034)} material={cl} castShadow />
+                <mesh geometry={drapeShell(scarf ? 'scarf-v3' : 'ghutra-v6', HEAD.rx + (scarf ? 0.05 : 0.035), HEAD.rx + (scarf ? 0.18 : 0.2), scarf ? 0.66 : 0.5, scarf ? 0.62 : 0.9, 0.88, scarf ? 0.1 : 0.3, scarf ? 0 : 0.42, scarf ? 0.022 : 0.034)} material={cl} castShadow />
               </group> : <>
                 <mesh geometry={cached('wrap-roll-v8', () => new THREE.TorusGeometry(0.39, 0.065, 10, 36))} material={cl} position={[0, HEAD.cy + 0.18, -0.01]} rotation={[Math.PI / 2 + TILT * 0.6, 0, 0.08]} scale={[1.04, 0.92, 1]} castShadow />
                 <mesh geometry={tubeGeometry('wrap-tail', 0.06, 0.05, 0.32)} material={cl} position={[0.22, HEAD.cy + 0.1, -0.28]} rotation={[0.4, 0, 0.35]} />

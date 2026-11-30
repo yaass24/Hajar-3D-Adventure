@@ -1,4 +1,4 @@
-import { GrassTufts, ScatterArea, Shrubs } from './Decor';
+import { GrassTufts, PlanterPalm, ScatterArea, Shrubs } from './Decor';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
@@ -10,8 +10,8 @@ import { SkyDome } from './SkyDome';
 // Stages 8 (Jawatha Mosque) and 9 (Ain Al-Harah), approved from the preview renders.
 // Built with the same kit, palms, characters, sky and lighting as the seven existing stages.
 
-const PLASTER = '#F2EEE4';
-const PLASTER_SHADE = '#E3DCCD';
+const PLASTER = '#EEE3CD';
+const PLASTER_SHADE = '#DCCFB6';
 const TIMBER = '#B07A3E';
 export const RUBBLE = ['#CDBB9C', '#BFAE8E', '#D8C8AA', '#B8A584'];
 
@@ -197,6 +197,7 @@ export function JawathaPreview({ actors = true, lights = true }: { actors?: bool
     <JawathaGrounds />
     <JawathaMosque />
     <JawathaPark />
+    {JAWATHA_PLANTERS.map(([x, z], i) => <PlanterPalm key={i} x={x} z={z} height={3.2 + (i % 2) * 0.4} seed={300 + i} />)}
     <GrassTufts areas={JAWATHA_LAWN} seed={41} />
     <Shrubs areas={JAWATHA_SHRUBS} tone="desert" seed={43} />
     {[[-16, -2, 7], [-15, 6, 6.2], [-17, -9, 6.8], [-13, 11, 5.8]].map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={760 + i} lush /></group>)}
@@ -338,6 +339,8 @@ function HarahTown() {
 const JAWATHA_LAWN: ScatterArea[] = [
   { x0: 15, x1: 43, z0: 8.5, z1: 17, count: 120 }, { x0: 15, x1: 43, z0: -21, z1: -14, count: 110 }, { x0: 35, x1: 43, z0: -14, z1: 8.5, count: 80 },
 ];
+/** Palms in plaster planters at the inner corners of the forecourt (colliders in adventure3dLayout.ts). */
+export const JAWATHA_PLANTERS: [number, number][] = [[-9.4, 6.4], [9.4, 6.4], [-9.4, -8.4], [9.4, -8.6]];
 const JAWATHA_SHRUBS: ScatterArea[] = [{ x0: -11.8, x1: -11.2, z0: -9, z1: 7, count: 10 }, { x0: -10, x1: 10, z0: -10.9, z1: -10.4, count: 12 }];
 
 /** Lawn tufts (Update 1): the flat green field gets texture and colour variation. */

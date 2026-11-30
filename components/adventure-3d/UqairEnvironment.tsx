@@ -646,6 +646,8 @@ function PickupEffect({ x, z }: { x: number; z: number }) {
   </group>;
 }
 
+/** Date palms on the landward edge (colliders in adventure3dLayout.ts). */
+export const UQAIR_PALMS: [number, number, number][] = [[-10.6, 12.5, 6.2], [-11.2, 6, 5.4], [-10.8, -1.5, 6.6], [-11.1, -9, 5.8], [-7.5, 16.4, 6], [-2.5, 17.2, 5.2]];
 const UQAIR_SHRUBS: ScatterArea[] = [{ x0: -11.7, x1: -10.3, z0: -14, z1: 14, count: 24 }, { x0: -9, x1: 4, z0: 16.8, z1: 18.4, count: 12 }];
 
 export function UqairEnvironment({ completed, process, nearbyId, sailing = false }: { completed: string[]; process: number; nearbyId?: string | null; sailing?: boolean }) {
@@ -694,6 +696,7 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   return <group>
     {/* Update 1: coastal shrubs on the landward edge of the port */}
     <Shrubs areas={UQAIR_SHRUBS} tone="desert" seed={61} />
+    {UQAIR_PALMS.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={400 + i} lush sway={i < 3} /></group>)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, -2.5]}>
       <planeGeometry args={[30, 36]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
     </mesh>

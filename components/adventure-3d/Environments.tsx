@@ -70,7 +70,7 @@ const STAGE_FOG: Partial<Record<WorldKey, [string, number, number]>> = {
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
 const WEATHER: Record<'palace' | 'souk' | 'factory' | 'hall', WeatherOptions> = {
-  palace: { grade: 0.05, tint: '#E9E7DF', mottle: 0.045, grime: 0.1 },
+  palace: { grade: 0.05, tint: '#F0E3CB', mottle: 0.045, grime: 0.1 },
   souk: { grade: 0.02, tint: '#F3D2AA', mottle: 0.025, grime: 0.06, sootFrom: 4.2, soot: 0.1 },
   factory: { grade: 0.05, tint: '#F1DFC3', mottle: 0.025, grime: 0.06 },
   hall: { grade: 0.08, tint: '#D9C3A0', mottle: 0.025, grime: 0.06 },
@@ -103,7 +103,7 @@ function StageGround({ color, sand = false, proposed, ripple = 0, repeat = 14 }:
   const finish = useFinish();
   const tex = useMemo(() => (finish === 'proposed' ? makeFloorTexture([214, 192, 156], ripple, repeat) : null), [finish, ripple, repeat]);
   useEffect(() => () => tex?.dispose(), [tex]);
-  const mat = useMemo(() => applySurfaceDetail(new THREE.MeshStandardMaterial({ color: proposed, map: tex, roughness: 1 }), { scale: 0.9, strength: 0.2, occlusion: 0 }), [proposed, tex]);
+  const mat = useMemo(() => applySurfaceDetail(new THREE.MeshStandardMaterial({ color: proposed, map: tex, roughness: 1 }), { scale: 0.9, strength: 0.3, occlusion: 0 }), [proposed, tex]);
   useEffect(() => () => mat.dispose(), [mat]);
   if (finish !== 'proposed') return <Ground color={color} sand={sand} />;
   return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]} receiveShadow material={mat}>
@@ -401,7 +401,8 @@ function QarahExtras() {
 
 /* ---------------- Ibrahim Palace ---------------- */
 
-const PLASTER = '#F2F0E9', SHADE = '#E2E0D8', TIMBER = '#74573B';
+// Update 1: warm Al-Ahsa lime-plaster cream (palette #F0DCC0) instead of grey-white
+const PLASTER = '#EFE3CC', SHADE = '#DDCEB3', TIMBER = '#74573B';
 
 /** Planter palms lining the palace approach (colliders in constants/adventure3dLayout.ts). */
 const PALACE_PLANTERS: [number, number][] = [[-3.6, 7.6], [3.6, 7.6], [-3.6, 11.6], [3.6, 11.6], [-3.6, 15.6], [3.6, 15.6]];

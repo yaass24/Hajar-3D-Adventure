@@ -67,6 +67,8 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'packaging', name: 'ركن التغليف', kind: 'stall', x: 0, z: -16 },
   ],
   uqair: [
+    // Update 1: landward date palms (UqairEnvironment UQAIR_PALMS)
+    ...[[-10.6, 12.5], [-11.2, 6], [-10.8, -1.5], [-11.1, -9], [-7.5, 16.4], [-2.5, 17.2]].map(([x, z]) => ({ x, z, rx: 0.35, rz: 0.35 })),
     { id: 'meet', name: 'النوخذة', kind: 'npc', x: 5.5, z: 3.5 },
     { id: 'customs', name: 'مبنى الجمارك', kind: 'discovery', x: -4.8, z: -0.5 },
     { id: 'khan', name: 'الخان', kind: 'discovery', x: 4.8, z: -1.2 },
@@ -211,6 +213,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...sym(3.35, 9.4, 1.05, 0.82),
   ],
   jawatha: [
+    // Update 1: forecourt planter palms (NewStagesPreview JAWATHA_PLANTERS)
+    ...[[-9.4, 6.4], [9.4, 6.4], [-9.4, -8.4], [9.4, -8.6]].map(([x, z]) => ({ x, z, rx: 0.5, rz: 0.5 })),
     // Prayer hall, porch, corner towers and the east annex.
     { x: 0, z: -2, rx: 5.6, rz: 3.8 },
     { x: -1.6, z: 2.3, rx: 1.7, rz: 0.9 },
