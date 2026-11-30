@@ -19,14 +19,15 @@ import { T } from '@/components/ui';
 /**
  * Read-only character review: Saud and Nakhool from fixed views, every animation, and a 360°
  * turntable (drag to rotate). Not linked from any menu; no game state is read or written.
- * Query: ?char=saud|nakhool|both|lineup|grandfather|craftsman|merchant|farmer|worker&view=front|threequarter|side|back|face&anim=<action>&spin=1&capture=1
+ * Query: ?char=saud|nakhool|both|lineup|<any cast key: grandfather, elder, craftsman, host, merchant, friend, girl, mother, farmer, worker, nokhatha>&view=front|threequarter|side|back|face&anim=<action>&spin=1&capture=1
  */
 type CastKey = keyof typeof CAST;
 type Char = 'saud' | 'nakhool' | 'both' | 'lineup' | CastKey;
 const CAST_KEYS = Object.keys(CAST) as CastKey[];
 const isCast = (c: string): c is CastKey => (CAST_KEYS as string[]).includes(c);
 /** Lineup order and spacing: everyone at true relative scale, identical neutral light. */
-const LINEUP: Char[] = ['grandfather', 'craftsman', 'saud', 'nakhool', 'merchant', 'farmer', 'worker'];
+const LINEUP: Char[] = ['grandfather', 'elder', 'craftsman', 'host', 'merchant', 'saud', 'nakhool', 'friend', 'girl', 'mother', 'farmer', 'worker', 'nokhatha'];
+const LINEUP_GAP = 1.12;
 type ViewKey = 'front' | 'threequarter' | 'side' | 'back' | 'face';
 const ANIMS: HeroAction[] = ['idle', 'walk', 'run', 'wave', 'talk', 'smile', 'surprise', 'celebrate', 'harvest'];
 const VIEWS: [ViewKey, string][] = [['front', 'أمام'], ['threequarter', '٣/٤'], ['side', 'جانب'], ['back', 'خلف'], ['face', 'الوجه']];
@@ -36,7 +37,7 @@ function camera(view: ViewKey, char: Char): { position: [number, number, number]
   if (view === 'face') return { position: [0, faceY + 0.02, char === 'nakhool' ? 1.1 : 1.35], target: [0, faceY, 0], fov: 32 };
   if (char === 'lineup') {
     const a = view === 'threequarter' ? Math.PI / 9 : 0;
-    return { position: [Math.sin(a) * 8.2, 1.35, Math.cos(a) * 8.2], target: [0, 1.0, 0], fov: 36 };
+    return { position: [Math.sin(a) * 12.5, 1.4, Math.cos(a) * 12.5], target: [0, 0.95, 0], fov: 36 };
   }
   const dist = char === 'both' ? 3.9 : isCast(char) ? 3.6 : 3.1, y = 0.95, ty = char === 'nakhool' ? 0.6 : isCast(char) ? 1.0 : 0.85;
   const a = view === 'front' ? 0 : view === 'threequarter' ? Math.PI / 5 : view === 'side' ? Math.PI / 2 : Math.PI;
@@ -94,7 +95,7 @@ export default function CharacterReview() {
         c.lookAt(...cam.target); c.updateProjectionMatrix();
       }}>
       <Stage />
-      {char === 'lineup' ? LINEUP.map((c, i) => <group key={c} position={[(i - (LINEUP.length - 1) / 2) * 1.25, 0, 0]}>
+      {char === 'lineup' ? LINEUP.map((c, i) => <group key={c} position={[(i - (LINEUP.length - 1) / 2) * LINEUP_GAP, 0, 0]}>
         {lib(c, c === 'saud' ? <SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} />
           : c === 'nakhool' ? <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />
           : isCast(c) ? <HajarPerson look={CAST[c]} action={anim} walking={anim === 'walk'} /> : null)}

@@ -105,19 +105,6 @@ function fabric(color: string, pattern: Pattern | undefined, repeat: number) {
 
 /* ---------------- shaped parts ---------------- */
 
-/** Back drape of the ghutra / shemagh: a soft V falling down the back (as on the Saud sheet). */
-function vDrape(w: number, len: number) {
-  return cached(`vdrape:${w}:${len}`, () => {
-    const s = new THREE.Shape();
-    s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.quadraticCurveTo(w * 0.48, -len * 0.55, w * 0.12, -len * 0.92);
-    s.quadraticCurveTo(0, -len * 1.02, -w * 0.12, -len * 0.92); s.quadraticCurveTo(-w * 0.48, -len * 0.55, -w / 2, 0);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 2, curveSegments: 10 });
-    g.translate(0, 0, -0.03);
-    g.computeVertexNormals();
-    return g;
-  });
-}
-
 /** Full beard plate around the jaw with an opening for the mouth. */
 function beardGeometry(big: boolean) {
   return cached(`beard:${big}`, () => {
@@ -151,8 +138,8 @@ function cloth2(color: string, pattern?: Pattern, repeat = 3) {
 /** Robe silhouette (bottom to top) shared by thobe, abaya, dress and the bisht. */
 function robeProfile(R: number, H: number, flare: number, top = 0.15): [number, number][] {
   const hem = R * (1 + flare);
-  return [[0.001, 0], [hem * 0.97, 0], [hem * 1.02, 0.02], [hem, 0.07], [R * (1 + flare * 0.45), H * 0.36], [R * 0.99, H * 0.62], [R * 1.01, H * 0.8],
-    [R * 0.93, H * 0.93], [R * 0.7, H * 1.0], [top + 0.04, H * 1.035], [top, H * 1.05], [0.001, H * 1.055]];
+  return [[0.001, 0], [hem * 0.97, 0], [hem * 1.02, 0.02], [hem, 0.07], [R * (1 + flare * 0.45), H * 0.36], [R * 0.99, H * 0.62], [R * 1.0, H * 0.79],
+    [R * 0.9, H * 0.92], [R * 0.64, H * 0.995], [top + 0.04, H * 1.035], [top, H * 1.05], [0.001, H * 1.055]];
 }
 
 /** Feature position on the face (features group sits at y = 0.31 in the head). */
@@ -179,11 +166,11 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
   const torsoY = 0.06, shoulderY = H + 0.06, headY = H + 0.18, shoulderX = R + 0.06;
   const flare = g.kind === 'abaya' ? 0.24 : g.kind === 'dress' ? 0.2 : look.build === 'child' ? 0.16 : 0.12;
   const robeProf = robeProfile(R, H, flare);
-  const robeGeo = latheGeometry(`robe:${look.build}:${flare}`, robeProf, { zScale: zs, folds: { count: 7, amp: 0.011, below: H * 0.55 } });
+  const robeGeo = latheGeometry(`robe-v2:${look.build}:${flare}`, robeProf, { zScale: zs, folds: { count: 7, amp: 0.011, below: H * 0.55 } });
   // bisht: a larger open robe over the shoulders, with gold borders running up the front edges
   const bishtProf = robeProfile(R + 0.05, H + 0.02, flare + 0.06, 0.19).slice(1, -1);
   const BG = 0.36;
-  const bishtGeo = over?.kind === 'bisht' ? latheGeometry(`bisht:${look.build}:${flare}`, bishtProf, { gap: BG, zScale: zs, folds: { count: 6, amp: 0.014, below: H * 0.6 } }) : null;
+  const bishtGeo = over?.kind === 'bisht' ? latheGeometry(`bisht-v2:${look.build}:${flare}`, bishtProf, { gap: BG, zScale: zs, folds: { count: 6, amp: 0.014, below: H * 0.6 } }) : null;
   const vestProf: [number, number][] = [[R * 1.03 + 0.035, H * 0.45], [R * 0.99 + 0.035, H * 0.66], [R * 1.01 + 0.035, H * 0.8], [R * 0.93 + 0.03, H * 0.93], [R * 0.7 + 0.025, H * 1.0], [0.18, H * 1.04]];
   const VG = 0.3;
   const vestGeo = over?.kind === 'vest' ? latheGeometry(`vest:${look.build}`, vestProf, { gap: VG, zScale: zs }) : null;
@@ -215,7 +202,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
         {g.kind === 'shirt-wizar' ? <>
           <mesh geometry={latheGeometry(`wizar:${look.build}`, [[0.001, 0], [R * 1.08, 0], [R * 1.12, 0.022], [R * 1.07, 0.08], [R * 1.0, H * 0.55], [R * 0.97, H * 0.62], [0.001, H * 0.625]], { zScale: zs, folds: { count: 9, amp: 0.012, below: H * 0.56 } })} material={fabric('#FFFFFF', g.wizar, 2)} position={[0, 0.08, 0]} castShadow />
           <mesh geometry={cached(`waist:${look.build}`, () => new THREE.TorusGeometry(R * 0.99, 0.035, 8, 36))} material={fabric('#FFFFFF', g.wizar, 2)} position={[0, H * 0.6 + 0.08, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, zs, 1]} />
-          <mesh geometry={latheGeometry(`shirt:${look.build}`, [[R * 1.0, H * 0.5], [R * 0.99, H * 0.68], [R * 1.01, H * 0.8], [R * 0.93, H * 0.93], [R * 0.7, H * 1.0], [0.19, H * 1.035], [0.15, H * 1.05], [0.001, H * 1.055]], { zScale: zs })} material={robe} position={[0, 0.08, 0]} castShadow />
+          <mesh geometry={latheGeometry(`shirt-v2:${look.build}`, [[R * 1.0, H * 0.5], [R * 0.99, H * 0.68], [R * 1.0, H * 0.79], [R * 0.88, H * 0.92], [R * 0.62, H * 0.995], [0.19, H * 1.035], [0.15, H * 1.05], [0.001, H * 1.055]], { zScale: zs })} material={robe} position={[0, 0.08, 0]} castShadow />
         </> : <>
           <mesh geometry={robeGeo} material={robe} position={[0, 0.08, 0]} castShadow />
           {g.kind === 'thobe' ? <mesh geometry={rbox(0.03, H * 0.4, 0.01, 0.005)} material={mat('#DCDCD8', 0.7)} position={[0, H * 0.84 + 0.08, R * zs * 0.97 + 0.004]} /> : null}
@@ -227,7 +214,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
         {bishtGeo ? <group ref={gr => { rig.cloth[0] = gr; }} position={[0, shoulderY + 0.06, 0]}>
           <group position={[0, 0.08 - (shoulderY + 0.06), 0]}>
             <mesh geometry={bishtGeo} material={overMat} castShadow />
-            {([-1, 1] as const).map(s => <mesh key={s} geometry={edgeBand(`bisht:${look.build}:${flare}`, bishtProf, BG, 0.17, s, { zScale: zs })} material={goldMat} />)}
+            {([-1, 1] as const).map(s => <mesh key={s} geometry={edgeBand(`bisht-v2:${look.build}:${flare}`, bishtProf, BG, 0.17, s, { zScale: zs })} material={goldMat} />)}
           </group>
         </group> : null}
         {/* vest */}
@@ -253,11 +240,11 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
         {look.props?.includes('shoulder-cloth') ? <mesh geometry={latheGeometry(`scloth:${look.build}`, [[R * 0.98 + 0.03, H * 0.62], [R * 0.95 + 0.03, H * 0.8], [R * 0.75 + 0.03, H * 1.0], [0.2, H * 1.05]], { gap: 0, zScale: zs })} material={cloth2('#FFFFFF', 'blue-stripes', 1)} position={[-0.02, 0.08, 0]} rotation={[0, 0, 0.35]} scale={[0.55, 1, 1.02]} /> : null}
         {/* arms */}
         {([-1, 1] as const).map(s => <group key={s} ref={s < 0 ? rig.armL : rig.armR} position={[s * shoulderX, shoulderY, 0]} scale={b.arm}>
-          <mesh geometry={sphere(0.1, 16, 12)} material={sleeveMat} position={[0, -0.01, 0]} />
-          <mesh geometry={tubeGeometry('upper', 0.095, 0.088, 0.27)} material={sleeveMat} position={[s * 0.015, 0.0, 0]} castShadow />
+          <mesh geometry={sphere(0.088, 16, 12)} material={sleeveMat} position={[0, -0.005, 0]} />
+          <mesh geometry={tubeGeometry('upper-v2', 0.09, 0.082, 0.27)} material={sleeveMat} position={[s * 0.012, 0.0, 0]} castShadow />
           <group ref={s < 0 ? rig.foreL : rig.foreR} position={[s * 0.02, -0.23, 0]}>
-            <mesh geometry={tubeGeometry(shortSleeves ? 'fore-skin' : 'fore', shortSleeves ? 0.06 : 0.085, shortSleeves ? 0.055 : 0.1, 0.2)} material={shortSleeves ? skin : sleeveOver ? robe : robe} position={[0, 0.02, 0]} />
-            {sleeveOver ? <mesh geometry={tubeGeometry('bisht-fore', 0.1, 0.112, 0.15)} material={overMat} position={[0, 0.03, 0]} /> : null}
+            <mesh geometry={tubeGeometry(shortSleeves ? 'fore-skin' : 'fore-v2', shortSleeves ? 0.058 : 0.079, shortSleeves ? 0.054 : 0.088, 0.21)} material={shortSleeves ? skin : robe} position={[0, 0.03, 0]} />
+            {sleeveOver ? <mesh geometry={tubeGeometry('bisht-fore-v2', 0.088, 0.104, 0.16)} material={overMat} position={[0, 0.035, 0]} /> : null}
             <group position={[0, -0.22, 0.01]}><Hand side={s} skin={skin} /></group>
             {s === 1 && look.props?.includes('cane') ? <group position={[0, -0.26, 0.06]}>
               <mesh geometry={cached('cane', () => new THREE.CylinderGeometry(0.022, 0.026, 0.9, 10))} material={mat('#6B3F22', 0.5)} position={[0, -0.42, 0]} />
@@ -312,8 +299,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
                 <mesh geometry={domeGeometry(scarf ? 'scarf-cap' : 'ghutra-cap', HEAD.rx + 0.045, scarf ? 0.34 : 0.36, HEAD.rz + 0.05, Math.PI * 0.56)} material={cl} castShadow />
               </group>
               {head.kind !== 'wrap' ? <group ref={gr => { rig.cloth[1] = gr; }} position={[0, HEAD.cy + 0.16, -0.015]}>
-                <mesh geometry={drapeShell(scarf ? 'scarf' : 'ghutra', HEAD.rx + 0.05, HEAD.rx + (scarf ? 0.18 : 0.12), scarf ? 0.66 : 0.62, scarf ? 0.62 : 0.78, 0.88)} material={cl} castShadow />
-                {!scarf ? <mesh geometry={vDrape(0.84, 0.95)} material={cl} position={[0, -0.12, -0.36]} rotation={[0.12, 0, 0]} castShadow /> : null}
+                <mesh geometry={drapeShell(scarf ? 'scarf-v2' : 'ghutra-v2', HEAD.rx + 0.05, HEAD.rx + (scarf ? 0.18 : 0.1), scarf ? 0.66 : 0.6, scarf ? 0.62 : 0.86, 0.88, scarf ? 0.1 : 0.42)} material={cl} castShadow />
               </group> : <>
                 <mesh geometry={cached('wrap-roll-v8', () => new THREE.TorusGeometry(0.39, 0.065, 10, 36))} material={cl} position={[0, HEAD.cy + 0.18, -0.01]} rotation={[Math.PI / 2 + TILT * 0.6, 0, 0.08]} scale={[1.04, 0.92, 1]} castShadow />
                 <mesh geometry={tubeGeometry('wrap-tail', 0.06, 0.05, 0.32)} material={cl} position={[0.22, HEAD.cy + 0.1, -0.28]} rotation={[0.4, 0, 0.35]} />
@@ -321,7 +307,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
               {scarf ? <mesh geometry={cached('scarf-neck', () => new THREE.CylinderGeometry(0.3, 0.42, 0.26, 28, 1, true))} material={cl} position={[0, -0.02, -0.01]} scale={[1, 1, 0.88]} /> : null}
               {scarf && head.niqab ? <mesh geometry={cached('niqab', () => new THREE.SphereGeometry(1, 28, 12, Math.PI * 1.5 - 1.25, 2.5, Math.PI * 0.53, Math.PI * 0.33))} material={cl} position={[0, HEAD.cy, 0]} scale={[HEAD.rx + 0.025, HEAD.ry + 0.03, HEAD.rz + 0.03]} /> : null}
               {head.kind === 'ghutra' && head.agal ? <group position={[0, HEAD.cy + 0.06, -0.01]} rotation={[TILT, 0, 0]}>
-                {[0.255, 0.33].map(y => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.0, 0.86, 1]} castShadow />)}
+                {([[0.19, 1.02], [0.27, 0.9]] as const).map(([y, k]) => <mesh key={y} geometry={agal} material={mat(C.agal, 0.45)} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[k, k * 0.86, 1]} castShadow />)}
               </group> : null}
             </>;
           })() : null}

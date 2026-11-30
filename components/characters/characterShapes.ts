@@ -98,16 +98,19 @@ export function edgeBand(key: string, profile: [number, number][], gap: number, 
 }
 
 /** Open cloth shell around the head (ghutra / shemagh / scarf): wide at the bottom, open at the face. */
-export function drapeShell(key: string, rTop: number, rBottom: number, height: number, gap: number, zScale: number) {
+export function drapeShell(key: string, rTop: number, rBottom: number, height: number, gap: number, zScale: number, backDrop = 0) {
   return cached(`drape:${key}`, () => {
-    const g = new THREE.CylinderGeometry(rTop, rBottom, height, 36, 6, true, gap, Math.PI * 2 - gap * 2);
+    const g = new THREE.CylinderGeometry(rTop, rBottom, height, 40, 10, true, gap, Math.PI * 2 - gap * 2);
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       // soft cloth: the lower edge bows outward at the shoulders and back
       const k = (height / 2 - y) / height;
       const bow = 1 + Math.sin(k * Math.PI) * 0.05;
-      p.setXYZ(i, x * bow, y, z * zScale * bow);
+      // the cloth falls lower down the back in a soft V (as on the Saud sheet)
+      const back = (1 - Math.cos(Math.atan2(x, z))) / 2;
+      const drop = backDrop * Math.pow(back, 2.2) * Math.pow(k, 1.6);
+      p.setXYZ(i, x * bow, y - drop, z * zScale * bow);
     }
     g.translate(0, -height / 2, 0);
     g.computeVertexNormals();
