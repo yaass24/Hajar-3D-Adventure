@@ -63,11 +63,13 @@ jobs:
             echo "assets_polyhaven=cached" >> review/status.txt
           fi
 
-      - name: Generate hero assets (Meshy, only with MESHY_API_KEY)
+      - name: "Generate hero assets (Meshy - only with MESHY_API_KEY and the owner opt-in flag file)"
         env:
           MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
         run: |
           set +e
+          # Spending Meshy credits needs the owner's explicit permission: commit scripts/assets/meshy-approved.flag to allow it.
+          if [ ! -f scripts/assets/meshy-approved.flag ]; then echo "assets_meshy=skipped-no-owner-flag" >> review/status.txt; exit 0; fi
           node scripts/assets/meshy.mjs > review/logs/assets-meshy.log 2>&1
           echo "assets_meshy=$?" >> review/status.txt
 
@@ -97,6 +99,12 @@ jobs:
           du -sh assets/environment assets/hero > review/logs/asset-sizes.log 2>&1 || true
           find assets/environment assets/hero -type f -printf '%s\t%p\n' >> review/logs/asset-sizes.log 2>&1 || true
 
+      - name: Fetch temporary proof-of-concept assets (never committed)
+        run: |
+          set +e
+          node scripts/assets/fetch-test-assets.mjs > review/logs/poc-assets.log 2>&1
+          echo "poc_assets=$?" >> review/status.txt
+
       - name: TypeScript check
         run: |
           set +e
@@ -108,6 +116,35 @@ jobs:
           set +e
           npx --yes tsx scripts/graphicsQuality.test.ts > review/logs/unit-tests.log 2>&1
           echo "unit_tests=$?" >> review/status.txt
+          npx --yes tsx scripts/libraryGate.test.ts > review/logs/library-gate.log 2>&1
+          echo "library_gate=$?" >> review/status.txt
+
+      - name: Importer + native model path smoke test (CC0 fixture, nothing committed)
+        run: |
+          set +e
+          rm -rf /tmp/fx && mkdir -p /tmp/fx/in
+          cp assets/environment/models/rock_large.glb /tmp/fx/in/oasis.rock-set.glb
+          cp assets/environment/models/rock_small.glb /tmp/fx/in/not-in-inventory.glb
+          npx --yes @gltf-transform/cli@4 --help > review/logs/gltf-transform-help.log 2>&1
+          HAJAR_IN=/tmp/fx/in HAJAR_OUT=/tmp/fx/models HAJAR_OUT_NATIVE=/tmp/fx/models-native node scripts/assets/import-models.mjs > review/logs/importer-smoke.log 2>&1
+          echo "importer_exit=$?" >> review/logs/importer-smoke.log
+          cat /tmp/fx/models/import-report.json >> review/logs/importer-smoke.log
+          ls -la /tmp/fx/models/terrain /tmp/fx/models-native/terrain >> review/logs/importer-smoke.log 2>&1
+          head -5 /tmp/fx/models/index.native.ts >> review/logs/importer-smoke.log
+          ok=1
+          [ -f /tmp/fx/models/terrain/oasis.rock-set.glb ] || ok=0
+          [ -f /tmp/fx/models-native/terrain/oasis.rock-set.glb ] || ok=0
+          grep -q '"not-in-inventory.glb"' /tmp/fx/models/import-report.json || ok=0
+          grep -q "../models-native/terrain/oasis.rock-set.glb" /tmp/fx/models/index.native.ts || ok=0
+          echo "importer_smoke=$([ $ok = 1 ] && echo 0 || echo 1)" >> review/status.txt
+          HAJAR_NATIVE_GLB=/tmp/fx/models-native/terrain/oasis.rock-set.glb npx --yes tsx scripts/nativeGltf.test.ts > review/logs/native-gltf.log 2>&1
+          echo "native_gltf=$?" >> review/status.txt
+
+      - name: iOS bundle (Hermes) compiles with the native model path
+        run: |
+          set +e
+          npx expo export --platform ios --output-dir /tmp/ios-export > review/logs/ios-export.log 2>&1
+          echo "ios_export=$?" >> review/status.txt
 
       - name: Web build
         run: |
@@ -118,6 +155,26 @@ jobs:
           du -sh dist >> review/logs/web-build.log 2>&1 || true
           exit $code
 
+      - name: Cloudflare static-asset checks (no deploy, read-only on production)
+        run: |
+          set +e
+          L=review/logs/cloudflare-checks.log
+          echo "== largest files in dist (Workers static assets limit: 25 MiB per file, 20,000 files)" > $L
+          find dist -type f -printf '%s\t%p\n' | sort -rn | head -8 >> $L
+          echo "files: $(find dist -type f | wc -l)" >> $L
+          big=$(find dist -type f -size +25M | wc -l); echo "files_over_25MiB=$big" >> $L
+          echo "== GLB / texture files in dist" >> $L
+          find dist -type f \( -name '*.glb' -o -name '*.hdr' -o -name '*.webp' -o -name '*.ktx2' \) | head -20 >> $L
+          echo "== wrangler dry run (validates config + asset upload set; no auth, no deploy)" >> $L
+          npx --yes wrangler@4 deploy --dry-run --name hajar-3d-adventure-preview >> $L 2>&1; echo "dry_run_exit=$?" >> $L
+          echo "== production headers (read-only HEAD requests)" >> $L
+          PROD=https://hajar-3d-adventure.yaassmin38.workers.dev
+          curl -s $PROD/ -o /tmp/prod.html; js=$(grep -Eo '/_expo/static/js/web/[^"]+\.js' /tmp/prod.html | head -1); echo "prod_bundle=$js" >> $L
+          curl -s "$PROD$js" -o /tmp/prod.js
+          for a in $(grep -Eo '"/assets/[^"]+\.(glb|hdr|jpg)"' /tmp/prod.js | tr -d '"' | sort -u | head -4); do echo "-- $a" >> $L; curl -sI "$PROD$a" | grep -iE '^(HTTP|content-type|content-length|cache-control|etag)' >> $L; done
+          echo "-- index.html" >> $L; curl -sI $PROD/ | grep -iE '^(HTTP|content-type|cache-control|etag)' >> $L
+          echo "cloudflare_checks=$([ "$big" = 0 ] && echo 0 || echo 1)" >> review/status.txt
+
       - name: Capture screenshots and render stats
         run: |
           set +e
@@ -127,6 +184,7 @@ jobs:
           sleep 3
           # A file flag keeps quick iteration runs to the character captures only.
           if [ -f scripts/capture-characters-only.flag ]; then export CAPTURE_CHARACTERS_ONLY=1; fi
+          if [ -f scripts/capture-poc-only.flag ]; then export CAPTURE_POC_ONLY=1; fi
           if [ -f scripts/capture-oasis-only.flag ]; then export CAPTURE_OASIS_ONLY=1; export CAPTURE_BEFORE=1; fi
           node scripts/capture-review.mjs > review/logs/capture.log 2>&1
           echo "capture=$?" >> review/status.txt

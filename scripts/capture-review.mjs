@@ -66,6 +66,31 @@ async function capture({ look, view, tier, name, grade }) {
   return entry;
 }
 
+// Technical proof of concept (temporary test assets): runs its own timeline and reports window.__hajarPoc.
+if (process.env.CAPTURE_POC !== '0') {
+  const { context, page, errors } = await openPage('high');
+  const t0 = Date.now();
+  try {
+    await page.goto(`${BASE}/tech-poc`, { waitUntil: 'load', timeout: 60000 });
+    await page.waitForFunction(() => window.__hajarPoc?.phase === 'walk', null, { timeout: 90000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/shots/poc-walk.png` });
+    await page.waitForFunction(() => window.__hajarPoc?.phase === 'remount', null, { timeout: 60000 });
+    await page.waitForTimeout(2500);
+    await page.screenshot({ path: `${OUT}/shots/poc-remount.png` });
+    await page.waitForFunction(() => window.__hajarPoc?.phase === 'done', null, { timeout: 60000 });
+    report.poc = { ...(await page.evaluate(() => window.__hajarPoc)), pageLoadToDoneMs: Date.now() - t0, pageErrors: errors };
+  } catch (e) {
+    report.poc = { failed: String(e).slice(0, 400), last: await page.evaluate(() => window.__hajarPoc ?? null).catch(() => null), pageErrors: errors };
+    await page.screenshot({ path: `${OUT}/shots/poc-FAILED.png` }).catch(() => {});
+  }
+  await context.close();
+  fs.writeFileSync(`${OUT}/poc.json`, JSON.stringify(report.poc, null, 2));
+  console.log('poc', JSON.stringify(report.poc?.pass ?? report.poc?.failed));
+}
+
+if (process.env.CAPTURE_POC_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }
+
 // 0. Characters (small scene, fast): every view and the key animations.
 report.characters = [];
 async function shootCharacter(query, name) {

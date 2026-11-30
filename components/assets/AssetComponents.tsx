@@ -130,7 +130,11 @@ function Instances({ gltf, placements, height, castShadow, receiveShadow, wind, 
  * the walk clip plays while `walking`, cross-fading to the rest pose when standing.
  * Returns null until loaded, so callers keep their existing character as the fallback.
  */
-export function SkinnedCharacter({ module, walkModule, walking, height }: { module?: AssetModule; walkModule?: AssetModule; walking: React.RefObject<boolean>; height: number }) {
+export function SkinnedCharacter({ module, walkModule, walking, height, onModel }: {
+  module?: AssetModule; walkModule?: AssetModule; walking: React.RefObject<boolean>; height: number;
+  /** Called once the model is placed (review / test pages read clip names and size). */
+  onModel?: (model: THREE.Object3D, clips: string[]) => void;
+}) {
   const gltf = useGLB(module);
   const walkGltf = useGLB(walkModule);
   const model = useMemo(() => {
@@ -143,21 +147,26 @@ export function SkinnedCharacter({ module, walkModule, walking, height }: { modu
     return scene;
   }, [gltf, height]);
   const mixer = useMemo(() => (model ? new THREE.AnimationMixer(model) : null), [model]);
-  const walkAction = useMemo(() => {
-    if (!mixer) return null;
-    const clip = walkGltf?.animations[0] ?? gltf?.animations.find(a => /walk/i.test(a.name)) ?? gltf?.animations[0];
-    return clip ? mixer.clipAction(clip) : null;
+  const { walkAction, idleAction } = useMemo(() => {
+    if (!mixer || !gltf) return { walkAction: null, idleAction: null };
+    const clips = gltf.animations;
+    const walk = walkGltf?.animations[0] ?? clips.find(a => /walk/i.test(a.name)) ?? null;
+    const idle = clips.find(a => /idle|survey|breath/i.test(a.name)) ?? (clips[0] !== walk ? clips[0] : null) ?? null;
+    return { walkAction: walk ? mixer.clipAction(walk) : null, idleAction: idle ? mixer.clipAction(idle) : null };
   }, [mixer, walkGltf, gltf]);
+  useEffect(() => { if (model && gltf) onModel?.(model, gltf.animations.map(a => a.name)); }, [model, gltf, onModel]);
+  useEffect(() => { idleAction?.play(); }, [idleAction]);
   const was = useRef(false);
   useFrame((_, delta) => {
     if (!mixer) return;
     const now = !!walking.current;
     if (walkAction && now !== was.current) {
-      if (now) walkAction.reset().fadeIn(0.2).play(); else walkAction.fadeOut(0.25);
+      if (now) { walkAction.reset().fadeIn(0.2).play(); idleAction?.fadeOut(0.2); }
+      else { walkAction.fadeOut(0.25); idleAction?.reset().fadeIn(0.25).play(); }
       was.current = now;
     }
     mixer.update(Math.min(delta, 0.1));
   });
-  useEffect(() => () => { mixer?.stopAllAction(); }, [mixer]);
+  useEffect(() => () => { mixer?.stopAllAction(); if (model) mixer?.uncacheRoot(model); }, [mixer, model]);
   return model ? <primitive object={model} /> : null;
 }

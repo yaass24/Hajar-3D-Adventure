@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { ENVIRONMENT_ASSETS } from '@/assets/environment';
 import { libraryModel } from '@/components/assets/library';
 import { HDRISky, Placement, ScatteredModel } from '@/components/assets/AssetComponents';
-import { assetsSupported, useGLB } from '@/components/assets/loaders';
+import { assetsSupported, modelsSupported, useGLB } from '@/components/assets/loaders';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { DECORATIVE_PALMS, HARVEST_PALMS, HERITAGE_HOUSE, LAKE_CENTER, mulberry32 } from '@/constants/oasisWorld';
 import { HeritagePalm3D, HeritagePalmGrove, palmCrownHeight } from './HeritagePalm3D';
@@ -39,6 +39,8 @@ const SHRUBS: Placement[] = [
 export function OasisSkyAndScatter({ profile, onSky }: { profile: GraphicsProfile; onSky: (ready: boolean) => void }) {
   const env = ENVIRONMENT_ASSETS;
   const shrubs = useMemo(() => SHRUBS.slice(0, profile.tier === 'low' ? 8 : SHRUBS.length), [profile.tier]);
+  // Poly Haven HDR / meshopt scatter is web-only; native keeps the painted sky (no native variants for these).
+  if (!assetsSupported()) return null;
   return <>
     <HDRISky module={env.sky_day} onReady={onSky} background={false} />
     <ScatteredModel module={env.rock_large} placements={ROCKS_LARGE} height={1.9} />
@@ -49,7 +51,7 @@ export function OasisSkyAndScatter({ profile, onSky }: { profile: GraphicsProfil
 
 /** True when a professional palm model is bundled and loadable on this platform. */
 export function heroPalmAvailable() {
-  return assetsSupported() && !!(libraryModel('oasis.palm-mature') || libraryModel('oasis.palm-young'));
+  return modelsSupported() && !!(libraryModel('oasis.palm-mature') || libraryModel('oasis.palm-young'));
 }
 
 /**

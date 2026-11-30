@@ -2,6 +2,7 @@ import approvedIds from '@/assets/inventory/approved.json';
 import { MODELS } from '@/assets/models';
 import type { AssetModule } from './assetTypes';
 import { ASSET_HEIGHTS, AssetId } from './assetIds';
+import { gateModel } from './libraryGate';
 
 /**
  * Central model library lookup. A delivered model replaces its code-built fallback in the game only
@@ -11,14 +12,12 @@ import { ASSET_HEIGHTS, AssetId } from './assetIds';
 const APPROVED = new Set<string>(approvedIds as string[]);
 
 export function libraryModel(id: AssetId, opts: { review?: boolean } = {}): AssetModule | undefined {
-  const m = MODELS[id];
-  if (!m) return undefined;
-  return opts.review || APPROVED.has(id) ? m : undefined;
+  return gateModel(MODELS, APPROVED, id, opts.review);
 }
 
-/** Animation clip delivered as `<id>@<clip>.glb` (same skeleton as the model). */
-export function libraryClip(id: AssetId, clip: string): AssetModule | undefined {
-  return MODELS[`${id}@${clip}`];
+/** Animation clip delivered as `<id>@<clip>.glb` (same skeleton); gated like its model. */
+export function libraryClip(id: AssetId, clip: string, opts: { review?: boolean } = {}): AssetModule | undefined {
+  return opts.review || APPROVED.has(id) ? MODELS[`${id}@${clip}`] : undefined;
 }
 
 export function assetHeight(id: AssetId) {
