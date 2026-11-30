@@ -47,7 +47,7 @@ for (const f of files) {
     execFileSync('npx', [...CLI, 'optimize', src, out, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024'], { stdio: 'inherit' });
     const tmpNative = `/tmp/native-${base}.glb`;
     execFileSync('npx', [...CLI, 'optimize', src, tmpNative, '--compress', 'quantize', '--texture-compress', 'false', '--texture-size', '1024'], { stdio: 'inherit' });
-    execFileSync('npx', [...CLI, 'png', tmpNative, outNative], { stdio: 'inherit' });
+    execFileSync('npx', [...CLI, 'png', tmpNative, outNative, '--formats', '*', '--slots', '*'], { stdio: 'inherit' });
     let triangles = null;
     try {
       const info = execFileSync('npx', [...CLI, 'inspect', out, '--format', 'csv'], { encoding: 'utf8' });
