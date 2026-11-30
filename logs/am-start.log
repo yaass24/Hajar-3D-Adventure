@@ -1,0 +1,34 @@
+Starting: Intent { act=android.intent.action.VIEW dat=hajar://tech-poc/... pkg=com.hajar.landmarkquest }
+Status: ok
+LaunchState: COLD
+Activity: com.hajar.landmarkquest/.MainActivity
+TotalTime: 3948
+WaitTime: 4017
+Complete
+/system/bin/sh: com.hajar.landmarkquest: inaccessible or not found
+Starting: Intent { act=android.intent.action.VIEW dat=hajar://character-review/... }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.hajar.landmarkquest/.MainActivity
+TotalTime: 0
+WaitTime: 102
+Complete
+/system/bin/sh: com.hajar.landmarkquest: inaccessible or not found
+Starting: Intent { act=android.intent.action.VIEW dat=hajar://character-review/... }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.hajar.landmarkquest/.MainActivity
+TotalTime: 0
+WaitTime: 256
+Complete
+/system/bin/sh: com.hajar.landmarkquest: inaccessible or not found
+Starting: Intent { act=android.intent.action.VIEW dat=hajar://character-review/... }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: com.hajar.landmarkquest/.MainActivity
+TotalTime: 0
+WaitTime: 130
+Complete

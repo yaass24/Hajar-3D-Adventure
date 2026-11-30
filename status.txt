@@ -1,0 +1,7 @@
+android_build=0
+android_install=0
+launch_to_done_ms=149653
+android_poc=0
+android_characters=0
+android_app_alive=0
+source=ef4095c37a82a6f4342956eeb5403756c6322269
