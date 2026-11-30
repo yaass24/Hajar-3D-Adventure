@@ -98,9 +98,9 @@ export function edgeBand(key: string, profile: [number, number][], gap: number, 
 }
 
 /** Open cloth shell around the head (ghutra / shemagh / scarf): wide at the bottom, open at the face. */
-export function drapeShell(key: string, rTop: number, rBottom: number, height: number, gap: number, zScale: number, backDrop = 0) {
+export function drapeShell(key: string, rTop: number, rBottom: number, height: number, gap: number, zScale: number, backDrop = 0, frontDrop = 0, foldAmp = 0.022) {
   return cached(`drape:${key}`, () => {
-    const g = new THREE.CylinderGeometry(rTop, rBottom, height, 40, 10, true, gap, Math.PI * 2 - gap * 2);
+    const g = new THREE.CylinderGeometry(rTop, rBottom, height, 56, 16, true, gap, Math.PI * 2 - gap * 2);
     const p = g.getAttribute('position');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -108,13 +108,33 @@ export function drapeShell(key: string, rTop: number, rBottom: number, height: n
       const k = (height / 2 - y) / height;
       const bow = 1 + Math.sin(k * Math.PI) * 0.05;
       // the cloth falls lower down the back in a soft V (as on the Saud sheet)
-      const back = (1 - Math.cos(Math.atan2(x, z))) / 2;
-      const drop = backDrop * Math.pow(back, 2.2) * Math.pow(k, 1.6);
-      // soft vertical folds that grow towards the hem
-      const fold = 1 + Math.sin(Math.atan2(x, z) * 11) * 0.022 * k;
-      p.setXYZ(i, x * bow * fold, y - drop, z * zScale * bow * fold);
+      const phi = Math.atan2(x, z);
+      const back = (1 - Math.cos(phi)) / 2;
+      // long tails at the two front edges (they fall over the shoulders onto the chest), V at the back
+      const edge = Math.max(0, Math.min(1, 1 - (Math.abs(phi) - gap) / 0.55));
+      const drop = backDrop * Math.pow(back, 2.2) * Math.pow(k, 1.6) + frontDrop * Math.pow(edge, 1.6) * Math.pow(k, 1.3);
+      // irregular vertical folds that deepen towards the hem, plus a gently waving hem line
+      const fold = 1 + (Math.sin(phi * 9) * 0.6 + Math.sin(phi * 17 + 1.3) * 0.4) * foldAmp * (0.25 + k);
+      const hem = Math.sin(phi * 6 + 0.7) * 0.025 * Math.pow(k, 3);
+      p.setXYZ(i, x * bow * fold, y - drop - hem, z * zScale * bow * fold);
     }
     g.translate(0, -height / 2, 0);
+    g.computeVertexNormals();
+    return g;
+  });
+}
+
+/** Ghutra crown: a soft cloth dome with gentle wrinkles and a slight peak at the front (not a smooth shell). */
+export function clothCapGeometry(key: string, rx: number, ry: number, rz: number, thetaLength = Math.PI * 0.56) {
+  return cached(`clothcap:${key}`, () => {
+    const g = new THREE.SphereGeometry(1, 48, 22, 0, Math.PI * 2, 0, thetaLength);
+    const p = g.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), phi = Math.atan2(x, z);
+      const wr = 1 + (Math.sin(phi * 7 + y * 6) * 0.5 + Math.sin(phi * 13 - y * 4) * 0.5) * 0.018 * (1 - y);
+      const peak = z > 0 ? Math.pow(Math.max(0, z), 3) * Math.max(0, y - 0.55) * 0.35 : 0;
+      p.setXYZ(i, x * rx * wr, (y + peak) * ry, z * rz * wr);
+    }
     g.computeVertexNormals();
     return g;
   });

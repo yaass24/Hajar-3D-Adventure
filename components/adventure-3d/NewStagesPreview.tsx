@@ -21,6 +21,8 @@ export function Lights() {
   useEffect(() => {
     const prev = scene.background;
     scene.background = new THREE.Color('#78B9F3');
+    const prevFog = scene.fog;
+    scene.fog = new THREE.Fog('#D6E7F3', 30, 95);
     const s = sun.current;
     if (s) {
       const cam = s.shadow.camera as THREE.OrthographicCamera;
@@ -28,11 +30,12 @@ export function Lights() {
       s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0015; s.shadow.normalBias = 0.04;
       s.target.position.set(0, 0, -2); s.target.updateMatrixWorld();
     }
-    return () => { scene.background = prev; };
+    return () => { scene.background = prev; scene.fog = prevFog; };
   }, [scene]);
   return <group>
-    <hemisphereLight args={['#BFDDF5', '#A08560', 1.4]} />
-    <directionalLight ref={sun} position={[-10, 18, 9]} intensity={2.15} color="#FFEACB" castShadow />
+    {/* Update 1: lower sky fill, stronger sun: clearer form and shadow (same as PROPOSED_LIGHTS) */}
+    <hemisphereLight args={['#AFD2F0', '#8E9A5E', 1.05]} />
+    <directionalLight ref={sun} position={[-10, 14, 9]} intensity={3.0} color="#FFF0D2" castShadow />
   </group>;
 }
 

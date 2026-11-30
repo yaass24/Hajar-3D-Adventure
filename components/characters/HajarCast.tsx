@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Basket3D } from '@/components/oasis-3d/models';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
 import { C, Eye, Hand, HeroAction, MOUTH, TONGUE, cached, embroidery, mat, rbox, sphere, useHeroAnimation, useRigRefs } from './characterKit';
-import { HEAD, domeGeometry, drapeShell, edgeBand, faceYaw, faceZ, footGeometry, headGeometry, latheGeometry, tubeGeometry, wrapToFace } from './characterShapes';
+import { HEAD, clothCapGeometry, domeGeometry, drapeShell, edgeBand, faceYaw, faceZ, footGeometry, headGeometry, latheGeometry, tubeGeometry, wrapToFace } from './characterShapes';
 
 /**
  * HAJAR Character Design System — one builder for every human character.
@@ -98,6 +98,7 @@ function fabric(color: string, pattern: Pattern | undefined, repeat: number) {
     t.repeat.set(repeat, repeat);
     t.needsUpdate = true;
     m = new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+    m.userData.hajarDetail = true;
     fabricMats.set(key, m);
   }
   return m;
@@ -153,7 +154,7 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
   const act: HeroAction = walking && (action === 'idle' || action === 'walk') ? 'walk' : action;
   const longRobe = look.garment.kind !== 'shirt-wizar';
   useHeroAnimation(rig, act, { armRest: 0.16, stride: look.build === 'elder' ? 0.26 : longRobe ? 0.34 : 0.4, hop: look.build === 'child' ? 0.12 : 0.07 });
-  const goldMat = useMemo(() => new THREE.MeshStandardMaterial({ map: embroidery(), roughness: 0.4, metalness: 0.08, side: THREE.DoubleSide }), []);
+  const goldMat = useMemo(() => { const m = new THREE.MeshStandardMaterial({ map: embroidery(), roughness: 0.4, metalness: 0.08, side: THREE.DoubleSide }); m.userData.hajarDetail = true; return m; }, []);
   useEffect(() => () => goldMat.dispose(), [goldMat]);
   const skin = mat(look.skin, 0.55);
   const skinShade = mat(new THREE.Color(look.skin).multiplyScalar(0.9).getStyle(), 0.55);
@@ -295,10 +296,11 @@ export function HajarPerson({ look, action = 'idle', walking = false, dates = 0,
             const scarf = head.kind === 'scarf';
             return <>
               <group position={[0, HEAD.cy + 0.06, -0.01]} rotation={[scarf ? -0.2 : TILT, 0, 0]}>
-                <mesh geometry={domeGeometry(scarf ? 'scarf-cap' : 'ghutra-cap', HEAD.rx + 0.045, scarf ? 0.34 : 0.36, HEAD.rz + 0.05, Math.PI * 0.56)} material={cl} castShadow />
+                <mesh geometry={scarf ? domeGeometry('scarf-cap', HEAD.rx + 0.045, 0.34, HEAD.rz + 0.05, Math.PI * 0.56) : clothCapGeometry('ghutra-cap', HEAD.rx + 0.045, 0.37, HEAD.rz + 0.05)} material={cl} castShadow />
               </group>
-              {head.kind !== 'wrap' ? <group ref={gr => { rig.cloth[1] = gr; }} position={[0, HEAD.cy + 0.16, -0.015]}>
-                <mesh geometry={drapeShell(scarf ? 'scarf-v3' : 'ghutra-v3', HEAD.rx + 0.05, HEAD.rx + (scarf ? 0.18 : 0.1), scarf ? 0.66 : 0.6, scarf ? 0.62 : 0.86, 0.88, scarf ? 0.1 : 0.42)} material={cl} castShadow />
+              {head.kind !== 'wrap' ? <group ref={gr => { rig.cloth[1] = gr; }} position={[0, HEAD.cy + (scarf ? 0.16 : 0.12), -0.015]}>
+                {/* ghutra: hugs the head at the top, then flares over the shoulders and falls in a wide V down the back */}
+                <mesh geometry={drapeShell(scarf ? 'scarf-v3' : 'ghutra-v5', HEAD.rx + (scarf ? 0.05 : 0.035), HEAD.rx + (scarf ? 0.18 : 0.22), scarf ? 0.66 : 0.52, scarf ? 0.62 : 0.9, 0.88, scarf ? 0.1 : 0.5, scarf ? 0 : 0.42, scarf ? 0.022 : 0.034)} material={cl} castShadow />
               </group> : <>
                 <mesh geometry={cached('wrap-roll-v8', () => new THREE.TorusGeometry(0.39, 0.065, 10, 36))} material={cl} position={[0, HEAD.cy + 0.18, -0.01]} rotation={[Math.PI / 2 + TILT * 0.6, 0, 0.08]} scale={[1.04, 0.92, 1]} castShadow />
                 <mesh geometry={tubeGeometry('wrap-tail', 0.06, 0.05, 0.32)} material={cl} position={[0.22, HEAD.cy + 0.1, -0.28]} rotation={[0.4, 0, 0.35]} />

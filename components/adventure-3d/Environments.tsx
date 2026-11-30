@@ -11,6 +11,7 @@ import { QarahBookSign } from './QarahBookSign';
 import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { FarmsPreview } from './ExpansionPreview';
 import { SkyDome, SkyPreset } from './SkyDome';
+import { applySurfaceDetail } from '@/components/rendering/surfaceDetail';
 import { Bunting, FloorGuide, ScatterArea, Shrubs } from './Decor';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
@@ -50,15 +51,21 @@ const useFinish = () => useContext(FinishContext);
 
 /** Stylized-realism lighting: warm, slightly lower sun; cooler, dimmer sky fill so shade reads cool. */
 const PROPOSED_LIGHTS: Record<WorldKey, { sky: string; ground: string; hemi: number; sun: string; sunI: number; sunPos: V3 }> = {
-  qarah: { sky: '#C7DEEF', ground: '#A18A69', hemi: 1.62, sun: '#FFE5BF', sunI: 2.2, sunPos: [-10, 14, 6] },
-  palace: { sky: '#BFD8E9', ground: '#958269', hemi: 1.48, sun: '#FFEAC8', sunI: 2.3, sunPos: [8, 15, 8] },
-  market: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [-7, 15, 8] },
-  uqair: { sky: '#B9D7EE', ground: '#9D825E', hemi: 1.42, sun: '#FFEAC8', sunI: 2.05, sunPos: [-8, 14, 6] },
-  factory: { sky: '#65B5F7', ground: '#A99384', hemi: 1.35, sun: '#FFE5BC', sunI: 1.9, sunPos: [6, 16, 7] },
-  exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.85, sun: '#FFE0AA', sunI: 1.75, sunPos: [-6, 16, 8] },
-  jawatha: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
-  harah: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
-  farms: { sky: '#BFDDF5', ground: '#A08560', hemi: 1.4, sun: '#FFEACB', sunI: 2.15, sunPos: [-10, 18, 9] },
+  // Update 1: less flat sky fill and a stronger, lower sun so forms, arches and characters read with
+  // clear light and shade; each stage keeps its own time of day.
+  qarah: { sky: '#B7D3EA', ground: '#A98257', hemi: 1.05, sun: '#FFD9A8', sunI: 3.0, sunPos: [-11, 11, 7] },
+  palace: { sky: '#B5D2EA', ground: '#9C8466', hemi: 1.08, sun: '#FFE6C0', sunI: 3.0, sunPos: [9, 13, 9] },
+  market: { sky: '#9CC8F0', ground: '#A99384', hemi: 1.25, sun: '#FFE2B6', sunI: 2.4, sunPos: [-7, 15, 8] },
+  uqair: { sky: '#AED3F0', ground: '#9D825E', hemi: 1.05, sun: '#FFF0D6', sunI: 3.0, sunPos: [-9, 13, 6] },
+  factory: { sky: '#D8E6F2', ground: '#A99384', hemi: 1.35, sun: '#FFF1DE', sunI: 2.1, sunPos: [6, 16, 7] },
+  exhibition: { sky: '#F5E7D2', ground: '#98724D', hemi: 1.55, sun: '#FFE0AA', sunI: 1.95, sunPos: [-6, 16, 8] },
+  jawatha: { sky: '#AFD2F0', ground: '#9C8A62', hemi: 1.05, sun: '#FFEACB', sunI: 3.0, sunPos: [-10, 14, 9] },
+  harah: { sky: '#AFD2F0', ground: '#8E9A5E', hemi: 1.05, sun: '#FFF0D2', sunI: 3.0, sunPos: [-10, 14, 9] },
+  farms: { sky: '#AFD2F0', ground: '#8E9A5E', hemi: 1.05, sun: '#FFF0D2', sunI: 3.0, sunPos: [-10, 14, 9] },
+};
+/** Outdoor stages get a light horizon haze for depth (covered souk, factory and hall stay clear). */
+const STAGE_FOG: Partial<Record<WorldKey, [string, number, number]>> = {
+  qarah: ['#D9E4EC', 26, 90], palace: ['#D6E5F1', 30, 95], uqair: ['#D3E6F4', 34, 110], jawatha: ['#D6E7F3', 30, 95], harah: ['#D6E7F3', 30, 95], farms: ['#D6E7F3', 30, 95],
 };
 
 /** Per-stage surface weathering for merged architecture (vertex colour only, no extra geometry). */
@@ -96,9 +103,11 @@ function StageGround({ color, sand = false, proposed, ripple = 0, repeat = 14 }:
   const finish = useFinish();
   const tex = useMemo(() => (finish === 'proposed' ? makeFloorTexture([214, 192, 156], ripple, repeat) : null), [finish, ripple, repeat]);
   useEffect(() => () => tex?.dispose(), [tex]);
+  const mat = useMemo(() => applySurfaceDetail(new THREE.MeshStandardMaterial({ color: proposed, map: tex, roughness: 1 }), { scale: 0.9, strength: 0.2, occlusion: 0 }), [proposed, tex]);
+  useEffect(() => () => mat.dispose(), [mat]);
   if (finish !== 'proposed') return <Ground color={color} sand={sand} />;
-  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]} receiveShadow>
-    <planeGeometry args={[60, 64]} /><meshStandardMaterial color={proposed} map={tex} roughness={1} />
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, -3]} receiveShadow material={mat}>
+    <planeGeometry args={[60, 64]} />
   </mesh>;
 }
 
@@ -107,6 +116,14 @@ function StageLights({ stage, finish: forced }: { stage: WorldKey; finish?: Qara
   const finish = forced ?? ctx;
   const L = finish === 'proposed' ? PROPOSED_LIGHTS[stage] : LIGHTS[stage];
   const sun = useRef<THREE.DirectionalLight>(null);
+  const { scene } = useThree();
+  useEffect(() => {
+    const f = finish === 'proposed' ? STAGE_FOG[stage] : undefined;
+    if (!f) return;
+    const prev = scene.fog;
+    scene.fog = new THREE.Fog(f[0], f[1], f[2]);
+    return () => { scene.fog = prev; };
+  }, [scene, stage, finish]);
   useEffect(() => {
     const s = sun.current; if (!s) return;
     const cam = s.shadow.camera as THREE.OrthographicCamera;
@@ -593,8 +610,8 @@ function MarketWorld({ completed }: { completed: string[] }) {
   return <group>
     {/* Update 1: brass lanterns hung along the covered aisle */}
     {[9, 4.5, 0, -5, -10].flatMap(z => [-4.6, 4.6].map(x => <group key={`${x}:${z}`}>
-      <mesh position={[x, 4.45, z]}><cylinderGeometry args={[0.012, 0.012, 1.1, 4]} /><meshStandardMaterial color="#3B2A1E" /></mesh>
-      <Lantern position={[x, 3.75, z]} scale={0.9} />
+      <mesh position={[x, 3.62, z]}><cylinderGeometry args={[0.012, 0.012, 0.7, 4]} /><meshStandardMaterial color="#3B2A1E" /></mesh>
+      <Lantern position={[x, 3.05, z]} scale={0.9} />
     </group>))}
     <StageGround color="#C6BDAA" proposed="#D0C8B8" repeat={18} />
     <MarketEntrance />

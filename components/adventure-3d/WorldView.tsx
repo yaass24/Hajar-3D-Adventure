@@ -1,3 +1,5 @@
+import { StatsProbe } from '@/components/rendering/StatsProbe';
+import { detailBranch } from '@/components/rendering/surfaceDetail';
 import { playStep } from '@/constants/sound';
 import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -65,6 +67,8 @@ export function WorldView(props: WorldViewProps) {
               resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
           <RendererSetup profile={graphics} environment={null} />
           <QualityGovernor enabled={props.active} />
+          {/* render stats for ?perf=1 and automated checks (texture probing only runs in those contexts) */}
+          <StatsProbe />
           <WorldScene {...props} />
         </Canvas>
       </View>
@@ -75,6 +79,14 @@ function WorldScene(props: WorldViewProps) {
   const { stage, engine, input, orbit, cameraMode, active, sailing = false, selected, completed, onPosition, onVoyageArrive } = props;
   const player = useRef<THREE.Group>(null), companion = useRef<THREE.Group>(null), guide = useRef<THREE.Group>(null);
   const environment = useRef<THREE.Group>(null);
+  // Update 1: the shared surface detail on every plain stage material (repeated briefly for late content).
+  useEffect(() => {
+    let n = 0;
+    const run = () => { if (environment.current) detailBranch(environment.current); };
+    run();
+    const id = setInterval(() => { run(); if (++n >= 6) clearInterval(id); }, 900);
+    return () => clearInterval(id);
+  }, [stage]);
   const cameraOccluders = useRef<THREE.Object3D[]>([]);
   const cameraRaycaster = useRef(new THREE.Raycaster());
   const rayOrigin = useRef(new THREE.Vector3()), cameraDestination = useRef(new THREE.Vector3());

@@ -156,10 +156,10 @@ export function FloorGuide({ points, doneCount }: { points: [number, number][]; 
   }), [points]);
   return <group>
     {segs.map((s, i) => {
-      const color = i < doneCount ? '#3F7A45' : i === doneCount ? '#F5C344' : '#E8DCC4';
+      const color = i < doneCount ? '#4E9A57' : i === doneCount ? '#F5C344' : '#D9CBB0';
       return <group key={i}>
         <mesh rotation={[-Math.PI / 2, 0, s.yaw]} position={[s.x, 0.021, s.z]} receiveShadow>
-          <planeGeometry args={[0.32, s.len]} /><meshStandardMaterial color={color} roughness={0.7} />
+          <planeGeometry args={[0.46, s.len]} /><meshStandardMaterial color={color} roughness={0.6} emissive={color} emissiveIntensity={0.18} />
         </mesh>
         {Array.from({ length: s.arrows }, (_, k) => {
           const t = (k + 0.5) / s.arrows;

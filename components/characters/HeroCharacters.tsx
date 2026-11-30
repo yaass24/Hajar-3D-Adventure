@@ -9,27 +9,26 @@ export { SaudHero3D } from './HajarCast';
 
 /* ---------------- Nakhool ---------------- */
 
+/**
+ * Soft palm leaf (Update 1): a smooth, finely subdivided blade with a cupped midrib, gently
+ * lobed edges and a natural arc that rises from the crown and droops at the tip.
+ */
 function leafGeometry(len: number, wid: number, bend = 0) {
-  const s = new THREE.Shape();
-  const teeth = 4;
-  s.moveTo(0, 0);
-  for (let i = 1; i <= teeth; i++) { const t = i / (teeth + 1); s.lineTo(wid * Math.sin(Math.PI * t) * (i % 2 ? 1 : 0.7), len * t); }
-  s.lineTo(0, len);
-  for (let i = teeth; i >= 1; i--) { const t = i / (teeth + 1); s.lineTo(-wid * Math.sin(Math.PI * t) * (i % 2 ? 1 : 0.7), len * t); }
-  s.closePath();
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.024, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 1 });
-  g.translate(0, 0, -0.012);
-  // Fold along the midrib (V) and arc down towards the tip.
+  const g = new THREE.PlaneGeometry(1, 1, 8, 20);
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i);
-    const z = p.getZ(i) + Math.abs(x) * 0.45;
+    const u = p.getX(i) + 0.5, t = p.getY(i) + 0.5; // u across, t along (0 base .. 1 tip)
+    const lobes = 1 + Math.sin(t * Math.PI * 7) * 0.1 * t;
+    const w = wid * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + t * 0.92)), 0.75) * (1 - 0.25 * t) * lobes;
+    const x = (u - 0.5) * 2 * w;
+    let y = t * len;
+    let z = Math.abs(x) * 0.42 * (1 - t * 0.5);
     if (bend > 0) {
-      // Bend the leaf along an arc so it rises from the crown and droops towards the tip.
-      const th = (y / len) * bend, R = len / bend;
-      p.setY(i, R * Math.sin(th) - z * Math.sin(th));
-      p.setZ(i, R * (1 - Math.cos(th)) + z * Math.cos(th));
-    } else p.setZ(i, z + (y / len) ** 2 * 0.3);
+      const th = t * bend, R = len / bend;
+      const yy = R * Math.sin(th) - z * Math.sin(th), zz = R * (1 - Math.cos(th)) + z * Math.cos(th);
+      y = yy; z = zz;
+    }
+    p.setXYZ(i, x + Math.sin(t * 2.2) * 0.02, y, z);
   }
   g.computeVertexNormals();
   return g;
@@ -77,9 +76,9 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
   const act: HeroAction = walking && (pose === 'idle') ? 'walk' : pose === 'discover' ? 'surprise' : pose === 'run' ? 'run' : pose;
   useHeroAnimation(rig, act, { armRest: 0.3, stride: 0.44, hop: 0.12 });
   const trunk = trunkGeometry();
-  const leafBig = useMemo(() => cached('nk-leaf-big-v7', () => leafGeometry(0.74, 0.33, 2.3)), []);
-  const leafMid = useMemo(() => cached('nk-leaf-mid-v7', () => leafGeometry(0.56, 0.27, 1.9)), []);
-  const leafTop = useMemo(() => cached('nk-leaf-top-v5', () => leafGeometry(0.38, 0.15, 1.1)), []);
+  const leafBig = useMemo(() => cached('nk-leaf-big-v8', () => leafGeometry(0.74, 0.33, 2.3)), []);
+  const leafMid = useMemo(() => cached('nk-leaf-mid-v8', () => leafGeometry(0.56, 0.27, 1.9)), []);
+  const leafTop = useMemo(() => cached('nk-leaf-top-v8', () => leafGeometry(0.38, 0.15, 1.1)), []);
   const band = (y: number) => cached(`nk-band-v6:${y}`, () => new THREE.TorusGeometry(trunkR(y) + 0.012, 0.028, 10, 44));
   const limb = mat(C.nkLimb, 0.55);
   // Lighter face area: stepped like the reference (a central patch with offset steps around it).
@@ -141,7 +140,7 @@ export function NakhoolHero3D({ walking = false, pose = 'idle' }: { walking?: bo
         <group ref={g => { rig.cloth[0] = g; }} position={[0, NK.base + NK.height - 0.01, -0.02]}>
           {leaves.map((l, i) => <group key={i} rotation={[0, l.a, 0]}>
             <group rotation={[l.tilt, 0, 0]}>
-              <mesh geometry={l.g === 'big' ? leafBig : l.g === 'mid' ? leafMid : leafTop} material={mat(l.dark ? C.leafDark : C.leaf, 0.6, 0, { side: THREE.DoubleSide, flatShading: true })} castShadow />
+              <mesh geometry={l.g === 'big' ? leafBig : l.g === 'mid' ? leafMid : leafTop} material={mat(l.dark ? C.leafDark : C.leaf, 0.55, 0, { side: THREE.DoubleSide })} castShadow />
             </group>
           </group>)}
           <mesh geometry={sphere(0.16, 18, 12)} material={mat(C.leafDark, 0.6)} scale={[1, 0.55, 0.95]} />
