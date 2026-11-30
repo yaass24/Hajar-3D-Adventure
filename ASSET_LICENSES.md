@@ -35,12 +35,25 @@ and in-game credits voluntarily: "Assets: Poly Haven (polyhaven.com)".
 | Grass Medium 01 (`grass_medium_01`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/grass_medium_01 | Rob Tuytel, Rico Cilliers | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/grass.glb` |
 | Wooden Crate 01 (`wooden_crate_01`) | 3D model (GLB, meshopt, WebP) | Poly Haven — https://polyhaven.com/a/wooden_crate_01 | James Ray Cock | CC0 1.0 | Unrestricted, commercial use allowed | Not required (credited voluntarily) | Downloaded; decimated, textures ≤1024 px WebP, meshopt | `assets/environment/models/crate.glb` |
 
+## Temporary test assets (CI only — never shipped)
+
+Downloaded or copied in CI by `scripts/assets/fetch-test-assets.mjs` for the technical proof of concept (`/tech-poc`) and the approval-gate test. They are not committed, not in the library or inventory, and not in any production build (the committed `assets/test/index*.ts` registries are empty).
+
+| Asset Name | Source | Creator | License | Commercial use | Date | Modifications | Use |
+|---|---|---|---|---|---|---|---|
+| Fox (glTF sample) | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Fox | Model: PixelMannen (CC0); rigging and animation: @tomkranis (CC-BY 4.0) | CC0 + CC-BY 4.0 | Allowed with attribution; test only here | 2026-11-30 | Web/native variants (meshopt/WebP, quantized/PNG) | POC character; delivered as a fake `char.saud` in a throwaway CI build to test the review page |
+| Namaqualand boulder (Poly Haven rock, already listed above) | Poly Haven | see above | CC0 1.0 | Allowed | 2026-11-29 | Simplified LOD1 (35 %) / LOD2 (12 %) | POC environment and 900-instance LOD test |
+
 ## Characters (Saud, Nakhool)
 
 | Asset Name | Asset Type | Source | Creator | License | Usage Rights | Attribution | Modifications | File Path |
 |---|---|---|---|---|---|---|---|---|
 | Saud, Nakhool (3D) | Code-built 3D characters | Original code following the owner's approved reference image | Written with Claude (AI assistant), directed by Yasmin Almomen; design by Yasmin Almomen | Project licence | Owner's | None | n/a | `components/characters/HeroCharacters.tsx` |
 | Character reference image | 2D art (review reference only, not shown in the game) | Supplied by the owner | Owner (origin to be recorded by the owner, incl. any AI tool used) | Owner's | Review only | — | none | `assets/references/hajar-characters-reference.png` |
+
+## Record required for every delivered model (pilot: char.saud, char.nakhool, oasis.palm-mature, oasis.palm-young)
+
+Each delivered model gets one row here before it can be approved: asset id · source · author or generation tool (with model/version) · licence · commercial distribution permission (yes/no, terms link) · date acquired or generated · reference images used (from `assets/references/`) · modifications (importer optimisation, LODs, manual fixes) · creative direction: Yasmin Almomen.
 
 ## AI-generated assets
 

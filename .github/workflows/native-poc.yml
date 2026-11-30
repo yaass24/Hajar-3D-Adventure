@@ -1,0 +1,111 @@
+# Native proof of concept: builds the real app (release, Hermes, New Architecture) and runs /tech-poc
+# with temporary test assets, then publishes screenshots + the [HAJAR_POC] result to branch review/native-poc.
+#   android: Linux runner + emulator (runs on pushes that touch the asset/rendering path).
+#   ios:     macOS runner + simulator — manual only (workflow_dispatch with ios=true): macOS minutes are
+#            billed at 10x on private repositories, so it runs only with the owner's go-ahead.
+name: Native proof of concept
+
+on:
+  push:
+    branches: [feature/hajar-visual-upgrade]
+    paths: ['components/assets/**', 'plugins/**', 'app.json', 'app/tech-poc.tsx', 'scripts/assets/fetch-test-assets.mjs', '.github/workflows/native-poc.yml', 'package.json']
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: 'Also run the iOS simulator job (macOS minutes, 10x billing)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: native-poc
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Install, test assets, prebuild
+        run: |
+          mkdir -p out/logs out/shots
+          npm install --no-audit --no-fund > out/logs/npm-install.log 2>&1 || npm install --no-audit --no-fund --legacy-peer-deps >> out/logs/npm-install.log 2>&1
+          node scripts/assets/fetch-test-assets.mjs > out/logs/poc-assets.log 2>&1
+          npx expo prebuild --platform android --no-install > out/logs/prebuild.log 2>&1
+          tail -5 android/app/proguard-rules.pro > out/logs/proguard-tail.log; grep -n minify android/app/build.gradle android/gradle.properties >> out/logs/proguard-tail.log
+      - name: Build release APK (x86_64)
+        run: |
+          set +e
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --no-daemon > ../out/logs/gradle.log 2>&1
+          echo "android_build=$?" >> ../out/status.txt
+          ls -la app/build/outputs/apk/release/ >> ../out/logs/gradle.log 2>&1
+      - name: Free disk space for the emulator image
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk /tmp/app-release.apk
+          rm -rf android node_modules ~/.gradle/caches
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy" || true
+          df -h / | tail -1 >> out/logs/disk.log
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run /tech-poc on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash scripts/native-poc-android.sh
+      - name: Publish results to review/native-poc
+        if: always()
+        run: |
+          echo "source=${GITHUB_SHA}" >> out/status.txt
+          cat out/status.txt
+          cd out && git init -q -b review/native-poc && git config user.name hajar-review-bot && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -q -m "Native POC (android) for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" review/native-poc
+
+  ios:
+    if: github.event_name == 'workflow_dispatch' && inputs.ios
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install, test assets, prebuild, build for simulator
+        run: |
+          set +e
+          mkdir -p out/logs out/shots
+          npm install --no-audit --no-fund > out/logs/npm-install.log 2>&1 || npm install --no-audit --no-fund --legacy-peer-deps >> out/logs/npm-install.log 2>&1
+          node scripts/assets/fetch-test-assets.mjs > out/logs/poc-assets.log 2>&1
+          npx expo prebuild --platform ios > out/logs/prebuild.log 2>&1
+          cd ios && xcodebuild -workspace *.xcworkspace -scheme "$(basename *.xcworkspace .xcworkspace)" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO > ../out/logs/xcodebuild.log 2>&1
+          echo "ios_build=$?" >> ../out/status.txt
+      - name: Run /tech-poc on the simulator
+        run: |
+          set +e
+          APP=$(find ios/build/Build/Products -name '*.app' -maxdepth 3 | head -1)
+          DEV=$(xcrun simctl create poc "iPhone 16" | tail -1); xcrun simctl boot $DEV; sleep 20
+          xcrun simctl install $DEV "$APP"
+          xcrun simctl spawn $DEV log stream --style compact --predicate 'eventMessage CONTAINS "HAJAR_POC"' > out/logs/ios-poc.log 2>&1 &
+          xcrun simctl openurl $DEV "hajar://tech-poc"; sleep 15; xcrun simctl io $DEV screenshot out/shots/ios-poc-walk.png
+          sleep 60; xcrun simctl io $DEV screenshot out/shots/ios-poc-done.png
+          grep -o '\[HAJAR_POC\].*' out/logs/ios-poc.log | tail -1 > out/ios-poc.json
+          grep -q '"phase":"done"' out/ios-poc.json && echo "ios_poc=0" >> out/status.txt || echo "ios_poc=1" >> out/status.txt
+      - name: Publish results to review/native-poc-ios
+        if: always()
+        run: |
+          echo "source=${GITHUB_SHA}" >> out/status.txt
+          cd out && git init -q -b review/native-poc-ios && git config user.name hajar-review-bot && git config user.email actions@users.noreply.github.com
+          git add -A && git commit -q -m "Native POC (ios) for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" review/native-poc-ios

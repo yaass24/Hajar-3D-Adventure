@@ -1,6 +1,6 @@
 # Deployment, preview and rollback
 
-Production (`hajar-3d-adventure.yaassmin38.workers.dev`, branch `main`) is **not touched** by this work. Nothing in the feature branch deploys to production.
+Production (`hajar-3d-adventure.platformy.workers.dev`, branch `main`) is **not touched** by this work. Nothing in the feature branch deploys to production.
 
 ## Preview (isolated)
 - Every push to `feature/hajar-visual-upgrade` runs `.github/workflows/oasis-pilot-review.yml`: install → asset import → typecheck → unit tests → web build → screenshots → results on branch `review/oasis-pilot`.
