@@ -49,6 +49,15 @@ export function playSfx(kind: Sfx) {
   note(110, t, 0.25, 0.35, 'sine'); note(880, t + 0.05, 0.6, 0.06, 'triangle'); note(1318.5, t + 0.12, 0.7, 0.05, 'triangle');
 }
 
+/** Soft footstep while walking (very quiet, alternating pitch; respects the sound-effects setting). */
+let stepAlt = false;
+export function playStep() {
+  if (!getPrefs().sfx) return;
+  const c = audio(); if (!c) return;
+  stepAlt = !stepAlt;
+  note(stepAlt ? 150 : 128, c.currentTime + 0.005, 0.07, 0.028, 'triangle');
+}
+
 // --- Music -------------------------------------------------------------------
 const SCALE = [293.66, 311.13, 369.99, 392.0, 440.0, 466.16, 523.25, 587.33]; // D Hijaz
 let musicTimer: ReturnType<typeof setInterval> | null = null;

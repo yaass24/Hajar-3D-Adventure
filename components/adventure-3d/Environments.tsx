@@ -11,6 +11,7 @@ import { QarahBookSign } from './QarahBookSign';
 import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { FarmsPreview } from './ExpansionPreview';
 import { SkyDome, SkyPreset } from './SkyDome';
+import { Bunting, FloorGuide, ScatterArea, Shrubs } from './Decor';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
 import {
@@ -219,6 +220,12 @@ function ProposedGround() {
   </mesh>;
 }
 
+/** Shrub bands along the plateau edges (outside the walking area and the puzzle rocks). */
+const QARAH_SHRUBS: ScatterArea[] = [
+  { x0: -11.6, x1: -10.2, z0: -16, z1: 16, count: 26, avoid: [{ x: -10.4, z: 5, r: 3.2 }] }, { x0: 10.2, x1: 11.6, z0: -16, z1: 16, count: 26, avoid: [{ x: 9.8, z: -2, r: 3 }] },
+  { x0: -9, x1: 9, z0: 17.2, z1: 18.4, count: 14 },
+];
+
 function QarahWorld({
   completed,
   finish = 'current',
@@ -297,6 +304,8 @@ function QarahWorld({
   const shaft = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => { if (shaft.current) (shaft.current.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(clock.elapsedTime * 1.4) * 0.05 + (completed.includes('light') ? 0.15 : 0); });
   return <group>
+    {/* Update 1: desert shrubs along the edges of the plateau */}
+    <Shrubs areas={QARAH_SHRUBS} tone="desert" seed={23} />
     {pr ? <ProposedGround /> : <Ground color="#D9C4A1" sand />}
     {pr ? <FlagstonePath width={3.2} length={30} z={-3} /> : <Merged geometry={path} />}
     <Merged geometry={rocks} roughness={0.95} />
@@ -582,6 +591,11 @@ function MarketWorld({ completed }: { completed: string[] }) {
     k.box(3.0, 3.9, 0.05, '#D7C6A8', [0, 1.95, -19.18]);
   }, []);
   return <group>
+    {/* Update 1: brass lanterns hung along the covered aisle */}
+    {[9, 4.5, 0, -5, -10].flatMap(z => [-4.6, 4.6].map(x => <group key={`${x}:${z}`}>
+      <mesh position={[x, 4.45, z]}><cylinderGeometry args={[0.012, 0.012, 1.1, 4]} /><meshStandardMaterial color="#3B2A1E" /></mesh>
+      <Lantern position={[x, 3.75, z]} scale={0.9} />
+    </group>))}
     <StageGround color="#C6BDAA" proposed="#D0C8B8" repeat={18} />
     <MarketEntrance />
     <AmiriyaSchool />
@@ -673,6 +687,9 @@ function BeltDates({ on }: { on: boolean }) {
   return <group ref={g}>{Array.from({ length: 6 }, (_, i) => <mesh key={i} scale={[0.8, 0.8, 1.3]}><sphereGeometry args={[0.07, 7, 5]} /><meshStandardMaterial color="#6E3818" roughness={0.5} /></mesh>)}</group>;
 }
 
+/** Factory route: entrance, then the stations in production order (WORLD_NODES.factory). */
+const FACTORY_ROUTE: [number, number][] = [[0, 11], [-7, 7], [7, 3], [-7, -3], [7, -9], [0, -16]];
+
 function FactoryWorld({ completed, process, bottle }: { completed: string[]; process: number; bottle: BottleSpec }) {
   const done = (id: string) => completed.includes(id);
   const active = ORDER.find(id => !done(id)) ?? null;
@@ -751,6 +768,8 @@ function FactoryWorld({ completed, process, bottle }: { completed: string[]; pro
   const fill = level('fill');
   const concentrate = level('concentrate');
   return <group>
+    {/* Update 1: painted route through the five stations, in production order */}
+    <FloorGuide points={FACTORY_ROUTE} doneCount={ORDER.findIndex(id => !done(id)) < 0 ? ORDER.length : ORDER.findIndex(id => !done(id))} />
     <StageGround color="#C9C1AB" proposed="#CFC9B6" repeat={20} />
     <FactoryEntrance />
     {[-10.4, 10.4].map((x, i) => <group key={`factory-entry-palm-${i}`} position={[x, 0, 17.5]} scale={0.6}>
@@ -956,6 +975,8 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
     [-1, 1].forEach(s => [-12, -8, -4, 0, 4, 8, 12].forEach(x => k.sphere(0.14, '#FFD08A', [s * 12.2, 3.6, -3 + x], [1, 1.5, 1], 6)));
   }, []);
   return <group>
+    {/* Update 1: celebration bunting across the hall (overhead, no colliders) */}
+    {[8, 3, -2, -7, -12].map(z => <Bunting key={z} from={[-11.5, 5.7, z]} to={[11.5, 5.7, z]} sag={0.7} flags={18} />)}
     <StageGround color="#E9D9BC" proposed="#EADCC2" repeat={20} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 1]} receiveShadow><planeGeometry args={[3, 22]} /><meshStandardMaterial color={MAROON} roughness={0.95} /></mesh>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 16.2]} receiveShadow><planeGeometry args={[14, 7]} /><meshStandardMaterial color="#D8C7A5" roughness={1} /></mesh>

@@ -1,3 +1,4 @@
+import { GrassTufts, ScatterArea, Shrubs } from './Decor';
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@/components/oasis-3d/runtime';
@@ -42,6 +43,9 @@ function lemonTree(k: Kit, x: number, z: number, r: () => number) {
   }
 }
 
+const FARM_MARGINS: ScatterArea[] = [{ x0: -18.5, x1: -12.5, z0: -14, z1: 14, count: 120 }, { x0: 12.5, x1: 18.5, z0: -14, z1: 14, count: 120 }];
+const FARM_SHRUBS: ScatterArea[] = [{ x0: -18, x1: -13, z0: -13, z1: 13, count: 18 }, { x0: 13, x1: 18, z0: -13, z1: 13, count: 18 }];
+
 export function FarmsPreview({ actors = true, lights = true }: { actors?: boolean; lights?: boolean }) {
   const g = useMerged((k: Kit) => {
     const r = rnd(41);
@@ -84,6 +88,9 @@ export function FarmsPreview({ actors = true, lights = true }: { actors?: boolea
     {lights ? <Lights /> : null}
     <Merged geometry={g} roughness={0.95} />
     {palms.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={900 + i} lush sway={i < 8} /></group>)}
+    {/* Update 1: grass and shrubs along the field margins, between the palm rows and the plots */}
+    <GrassTufts areas={FARM_MARGINS} seed={53} />
+    <Shrubs areas={FARM_SHRUBS} tone="oasis" seed={57} scale={0.9} />
     {actors ? <>
       <group position={[0, 0, 14]} rotation={[0, Math.PI, 0]}><Saud3D costume="farmer" /></group>
       <group position={[0.9, 0, 14.6]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>

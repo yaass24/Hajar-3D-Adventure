@@ -120,6 +120,8 @@ jobs:
           echo "library_gate=$?" >> review/status.txt
           npx --yes tsx scripts/lod.test.ts > review/logs/lod.log 2>&1
           echo "lod_unit=$?" >> review/status.txt
+          npx --yes tsx scripts/palaceCollision.test.ts > review/logs/palace-collision.log 2>&1
+          echo "palace_collision=$?" >> review/status.txt
 
       - name: Importer + native model path smoke test (CC0 fixture, nothing committed)
         run: |

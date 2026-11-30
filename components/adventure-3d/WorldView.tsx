@@ -1,3 +1,4 @@
+import { playStep } from '@/constants/sound';
 import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
@@ -89,6 +90,7 @@ function WorldScene(props: WorldViewProps) {
   );
   const pos = engine.current;
   const companionPos = useRef({ x: pos.x + 0.9, z: pos.z + 0.7, yaw: Math.PI });
+  const stepDistance = useRef(0);
   const cameraFollow = useRef<FollowCameraState>(createFollowCameraState(pos.yaw, orbit.current, profile));
   const path = useRef<{ x: number; z: number }[]>([]);
   const trail = useRef<{ x: number; z: number }[]>([]);
@@ -157,6 +159,8 @@ function WorldScene(props: WorldViewProps) {
         const last = trail.current.at(-1);
         if (!last || Math.hypot(last.x - p.x, last.z - p.z) > 0.35) trail.current.push({ x: p.x, z: p.z });
         if (trail.current.length > 140) trail.current.splice(0, trail.current.length - 140);
+        stepDistance.current += Math.hypot(next.x - p.x, next.z - p.z);
+        if (stepDistance.current > 0.62) { stepDistance.current = 0; playStep(); }
         p.x = next.x; p.z = next.z;
         if (!drive) {
           const desired = Math.atan2(vx, vz);
@@ -174,7 +178,8 @@ function WorldScene(props: WorldViewProps) {
           (t.z - companionPos.current.z) / d * Math.min(d, dt * 4.3), fixed, 0.27,
           (x, z) => worldSurfaceHeight(stage, x, z));
         motion.current.companion = Math.hypot(next.x - companionPos.current.x, next.z - companionPos.current.z) > 0.001;
-        companionPos.current.yaw = Math.atan2(t.x - companionPos.current.x, t.z - companionPos.current.z);
+        // Turn towards the next trail point smoothly (no snapping when the path bends).
+        companionPos.current.yaw = turnTowards(companionPos.current.yaw, Math.atan2(t.x - companionPos.current.x, t.z - companionPos.current.z), dt, 9);
         companionPos.current.x = next.x; companionPos.current.z = next.z;
         // Blocked by a wall, a step or a doorway edge: skip that trail point instead of waiting behind it.
         if (!motion.current.companion) trail.current.shift();
@@ -192,7 +197,7 @@ function WorldScene(props: WorldViewProps) {
       if (d < 0.14) path.current.shift();
       else {
         const n = moveActor(g, (t.x - g.x) / d * Math.min(d, dt * 2), (t.z - g.z) / d * Math.min(d, dt * 2), fixed, 0.27);
-        g.yaw = Math.atan2(t.x - g.x, t.z - g.z);
+        g.yaw = turnTowards(g.yaw, Math.atan2(t.x - g.x, t.z - g.z), dt, 7);
         motion.current.guide = true; g.x = n.x; g.z = n.z;
       }
     }
@@ -347,3 +352,8 @@ function QuestMarker({ x, z, active }: { x: number; z: number; active: boolean }
   </group>;
 }
 const s = StyleSheet.create({ error: { flex: 1, backgroundColor: '#F3E6CC', alignItems: 'center', justifyContent: 'center', padding: 30, gap: 20 } });
+
+/** Ease an angle towards a target along the shortest way round. */
+function turnTowards(current: number, target: number, dt: number, rate: number) {
+  return current + Math.atan2(Math.sin(target - current), Math.cos(target - current)) * (1 - Math.exp(-rate * dt));
+}

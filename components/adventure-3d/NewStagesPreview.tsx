@@ -1,4 +1,4 @@
-import { GrassTufts, ScatterArea } from './Decor';
+import { GrassTufts, ScatterArea, Shrubs } from './Decor';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
@@ -194,6 +194,8 @@ export function JawathaPreview({ actors = true, lights = true }: { actors?: bool
     <JawathaGrounds />
     <JawathaMosque />
     <JawathaPark />
+    <GrassTufts areas={JAWATHA_LAWN} seed={41} />
+    <Shrubs areas={JAWATHA_SHRUBS} tone="desert" seed={43} />
     {[[-16, -2, 7], [-15, 6, 6.2], [-17, -9, 6.8], [-13, 11, 5.8]].map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={760 + i} lush /></group>)}
     {actors ? <>
       <group position={[JAWATHA_START.x, 0, JAWATHA_START.z]} rotation={[0, JAWATHA_START.yaw, 0]}><Saud3D /></group>
@@ -328,6 +330,12 @@ function HarahTown() {
   }, []);
   return <Merged geometry={g} roughness={0.95} />;
 }
+
+/** Jawatha park lawn (the lake and the paved walk stay clear) and shrubs outside the low walls. */
+const JAWATHA_LAWN: ScatterArea[] = [
+  { x0: 15, x1: 43, z0: 8.5, z1: 17, count: 120 }, { x0: 15, x1: 43, z0: -21, z1: -14, count: 110 }, { x0: 35, x1: 43, z0: -14, z1: 8.5, count: 80 },
+];
+const JAWATHA_SHRUBS: ScatterArea[] = [{ x0: -11.8, x1: -11.2, z0: -9, z1: 7, count: 10 }, { x0: -10, x1: 10, z0: -10.9, z1: -10.4, count: 12 }];
 
 /** Lawn tufts (Update 1): the flat green field gets texture and colour variation. */
 const HARAH_LAWN: ScatterArea[] = [{ x0: -17.5, x1: 21.5, z0: 4.4, z1: 17.6, count: 260 }];

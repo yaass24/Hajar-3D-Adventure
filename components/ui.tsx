@@ -128,7 +128,7 @@ export function GameButton({
       }}
       style={({ pressed }) => [
         s.btnWrap,
-        { backgroundColor: replayButton ? P.oasisGreen : insetOutline ? P.palm : base, opacity: disabled ? 0.45 : 1 },
+        { backgroundColor: replayButton ? P.oasisGreen : insetOutline ? P.palm : base, opacity: disabled ? 0.62 : 1 },
         replayButton && { minHeight: small ? 58 : 64, borderWidth: 2, borderColor: P.oasisGreen, borderRadius: 32, overflow: 'hidden' },
         (variant === 'ghost' || variant === 'cream') && !insetOutline && { borderWidth: 1.5, borderColor: P.palm },
         insetOutline && { padding: 1.5, minHeight: small ? 55 : 61, overflow: 'hidden' },

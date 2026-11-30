@@ -1,3 +1,4 @@
+import { ScatterArea, Shrubs } from './Decor';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Palm3D } from '@/components/oasis-3d/models';
@@ -645,6 +646,8 @@ function PickupEffect({ x, z }: { x: number; z: number }) {
   </group>;
 }
 
+const UQAIR_SHRUBS: ScatterArea[] = [{ x0: -11.7, x1: -10.3, z0: -14, z1: 14, count: 24 }, { x0: -9, x1: 4, z0: 16.8, z1: 18.4, count: 12 }];
+
 export function UqairEnvironment({ completed, process, nearbyId, sailing = false }: { completed: string[]; process: number; nearbyId?: string | null; sailing?: boolean }) {
   const loaded = Math.max(0, Math.min(3, Math.round(process * 3)));
   const previousLoaded = useRef(loaded);
@@ -689,6 +692,8 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   }, [completed]);
   useEffect(() => () => { if (pickupTimer.current) clearTimeout(pickupTimer.current); }, []);
   return <group>
+    {/* Update 1: coastal shrubs on the landward edge of the port */}
+    <Shrubs areas={UQAIR_SHRUBS} tone="desert" seed={61} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, -2.5]}>
       <planeGeometry args={[30, 36]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
     </mesh>
