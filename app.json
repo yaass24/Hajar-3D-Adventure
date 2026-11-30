@@ -25,6 +25,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/withGlProguard",
       [
         "expo-location",
         {

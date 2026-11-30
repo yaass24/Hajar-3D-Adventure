@@ -8,7 +8,7 @@ name: Native proof of concept
 on:
   push:
     branches: [feature/hajar-visual-upgrade]
-    paths: ['components/assets/**', 'app/tech-poc.tsx', 'scripts/assets/fetch-test-assets.mjs', '.github/workflows/native-poc.yml', 'package.json']
+    paths: ['components/assets/**', 'plugins/**', 'app.json', 'app/tech-poc.tsx', 'scripts/assets/fetch-test-assets.mjs', '.github/workflows/native-poc.yml', 'package.json']
   workflow_dispatch:
     inputs:
       ios:
@@ -39,6 +39,7 @@ jobs:
           npm install --no-audit --no-fund > out/logs/npm-install.log 2>&1 || npm install --no-audit --no-fund --legacy-peer-deps >> out/logs/npm-install.log 2>&1
           node scripts/assets/fetch-test-assets.mjs > out/logs/poc-assets.log 2>&1
           npx expo prebuild --platform android --no-install > out/logs/prebuild.log 2>&1
+          tail -5 android/app/proguard-rules.pro > out/logs/proguard-tail.log; grep -n minify android/app/build.gradle android/gradle.properties >> out/logs/proguard-tail.log
       - name: Build release APK (x86_64)
         run: |
           set +e
