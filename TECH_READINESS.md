@@ -15,12 +15,12 @@ Status key: **PASS** = tested and passed · **FAIL** = tested and failed · **NO
 | React | 19.3.0 | PASS | n/a | n/a | typecheck and build |
 | three / GLTFLoader | 0.163.0 | PASS | parse path PASS (Node) | parse path PASS (Node) | Native variant parsed with NativeTexturePlugin: 3 PNG textures, quantized mesh decoded. |
 | Meshopt | three's built-in decoder | PASS | Not used: no WebAssembly in Hermes | Not used | Native variant uses KHR_mesh_quantization instead. |
-| Texture loading | TextureLoader (web), Expo GL `{localUri}` (native) | PASS (WebP) | NOT TESTED on GPU | see Android run | Native: textures are written as PNG cache files and uploaded by Expo GL. |
-| AnimationMixer / skinning | three 0.163 | PASS (3 clips, idle↔walk cross-fade) | NOT TESTED | see Android run | |
-| React Three Fiber | 9.8.2 (`/native` on device) | PASS | NOT TESTED | see Android run | |
-| Expo GL | 58.0.4 | n/a | NOT TESTED | see Android run | |
+| Texture loading | TextureLoader (web), Expo GL `{localUri}` (native) | PASS (WebP) | NOT TESTED | PASS (emulator) | Native: textures are written as PNG cache files and uploaded by Expo GL. |
+| AnimationMixer / skinning | three 0.163 | PASS (3 clips, idle↔walk cross-fade) | NOT TESTED | PASS (emulator) | |
+| React Three Fiber | 9.8.2 (`/native` on device) | PASS | NOT TESTED | PASS (emulator) | Warning in logcat: "Multiple instances of Three.js" (existing, harmless so far) |
+| Expo GL | 58.0.4 | n/a | NOT TESTED | PASS after fix | **Fixed:** the Android release build crashed on any 3D scene because R8 stripped GLView's constructor. Keep rule added in `plugins/withGlProguard.js`. |
 | Metro | Expo 58 | PASS (`glb`, `hdr`, `ktx2` asset extensions) | PASS (bundle) | PASS (bundle) | Platform registries: `assets/models/index.ts` and `index.native.ts`. |
-| Hermes | RN 0.88 | n/a | PASS (compile) | PASS (compile) | TextDecoder fallback added; no WebAssembly needed. |
+| Hermes | RN 0.88 | n/a | PASS (compile) | PASS (runtime) | **Fixed:** GLTFLoader crashed on native because `navigator.userAgent` is undefined; shim added. TextDecoder fallback added. |
 | Cloudflare Workers | wrangler 4.169 | dry run PASS, 0 files over 25 MiB, 156 files | n/a | n/a | Production MIME and cache headers: NOT TESTED (production was unreachable from the CI runner). Hashed file names give cache invalidation. Preview needs the secrets. |
 
 ## Proof of concept (web, CI SwiftShader software GPU)
@@ -36,6 +36,19 @@ Status key: **PASS** = tested and passed · **FAIL** = tested and failed · **NO
 | Disposal after unmount (geometries 3→1, textures 6→2, 2 models freed) | PASS |
 | JS heap | 18.4 MB |
 | FPS | NOT TESTED: the software GPU gives 3 fps, which is not representative. Real devices are needed for the 60 / 30 fps targets. |
+
+## Proof of concept on native Android (release APK, Hermes, emulator API 34 with software GL)
+All six checks PASS:
+- model loading: character 483 ms, environment 1371 ms
+- skeletal clips: Survey, Walk, Run
+- PBR textures
+- collision: gap 0.0003 m, no penetration
+- disposal: geometries 2→1, textures 6→2
+- cache sharing: 5 hits
+
+Launch to finish: 72 s. JS heap: 7.8 MB. FPS: NOT TESTED (3.6 fps on the software emulator, not representative).
+
+**Native iOS: NOT TESTED.** It runs the same JS path (Hermes + Expo GL), but it needs the manual macOS simulator job in `native-poc.yml` (billed at 10x), or a device.
 
 ## Scalability
 | Item | Status |
