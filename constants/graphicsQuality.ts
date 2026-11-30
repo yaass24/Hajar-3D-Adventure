@@ -50,28 +50,30 @@ export interface GraphicsProfile {
   anisotropy: number;
   /** Procedural texture size in pixels (power of two). */
   textureSize: number;
+  /** Multiplier on model LOD hand-over distances (lower = switch to simpler models sooner). */
+  lodScale: number;
 }
 
 export const GRAPHICS_PROFILES: Record<GraphicsTier, GraphicsProfile> = {
   low: {
     tier: 'low', dpr: [0.75, 1], shadowMapSize: 512, softShadows: false, environmentLighting: false,
     groundCover: 0, frondLeaflets: 7, frondCount: 12, wind: false, animateWater: false,
-    antialias: false, anisotropy: 1, textureSize: 128,
+    antialias: false, anisotropy: 1, textureSize: 128, lodScale: 0.6,
   },
   medium: {
     tier: 'medium', dpr: [1, 1.5], shadowMapSize: 1024, softShadows: true, environmentLighting: true,
     groundCover: 0.45, frondLeaflets: 11, frondCount: 16, wind: true, animateWater: true,
-    antialias: true, anisotropy: 4, textureSize: 256,
+    antialias: true, anisotropy: 4, textureSize: 256, lodScale: 1,
   },
   high: {
     tier: 'high', dpr: [1, 1.75], shadowMapSize: 2048, softShadows: true, environmentLighting: true,
     groundCover: 0.8, frondLeaflets: 15, frondCount: 20, wind: true, animateWater: true,
-    antialias: true, anisotropy: 8, textureSize: 512,
+    antialias: true, anisotropy: 8, textureSize: 512, lodScale: 1.3,
   },
   ultra: {
     tier: 'ultra', dpr: [1, 2], shadowMapSize: 2048, softShadows: true, environmentLighting: true,
     groundCover: 1, frondLeaflets: 18, frondCount: 24, wind: true, animateWater: true,
-    antialias: true, anisotropy: 16, textureSize: 512,
+    antialias: true, anisotropy: 16, textureSize: 512, lodScale: 1.6,
   },
 };
 

@@ -8,7 +8,7 @@ adb logcat -c
 T0=$(date +%s%3N)
 adb shell am start -W -a android.intent.action.VIEW -d "hajar://tech-poc" $PKG > out/logs/am-start.log 2>&1
 sleep 20; adb exec-out screencap -p > out/shots/android-poc-walk.png
-for i in $(seq 1 30); do adb logcat -d | grep -q '"phase":"done"' && break; sleep 4; done
+for i in $(seq 1 45); do adb logcat -d | grep -q '"phase":"done"' && break; sleep 4; done
 adb exec-out screencap -p > out/shots/android-poc-done.png
 adb logcat -d > out/logs/logcat-full.log
 grep -o '\[HAJAR_POC\].*' out/logs/logcat-full.log > out/logs/poc-lines.log

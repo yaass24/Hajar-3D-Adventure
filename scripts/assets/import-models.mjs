@@ -23,6 +23,14 @@ const inv = JSON.parse(fs.readFileSync('assets/inventory/assets.json', 'utf8'));
 const byId = new Map(inv.assets.map(a => [a.id, a]));
 const report = { importedAt: new Date().toISOString(), assets: [], rejected: [] };
 
+/** Web (meshopt + WebP) and native (quantized + PNG) variants from one master file. */
+function variants(src, out, outNative) {
+  execFileSync('npx', [...CLI, 'optimize', src, out, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024'], { stdio: 'inherit' });
+  const tmp = `/tmp/native-${path.basename(out)}`;
+  execFileSync('npx', [...CLI, 'optimize', src, tmp, '--compress', 'quantize', '--texture-compress', 'false', '--texture-size', '1024'], { stdio: 'inherit' });
+  execFileSync('npx', [...CLI, 'png', tmp, outNative, '--formats', '*', '--slots', '*'], { stdio: 'inherit' });
+}
+
 const files = fs.existsSync(IN) ? fs.readdirSync(IN).filter(f => /\.(glb|gltf|fbx|blend)$/i.test(f)) : [];
 for (const f of files) {
   const base = f.replace(/\.[^.]+$/, '');
@@ -44,10 +52,15 @@ for (const f of files) {
       execFileSync('blender', args, { stdio: 'inherit' });
       src = glb;
     }
-    execFileSync('npx', [...CLI, 'optimize', src, out, '--compress', 'meshopt', '--texture-compress', 'webp', '--texture-size', '1024'], { stdio: 'inherit' });
-    const tmpNative = `/tmp/native-${base}.glb`;
-    execFileSync('npx', [...CLI, 'optimize', src, tmpNative, '--compress', 'quantize', '--texture-compress', 'false', '--texture-size', '1024'], { stdio: 'inherit' });
-    execFileSync('npx', [...CLI, 'png', tmpNative, outNative, '--formats', '*', '--slots', '*'], { stdio: 'inherit' });
+    variants(src, out, outNative);
+    // LODs for static models (characters keep full detail): medium 35 %, low 12 % of the triangles.
+    if (!clip && a.category !== 'characters') {
+      for (const [lod, ratio] of [[1, 0.35], [2, 0.12]]) {
+        const simplified = `/tmp/lod${lod}-${base}.glb`;
+        execFileSync('npx', [...CLI, 'simplify', src, simplified, '--ratio', String(ratio), '--error', '0.02'], { stdio: 'inherit' });
+        variants(simplified, path.join(OUT, a.category, `${id}@lod${lod}.glb`), path.join(OUT_NATIVE, a.category, `${id}@lod${lod}.glb`));
+      }
+    }
     let triangles = null;
     try {
       const info = execFileSync('npx', [...CLI, 'inspect', out, '--format', 'csv'], { encoding: 'utf8' });

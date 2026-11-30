@@ -14,6 +14,9 @@ export function LibraryCharacter({ id, walking, fallback, review = false }: { id
   const gltf = useGLB(module);
   const walkingRef = useRef(walking);
   walkingRef.current = walking;
+  // Read by automated checks: which path rendered for each library id.
+  const g = globalThis as { __hajarLibrary?: Record<string, string> };
+  (g.__hajarLibrary ??= {})[id] = module && gltf ? 'model' : module ? 'loading' : 'fallback';
   if (!module || !gltf) return <>{fallback}</>;
   return <SkinnedCharacter module={module} walkModule={libraryClip(id, 'walk', { review })} walking={walkingRef} height={assetHeight(id)} />;
 }

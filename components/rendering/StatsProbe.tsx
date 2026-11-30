@@ -3,6 +3,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { T } from '@/components/ui';
 import { currentGraphics } from '@/hooks/useGraphics';
+import { measureTextureMemory, type TextureMemory } from './textureMemory';
 
 /** Rolling renderer statistics, readable by automated captures (`window.__hajarStats`) and the overlay. */
 export interface RenderStats {
@@ -17,9 +18,21 @@ export interface RenderStats {
   frames: number;
   tier: string;
   dpr: number;
+  /** Decoded GPU texture memory (MB), shadow maps (MB), texture counts; refreshed every 60 frames. */
+  textureMB?: number;
+  shadowMB?: number;
+  uniqueTextures?: number;
+  duplicateTextures?: number;
+  largestTextures?: string[];
 }
 
 export const RENDER_STATS: { current: RenderStats | null } = { current: null };
+/** Texture-memory probing costs a scene traversal: only for ?perf=1, automated browsers and test pages. */
+export const TEXTURE_PROBE = { on: false };
+function textureProbeOn() {
+  if (TEXTURE_PROBE.on) return true;
+  return Platform.OS === 'web' && typeof navigator !== 'undefined' && ((navigator as { webdriver?: boolean }).webdriver === true || perfRequested());
+}
 
 /** True on web when the page URL has `?perf=1` (on-device performance measurement). */
 export function perfRequested() {
@@ -28,14 +41,16 @@ export function perfRequested() {
 
 /** Place inside a canvas. Measures real frame times over the last 120 frames. */
 export function StatsProbe() {
-  const { gl } = useThree();
+  const { gl, scene } = useThree();
   const times = useRef<number[]>([]);
+  const tex = useRef<TextureMemory | null>(null);
   const frames = useRef(0);
   useFrame((_, delta) => {
     const t = times.current;
     t.push(delta * 1000);
     if (t.length > 120) t.shift();
     frames.current += 1;
+    if (frames.current % 60 === 1 && textureProbeOn()) tex.current = measureTextureMemory(scene);
     const avg = t.reduce((a, b) => a + b, 0) / t.length;
     const info = gl.info;
     const stats: RenderStats = {
@@ -50,6 +65,8 @@ export function StatsProbe() {
       frames: frames.current,
       tier: currentGraphics().tier,
       dpr: gl.getPixelRatio(),
+      textureMB: tex.current?.textureMB, shadowMB: tex.current?.shadowMB,
+      uniqueTextures: tex.current?.uniqueTextures, duplicateTextures: tex.current?.duplicateTextures, largestTextures: tex.current?.largest,
     };
     RENDER_STATS.current = stats;
     if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarStats?: RenderStats }).__hajarStats = stats;

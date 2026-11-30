@@ -16,7 +16,7 @@ const VIEWS = ['overview', 'start', 'palms', 'harvest', 'channel', 'lake', 'hous
 const report = { generatedAt: new Date().toISOString(), viewport: '960x540', renderer: null, captures: [], tiers: [], gameplay: null, errors: [] };
 
 const browser = await chromium.launch({
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--js-flags=--expose-gc', '--enable-precise-memory-info'],
 });
 
 async function openPage(tier) {
@@ -87,7 +87,62 @@ if (process.env.CAPTURE_POC !== '0') {
   console.log('poc', JSON.stringify(report.poc?.pass ?? report.poc?.failed));
 }
 
-if (process.env.CAPTURE_POC_ONLY === '1') { await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0); }
+// Approval gate end to end (CI builds a separate site where a temporary test model is delivered as char.saud, not approved).
+if (process.env.CAPTURE_GATE === '1') {
+  report.gate = [];
+  for (const [name, url] of [
+    ['review-library', '/character-review?char=saud&view=threequarter&anim=walk&model=library'],
+    ['review-default', '/character-review?char=saud&view=threequarter&anim=idle'],
+    ['game-oasis', '/art-review?stage=oasis&look=pilot&view=heroes-close'],
+  ]) {
+    const { context, page, errors } = await openPage('high');
+    const entry = { name, url, saud: null, errors };
+    try {
+      await page.goto(`${BASE}${url}&capture=1`, { waitUntil: 'load', timeout: 60000 });
+      await waitFrames(page, 20, 120000);
+      await page.waitForFunction(() => (globalThis.__hajarLibrary?.['char.saud'] ?? 'none') !== 'loading', null, { timeout: 30000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      entry.saud = await page.evaluate(() => globalThis.__hajarLibrary?.['char.saud'] ?? 'not-mounted');
+      await page.screenshot({ path: `${OUT}/shots/gate-${name}.png` });
+    } catch (e) { errors.push(String(e).slice(0, 300)); }
+    await context.close();
+    report.gate.push(entry);
+    console.log('gate', name, entry.saud);
+  }
+  const by = Object.fromEntries(report.gate.map(g => [g.name, g.saud]));
+  report.gatePass = by['review-library'] === 'model' && by['review-default'] === 'not-mounted' && by['game-oasis'] === 'fallback';
+  await browser.close(); fs.writeFileSync(`${OUT}/gate.json`, JSON.stringify({ gate: report.gate, pass: report.gatePass }, null, 2)); process.exit(0);
+}
+
+if (process.env.CAPTURE_TECH === '1') {
+  // Dense real scene: the oasis at High and Low with decoded texture memory.
+  for (const tier of ['high', 'low']) report.captures.push(await capture({ look: 'pilot', view: 'overview', tier, name: `oasis-overview-${tier}` }));
+  // Repeated stage transitions inside one page (client-side navigation), JS heap after forced GC.
+  const STAGES = ['oasis', 'qarah', 'palace', 'market', 'jawatha', 'harah', 'farms', 'factory', 'uqair'].map(s => `/stage/${s}`).concat(['/festival', '/map']);
+  const { context, page, errors } = await openPage('low');
+  const trans = { visits: [], errors };
+  try {
+    await page.goto(`${BASE}/map`, { waitUntil: 'load', timeout: 60000 });
+    await page.waitForTimeout(3000);
+    for (let round = 0; round < 2; round++) for (const route of STAGES) {
+      const t0 = Date.now();
+      await page.evaluate(r => { history.pushState({}, '', r); dispatchEvent(new PopStateEvent('popstate', { state: {} })); }, route);
+      await page.waitForTimeout(4500);
+      const m = await page.evaluate(() => { globalThis.gc?.(); const mem = performance.memory; return { path: location.pathname, heapMB: mem ? +(mem.usedJSHeapSize / 1048576).toFixed(1) : null, canvases: document.querySelectorAll('canvas').length, frames: window.__hajarStats?.frames ?? null, textureMB: window.__hajarStats?.textureMB ?? null, geometries: window.__hajarStats?.geometries ?? null }; });
+      trans.visits.push({ round, route, ms: Date.now() - t0, ...m });
+    }
+    await page.screenshot({ path: `${OUT}/shots/transitions-last.png` });
+  } catch (e) { errors.push(String(e).slice(0, 300)); }
+  await context.close();
+  const r0 = trans.visits.filter(v => v.round === 0).map(v => v.heapMB ?? 0), r1 = trans.visits.filter(v => v.round === 1).map(v => v.heapMB ?? 0);
+  trans.heapRound1MB = r0.at(-1); trans.heapRound2MB = r1.at(-1);
+  trans.maxCanvases = Math.max(...trans.visits.map(v => v.canvases));
+  trans.noGrowth = r1.length > 0 && r1.at(-1) <= r0.at(-1) * 1.15;
+  report.transitions = trans;
+  fs.writeFileSync(`${OUT}/transitions.json`, JSON.stringify(trans, null, 2));
+  console.log('transitions', trans.heapRound1MB, trans.heapRound2MB, trans.noGrowth);
+  await browser.close(); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2)); process.exit(0);
+}
 
 // 0. Characters (small scene, fast): every view and the key animations.
 report.characters = [];

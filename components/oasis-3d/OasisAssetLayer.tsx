@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ENVIRONMENT_ASSETS } from '@/assets/environment';
-import { libraryModel } from '@/components/assets/library';
+import { libraryLods, libraryModel } from '@/components/assets/library';
 import { HDRISky, Placement, ScatteredModel } from '@/components/assets/AssetComponents';
 import { assetsSupported, modelsSupported, useGLB } from '@/components/assets/loaders';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
@@ -72,8 +72,8 @@ export function OasisPalms({ profile, backdrop }: { profile: GraphicsProfile; ba
     // Model height is normalised to 1 m; each placement scales to its crown height plus the fronds above it.
     const toPlacement = (p: (typeof all)[number]) => ({ x: p.x, z: p.z, rot: p.seed * 2.3, scale: palmCrownHeight(p.h) + 1.4 });
     return <>
-      <ScatteredModel module={variants[0]} placements={all.filter((_, i) => i % 2 === 0).map(toPlacement)} height={1} wind={profile.wind ? 0.06 : 0} />
-      <ScatteredModel module={variants[1]} placements={all.filter((_, i) => i % 2 === 1).map(toPlacement)} height={1} wind={profile.wind ? 0.06 : 0} />
+      <ScatteredModel module={variants[0]} lods={libraryLods(variants[0] === palmA ? 'oasis.palm-mature' : 'oasis.palm-young')} placements={all.filter((_, i) => i % 2 === 0).map(toPlacement)} height={1} wind={profile.wind ? 0.06 : 0} />
+      <ScatteredModel module={variants[1]} lods={libraryLods(variants[1] === palmB ? 'oasis.palm-young' : 'oasis.palm-mature')} placements={all.filter((_, i) => i % 2 === 1).map(toPlacement)} height={1} wind={profile.wind ? 0.06 : 0} />
     </>;
   }
   return <>{all.map((p, i) => <group key={i} position={[p.x, 0, p.z]}>
@@ -94,6 +94,6 @@ export function OasisNakhool({ fallback }: { walking: React.RefObject<boolean>; 
 export function GrovePalms({ palms, profile }: { palms: { x: number; z: number; h: number }[]; profile: GraphicsProfile }) {
   const palm = libraryModel('oasis.palm-mature') ?? libraryModel('oasis.palm-young');
   const a = useGLB(palm);
-  if (a) return <ScatteredModel module={palm} placements={palms.map((p, i) => ({ x: p.x, z: p.z, rot: i * 2.39, scale: palmCrownHeight(p.h) + 1.4 }))} height={1} wind={profile.wind ? 0.06 : 0} />;
+  if (a) return <ScatteredModel module={palm} lods={libraryLods(palm === libraryModel('oasis.palm-mature') ? 'oasis.palm-mature' : 'oasis.palm-young')} placements={palms.map((p, i) => ({ x: p.x, z: p.z, rot: i * 2.39, scale: palmCrownHeight(p.h) + 1.4 }))} height={1} wind={profile.wind ? 0.06 : 0} />;
   return <HeritagePalmGrove palms={palms} profile={profile} />;
 }

@@ -23,3 +23,9 @@ export function libraryClip(id: AssetId, clip: string, opts: { review?: boolean 
 export function assetHeight(id: AssetId) {
   return ASSET_HEIGHTS[id];
 }
+
+/** Medium / low detail versions (`<id>@lod1`, `<id>@lod2`) made by the importer for static models; gated like the model. */
+export function libraryLods(id: AssetId, opts: { review?: boolean } = {}): (AssetModule | undefined)[] {
+  if (!libraryModel(id, opts)) return [];
+  return [MODELS[`${id}@lod1`], MODELS[`${id}@lod2`]];
+}

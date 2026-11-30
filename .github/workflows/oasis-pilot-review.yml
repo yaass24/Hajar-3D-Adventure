@@ -118,6 +118,8 @@ jobs:
           echo "unit_tests=$?" >> review/status.txt
           npx --yes tsx scripts/libraryGate.test.ts > review/logs/library-gate.log 2>&1
           echo "library_gate=$?" >> review/status.txt
+          npx --yes tsx scripts/lod.test.ts > review/logs/lod.log 2>&1
+          echo "lod_unit=$?" >> review/status.txt
 
       - name: Importer + native model path smoke test (CC0 fixture, nothing committed)
         run: |
@@ -168,7 +170,7 @@ jobs:
           echo "== wrangler dry run (validates config + asset upload set; no auth, no deploy)" >> $L
           npx --yes wrangler@4 deploy --dry-run --name hajar-3d-adventure-preview >> $L 2>&1; echo "dry_run_exit=$?" >> $L
           echo "== production headers (read-only HEAD requests)" >> $L
-          PROD=https://hajar-3d-adventure.yaassmin38.workers.dev
+          PROD=https://hajar-3d-adventure.platformy.workers.dev
           curl -s -o /tmp/prod.html -w 'prod_index_http=%{http_code} bytes=%{size_download}\n' $PROD/ >> $L 2>&1; grep -Eo 'src="[^"]+"' /tmp/prod.html | head -5 >> $L
           for c in $(grep -Eo '/_expo/static/js/web/[^"]+[.]js' /tmp/prod.html | sort -u); do curl -s "$PROD$c"; done > /tmp/prod.js
           for c in $(grep -Eo '/_expo/static/js/web/[^"]+[.]js' /tmp/prod.js | sort -u | head -15); do curl -s "$PROD$c"; done >> /tmp/prod.js
@@ -188,10 +190,25 @@ jobs:
           sleep 3
           # A file flag keeps quick iteration runs to the character captures only.
           if [ -f scripts/capture-characters-only.flag ]; then export CAPTURE_CHARACTERS_ONLY=1; fi
-          if [ -f scripts/capture-poc-only.flag ]; then export CAPTURE_POC_ONLY=1; fi
+          if [ -f scripts/capture-tech.flag ]; then export CAPTURE_TECH=1; fi
           if [ -f scripts/capture-oasis-only.flag ]; then export CAPTURE_OASIS_ONLY=1; export CAPTURE_BEFORE=1; fi
           node scripts/capture-review.mjs > review/logs/capture.log 2>&1
           echo "capture=$?" >> review/status.txt
+
+      - name: Approval gate end to end (temporary test model as char.saud, separate build, nothing committed)
+        run: |
+          set +e
+          mkdir -p assets/incoming && cp /tmp/poc/character.glb assets/incoming/char.saud.glb
+          node scripts/assets/import-models.mjs > review/logs/gate-import.log 2>&1
+          grep -c "char.saud" assets/models/index.ts assets/models/index.native.ts >> review/logs/gate-import.log
+          EXPO_BASE_URL='' npx expo export --platform web --output-dir dist-gate > review/logs/gate-build.log 2>&1
+          npx serve -l 8081 dist-gate > /dev/null 2>&1 &
+          sleep 3
+          REVIEW_BASE=http://localhost:8081 CAPTURE_GATE=1 node scripts/capture-review.mjs > review/logs/gate-capture.log 2>&1
+          grep -q '"pass": true' review/gate.json && echo "gate_e2e=0" >> review/status.txt || echo "gate_e2e=1" >> review/status.txt
+          # Remove the temporary model so nothing of it can reach the branch or the preview.
+          rm -rf assets/incoming/char.saud.glb assets/models/characters assets/models-native/characters dist-gate
+          git checkout -- assets/models 2>/dev/null; git clean -fdq assets/models assets/models-native
 
       - name: Deploy isolated preview (separate Worker, only with Cloudflare secrets)
         env:
