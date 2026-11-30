@@ -1,0 +1,4 @@
+poc {"modelLoading":true,"skeletalClips":true,"pbrTextures":true,"collision":true,"disposal":true,"cacheSharing":true,"noGrowthOverCycles":true,"lodReducesTriangles":false,"textureMemoryMeasured":true,"noDuplicateTextures":true}
+oasis-overview-high ok 390 calls 642185 tris 0.9 fps
+oasis-overview-low ok 389 calls 453919 tris 1.6 fps
+transitions 47.3 50.8 true

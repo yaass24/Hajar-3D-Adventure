@@ -1,0 +1,4 @@
+poc {"modelLoading":true,"skeletalClips":true,"pbrTextures":true,"collision":false,"disposal":true,"cacheSharing":true,"noGrowthOverCycles":true,"lodReducesTriangles":false,"textureMemoryMeasured":true,"noDuplicateTextures":true}
+gate review-library model
+gate review-default not-mounted
+gate game-oasis fallback

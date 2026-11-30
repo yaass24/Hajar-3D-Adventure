@@ -1,0 +1,8 @@
+ok   delivered but not approved -> game uses fallback
+ok   review page sees delivered model before approval
+ok   approved -> game uses model
+ok   approved but not delivered -> fallback
+ok   approval is per id
+ok   approved.json is a list
+ok   every approved id exists in the inventory
+approved now: []

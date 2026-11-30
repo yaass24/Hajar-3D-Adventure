@@ -1,0 +1,57 @@
+[33m❯[39m dedup
+[32m✔[39m dedup                4ms
+[33m❯[39m instance
+warn: instance: Instancing is not currently supported for animated models.
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              1ms
+[33m❯[39m flatten
+[32m✔[39m flatten              3ms
+[33m❯[39m join
+[32m✔[39m join                 1ms
+[33m❯[39m weld
+[32m✔[39m weld                 8ms
+[33m❯[39m simplify
+[32m✔[39m simplify             4ms
+[33m❯[39m resample
+[32m✔[39m resample             9ms
+[33m❯[39m prune
+[32m✔[39m prune                39ms
+[33m❯[39m sparse
+[32m✔[39m sparse               2ms
+[33m❯[39m textureCompress
+[32m✔[39m textureCompress      83ms
+[33m❯[39m meshopt
+[32m✔[39m meshopt              26ms
+
+info: char.saud.glb (162.85 KB) → char.saud.glb (73.31 KB)
+[33m❯[39m dedup
+[32m✔[39m dedup                3ms
+[33m❯[39m instance
+warn: instance: Instancing is not currently supported for animated models.
+[32m✔[39m instance             1ms
+[33m❯[39m palette
+[32m✔[39m palette              0ms
+[33m❯[39m flatten
+[32m✔[39m flatten              2ms
+[33m❯[39m join
+[32m✔[39m join                 1ms
+[33m❯[39m weld
+[32m✔[39m weld                 8ms
+[33m❯[39m simplify
+[32m✔[39m simplify             6ms
+[33m❯[39m resample
+[32m✔[39m resample             7ms
+[33m❯[39m prune
+[32m✔[39m prune                32ms
+[33m❯[39m sparse
+[32m✔[39m sparse               2ms
+[33m❯[39m quantize
+[32m✔[39m quantize             22ms
+
+info: char.saud.glb (162.85 KB) → native-char.saud.glb (87.61 KB)
+info: native-char.saud.glb (87.61 KB) → char.saud.glb (87.61 KB)
+[import] char.saud.glb -> assets/models/characters/char.saud.glb
+[import] 1 imported/checked, 0 rejected, 1 web / 1 native in library
+assets/models/index.ts:1
+assets/models/index.native.ts:1

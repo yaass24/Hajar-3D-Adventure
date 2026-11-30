@@ -1,0 +1,251 @@
+{
+  "visits": [
+    {
+      "round": 0,
+      "route": "/stage/oasis",
+      "ms": 6438,
+      "path": "/stage/oasis",
+      "heapMB": 39.1,
+      "canvases": 1,
+      "frames": 3,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/qarah",
+      "ms": 5702,
+      "path": "/stage/qarah",
+      "heapMB": 51.5,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/palace",
+      "ms": 4552,
+      "path": "/stage/palace",
+      "heapMB": 55.5,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/market",
+      "ms": 4550,
+      "path": "/stage/market",
+      "heapMB": 47.2,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/jawatha",
+      "ms": 4546,
+      "path": "/stage/jawatha",
+      "heapMB": 45.9,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/harah",
+      "ms": 4562,
+      "path": "/stage/harah",
+      "heapMB": 45.2,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/farms",
+      "ms": 4554,
+      "path": "/stage/farms",
+      "heapMB": 57.9,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/factory",
+      "ms": 4555,
+      "path": "/stage/factory",
+      "heapMB": 48.3,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/stage/uqair",
+      "ms": 4571,
+      "path": "/stage/uqair",
+      "heapMB": 56.3,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/festival",
+      "ms": 4547,
+      "path": "/festival",
+      "heapMB": 52.4,
+      "canvases": 1,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 0,
+      "route": "/map",
+      "ms": 4539,
+      "path": "/map",
+      "heapMB": 47.3,
+      "canvases": 0,
+      "frames": 6,
+      "textureMB": 1.4,
+      "geometries": 258
+    },
+    {
+      "round": 1,
+      "route": "/stage/oasis",
+      "ms": 10266,
+      "path": "/stage/oasis",
+      "heapMB": 62.8,
+      "canvases": 1,
+      "frames": 4,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/qarah",
+      "ms": 4644,
+      "path": "/stage/qarah",
+      "heapMB": 58.3,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/palace",
+      "ms": 4542,
+      "path": "/stage/palace",
+      "heapMB": 49,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/market",
+      "ms": 4551,
+      "path": "/stage/market",
+      "heapMB": 53.2,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/jawatha",
+      "ms": 4554,
+      "path": "/stage/jawatha",
+      "heapMB": 51.1,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/harah",
+      "ms": 4549,
+      "path": "/stage/harah",
+      "heapMB": 50.1,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/farms",
+      "ms": 4591,
+      "path": "/stage/farms",
+      "heapMB": 63.3,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/factory",
+      "ms": 4559,
+      "path": "/stage/factory",
+      "heapMB": 52.6,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/stage/uqair",
+      "ms": 4565,
+      "path": "/stage/uqair",
+      "heapMB": 60.5,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/festival",
+      "ms": 4558,
+      "path": "/festival",
+      "heapMB": 56.4,
+      "canvases": 1,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    },
+    {
+      "round": 1,
+      "route": "/map",
+      "ms": 4543,
+      "path": "/map",
+      "heapMB": 50.8,
+      "canvases": 0,
+      "frames": 5,
+      "textureMB": 1.4,
+      "geometries": 270
+    }
+  ],
+  "errors": [],
+  "heapRound1MB": 47.3,
+  "heapRound2MB": 50.8,
+  "maxCanvases": 1,
+  "noGrowth": true
+}

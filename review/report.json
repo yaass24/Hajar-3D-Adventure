@@ -1,0 +1,458 @@
+{
+  "generatedAt": "2026-11-30T08:30:44.308Z",
+  "viewport": "960x540",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "captures": [
+    {
+      "name": "oasis-overview-high",
+      "look": "pilot",
+      "view": "overview",
+      "tier": "high",
+      "ok": true,
+      "stats": {
+        "fps": 0.8507098701249627,
+        "frameMs": 1175.488888888885,
+        "worstFrameMs": 8878.199999999953,
+        "calls": 390,
+        "triangles": 642185,
+        "geometries": 277,
+        "textures": 40,
+        "programs": 77,
+        "frames": 18,
+        "tier": "high",
+        "dpr": 1,
+        "textureMB": 17.4,
+        "shadowMB": 16,
+        "uniqueTextures": 19,
+        "duplicateTextures": 0,
+        "largestTextures": [
+          "PMREM.cubeUv 768x1024 6.0 MB",
+          "texture 512x512 1.3 MB",
+          "texture 512x512 1.3 MB",
+          "texture 512x512 1.3 MB",
+          "texture 512x512 1.3 MB"
+        ]
+      },
+      "errors": []
+    },
+    {
+      "name": "oasis-overview-low",
+      "look": "pilot",
+      "view": "overview",
+      "tier": "low",
+      "ok": true,
+      "stats": {
+        "fps": 1.610153438151165,
+        "frameMs": 621.0588235294117,
+        "worstFrameMs": 4308.79999999993,
+        "calls": 389,
+        "triangles": 453919,
+        "geometries": 274,
+        "textures": 40,
+        "programs": 56,
+        "frames": 17,
+        "tier": "low",
+        "dpr": 1,
+        "textureMB": 1.4,
+        "shadowMB": 1,
+        "uniqueTextures": 18,
+        "duplicateTextures": 0,
+        "largestTextures": [
+          "texture 128x128 0.1 MB",
+          "texture 128x128 0.1 MB",
+          "texture 128x128 0.1 MB",
+          "texture 128x128 0.1 MB",
+          "texture 128x128 0.1 MB"
+        ]
+      },
+      "errors": []
+    }
+  ],
+  "tiers": [],
+  "gameplay": null,
+  "errors": [],
+  "poc": {
+    "platform": "web",
+    "supported": true,
+    "phase": "done",
+    "clips": [
+      "Survey",
+      "Walk",
+      "Run"
+    ],
+    "characterSize": [
+      1.762,
+      0.9,
+      0.287
+    ],
+    "loadMs": {
+      "character.78541938cbcfe9c9350c489de060ba2a.glb": 244,
+      "environment-lod1.13526a04c261acd17a1b8f9230bb4113.glb": 532,
+      "environment-lod2.28469bf70a16ab773e2675a33e85d1f1.glb": 612,
+      "environment.3802ff0c7208dd8d40a2dce406ad9573.glb": 93
+    },
+    "firstFrameMs": 413,
+    "collision": {
+      "rockRadius": 1.533,
+      "minGap": 0.004640000000083244,
+      "penetrated": false
+    },
+    "cache": {
+      "loads": 15,
+      "hits": 16,
+      "disposed": 12,
+      "cachedNow": 3
+    },
+    "gpu": {
+      "before": {
+        "geometries": 0,
+        "textures": 0,
+        "calls": 0,
+        "triangles": 0
+      },
+      "loaded": {
+        "geometries": 3,
+        "textures": 6,
+        "calls": 4,
+        "triangles": 134584
+      },
+      "afterDispose": {
+        "geometries": 1,
+        "textures": 1,
+        "calls": 1,
+        "triangles": 48
+      },
+      "remount": {
+        "geometries": 3,
+        "textures": 7,
+        "calls": 5,
+        "triangles": 135070
+      }
+    },
+    "jsHeapMB": 23.2,
+    "fps": 2.1,
+    "errors": [],
+    "pass": {
+      "modelLoading": true,
+      "skeletalClips": true,
+      "pbrTextures": true,
+      "collision": true,
+      "disposal": true,
+      "cacheSharing": true,
+      "noGrowthOverCycles": true,
+      "lodReducesTriangles": false,
+      "textureMemoryMeasured": true,
+      "noDuplicateTextures": true
+    },
+    "textureMB": {
+      "loaded": 21.3,
+      "shadowMB": 4,
+      "duplicates": 0,
+      "largest": [
+        "texture 1024x1024 5.3 MB",
+        "namaqualand_boulder_05_diff 1024x1024 5.3 MB",
+        "namaqualand_boulder_05_nor_gl 1024x1024 5.3 MB",
+        "namaqualand_boulder_05_rough 1024x1024 5.3 MB"
+      ],
+      "dense": 48
+    },
+    "cycles": [
+      {
+        "geometries": 1,
+        "textures": 1,
+        "heapMB": 26.2
+      },
+      {
+        "geometries": 1,
+        "textures": 1,
+        "heapMB": 24.8
+      },
+      {
+        "geometries": 1,
+        "textures": 1,
+        "heapMB": 24.5
+      },
+      {
+        "geometries": 1,
+        "textures": 1,
+        "heapMB": 26.2
+      },
+      {
+        "geometries": 1,
+        "textures": 1,
+        "heapMB": 23
+      }
+    ],
+    "dense": {
+      "instances": 900,
+      "lod": {
+        "avgTriangles": 1274734,
+        "avgCalls": 4,
+        "avgFrameMs": 412.4,
+        "levelCounts": [
+          70,
+          294,
+          672
+        ]
+      },
+      "flat": {
+        "avgTriangles": 0,
+        "avgCalls": 0,
+        "avgFrameMs": 0
+      }
+    },
+    "pageLoadToDoneMs": 58969,
+    "pageErrors": []
+  },
+  "transitions": {
+    "visits": [
+      {
+        "round": 0,
+        "route": "/stage/oasis",
+        "ms": 6438,
+        "path": "/stage/oasis",
+        "heapMB": 39.1,
+        "canvases": 1,
+        "frames": 3,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/qarah",
+        "ms": 5702,
+        "path": "/stage/qarah",
+        "heapMB": 51.5,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/palace",
+        "ms": 4552,
+        "path": "/stage/palace",
+        "heapMB": 55.5,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/market",
+        "ms": 4550,
+        "path": "/stage/market",
+        "heapMB": 47.2,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/jawatha",
+        "ms": 4546,
+        "path": "/stage/jawatha",
+        "heapMB": 45.9,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/harah",
+        "ms": 4562,
+        "path": "/stage/harah",
+        "heapMB": 45.2,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/farms",
+        "ms": 4554,
+        "path": "/stage/farms",
+        "heapMB": 57.9,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/factory",
+        "ms": 4555,
+        "path": "/stage/factory",
+        "heapMB": 48.3,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/stage/uqair",
+        "ms": 4571,
+        "path": "/stage/uqair",
+        "heapMB": 56.3,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/festival",
+        "ms": 4547,
+        "path": "/festival",
+        "heapMB": 52.4,
+        "canvases": 1,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 0,
+        "route": "/map",
+        "ms": 4539,
+        "path": "/map",
+        "heapMB": 47.3,
+        "canvases": 0,
+        "frames": 6,
+        "textureMB": 1.4,
+        "geometries": 258
+      },
+      {
+        "round": 1,
+        "route": "/stage/oasis",
+        "ms": 10266,
+        "path": "/stage/oasis",
+        "heapMB": 62.8,
+        "canvases": 1,
+        "frames": 4,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/qarah",
+        "ms": 4644,
+        "path": "/stage/qarah",
+        "heapMB": 58.3,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/palace",
+        "ms": 4542,
+        "path": "/stage/palace",
+        "heapMB": 49,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/market",
+        "ms": 4551,
+        "path": "/stage/market",
+        "heapMB": 53.2,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/jawatha",
+        "ms": 4554,
+        "path": "/stage/jawatha",
+        "heapMB": 51.1,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/harah",
+        "ms": 4549,
+        "path": "/stage/harah",
+        "heapMB": 50.1,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/farms",
+        "ms": 4591,
+        "path": "/stage/farms",
+        "heapMB": 63.3,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/factory",
+        "ms": 4559,
+        "path": "/stage/factory",
+        "heapMB": 52.6,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/stage/uqair",
+        "ms": 4565,
+        "path": "/stage/uqair",
+        "heapMB": 60.5,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/festival",
+        "ms": 4558,
+        "path": "/festival",
+        "heapMB": 56.4,
+        "canvases": 1,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      },
+      {
+        "round": 1,
+        "route": "/map",
+        "ms": 4543,
+        "path": "/map",
+        "heapMB": 50.8,
+        "canvases": 0,
+        "frames": 5,
+        "textureMB": 1.4,
+        "geometries": 270
+      }
+    ],
+    "errors": [],
+    "heapRound1MB": 47.3,
+    "heapRound2MB": 50.8,
+    "maxCanvases": 1,
+    "noGrowth": true
+  }
+}

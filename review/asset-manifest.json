@@ -1,0 +1,177 @@
+{
+  "version": 3,
+  "generatedAt": "2026-11-29T18:08:59.225Z",
+  "source": "Poly Haven (polyhaven.com), CC0 1.0",
+  "assets": [
+    {
+      "slot": "sky_day",
+      "type": "hdris",
+      "polyhavenId": "kloofendal_48d_partly_cloudy_puresky",
+      "name": "Kloofendal 48d Partly Cloudy (Pure Sky)",
+      "authors": [
+        "Greg Zaal",
+        "Jarod Guest"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "files": [
+        "assets/environment/hdri/sky_day.hdr"
+      ],
+      "bytes": 5451493
+    },
+    {
+      "slot": "ground_sand",
+      "type": "textures",
+      "polyhavenId": "aerial_beach_01",
+      "name": "Aerial Beach 01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/aerial_beach_01",
+      "files": [
+        "assets/environment/textures/ground_sand/albedo.jpg",
+        "assets/environment/textures/ground_sand/normal.jpg",
+        "assets/environment/textures/ground_sand/rough.jpg"
+      ],
+      "bytes": 1826595
+    },
+    {
+      "slot": "ground_soil",
+      "type": "textures",
+      "polyhavenId": "brown_mud_02",
+      "name": "Brown Mud 02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/brown_mud_02",
+      "files": [
+        "assets/environment/textures/ground_soil/albedo.jpg",
+        "assets/environment/textures/ground_soil/normal.jpg",
+        "assets/environment/textures/ground_soil/rough.jpg"
+      ],
+      "bytes": 2346871
+    },
+    {
+      "slot": "ground_path",
+      "type": "textures",
+      "polyhavenId": "gravelly_sand",
+      "name": "Gravelly Sand",
+      "authors": [
+        "Dario Barresi"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/gravelly_sand",
+      "files": [
+        "assets/environment/textures/ground_path/albedo.jpg",
+        "assets/environment/textures/ground_path/normal.jpg",
+        "assets/environment/textures/ground_path/rough.jpg"
+      ],
+      "bytes": 2870159
+    },
+    {
+      "slot": "wall_plaster",
+      "type": "textures",
+      "polyhavenId": "beige_wall_001",
+      "name": "Beige Wall 001",
+      "authors": [
+        "Dimitrios Savva",
+        "Rico Cilliers"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/beige_wall_001",
+      "files": [
+        "assets/environment/textures/wall_plaster/albedo.jpg",
+        "assets/environment/textures/wall_plaster/normal.jpg",
+        "assets/environment/textures/wall_plaster/rough.jpg"
+      ],
+      "bytes": 337764
+    },
+    {
+      "slot": "wood_weathered",
+      "type": "textures",
+      "polyhavenId": "weathered_planks",
+      "name": "Weathered Planks",
+      "authors": [
+        "Dario Barresi",
+        "Dimitrios Savva"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/weathered_planks",
+      "files": [
+        "assets/environment/textures/wood_weathered/albedo.jpg",
+        "assets/environment/textures/wood_weathered/normal.jpg",
+        "assets/environment/textures/wood_weathered/rough.jpg"
+      ],
+      "bytes": 1499935
+    },
+    {
+      "slot": "rock_large",
+      "type": "models",
+      "polyhavenId": "namaqualand_boulder_05",
+      "name": "Namaqualand Boulder 05",
+      "authors": [
+        "Jenelle van Heerden",
+        "Dario Barresi"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/namaqualand_boulder_05",
+      "files": [
+        "assets/environment/models/rock_large.glb"
+      ],
+      "sourceTriangles": 117622,
+      "bytes": 637424
+    },
+    {
+      "slot": "rock_small",
+      "type": "models",
+      "polyhavenId": "namaqualand_rocks_01",
+      "name": "Namaqualand Rocks 01",
+      "authors": [
+        "Greg Zaal",
+        "Jenelle van Heerden"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/namaqualand_rocks_01",
+      "files": [
+        "assets/environment/models/rock_small.glb"
+      ],
+      "sourceTriangles": 160716,
+      "bytes": 615580
+    },
+    {
+      "slot": "shrub",
+      "type": "models",
+      "polyhavenId": "searsia_lucida",
+      "name": "Searsia Lucida",
+      "authors": [
+        "James Ray Cock",
+        "Jenelle van Heerden"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/searsia_lucida",
+      "files": [
+        "assets/environment/models/shrub.glb"
+      ],
+      "sourceTriangles": 841648,
+      "bytes": 416248
+    },
+    {
+      "slot": "crate",
+      "type": "models",
+      "polyhavenId": "wooden_crate_01",
+      "name": "Wooden Crate 01",
+      "authors": [
+        "James Ray Cock"
+      ],
+      "license": "CC0 1.0",
+      "url": "https://polyhaven.com/a/wooden_crate_01",
+      "files": [
+        "assets/environment/models/crate.glb"
+      ],
+      "sourceTriangles": 6576,
+      "bytes": 301644
+    }
+  ]
+}

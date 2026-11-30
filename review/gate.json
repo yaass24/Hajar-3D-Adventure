@@ -1,0 +1,25 @@
+{
+  "gate": [
+    {
+      "name": "review-library",
+      "url": "/character-review?char=saud&view=threequarter&anim=walk&model=library",
+      "saud": "model",
+      "errors": []
+    },
+    {
+      "name": "review-default",
+      "url": "/character-review?char=saud&view=threequarter&anim=idle",
+      "saud": "not-mounted",
+      "errors": []
+    },
+    {
+      "name": "game-oasis",
+      "url": "/art-review?stage=oasis&look=pilot&view=heroes-close",
+      "saud": "fallback",
+      "errors": [
+        "TimeoutError: page.screenshot: Timeout 30000ms exceeded.\nCall log:\n  - taking page screenshot\n  - waiting for fonts to load...\n  - fonts loaded\n"
+      ]
+    }
+  ],
+  "pass": true
+}

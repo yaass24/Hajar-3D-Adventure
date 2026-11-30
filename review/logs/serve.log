@@ -1,0 +1,310 @@
+ UPDATE  The latest version of `serve` is 14.2.8
+ INFO  Accepting connections at http://localhost:8080
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /tech-poc
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 26 ms
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /_expo/static/js/web/tech-poc-5a3f718a0931b6f48f8c0edd59626a32.js
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /_expo/static/js/web/__common-e4709878ad7df93fb358603343155d88.js
+ HTTP  11/30/2026 8:30:44 AM ::1 GET /_expo/static/js/web/entry-e0beabb075333e66b72d2400fcf0b138.js
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 13 ms
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 27 ms
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 26 ms
+ HTTP  11/30/2026 8:30:44 AM ::1 Returned 200 in 70 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/400Regular/IBMPlexSansArabic_400Regular.ba73b8c18f3ecabea995bfe7535607e1.ttf
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/500Medium/IBMPlexSansArabic_500Medium.daa38886b4ccd0f6e51cf6d2f5c6fb92.ttf
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.719a0ad23789571b3e5f40f95e50c791.ttf
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/700Bold/IBMPlexSansArabic_700Bold.db14cbdd87f0e4ad48c703f5313038f3.ttf
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /_expo/static/js/web/meshopt_decoder-c9e5bcf4aec387586df361b4aa7d583d.js
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/assets/test/web/environment-lod1.13526a04c261acd17a1b8f9230bb4113.glb
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/assets/test/web/environment-lod2.28469bf70a16ab773e2675a33e85d1f1.glb
+ HTTP  11/30/2026 8:30:45 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 9 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 10 ms
+ HTTP  11/30/2026 8:30:45 AM ::1 Returned 200 in 11 ms
+ HTTP  11/30/2026 8:30:57 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:30:57 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:30:57 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:30:57 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:31:03 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:31:03 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:31:03 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:31:03 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:31:08 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:31:08 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:31:08 AM ::1 Returned 304 in 0 ms
+ HTTP  11/30/2026 8:31:08 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:31:12 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:31:12 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:31:12 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:31:12 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:31:17 AM ::1 GET /assets/assets/test/web/character.78541938cbcfe9c9350c489de060ba2a.glb
+ HTTP  11/30/2026 8:31:17 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:31:17 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:31:17 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:31:21 AM ::1 GET /assets/assets/test/web/environment.3802ff0c7208dd8d40a2dce406ad9573.glb
+ HTTP  11/30/2026 8:31:21 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /art-review?stage=oasis&look=pilot&view=overview&capture=1
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /_expo/static/js/web/art-review-16700ffbd61543ecf47a156c686e9ca2.js
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /_expo/static/js/web/__common-e4709878ad7df93fb358603343155d88.js
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /_expo/static/js/web/entry-e0beabb075333e66b72d2400fcf0b138.js
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 13 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/400Regular/IBMPlexSansArabic_400Regular.ba73b8c18f3ecabea995bfe7535607e1.ttf
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/500Medium/IBMPlexSansArabic_500Medium.daa38886b4ccd0f6e51cf6d2f5c6fb92.ttf
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.719a0ad23789571b3e5f40f95e50c791.ttf
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/700Bold/IBMPlexSansArabic_700Bold.db14cbdd87f0e4ad48c703f5313038f3.ttf
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:32:32 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /_expo/static/js/web/meshopt_decoder-c9e5bcf4aec387586df361b4aa7d583d.js
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 34 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_sand/albedo.b06496ad69bc0587e03e9cbcf9a80d76.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_sand/normal.fdf59672f1e41cd406c2107f6cea538d.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_sand/rough.e372484429ef0b815b5387429d199c6d.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_soil/albedo.c3842f023e11a08c8cf521c947ce08c8.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_soil/normal.880720109b4fe95652137b2243e41ca4.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 20 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 20 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 23 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 38 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/ground_soil/rough.a9d397c45a366da1c62d78ca72340ab0.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/wall_plaster/albedo.a99610d7d72ec6fb20ae991ad69b3eb7.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 50 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/wall_plaster/normal.2f5fc5b63c425b359089468f4d719ef5.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 5 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 15 ms
+ HTTP  11/30/2026 8:32:33 AM ::1 GET /assets/assets/environment/textures/wall_plaster/rough.40d8616d65055c4c984a2807ce933287.jpg
+ HTTP  11/30/2026 8:32:33 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:32:36 AM ::1 GET /assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+ HTTP  11/30/2026 8:32:36 AM ::1 GET /assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+ HTTP  11/30/2026 8:32:36 AM ::1 GET /assets/assets/environment/models/shrub.e62aa8b8943f8a622677851c9d4929e5.glb
+ HTTP  11/30/2026 8:32:36 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:32:36 AM ::1 Returned 200 in 12 ms
+ HTTP  11/30/2026 8:32:36 AM ::1 Returned 200 in 12 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /art-review?stage=oasis&look=pilot&view=overview&capture=1
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 0 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /_expo/static/js/web/art-review-16700ffbd61543ecf47a156c686e9ca2.js
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /_expo/static/js/web/__common-e4709878ad7df93fb358603343155d88.js
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 GET /_expo/static/js/web/entry-e0beabb075333e66b72d2400fcf0b138.js
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:29 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/400Regular/IBMPlexSansArabic_400Regular.ba73b8c18f3ecabea995bfe7535607e1.ttf
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/500Medium/IBMPlexSansArabic_500Medium.daa38886b4ccd0f6e51cf6d2f5c6fb92.ttf
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.719a0ad23789571b3e5f40f95e50c791.ttf
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/700Bold/IBMPlexSansArabic_700Bold.db14cbdd87f0e4ad48c703f5313038f3.ttf
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /_expo/static/js/web/meshopt_decoder-c9e5bcf4aec387586df361b4aa7d583d.js
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_sand/albedo.b06496ad69bc0587e03e9cbcf9a80d76.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_sand/normal.fdf59672f1e41cd406c2107f6cea538d.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_sand/rough.e372484429ef0b815b5387429d199c6d.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_soil/albedo.c3842f023e11a08c8cf521c947ce08c8.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_soil/normal.880720109b4fe95652137b2243e41ca4.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 0 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/ground_soil/rough.a9d397c45a366da1c62d78ca72340ab0.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/wall_plaster/albedo.a99610d7d72ec6fb20ae991ad69b3eb7.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/wall_plaster/normal.2f5fc5b63c425b359089468f4d719ef5.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:33:30 AM ::1 GET /assets/assets/environment/textures/wall_plaster/rough.40d8616d65055c4c984a2807ce933287.jpg
+ HTTP  11/30/2026 8:33:30 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:33:31 AM ::1 GET /assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+ HTTP  11/30/2026 8:33:31 AM ::1 GET /assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+ HTTP  11/30/2026 8:33:31 AM ::1 GET /assets/assets/environment/models/shrub.e62aa8b8943f8a622677851c9d4929e5.glb
+ HTTP  11/30/2026 8:33:31 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:33:31 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:33:31 AM ::1 Returned 200 in 6 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /map
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /_expo/static/js/web/map-eb577773ca2e690d8da40c6819a97449.js
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /_expo/static/js/web/__common-e4709878ad7df93fb358603343155d88.js
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /_expo/static/js/web/entry-e0beabb075333e66b72d2400fcf0b138.js
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 10 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/400Regular/IBMPlexSansArabic_400Regular.ba73b8c18f3ecabea995bfe7535607e1.ttf
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/500Medium/IBMPlexSansArabic_500Medium.daa38886b4ccd0f6e51cf6d2f5c6fb92.ttf
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/600SemiBold/IBMPlexSansArabic_600SemiBold.719a0ad23789571b3e5f40f95e50c791.ttf
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/node_modules/@expo-google-fonts/ibm-plex-sans-arabic/700Bold/IBMPlexSansArabic_700Bold.db14cbdd87f0e4ad48c703f5313038f3.ttf
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/oasis.1a1e73a0a746862f99810bb91274bab8.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/qarah.e2c50ea4e1ec49047fc80a656ec7e676.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/palace.fe1adcf253340690aa8ba3fa7fefa8c9.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/market.9ab7fb3d5d1662663310cb92f23d3f93.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/jawatha.38f4f822c1073cc1455ed6fe514254de.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 GET /assets/assets/images/map-renders/harah.39db52288b805d44d599aa2a5b10937c.jpg
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 10 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 8 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 9 ms
+ HTTP  11/30/2026 8:34:16 AM ::1 Returned 200 in 9 ms
+ HTTP  11/30/2026 8:34:17 AM ::1 GET /assets/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/Feather.ca4b48e04dc1ce10bfbddb262c8b835f.ttf
+ HTTP  11/30/2026 8:34:17 AM ::1 Returned 200 in 5 ms
+ HTTP  11/30/2026 8:34:17 AM ::1 GET /assets/assets/images/map-renders/farms.9d1b37d77ad6f4174abee75ef9b695a7.jpg
+ HTTP  11/30/2026 8:34:17 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:17 AM ::1 GET /assets/assets/images/map-renders/factory.90fbaff76fbcbbcb2decbf230ecedc4a.jpg
+ HTTP  11/30/2026 8:34:17 AM ::1 GET /assets/assets/images/map-renders/uqair.9a79ffbf407554ec54111f54e334b1cc.jpg
+ HTTP  11/30/2026 8:34:17 AM ::1 GET /assets/assets/images/map-renders/exhibition.ccaba3c3a51ec14f7c5d7103f1234b73.jpg
+ HTTP  11/30/2026 8:34:17 AM ::1 Returned 200 in 7 ms
+ HTTP  11/30/2026 8:34:17 AM ::1 Returned 200 in 5 ms
+ HTTP  11/30/2026 8:34:17 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:34:19 AM ::1 GET /_expo/static/js/web/oasis-337d0c2c86fae734ad3e43d62ab36dad.js
+ HTTP  11/30/2026 8:34:19 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/hdri/sky_day.2eba3a4d7eeb23cbfbeca364c97e7980.hdr
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 0 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /_expo/static/js/web/meshopt_decoder-c9e5bcf4aec387586df361b4aa7d583d.js
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_sand/albedo.b06496ad69bc0587e03e9cbcf9a80d76.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 0 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_sand/normal.fdf59672f1e41cd406c2107f6cea538d.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_sand/rough.e372484429ef0b815b5387429d199c6d.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_soil/albedo.c3842f023e11a08c8cf521c947ce08c8.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_soil/normal.880720109b4fe95652137b2243e41ca4.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 3 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/ground_soil/rough.a9d397c45a366da1c62d78ca72340ab0.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 0 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/wall_plaster/albedo.a99610d7d72ec6fb20ae991ad69b3eb7.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/wall_plaster/normal.2f5fc5b63c425b359089468f4d719ef5.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:20 AM ::1 GET /assets/assets/environment/textures/wall_plaster/rough.40d8616d65055c4c984a2807ce933287.jpg
+ HTTP  11/30/2026 8:34:20 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:21 AM ::1 GET /assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+ HTTP  11/30/2026 8:34:21 AM ::1 GET /assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+ HTTP  11/30/2026 8:34:21 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:21 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:21 AM ::1 GET /assets/assets/environment/models/shrub.e62aa8b8943f8a622677851c9d4929e5.glb
+ HTTP  11/30/2026 8:34:21 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:26 AM ::1 GET /_expo/static/js/web/qarah-7d9a6835a7e3fa09ee28336ed4b63ef8.js
+ HTTP  11/30/2026 8:34:26 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:31 AM ::1 GET /assets/assets/images/qarah-book-sign.2ca37dcfe93205903e4b7c671724cf1c.png
+ HTTP  11/30/2026 8:34:31 AM ::1 Returned 200 in 13 ms
+ HTTP  11/30/2026 8:34:31 AM ::1 GET /_expo/static/js/web/palace-561d3c0c54be493b89826d1661ae8c5d.js
+ HTTP  11/30/2026 8:34:31 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:34:36 AM ::1 GET /_expo/static/js/web/market-36f4116f204f92653b232ac951e39370.js
+ HTTP  11/30/2026 8:34:36 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:37 AM ::1 GET /assets/assets/images/souq-sign.3ef7116a2bc3946757f99e0baef5e475.png
+ HTTP  11/30/2026 8:34:37 AM ::1 Returned 200 in 5 ms
+ HTTP  11/30/2026 8:34:41 AM ::1 GET /_expo/static/js/web/jawatha-ebbb71b479a708cc8d79ce1932796c91.js
+ HTTP  11/30/2026 8:34:41 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:45 AM ::1 GET /_expo/static/js/web/harah-049aa7d3c0314f4c0a87d928f09a847a.js
+ HTTP  11/30/2026 8:34:45 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:50 AM ::1 GET /_expo/static/js/web/farms-c231fd21fc8ec8a7e0f0524fb6babcf0.js
+ HTTP  11/30/2026 8:34:50 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:54 AM ::1 GET /_expo/static/js/web/factory-48a11af13dcb40bbefd2960cc64c2ef9.js
+ HTTP  11/30/2026 8:34:54 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:55 AM ::1 GET /assets/assets/images/factory-gate-sign.d1c7f7fad2e6b797d2af10f19c5f0a5b.png
+ HTTP  11/30/2026 8:34:55 AM ::1 Returned 200 in 2 ms
+ HTTP  11/30/2026 8:34:59 AM ::1 GET /_expo/static/js/web/uqair-f3c356589b438b6828ad00df68367c25.js
+ HTTP  11/30/2026 8:34:59 AM ::1 Returned 200 in 1 ms
+ HTTP  11/30/2026 8:35:03 AM ::1 GET /_expo/static/js/web/festival-7dbbeb2ba636d33733c66b1890ecd05f.js
+ HTTP  11/30/2026 8:35:03 AM ::1 Returned 200 in 4 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/oasis.1a1e73a0a746862f99810bb91274bab8.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/qarah.e2c50ea4e1ec49047fc80a656ec7e676.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 0 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/palace.fe1adcf253340690aa8ba3fa7fefa8c9.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/market.9ab7fb3d5d1662663310cb92f23d3f93.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 0 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/jawatha.38f4f822c1073cc1455ed6fe514254de.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/harah.39db52288b805d44d599aa2a5b10937c.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/farms.9d1b37d77ad6f4174abee75ef9b695a7.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/factory.90fbaff76fbcbbcb2decbf230ecedc4a.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/uqair.9a79ffbf407554ec54111f54e334b1cc.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 GET /assets/assets/images/map-renders/exhibition.ccaba3c3a51ec14f7c5d7103f1234b73.jpg
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:08 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/models/rock_large.00e4fe95327785eeefe6024388724173.glb
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/models/rock_small.7fa2c0ef6a77f42828b648257b7f7fb1.glb
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 0 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/models/shrub.e62aa8b8943f8a622677851c9d4929e5.glb
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_sand/albedo.b06496ad69bc0587e03e9cbcf9a80d76.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_sand/normal.fdf59672f1e41cd406c2107f6cea538d.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_sand/rough.e372484429ef0b815b5387429d199c6d.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 5 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 9 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 6 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 5 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_soil/albedo.c3842f023e11a08c8cf521c947ce08c8.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_soil/normal.880720109b4fe95652137b2243e41ca4.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/ground_soil/rough.a9d397c45a366da1c62d78ca72340ab0.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/wall_plaster/albedo.a99610d7d72ec6fb20ae991ad69b3eb7.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/wall_plaster/normal.2f5fc5b63c425b359089468f4d719ef5.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 0 ms
+ HTTP  11/30/2026 8:35:13 AM ::1 GET /assets/assets/environment/textures/wall_plaster/rough.40d8616d65055c4c984a2807ce933287.jpg
+ HTTP  11/30/2026 8:35:13 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/oasis.1a1e73a0a746862f99810bb91274bab8.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/qarah.e2c50ea4e1ec49047fc80a656ec7e676.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/palace.fe1adcf253340690aa8ba3fa7fefa8c9.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/market.9ab7fb3d5d1662663310cb92f23d3f93.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/jawatha.38f4f822c1073cc1455ed6fe514254de.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/harah.39db52288b805d44d599aa2a5b10937c.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 3 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/farms.9d1b37d77ad6f4174abee75ef9b695a7.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/factory.90fbaff76fbcbbcb2decbf230ecedc4a.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/uqair.9a79ffbf407554ec54111f54e334b1cc.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 1 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 2 ms
+ HTTP  11/30/2026 8:36:04 AM ::1 GET /assets/assets/images/map-renders/exhibition.ccaba3c3a51ec14f7c5d7103f1234b73.jpg
+ HTTP  11/30/2026 8:36:04 AM ::1 Returned 304 in 1 ms

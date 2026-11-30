@@ -1,0 +1,44 @@
+
+  gltf-transform 4.5.1 — Command-line interface (CLI) for the glTF Transform SDK.
+
+  USAGE — png
+  
+    ▸ gltf-transform png <input> <output> [OPTIONS...]
+
+
+  Compresses textures with PNG, using sharp. Reduces transmitted file
+  size. Compared to GPU texture compression like KTX/Basis, PNG/JPEG/WebP must
+  be fully decompressed in GPU memory — this makes texture GPU upload much
+  slower, and may consume 4-8x more GPU memory. However, the PNG/JPEG/WebP
+  compression methods are typically more forgiving than GPU texture compression,
+  and require less tuning to achieve good visual and filesize results.
+
+
+  ARGUMENTS
+
+    <input>                              Path to read glTF 2.0 (.glb, .gltf) model              
+    <output>                             Path to write output                                   
+
+  OPTIONS
+
+    --effort <effort>                    Level of CPU effort to reduce file size, 0-100         
+                                         number                                                 
+    --formats <formats>                  Texture formats to include                             
+                                         one of "jpeg","png","webp","avif","*", default: "png"  
+    --pattern <pattern>                  Pattern (glob) to match textures, by name or URI.      
+    --quality <quality>                  Quality, 1-100                                         
+                                         number                                                 
+    --slots <slots>                      Texture slots to include (glob)                        
+                                         default: "*"                                           
+
+  GLOBAL OPTIONS
+
+    -h, --help                           Display global help or command-related help.           
+    -V, --version                        Display version.                                       
+    -v, --verbose                        Verbose mode: will also output debug messages.         
+    --allow-net                          Allows reads from network requests.                    
+                                         boolean                                                
+    --vertex-layout <layout>             Vertex buffer layout preset.                           
+                                         one of "interleaved","separate", default: "interleaved"
+    --config <path>                      Installs custom commands or extensions. (EXPERIMENTAL) 
+

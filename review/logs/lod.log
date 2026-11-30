@@ -1,0 +1,6 @@
+ok   weights always sum to 1 and are never negative (0–80 m)
+ok   near: LOD0 only
+ok   middle: LOD1 only
+ok   far: LOD2 only
+ok   hand-over band draws both levels (dithered cross-fade, no pop)
+ok   no LOD files: base model at every distance

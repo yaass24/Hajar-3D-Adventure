@@ -1,0 +1,133 @@
+{
+  "platform": "web",
+  "supported": true,
+  "phase": "done",
+  "clips": [
+    "Survey",
+    "Walk",
+    "Run"
+  ],
+  "characterSize": [
+    0.287,
+    0.9,
+    1.762
+  ],
+  "loadMs": {
+    "character.78541938cbcfe9c9350c489de060ba2a.glb": 57,
+    "environment-lod2.28469bf70a16ab773e2675a33e85d1f1.glb": 543,
+    "environment-lod1.13526a04c261acd17a1b8f9230bb4113.glb": 604,
+    "environment.3802ff0c7208dd8d40a2dce406ad9573.glb": 114
+  },
+  "firstFrameMs": 483,
+  "collision": {
+    "rockRadius": 1.533,
+    "minGap": 0.05695999999991597,
+    "penetrated": false
+  },
+  "cache": {
+    "loads": 15,
+    "hits": 16,
+    "disposed": 12,
+    "cachedNow": 3
+  },
+  "gpu": {
+    "before": {
+      "geometries": 0,
+      "textures": 0,
+      "calls": 0,
+      "triangles": 0
+    },
+    "loaded": {
+      "geometries": 3,
+      "textures": 6,
+      "calls": 4,
+      "triangles": 134584
+    },
+    "afterDispose": {
+      "geometries": 1,
+      "textures": 1,
+      "calls": 1,
+      "triangles": 48
+    },
+    "remount": {
+      "geometries": 3,
+      "textures": 7,
+      "calls": 5,
+      "triangles": 135070
+    }
+  },
+  "jsHeapMB": 23.6,
+  "fps": 2.1,
+  "errors": [],
+  "pass": {
+    "modelLoading": true,
+    "skeletalClips": true,
+    "pbrTextures": true,
+    "collision": false,
+    "disposal": true,
+    "cacheSharing": true,
+    "noGrowthOverCycles": true,
+    "lodReducesTriangles": false,
+    "textureMemoryMeasured": true,
+    "noDuplicateTextures": true
+  },
+  "textureMB": {
+    "loaded": 21.3,
+    "shadowMB": 4,
+    "duplicates": 0,
+    "largest": [
+      "texture 1024x1024 5.3 MB",
+      "namaqualand_boulder_05_diff 1024x1024 5.3 MB",
+      "namaqualand_boulder_05_nor_gl 1024x1024 5.3 MB",
+      "namaqualand_boulder_05_rough 1024x1024 5.3 MB"
+    ],
+    "dense": 48
+  },
+  "cycles": [
+    {
+      "geometries": 1,
+      "textures": 1,
+      "heapMB": 25.1
+    },
+    {
+      "geometries": 1,
+      "textures": 1,
+      "heapMB": 25
+    },
+    {
+      "geometries": 1,
+      "textures": 1,
+      "heapMB": 25.1
+    },
+    {
+      "geometries": 1,
+      "textures": 1,
+      "heapMB": 25.6
+    },
+    {
+      "geometries": 1,
+      "textures": 1,
+      "heapMB": 23.6
+    }
+  ],
+  "dense": {
+    "instances": 900,
+    "lod": {
+      "avgTriangles": 1270459,
+      "avgCalls": 4,
+      "avgFrameMs": 440.1,
+      "levelCounts": [
+        68,
+        291,
+        674
+      ]
+    },
+    "flat": {
+      "avgTriangles": 0,
+      "avgCalls": 0,
+      "avgFrameMs": 0
+    }
+  },
+  "pageLoadToDoneMs": 58242,
+  "pageErrors": []
+}

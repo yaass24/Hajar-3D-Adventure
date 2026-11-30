@@ -1,0 +1,63 @@
+React Compiler enabled
+Starting Metro Bundler
+
+Static rendering is enabled. Learn more: https://docs.expo.dev/router/web/static-rendering/
+λ Bundled 150047ms node_modules/expo/node_modules/@expo/cli/node_modules/@expo/router-server/node/render.js (1747 modules)
+Web Bundled 150704ms node_modules/expo-router/entry.js (1709 modules)
+
+› web bundles (27):
+_expo/static/js/web/__common-e4709878ad7df93fb358603343155d88.js (2.4MB)
+_expo/static/js/web/__expo-metro-runtime-ed4c1cfa6193d76fc294130e42bd1916.js (3.5KB)
+_expo/static/js/web/_layout-aa9431b6b014e88dc18aff7a4839cfc3.js (1.1MB)
+_expo/static/js/web/+not-found-6cde500523c53623fd0f198098a9855b.js (1.5KB)
+_expo/static/js/web/about-name-ffd6b547d5e913089dbd09c09cb481e0.js (367B)
+_expo/static/js/web/about-uqair-c7033dbc39328dec64d9c71cb84cc5af.js (3KB)
+_expo/static/js/web/achievements-ec3afbb74312d3380f8b0427a9f462d2.js (2.5KB)
+_expo/static/js/web/art-review-16700ffbd61543ecf47a156c686e9ca2.js (20KB)
+_expo/static/js/web/character-review-e67d4a5b5288fb2af89edc2a18b91853.js (7.5KB)
+_expo/static/js/web/entry-e0beabb075333e66b72d2400fcf0b138.js (1.1MB)
+_expo/static/js/web/factory-48a11af13dcb40bbefd2960cc64c2ef9.js (382B)
+_expo/static/js/web/farms-c231fd21fc8ec8a7e0f0524fb6babcf0.js (383B)
+_expo/static/js/web/festival-7dbbeb2ba636d33733c66b1890ecd05f.js (382B)
+_expo/static/js/web/geography-576f1c82bad0c09e20c30e010155f5e8.js (49KB)
+_expo/static/js/web/harah-049aa7d3c0314f4c0a87d928f09a847a.js (382B)
+_expo/static/js/web/how-to-6832f02c745f4f7eaae9c7997876db96.js (8.3KB)
+_expo/static/js/web/index-0ae4f5ebd713d5735aa44091aa419c0b.js (27KB)
+_expo/static/js/web/jawatha-ebbb71b479a708cc8d79ce1932796c91.js (382B)
+_expo/static/js/web/map-eb577773ca2e690d8da40c6819a97449.js (8.7KB)
+_expo/static/js/web/market-36f4116f204f92653b232ac951e39370.js (382B)
+_expo/static/js/web/meshopt_decoder-c9e5bcf4aec387586df361b4aa7d583d.js (23KB)
+_expo/static/js/web/oasis-337d0c2c86fae734ad3e43d62ab36dad.js (21KB)
+_expo/static/js/web/palace-561d3c0c54be493b89826d1661ae8c5d.js (382B)
+_expo/static/js/web/qarah-7d9a6835a7e3fa09ee28336ed4b63ef8.js (382B)
+_expo/static/js/web/story-ef9f78cba54f77f280833f0119c651f4.js (5.4KB)
+_expo/static/js/web/tech-poc-5a3f718a0931b6f48f8c0edd59626a32.js (11KB)
+_expo/static/js/web/uqair-f3c356589b438b6828ad00df68367c25.js (382B)
+
+› Static routes (23):
+/map (37KB)
+/ (index) (37KB)
+/story (37KB)
+/how-to (37KB)
+/festival (37KB)
+/tech-poc (37KB)
+/_sitemap (36KB)
+/geography (37KB)
+/+not-found (23KB)
+/about-name (37KB)
+/art-review (37KB)
+/about-uqair (37KB)
+/stage/farms (37KB)
+/stage/harah (37KB)
+/stage/oasis (37KB)
+/stage/qarah (37KB)
+/stage/uqair (37KB)
+/achievements (37KB)
+/stage/market (37KB)
+/stage/palace (37KB)
+/stage/factory (37KB)
+/stage/jawatha (37KB)
+/character-review (37KB)
+
+Exported: dist
+34M	dist

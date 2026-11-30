@@ -1,0 +1,8 @@
+ok   no meshopt (Hermes has no WebAssembly); extensions: KHR_mesh_quantization
+ok   no draco
+ok   textures are PNG/JPEG: image/png, image/png, image/png
+ok   navigator.userAgent shimmed for GLTFLoader
+ok   parsed 1 meshes
+ok   3 textures written to local files
+ok   base-colour textures carry {localUri}, size and sRGB (1 textured meshes)
+ok   bounding box valid (quantized positions decoded): height 0.53

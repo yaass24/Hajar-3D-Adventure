@@ -1,0 +1,13 @@
+ok   native -> medium
+ok   weak phone -> low
+ok   strong phone capped at medium
+ok   strong desktop -> high (never ultra)
+ok   unknown desktop -> medium
+ok   manual tier ignores downgrades
+ok   auto high minus 1 -> medium
+ok   never below low
+ok   setting validation
+ok   slow 12s -> 1 downgrade (got 1)
+ok   60 fps -> no downgrade
+ok   slow forever -> capped at 2
+ok   background-tab long frames ignored
