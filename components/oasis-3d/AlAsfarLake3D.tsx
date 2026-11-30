@@ -8,8 +8,12 @@ const REEDS: [number, number][] = [
   [5.4, -55.4], [-3.8, -56.3], [-7.8, -53.4],
 ];
 
-/** Stylized lakeshore inspired by the user's aerial photographs of Al-Asfar. */
-export function AlAsfarLake3D() {
+/**
+ * Stylized lakeshore inspired by the user's aerial photographs of Al-Asfar.
+ * `waterMaterial` (visual upgrade pilot) replaces the flat water finish with animated ripples;
+ * without it the lake looks exactly as before.
+ */
+export function AlAsfarLake3D({ waterMaterial, mounds }: { waterMaterial?: THREE.Material; mounds?: React.ReactNode } = {}) {
   const waterGeometry = useMemo(() => {
     const lake = new THREE.Shape();
     lake.moveTo(-9.2, -1.8);
@@ -25,8 +29,10 @@ export function AlAsfarLake3D() {
   return (
     <>
       <group position={[LAKE_CENTER.x, 0, LAKE_CENTER.z]}>
-        <mesh geometry={waterGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} receiveShadow>
-          <meshPhysicalMaterial color="#538F95" roughness={0.2} metalness={0.16} clearcoat={0.35} clearcoatRoughness={0.24} />
+        <mesh geometry={waterGeometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} receiveShadow userData={{ noCast: true }}>
+          {waterMaterial
+            ? <primitive object={waterMaterial} attach="material" />
+            : <meshPhysicalMaterial color="#538F95" roughness={0.2} metalness={0.16} clearcoat={0.35} clearcoatRoughness={0.24} />}
         </mesh>
         {[
           [-4.8, -0.8, 2.2, 0.07], [-1.0, 2.4, 1.35, 0.045], [3.7, -1.4, 1.7, 0.06],
@@ -38,6 +44,7 @@ export function AlAsfarLake3D() {
           </mesh>
         ))}
 
+        {mounds ?? <>
         <mesh position={[-11.2, 0.35, -0.3]} rotation={[0, 0, -0.09]} scale={[5.2, 1.15, 8.2]} castShadow receiveShadow>
           <sphereGeometry args={[1, 32, 20]} />
           <meshStandardMaterial color="#D8B57B" roughness={1} />
@@ -54,6 +61,7 @@ export function AlAsfarLake3D() {
           <sphereGeometry args={[1, 36, 18]} />
           <meshStandardMaterial color="#CEAA70" roughness={1} />
         </mesh>
+        </>}
       </group>
 
       {REEDS.map(([x, z], i) => <ReedClump key={`${x}-${z}`} position={[x, 0, z]} seed={i} />)}

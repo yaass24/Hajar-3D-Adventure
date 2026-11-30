@@ -1,10 +1,32 @@
 import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GraphicsSetting, isGraphicsSetting } from './graphicsQuality';
 
-// Player preferences (sound effects, music, vibration), kept apart from game progress.
-export type Prefs = { sfx: boolean; music: boolean; vibration: boolean };
+// Player preferences (sound, vibration, graphics, motion), kept apart from game progress.
+export type Prefs = {
+  sfx: boolean;
+  music: boolean;
+  vibration: boolean;
+  /** Graphics quality tier; 'auto' lets the game pick and step down if frames drop. */
+  graphics: GraphicsSetting;
+  /** Reduce camera motion: no circling stage intros, calmer camera follow. */
+  reduceMotion: boolean;
+};
 const KEY = 'hajar.prefs.v1';
-const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true };
+const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true, graphics: 'auto', reduceMotion: false };
+
+/** Keep only well-formed values from storage, so a damaged entry falls back to defaults field by field. */
+function sanitize(raw: unknown): Prefs {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const bool = (key: 'sfx' | 'music' | 'vibration' | 'reduceMotion') => (typeof r[key] === 'boolean' ? r[key] as boolean : DEFAULTS[key]);
+  return {
+    sfx: bool('sfx'),
+    music: bool('music'),
+    vibration: bool('vibration'),
+    reduceMotion: bool('reduceMotion'),
+    graphics: isGraphicsSetting(r.graphics) ? r.graphics : DEFAULTS.graphics,
+  };
+}
 let current: Prefs = DEFAULTS;
 const listeners = new Set<(p: Prefs) => void>();
 let loaded = false;
@@ -14,7 +36,7 @@ async function load() {
   loaded = true;
   try {
     const raw = await AsyncStorage.getItem(KEY);
-    if (raw) current = { ...DEFAULTS, ...JSON.parse(raw) };
+    if (raw) current = sanitize(JSON.parse(raw));
     listeners.forEach(l => l(current));
   } catch { /* keep defaults */ }
 }

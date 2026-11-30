@@ -1,4 +1,4 @@
-import React, { Component, useEffect, useMemo, useRef } from 'react';
+import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@/components/oasis-3d/runtime';
@@ -10,7 +10,9 @@ import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_C
 import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPhysics';
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
-import { renderPixelRatio } from '@/hooks/useGameInput';
+import { useGraphics } from '@/hooks/useGraphics';
+import { getPrefs } from '@/constants/prefs';
+import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRendering';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
@@ -50,12 +52,18 @@ export function WorldView(props: WorldViewProps) {
   const profile = profileForCameraMode(CAMERA_FOLLOW_PROFILES[props.stage], props.cameraMode);
   const initialFollow = createFollowCameraState(props.engine.current.yaw, props.orbit.current, profile);
   const initialPose = followCameraPose(props.engine.current, initialFollow, profile);
+  const graphics = useGraphics();
+  const [antialias] = useState(graphics.antialias);
   return <View style={StyleSheet.absoluteFill} testID={`world-3d-${props.stage}`}>
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas dpr={renderPixelRatio()} shadows gl={{ antialias: true }} frameloop={props.active || props.animateSailing || props.intro ? 'always' : 'demand'}
+        <Canvas dpr={graphics.dpr} shadows gl={{ antialias }} frameloop={props.active || props.animateSailing || props.intro ? 'always' : 'demand'}
           camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: 110 }}
           onCreated={props.onReady}>
+          {/* Phase 1 renderer foundation only: explicit tone mapping, shadow filtering, texture filtering,
+              resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
+          <RendererSetup profile={graphics} environment={null} />
+          <QualityGovernor enabled={props.active} />
           <WorldScene {...props} />
         </Canvas>
       </View>
@@ -236,8 +244,10 @@ function WorldScene(props: WorldViewProps) {
     }
     cameraFollow.current = stepFollowCamera(cameraFollow.current, p.yaw, orbit.current, dt, obstructionDistance.current, profile);
     const elevatedPlayer = { ...p, y: playerY };
-    if (props.intro) introClock.current += dt; else introClock.current = 0;
-    const cameraPose = props.intro ? introCameraPose(elevatedPlayer, introClock.current)
+    // "Reduce camera motion" skips the circling intro: the camera starts behind Saud instead.
+    const circling = !!props.intro && !getPrefs().reduceMotion;
+    if (circling) introClock.current += dt; else introClock.current = 0;
+    const cameraPose = circling ? introCameraPose(elevatedPlayer, introClock.current)
       : cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)
       : lookFollowPose(elevatedPlayer, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);

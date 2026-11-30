@@ -1,0 +1,169 @@
+# Builds the visual-upgrade branch, type-checks it, captures Before / After screenshots of the oasis
+# and publishes the results (logs, screenshots, report.json and the built web preview) to the
+# separate branch `review/oasis-pilot`. It never touches `main` or the production Cloudflare site.
+#
+# Asset pipeline (runs before the build):
+#   - downloads CC0 environment assets from Poly Haven when assets/environment/manifest.json is absent
+#   - generates hero assets with Meshy when the MESHY_API_KEY secret exists (skips finished ones)
+#   - imports purchased models placed in assets/incoming/ (Blender converts FBX / BLEND)
+#   - commits new asset files back to feature/hajar-visual-upgrade
+# Optional preview: with CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets, the build is
+# deployed as a *separate* Worker `hajar-3d-adventure-preview` (its own workers.dev URL).
+# The production Worker `hajar-3d-adventure` is never deployed from here.
+name: Oasis pilot review
+
+on:
+  push:
+    branches: [feature/hajar-visual-upgrade]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oasis-pilot-review
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          mkdir -p review/logs review/shots
+          set +e
+          npm install --no-audit --no-fund > review/logs/npm-install.log 2>&1
+          code=$?
+          if [ $code -ne 0 ]; then
+            echo "--- retry with --legacy-peer-deps ---" >> review/logs/npm-install.log
+            npm install --no-audit --no-fund --legacy-peer-deps >> review/logs/npm-install.log 2>&1
+            code=$?
+          fi
+          echo "install=$code" >> review/status.txt
+          npm ls --depth=0 > review/logs/npm-ls.log 2>&1 || true
+          npx expo install --check > review/logs/expo-install-check.log 2>&1; echo "expo_check=$?" >> review/status.txt
+          exit $code
+
+      - name: Fetch CC0 environment assets (Poly Haven)
+        run: |
+          set +e
+          want=$(grep -Eo 'PIPELINE_VERSION = [0-9]+' scripts/assets/polyhaven.mjs | grep -Eo '[0-9]+')
+          have=$(grep -Eo '"version": [0-9]+' assets/environment/manifest.json 2>/dev/null | grep -Eo '[0-9]+')
+          if [ "$want" != "$have" ]; then
+            node scripts/assets/polyhaven.mjs > review/logs/assets-polyhaven.log 2>&1
+            echo "assets_polyhaven=$?" >> review/status.txt
+          else
+            echo "assets_polyhaven=cached" >> review/status.txt
+          fi
+
+      - name: Generate hero assets (Meshy, only with MESHY_API_KEY)
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+        run: |
+          set +e
+          node scripts/assets/meshy.mjs > review/logs/assets-meshy.log 2>&1
+          echo "assets_meshy=$?" >> review/status.txt
+
+      - name: Import delivered models into the central library (assets/incoming -> assets/models)
+        run: |
+          set +e
+          if ls assets/incoming/*.fbx assets/incoming/*.blend >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq blender > review/logs/blender-install.log 2>&1
+            blender --version >> review/logs/blender-install.log 2>&1
+          fi
+          node scripts/assets/import-models.mjs > review/logs/assets-import.log 2>&1
+          node scripts/assets/inventory.mjs >> review/logs/assets-import.log 2>&1
+          cp assets/models/import-report.json review/logs/ 2>/dev/null || true
+          echo "assets_import=$?" >> review/status.txt
+
+      - name: Commit new asset files to the feature branch
+        run: |
+          git config user.name "hajar-asset-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/environment assets/hero assets/models ASSET_INVENTORY.md components/assets/assetIds.ts
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Assets: library models from the asset pipeline [ci assets]"
+            git push origin HEAD:feature/hajar-visual-upgrade && echo "assets_committed=yes" >> review/status.txt
+          else
+            echo "assets_committed=no-change" >> review/status.txt
+          fi
+          du -sh assets/environment assets/hero > review/logs/asset-sizes.log 2>&1 || true
+          find assets/environment assets/hero -type f -printf '%s\t%p\n' >> review/logs/asset-sizes.log 2>&1 || true
+
+      - name: TypeScript check
+        run: |
+          set +e
+          npm run typecheck > review/logs/typecheck.log 2>&1
+          echo "typecheck=$?" >> review/status.txt
+
+      - name: Unit tests
+        run: |
+          set +e
+          npx --yes tsx scripts/graphicsQuality.test.ts > review/logs/unit-tests.log 2>&1
+          echo "unit_tests=$?" >> review/status.txt
+
+      - name: Web build
+        run: |
+          set +e
+          EXPO_BASE_URL='' npx expo export --platform web > review/logs/web-build.log 2>&1
+          code=$?
+          echo "web_build=$code" >> review/status.txt
+          du -sh dist >> review/logs/web-build.log 2>&1 || true
+          exit $code
+
+      - name: Capture screenshots and render stats
+        run: |
+          set +e
+          npm install --no-save --no-audit --no-fund playwright@1.49.1 serve@14.2.4 > review/logs/capture-install.log 2>&1
+          npx playwright install --with-deps chromium >> review/logs/capture-install.log 2>&1
+          npx serve -l 8080 dist > review/logs/serve.log 2>&1 &
+          sleep 3
+          # A file flag keeps quick iteration runs to the character captures only.
+          if [ -f scripts/capture-characters-only.flag ]; then export CAPTURE_CHARACTERS_ONLY=1; fi
+          if [ -f scripts/capture-oasis-only.flag ]; then export CAPTURE_OASIS_ONLY=1; export CAPTURE_BEFORE=1; fi
+          node scripts/capture-review.mjs > review/logs/capture.log 2>&1
+          echo "capture=$?" >> review/status.txt
+
+      - name: Deploy isolated preview (separate Worker, only with Cloudflare secrets)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set +e
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -d dist ]; then
+            npx --yes wrangler@4 deploy --name hajar-3d-adventure-preview > review/logs/preview-deploy.log 2>&1
+            echo "preview_deploy=$?" >> review/status.txt
+            grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' review/logs/preview-deploy.log | head -1 | sed 's/^/preview_url=/' >> review/status.txt
+          else
+            echo "preview_deploy=skipped-no-secrets" >> review/status.txt
+          fi
+
+      - name: Publish results to review/oasis-pilot
+        if: always()
+        run: |
+          echo "source=${GITHUB_SHA}" >> review/status.txt
+          cat review/status.txt
+          rm -rf /tmp/out && mkdir -p /tmp/out
+          cp -r review /tmp/out/review
+          cp assets/environment/manifest.json /tmp/out/review/asset-manifest.json 2>/dev/null || true
+          cp assets/hero/meshy-tasks.json /tmp/out/review/meshy-tasks.json 2>/dev/null || true
+          if [ -d dist ]; then cp -r dist /tmp/out/preview; fi
+          cd /tmp/out
+          git init -q -b review/oasis-pilot
+          git config user.name "hajar-review-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Oasis pilot review for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" review/oasis-pilot
+
+      - name: Fail if checks failed
+        run: |
+          grep -E '^(typecheck|web_build)=' review/status.txt
+          ! grep -E '^(typecheck|web_build)=[1-9]' review/status.txt

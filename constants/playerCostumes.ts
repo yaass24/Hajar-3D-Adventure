@@ -51,7 +51,7 @@ export const PLAYER_COSTUMES: Readonly<Record<PlayerCostumeKey, PlayerCostumeCon
     agal: false, bisht: false, beltColor: '#725338',
   },
   formal: {
-    fabricColor: '#F6F1E6', headwear: 'ghutra', headwearColor: '#FBF8F0',
+    fabricColor: '#F7F7F4', headwear: 'ghutra', headwearColor: '#FBFBF9',
     agal: true, bisht: true,
   },
   merchant: {
