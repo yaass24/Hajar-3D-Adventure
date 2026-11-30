@@ -67,8 +67,6 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'packaging', name: 'ركن التغليف', kind: 'stall', x: 0, z: -16 },
   ],
   uqair: [
-    // Update 1: landward date palms (UqairEnvironment UQAIR_PALMS)
-    ...[[-10.6, 12.5], [-11.2, 6], [-10.8, -1.5], [-11.1, -9], [-7.5, 16.4], [-2.5, 17.2]].map(([x, z]) => ({ x, z, rx: 0.35, rz: 0.35 })),
     { id: 'meet', name: 'النوخذة', kind: 'npc', x: 5.5, z: 3.5 },
     { id: 'customs', name: 'مبنى الجمارك', kind: 'discovery', x: -4.8, z: -0.5 },
     { id: 'khan', name: 'الخان', kind: 'discovery', x: 4.8, z: -1.2 },
@@ -174,6 +172,8 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     ...[-1, 1].map(side => ({ x: side * 11, z: 17, rx: 0.72, rz: 0.72 })),
   ],
   uqair: [
+    // Update 1: landward date palms (UqairEnvironment UQAIR_PALMS)
+    ...[[-10.6, 12.5], [-11.2, 6], [-10.8, -1.5], [-11.1, -9], [-7.5, 16.4], [-2.5, 17.2]].map(([x, z]) => ({ x, z, rx: 0.35, rz: 0.35 })),
     // Customs building, the khan and the small loading store leave a clear path through the yard.
     ...[-7.35, -2.25].map(x => ({ x, z: -1.1, rx: 0.22, rz: 2.2 })),
     { x: -4.8, z: -3.15, rx: 2.5, rz: 0.22 },
