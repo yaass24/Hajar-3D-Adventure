@@ -21,7 +21,7 @@ Status key: **PASS** = tested and passed · **FAIL** = tested and failed · **NO
 | Expo GL | 58.0.4 | n/a | NOT TESTED | PASS after fix | **Fixed:** the Android release build crashed on any 3D scene because R8 stripped GLView's constructor. Keep rule added in `plugins/withGlProguard.js`. |
 | Metro | Expo 58 | PASS (`glb`, `hdr`, `ktx2` asset extensions) | PASS (bundle) | PASS (bundle) | Platform registries: `assets/models/index.ts` and `index.native.ts`. |
 | Hermes | RN 0.88 | n/a | PASS (compile) | PASS (runtime) | **Fixed:** GLTFLoader crashed on native because `navigator.userAgent` is undefined; shim added. TextDecoder fallback added. |
-| Cloudflare Workers | wrangler 4.169 | dry run PASS, 0 files over 25 MiB, 156 files | n/a | n/a | Production MIME and cache headers: NOT TESTED (production was unreachable from the CI runner). Hashed file names give cache invalidation. Preview needs the secrets. |
+| Cloudflare Workers | wrangler 4.169 | PASS: dry run, 0 files over 25 MiB, production GLB served as `model/gltf-binary` | n/a | n/a | Production (platformy.workers.dev) sends `max-age=0, must-revalidate` for content-hashed files and no content type for `.hdr`. `public/_headers` (in PR #2) makes hashed files immutable for 1 year. Preview: BLOCKED (no Cloudflare secrets). |
 
 ## Proof of concept (web, CI SwiftShader software GPU)
 | Check | Result |
@@ -48,7 +48,7 @@ All six checks PASS:
 
 Launch to finish: 72 s. JS heap: 7.8 MB. FPS: NOT TESTED (3.6 fps on the software emulator, not representative).
 
-**Native iOS: NOT TESTED.** It runs the same JS path (Hermes + Expo GL), but it needs the manual macOS simulator job in `native-poc.yml` (billed at 10x), or a device.
+**Native iOS: BLOCKED.** Your Actions quota cannot be checked from this session (the billing API is refused), so I did not trigger the paid macOS run, as you instructed. It runs the same JS path (Hermes + Expo GL), but it needs the manual macOS simulator job in `native-poc.yml` (billed at 10x), or a device.
 
 ## Scalability
 | Item | Status |
@@ -57,7 +57,10 @@ Launch to finish: 72 s. JS heap: 7.8 MB. FPS: NOT TESTED (3.6 fps on the softwar
 | Shared caching, reference counting, disposal after a 4 s grace period | PASS (POC) |
 | Background preloading (`preloadModels`) | Implemented, NOT TESTED |
 | Instanced meshes (`ScatteredModel`) | PASS (in use) |
-| LOD | NOT IMPLEMENTED: required before the dense vegetation sets |
-| Texture memory budget | Textures capped at 1024 px by the importer; per-asset budget check NOT IMPLEMENTED |
+| LOD (3 levels, dithered cross-fade, distances × graphics level) | PASS: 900-instance field, triangles 3.67M → 1.19M (−68 %), frame time 2833 → 372 ms in software rendering; unit test for hand-over weights |
+| Decoded texture memory | PASS (measured): oasis High 17.4 MB (6 MB of it is the HDR environment) and Low 1.4 MB, both 0 duplicates; POC scene 21.3 MB + 4 MB shadow map; 1024² PBR texture = 5.3 MB decoded |
+| Memory over repeated load/unload | PASS after fix: a GPU leak (cloned skeleton bone texture, +1 texture per character mount) was found and fixed; 5 cycles now steady at 1 geometry / 1 texture |
+| Stage transitions (all 10 stages + map, 2 rounds, client-side navigation, web) | PASS: every stage renders, one canvas at a time; JS heap after GC 47.4 MB → 50.8 MB (+7 %, under the 15 % limit). Per-stage GPU counts NOT TESTED (stage scenes have no stats probe) |
+| Approval gate end to end (temporary model delivered as `char.saud`, not approved) | PASS: review page shows the model, the default review shows the code-built Saud, the game keeps the fallback |
 | Adaptive quality (Auto / Low / Standard / High plus FPS governor) | PASS (unit tests) |
 | Triangle budget check | PASS: the importer flags over-budget models (the test rock: 184k vs 1.5k) |
