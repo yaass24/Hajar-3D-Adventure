@@ -28,6 +28,7 @@ interface Gpu { geometries: number; textures: number; calls: number; triangles: 
 const ROCK = { x: 2.2, z: 0 };
 const ROCKS = Array.from({ length: 24 }, (_, i) => ({ x: Math.cos(i / 24 * Math.PI * 2) * 6.5, z: Math.sin(i / 24 * Math.PI * 2) * 6.5 - 2, rot: i, scale: 0.5 + (i % 3) * 0.25 }));
 const T0 = Date.now();
+const WALK_MS = 9000;
 
 function report(r: PocResult) {
   if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarPoc?: PocResult }).__hajarPoc = r;
@@ -45,7 +46,10 @@ function Walker({ walking, pos, onModel, rockRadius }: { walking: React.RefObjec
   useFrame((_, dt) => {
     if (!walking.current || rockRadius <= 0) return;
     // Walk straight at the rock: the game's collision must stop the character at its edge.
-    pos.current = moveWithCollision(pos.current, 1.2 * Math.min(dt, 0.1), 0, PLAYER_RADIUS, [{ x: ROCK.x, z: ROCK.z, r: rockRadius }]);
+    // Fixed 50 ms substeps so the result does not depend on the frame rate.
+    for (let left = Math.min(dt, 0.5); left > 1e-4; left -= 0.05) {
+      pos.current = moveWithCollision(pos.current, 1.2 * Math.min(left, 0.05), 0, PLAYER_RADIUS, [{ x: ROCK.x, z: ROCK.z, r: rockRadius }]);
+    }
     group.current?.position.set(pos.current.x, 0, pos.current.z);
   });
   return <group ref={group} position={[pos.current.x, 0, pos.current.z]} rotation={[0, Math.PI / 2, 0]}>
@@ -53,16 +57,21 @@ function Walker({ walking, pos, onModel, rockRadius }: { walking: React.RefObjec
   </group>;
 }
 
+/** Collision circle derived from the model itself (height-normalised footprint), like a stage would. Unmounts with the scene content. */
+function RockCollider({ onRadius }: { onRadius: (r: number) => void }) {
+  const env = useGLB(TEST_ASSETS.environment);
+  useEffect(() => {
+    if (!env) return;
+    const size = new THREE.Box3().setFromObject(env.scene).getSize(new THREE.Vector3());
+    onRadius(+(Math.max(size.x, size.z) / 2 * (1.2 / size.y)).toFixed(3));
+  }, [env, onRadius]);
+  return null;
+}
+
 function Scene({ phase, result, setPhase }: { phase: Phase; result: React.MutableRefObject<PocResult>; setPhase: (p: Phase) => void }) {
   const walking = useRef(false);
   const pos = useRef({ x: -1.5, z: 0 });
-  const env = useGLB(TEST_ASSETS.environment);
-  // Collision circle derived from the model itself (height-normalised footprint), like a stage would.
-  const rockRadius = React.useMemo(() => {
-    if (!env) return 0;
-    const size = new THREE.Box3().setFromObject(env.scene).getSize(new THREE.Vector3());
-    return +(Math.max(size.x, size.z) / 2 * (1.2 / size.y)).toFixed(3);
-  }, [env]);
+  const [rockRadius, setRockRadius] = useState(0);
   const gpu = useRef<Gpu | null>(null);
   const onModel = useCallback((m: THREE.Object3D, clips: string[]) => {
     const size = new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3());
@@ -90,6 +99,7 @@ function Scene({ phase, result, setPhase }: { phase: Phase; result: React.Mutabl
     {phase !== 'unmounted' ? <Walker walking={walking} pos={pos} onModel={onModel} rockRadius={rockRadius} /> : null}
     {phase === 'remount' ? <group position={[-2.5, 0, 1.2]}><SkinnedCharacter module={TEST_ASSETS.character} walking={{ current: false }} height={0.9} /></group> : null}
     {phase !== 'unmounted' ? <>
+      <RockCollider onRadius={setRockRadius} />
       <ScatteredModel module={TEST_ASSETS.environment} placements={[{ x: ROCK.x, z: ROCK.z, rot: 0.4 }]} height={1.2} />
       <ScatteredModel module={TEST_ASSETS.environment} placements={ROCKS} height={1.0} />
     </> : null}
@@ -109,8 +119,8 @@ export default function TechPoc() {
   // Scripted timeline: walk 6 s -> unmount everything (dispose) -> remount two characters (reload + shared cache) -> done.
   useEffect(() => {
     const at = (ms: number, f: () => void) => setTimeout(f, ms);
-    if (phase === 'walk') { const t = at(6000, () => setPhase('unmounted')); return () => clearTimeout(t); }
-    if (phase === 'unmounted') { const t = at(2000, () => setPhase('remount')); return () => clearTimeout(t); }
+    if (phase === 'walk') { const t = at(WALK_MS, () => setPhase('unmounted')); return () => clearTimeout(t); }
+    if (phase === 'unmounted') { const t = at(3000, () => setPhase('remount')); return () => clearTimeout(t); }
     if (phase === 'remount') { const t = at(4000, () => setPhase('done')); return () => clearTimeout(t); }
     if (phase === 'loading') { const t = at(60000, () => { result.current.errors.push('timeout: models did not load in 60 s'); setPhase('done'); }); return () => clearTimeout(t); }
   }, [phase]);
@@ -129,7 +139,7 @@ export default function TechPoc() {
         skeletalClips: r.clips.length >= 2,
         pbrTextures: (g.loaded?.textures ?? 0) > (g.before?.textures ?? 0),
         collision: r.collision.minGap !== null && !r.collision.penetrated && r.collision.minGap < 0.05,
-        disposal: ASSET_STATS.disposed >= 2 && (g.afterDispose?.geometries ?? 1e9) < (g.loaded?.geometries ?? 0),
+        disposal: ASSET_STATS.disposed >= 2 && (g.afterDispose?.geometries ?? 1e9) < (g.loaded?.geometries ?? 0) && (g.afterDispose?.textures ?? 1e9) <= (g.before?.textures ?? 0),
         cacheSharing: ASSET_STATS.cacheHits >= 1,
       };
     }

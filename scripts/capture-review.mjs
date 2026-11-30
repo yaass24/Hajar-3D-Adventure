@@ -72,13 +72,11 @@ if (process.env.CAPTURE_POC !== '0') {
   const t0 = Date.now();
   try {
     await page.goto(`${BASE}/tech-poc`, { waitUntil: 'load', timeout: 60000 });
-    await page.waitForFunction(() => window.__hajarPoc?.phase === 'walk', null, { timeout: 90000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: `${OUT}/shots/poc-walk.png` });
-    await page.waitForFunction(() => window.__hajarPoc?.phase === 'remount', null, { timeout: 60000 });
-    await page.waitForTimeout(2500);
-    await page.screenshot({ path: `${OUT}/shots/poc-remount.png` });
-    await page.waitForFunction(() => window.__hajarPoc?.phase === 'done', null, { timeout: 60000 });
+    // Screenshots while walking and after remount, then wait for the scripted timeline to finish (slow software GPU: generous timeouts).
+    const shot = async (phases, file) => { await page.waitForFunction(ps => ps.includes(window.__hajarPoc?.phase), phases, { timeout: 120000, polling: 200 }).catch(() => {}); await page.screenshot({ path: `${OUT}/shots/${file}` }); };
+    await shot(['walk'], 'poc-walk.png');
+    await shot(['remount', 'done'], 'poc-remount.png');
+    await page.waitForFunction(() => window.__hajarPoc?.phase === 'done', null, { timeout: 180000, polling: 500 });
     report.poc = { ...(await page.evaluate(() => window.__hajarPoc)), pageLoadToDoneMs: Date.now() - t0, pageErrors: errors };
   } catch (e) {
     report.poc = { failed: String(e).slice(0, 400), last: await page.evaluate(() => window.__hajarPoc ?? null).catch(() => null), pageErrors: errors };
