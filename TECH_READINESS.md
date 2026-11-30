@@ -50,6 +50,12 @@ Launch to finish: 72 s. JS heap: 7.8 MB. FPS: NOT TESTED (3.6 fps on the softwar
 
 **Native iOS: BLOCKED.** Your Actions quota cannot be checked from this session (the billing API is refused), so I did not trigger the paid macOS run, as you instructed. It runs the same JS path (Hermes + Expo GL), but it needs the manual macOS simulator job in `native-poc.yml` (billed at 10x), or a device.
 
+## Final POC run (commit b7c2703): all 10 checks PASS on web and on the native Android release build
+Checks: model loading, skeletal clips, PBR textures, collision, disposal, cache sharing, no growth over 5 load/unload cycles, LOD triangle reduction, texture memory measured, no duplicate textures.
+- Android load times: character 290 ms, environment 543 ms, LODs 3.9 s / 4.4 s.
+- Android texture memory: 21.3 MB decoded + 4 MB shadow map.
+- Android JS heap: 8–10 MB.
+
 ## Scalability
 | Item | Status |
 |---|---|
@@ -57,7 +63,7 @@ Launch to finish: 72 s. JS heap: 7.8 MB. FPS: NOT TESTED (3.6 fps on the softwar
 | Shared caching, reference counting, disposal after a 4 s grace period | PASS (POC) |
 | Background preloading (`preloadModels`) | Implemented, NOT TESTED |
 | Instanced meshes (`ScatteredModel`) | PASS (in use) |
-| LOD (3 levels, dithered cross-fade, distances × graphics level) | PASS: 900-instance field, triangles 3.67M → 1.19M (−68 %), frame time 2833 → 372 ms in software rendering; unit test for hand-over weights |
+| LOD (3 levels, dithered cross-fade, distances × graphics level) | PASS on web and native Android: 900-instance field. Web: triangles 3.66M → 1.26M (−65 %), frame time 3540 → 662 ms. Android emulator: 4.83M → 1.00M (−79 %), 60.8 s → 85 ms. Both are software rendering, so only the ratios count. Unit test for hand-over weights. Visual smoothness of the hand-over: NOT TESTED by eye |
 | Decoded texture memory | PASS (measured): oasis High 17.4 MB (6 MB of it is the HDR environment) and Low 1.4 MB, both 0 duplicates; POC scene 21.3 MB + 4 MB shadow map; 1024² PBR texture = 5.3 MB decoded |
 | Memory over repeated load/unload | PASS after fix: a GPU leak (cloned skeleton bone texture, +1 texture per character mount) was found and fixed; 5 cycles now steady at 1 geometry / 1 texture |
 | Stage transitions (all 10 stages + map, 2 rounds, client-side navigation, web) | PASS: every stage renders, one canvas at a time; JS heap after GC 47.4 MB → 50.8 MB (+7 %, under the 15 % limit). Per-stage GPU counts NOT TESTED (stage scenes have no stats probe) |
