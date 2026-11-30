@@ -696,7 +696,7 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
   return <group>
     {/* Update 1: coastal shrubs on the landward edge of the port */}
     <Shrubs areas={UQAIR_SHRUBS} tone="desert" seed={61} />
-    {UQAIR_PALMS.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={400 + i} lush sway={i < 3} /></group>)}
+    {UQAIR_PALMS.map(([x, z, h], i) => <group key={i} position={[x, 0, z]}><Palm3D height={h} seed={400 + i} sway={i < 3} /></group>)}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, -2.5]}>
       <planeGeometry args={[30, 36]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
     </mesh>
