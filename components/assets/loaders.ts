@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { Asset } from 'expo-asset';
 import { File, Paths } from 'expo-file-system';
-import { ensureTextDecoder, imageSize, NativeTexturePlugin } from './nativeGltf';
+import { ensureNativeGlobals, imageSize, NativeTexturePlugin } from './nativeGltf';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
@@ -136,7 +136,7 @@ async function readBytes(localUri: string): Promise<Uint8Array> {
 
 /** Native: read the bundled GLB file and parse it with textures routed through local files. */
 async function loadGLBNative(module: AssetModule, uri: string): Promise<GLTF> {
-  ensureTextDecoder();
+  ensureNativeGlobals();
   const asset = typeof module === 'object' && 'uri' in module ? null : await Asset.fromModule(module as number | string).downloadAsync();
   const localUri = asset?.localUri ?? uri;
   const bytes = await readBytes(localUri);

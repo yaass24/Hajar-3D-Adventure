@@ -58,6 +58,21 @@ function base64ToBytes(b64: string) {
   return out.subarray(0, o);
 }
 
+/**
+ * Globals GLTFLoader expects but React Native lacks:
+ * - navigator.userAgent (GLTFParser calls userAgent.indexOf: crashed every native load on Android),
+ * - TextDecoder (GLB JSON chunk) on engines without one.
+ */
+export function ensureNativeGlobals() {
+  const nav = (globalThis as { navigator?: { userAgent?: string } }).navigator;
+  if (nav && typeof nav.userAgent !== 'string') {
+    try { Object.defineProperty(nav, 'userAgent', { value: 'ReactNative', configurable: true }); } catch { /* frozen navigator */ }
+  } else if (!nav) {
+    (globalThis as { navigator?: unknown }).navigator = { userAgent: 'ReactNative' };
+  }
+  ensureTextDecoder();
+}
+
 /** Minimal UTF-8 TextDecoder for engines without one (GLTFLoader decodes the GLB JSON chunk with it). */
 export function ensureTextDecoder() {
   const g = globalThis as { TextDecoder?: unknown };

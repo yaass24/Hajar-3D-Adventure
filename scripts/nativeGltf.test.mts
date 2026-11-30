@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
-import { imageSize, NativeTexturePlugin } from '../components/assets/nativeGltf';
+import { ensureNativeGlobals, imageSize, NativeTexturePlugin } from '../components/assets/nativeGltf';
 
 let failed = 0;
 const assert = (c: boolean, m: string) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${m}`); if (!c) failed++; };
@@ -20,6 +20,11 @@ assert(!used.includes('EXT_meshopt_compression'), `no meshopt (Hermes has no Web
 assert(!used.includes('KHR_draco_mesh_compression'), 'no draco');
 const mimes = (json.images ?? []).map((i: { mimeType?: string }) => i.mimeType);
 assert(mimes.every((m: string) => m === 'image/png' || m === 'image/jpeg'), `textures are PNG/JPEG: ${mimes.join(', ')}`);
+
+// Reproduce React Native's globals: a navigator without userAgent (this crashed GLTFLoader on Android).
+Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true, writable: true });
+ensureNativeGlobals();
+assert(typeof (globalThis as { navigator: { userAgent?: string } }).navigator.userAgent === 'string', 'navigator.userAgent shimmed for GLTFLoader');
 
 const written: { uri: string; mime: string }[] = [];
 const loader = new GLTFLoader().register(p => new NativeTexturePlugin(p, async (data, mime, key) => {
