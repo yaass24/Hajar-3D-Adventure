@@ -8,7 +8,7 @@ import { C, Eye, Hand, HeroAction, MOUTH, TONGUE, cached, embroidery, mat, rbox,
 /**
  * HAJAR Character Design System — one builder for every human character.
  *
- * Master reference: assets/images/reference/hajar-characters-reference.png (Saud and Nakhool).
+ * Master reference: assets/references/hajar-characters-reference.png (Saud and Nakhool).
  * Every character shares the same construction: large rounded-square head, the same eye design
  * (glossy black with two highlights), button nose, open D-shaped mouth, bevelled rounded forms,
  * mitten-like hands with fingers, matte materials, the same rig and animation driver. Characters

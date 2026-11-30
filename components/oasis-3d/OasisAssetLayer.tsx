@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { ENVIRONMENT_ASSETS } from '@/assets/environment';
-import { HERO_ASSETS } from '@/assets/hero';
-import { HDRISky, Placement, ScatteredModel, SkinnedCharacter } from '@/components/assets/AssetComponents';
+import { libraryModel } from '@/components/assets/library';
+import { HDRISky, Placement, ScatteredModel } from '@/components/assets/AssetComponents';
 import { assetsSupported, useGLB } from '@/components/assets/loaders';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { DECORATIVE_PALMS, HARVEST_PALMS, HERITAGE_HOUSE, LAKE_CENTER, mulberry32 } from '@/constants/oasisWorld';
@@ -49,7 +49,7 @@ export function OasisSkyAndScatter({ profile, onSky }: { profile: GraphicsProfil
 
 /** True when a professional palm model is bundled and loadable on this platform. */
 export function heroPalmAvailable() {
-  return assetsSupported() && !!(HERO_ASSETS.date_palm_a || HERO_ASSETS.date_palm_b);
+  return assetsSupported() && !!(libraryModel('oasis.palm-mature') || libraryModel('oasis.palm-young'));
 }
 
 /**
@@ -58,14 +58,15 @@ export function heroPalmAvailable() {
  * procedural HeritagePalm3D is used.
  */
 export function OasisPalms({ profile, backdrop }: { profile: GraphicsProfile; backdrop: { x: number; z: number; h: number }[] }) {
-  const a = useGLB(HERO_ASSETS.date_palm_a), b = useGLB(HERO_ASSETS.date_palm_b);
+  const palmA = libraryModel('oasis.palm-mature'), palmB = libraryModel('oasis.palm-young');
+  const a = useGLB(palmA), b = useGLB(palmB);
   const all = useMemo(() => [
     ...HARVEST_PALMS.map(p => ({ x: p.x, z: p.z, h: p.height, seed: p.rot, harvest: true })),
     ...backdrop.map((p, i) => ({ x: p.x, z: p.z, h: p.h, seed: i + 0.3, harvest: false })),
     ...DECORATIVE_PALMS.map((p, i) => ({ x: p.x, z: p.z, h: p.height, seed: i * 0.8, harvest: false })),
   ], [backdrop]);
   if (a || b) {
-    const variants = [HERO_ASSETS.date_palm_a ?? HERO_ASSETS.date_palm_b, HERO_ASSETS.date_palm_b ?? HERO_ASSETS.date_palm_a];
+    const variants = [palmA ?? palmB, palmB ?? palmA];
     // Model height is normalised to 1 m; each placement scales to its crown height plus the fronds above it.
     const toPlacement = (p: (typeof all)[number]) => ({ x: p.x, z: p.z, rot: p.seed * 2.3, scale: palmCrownHeight(p.h) + 1.4 });
     return <>
@@ -78,23 +79,19 @@ export function OasisPalms({ profile, backdrop }: { profile: GraphicsProfile; ba
   </group>)}</>;
 }
 
-/** Saud as a rigged professional model when bundled; `fallback` (the current character) otherwise. */
-export function OasisSaud({ walking, fallback }: { walking: React.RefObject<boolean>; fallback: React.ReactNode }) {
-  const gltf = useGLB(HERO_ASSETS.saud);
-  if (!gltf) return <>{fallback}</>;
-  return <SkinnedCharacter module={HERO_ASSETS.saud} walkModule={HERO_ASSETS.saud_walk} walking={walking} height={1.25} />;
+/** Saud and Nakhool: the library routing lives in Saud3D / NakhoolChibi3D, so these just pass through. */
+export function OasisSaud({ fallback }: { walking: React.RefObject<boolean>; fallback: React.ReactNode }) {
+  return <>{fallback}</>;
 }
 
-/** Nakhool as a rigged professional model when bundled; `fallback` otherwise. */
-export function OasisNakhool({ walking, fallback }: { walking: React.RefObject<boolean>; fallback: React.ReactNode }) {
-  const gltf = useGLB(HERO_ASSETS.nakhool);
-  if (!gltf) return <>{fallback}</>;
-  return <SkinnedCharacter module={HERO_ASSETS.nakhool} walkModule={HERO_ASSETS.nakhool_walk} walking={walking} height={1.1} />;
+export function OasisNakhool({ fallback }: { walking: React.RefObject<boolean>; fallback: React.ReactNode }) {
+  return <>{fallback}</>;
 }
 
 /** Background grove around the heritage house: professional palm model when bundled, else the instanced detailed grove. */
 export function GrovePalms({ palms, profile }: { palms: { x: number; z: number; h: number }[]; profile: GraphicsProfile }) {
-  const a = useGLB(HERO_ASSETS.date_palm_a ?? HERO_ASSETS.date_palm_b);
-  if (a) return <ScatteredModel module={HERO_ASSETS.date_palm_a ?? HERO_ASSETS.date_palm_b} placements={palms.map((p, i) => ({ x: p.x, z: p.z, rot: i * 2.39, scale: palmCrownHeight(p.h) + 1.4 }))} height={1} wind={profile.wind ? 0.06 : 0} />;
+  const palm = libraryModel('oasis.palm-mature') ?? libraryModel('oasis.palm-young');
+  const a = useGLB(palm);
+  if (a) return <ScatteredModel module={palm} placements={palms.map((p, i) => ({ x: p.x, z: p.z, rot: i * 2.39, scale: palmCrownHeight(p.h) + 1.4 }))} height={1} wind={profile.wind ? 0.06 : 0} />;
   return <HeritagePalmGrove palms={palms} profile={profile} />;
 }

@@ -40,7 +40,7 @@ and in-game credits voluntarily: "Assets: Poly Haven (polyhaven.com)".
 | Asset Name | Asset Type | Source | Creator | License | Usage Rights | Attribution | Modifications | File Path |
 |---|---|---|---|---|---|---|---|---|
 | Saud, Nakhool (3D) | Code-built 3D characters | Original code following the owner's approved reference image | Written with Claude (AI assistant), directed by Yasmin Almomen; design by Yasmin Almomen | Project licence | Owner's | None | n/a | `components/characters/HeroCharacters.tsx` |
-| Character reference image | 2D art (review reference only, not shown in the game) | Supplied by the owner | Owner (origin to be recorded by the owner, incl. any AI tool used) | Owner's | Review only | — | none | `assets/images/reference/hajar-characters-reference.png` |
+| Character reference image | 2D art (review reference only, not shown in the game) | Supplied by the owner | Owner (origin to be recorded by the owner, incl. any AI tool used) | Owner's | Review only | — | none | `assets/references/hajar-characters-reference.png` |
 
 ## AI-generated assets
 

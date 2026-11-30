@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { C, Eye, HeroAction, MOUTH, TONGUE, cached, mat, rbox, sphere, useHeroAnimation, useRigRefs } from './characterKit';
 
-/** Nakhool, the HAJAR mascot (master reference: assets/images/reference/hajar-characters-reference.png). */
+/** Nakhool, the HAJAR mascot (master reference: assets/references/hajar-characters-reference.png). */
 export type { HeroAction } from './characterKit';
 export { SaudHero3D } from './HajarCast';
 

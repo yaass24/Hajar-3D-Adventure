@@ -24,3 +24,14 @@ to be decided by the owner before release.
 - Ground colour variation, irrigation basins around palms, instanced ground cover, animated channel and lake water.
 - Generated sky environment light (web) and a sun whose shadows follow the player (the lake area now has shadows).
 - `/art-review` gains a "التطوير" look on the oasis for Before / After captures; the previous look stays available.
+
+## Overhaul groundwork (asset library, Art Bible, inventory)
+- `HAJAR_ART_BIBLE.md`: one visual standard for characters, environment, palette, lighting, animation, acceptance criteria.
+- `assets/inventory/assets.json` → `ASSET_INVENTORY.md`: 61 assets across all characters and 10 stages, each with reference, generation prompt, geometry, textures, triangle budget, animations, export format, drop path and fallback.
+- Central library: `assets/incoming/<id>.glb` → `scripts/assets/import-models.mjs` (Blender for FBX/BLEND, meshopt + WebP) → `assets/models/<category>/`, generated `assets/models/index.ts`, triangle report.
+- Approval gate: a delivered model replaces its code-built fallback only when its id is in `assets/inventory/approved.json`.
+- Saud, Nakhool, every NPC role and the oasis palms now go through library slots (fallback = current code-built models, so nothing changes until models are delivered).
+- References moved to `assets/references/` (+ environment crops from the master sheet).
+- Graphics menu: Auto / Low / Standard / High (Ultra kept internally for old saves).
+- `DEPLOYMENT.md`: preview, release and rollback.
+- No professional GLB assets are included yet: they have to be generated or modelled outside this environment.

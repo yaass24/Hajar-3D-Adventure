@@ -1,5 +1,5 @@
 /**
- * Graphics quality tiers (Low / Medium / High / Ultra / Auto).
+ * Graphics quality tiers. Players choose Auto / Low / Standard (medium) / High; 'ultra' is internal.
  * Pure data + logic: no React, React Native or three imports, so it can be unit-tested.
  *
  * - The player's choice is stored with the other preferences (constants/prefs.ts).
@@ -11,11 +11,15 @@
 export type GraphicsTier = 'low' | 'medium' | 'high' | 'ultra';
 export type GraphicsSetting = GraphicsTier | 'auto';
 
-export const GRAPHICS_SETTINGS: readonly GraphicsSetting[] = ['auto', 'low', 'medium', 'high', 'ultra'];
+/**
+ * Choices shown in Settings: Auto / Low / Standard / High (the brief asks for three levels).
+ * 'ultra' stays a valid stored value (older saves keep working) but is no longer offered.
+ */
+export const GRAPHICS_SETTINGS: readonly GraphicsSetting[] = ['auto', 'low', 'medium', 'high'];
 export const GRAPHICS_LABELS: Record<GraphicsSetting, string> = {
   auto: 'تلقائي',
   low: 'منخفض',
-  medium: 'متوسط',
+  medium: 'قياسي',
   high: 'عالٍ',
   ultra: 'فائق',
 };

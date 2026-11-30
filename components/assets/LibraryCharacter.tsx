@@ -1,0 +1,19 @@
+import React, { useRef } from 'react';
+import { SkinnedCharacter } from './AssetComponents';
+import { assetsSupported, useGLB } from './loaders';
+import { assetHeight, libraryClip, libraryModel } from './library';
+import type { AssetId } from './assetIds';
+
+/**
+ * A character from the central library (rigged GLB with AnimationMixer), or `fallback` while the
+ * model is not delivered / not approved / still loading / unsupported on this platform.
+ * `review` shows delivered models before approval (review pages only).
+ */
+export function LibraryCharacter({ id, walking, fallback, review = false }: { id: AssetId; walking: boolean; fallback: React.ReactNode; review?: boolean }) {
+  const module = assetsSupported() ? libraryModel(id, { review }) : undefined;
+  const gltf = useGLB(module);
+  const walkingRef = useRef(walking);
+  walkingRef.current = walking;
+  if (!module || !gltf) return <>{fallback}</>;
+  return <SkinnedCharacter module={module} walkModule={libraryClip(id, 'walk')} walking={walkingRef} height={assetHeight(id)} />;
+}

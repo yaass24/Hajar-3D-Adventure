@@ -5,6 +5,14 @@ import * as THREE from 'three';
 import { Canvas, useFrame } from '@/components/oasis-3d/runtime';
 import { HeroAction, NakhoolHero3D, SaudHero3D } from '@/components/characters/HeroCharacters';
 import { CAST, HajarPerson } from '@/components/characters/HajarCast';
+import { LibraryCharacter } from '@/components/assets/LibraryCharacter';
+import type { AssetId } from '@/components/assets/assetIds';
+
+/** Library id for each reviewed character (used with ?model=library to review delivered GLBs before approval). */
+const LIB_ID: Record<string, AssetId> = {
+  saud: 'char.saud', nakhool: 'char.nakhool', grandfather: 'char.grandfather', craftsman: 'char.craftsman',
+  merchant: 'char.merchant', farmer: 'char.farmer', worker: 'char.sailor',
+};
 import { StatsProbe } from '@/components/rendering/StatsProbe';
 import { T } from '@/components/ui';
 
@@ -56,12 +64,15 @@ function Stage() {
 }
 
 export default function CharacterReview() {
-  const p = useLocalSearchParams<{ char?: string; view?: string; anim?: string; spin?: string; capture?: string }>();
+  const p = useLocalSearchParams<{ char?: string; view?: string; anim?: string; spin?: string; capture?: string; model?: string }>();
   const char: Char = p.char === 'saud' || p.char === 'nakhool' || p.char === 'lineup' ? p.char : p.char && isCast(p.char) ? p.char : 'both';
   const view: ViewKey = VIEWS.some(([k]) => k === p.view) ? p.view as ViewKey : 'front';
   const anim: HeroAction = ANIMS.includes(p.anim as HeroAction) ? p.anim as HeroAction : 'idle';
   const spin = p.spin === '1';
   const capture = p.capture === '1';
+  const library = p.model === 'library';
+  const lib = (key: string, node: React.ReactNode) => library && LIB_ID[key]
+    ? <LibraryCharacter id={LIB_ID[key]} review walking={anim === 'walk'} fallback={node} /> : node;
   const cam = camera(view, char);
   const yaw = useRef(0);
   const [, force] = useState(0);
@@ -84,15 +95,15 @@ export default function CharacterReview() {
       }}>
       <Stage />
       {char === 'lineup' ? LINEUP.map((c, i) => <group key={c} position={[(i - (LINEUP.length - 1) / 2) * 1.25, 0, 0]}>
-        {c === 'saud' ? <SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} />
+        {lib(c, c === 'saud' ? <SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} />
           : c === 'nakhool' ? <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />
-          : isCast(c) ? <HajarPerson look={CAST[c]} action={anim} walking={anim === 'walk'} /> : null}
+          : isCast(c) ? <HajarPerson look={CAST[c]} action={anim} walking={anim === 'walk'} /> : null)}
       </group>) : null}
-      {isCast(char) ? <Turntable yaw={yaw} spin={spin}><HajarPerson look={CAST[char]} action={anim} walking={anim === 'walk'} /></Turntable> : null}
+      {isCast(char) ? <Turntable yaw={yaw} spin={spin}>{lib(char, <HajarPerson look={CAST[char]} action={anim} walking={anim === 'walk'} />)}</Turntable> : null}
       {char === 'saud' || char === 'nakhool' || char === 'both' ? <Turntable yaw={yaw} spin={spin}>
-        {char !== 'nakhool' ? <group position={[char === 'both' ? -0.42 : 0, 0, 0]}><SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} /></group> : null}
+        {char !== 'nakhool' ? <group position={[char === 'both' ? -0.42 : 0, 0, 0]}>{lib('saud', <SaudHero3D costume="formal" action={anim} walking={anim === 'walk'} />)}</group> : null}
         {char !== 'saud' ? <group position={[char === 'both' ? 0.5 : 0, 0, char === 'both' ? 0.1 : 0]}>
-          <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />
+          {lib('nakhool', <NakhoolHero3D pose={nakhoolPose as Parameters<typeof NakhoolHero3D>[0]['pose']} walking={anim === 'walk'} />)}
         </group> : null}
       </Turntable> : null}
       <StatsProbe />

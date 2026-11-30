@@ -1,6 +1,6 @@
 # Saud & Nakhool — Character Specification
 
-**Authoritative reference:** `assets/images/reference/hajar-characters-reference.png` (supplied by the owner).
+**Authoritative reference:** `assets/references/hajar-characters-reference.png` (supplied by the owner).
 Style: premium stylized low-poly 3D — soft bevelled edges, rounded forms, chibi proportions,
 expressive cartoon faces, warm saturated colours, clean matte materials. Not realistic humans.
 
@@ -68,7 +68,7 @@ on the web build (`OasisSaud` / `OasisNakhool`); the code-built characters remai
 
 All human characters are built by `HajarPerson` (`components/characters/HajarCast.tsx`) from one shared
 kit (`characterKit.tsx`): same head and face construction, eye design, bevels, materials, rig and
-animation driver. Owner sheets in `assets/images/reference/*-sheet.png`.
+animation driver. Owner sheets in `assets/references/*-sheet.png`.
 
 | Character | Sheet | Identity kept | In-game NPC role (to confirm) |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Not yet designed (no sheet supplied): `girl`, `mother`, `elder` (distinct from t
 
 ## Image-to-3D input pack (optional external path)
 
-`assets/images/reference/image-to-3d/<character>/<view>.png` — every view cut out of the owner's
+`assets/references/image-to-3d/<character>/<view>.png` — every view cut out of the owner's
 sheets, centred on white, 1024×1024: front, three-quarter, side, back (and back three-quarter where
 the sheet has it). 31 images for 7 characters.
 

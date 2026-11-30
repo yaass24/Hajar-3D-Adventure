@@ -16,7 +16,7 @@ function Row({ label, value, onChange, testID }: { label: string; value: boolean
 const GRAPHICS_HINT: Record<GraphicsSetting, string> = {
   auto: 'تختار اللعبة الجودة المناسبة لجهازك، وتخففها إذا ثقل اللعب.',
   low: 'للأجهزة الضعيفة: دقة أقل وظلال بسيطة وبدون مؤثرات متحركة.',
-  medium: 'توازن بين جمال المشهد وسلاسة اللعب.',
+  medium: 'قياسي: توازن بين جمال المشهد وسلاسة اللعب.',
   high: 'ظلال أنعم وتفاصيل بيئة أكثر. للأجهزة الحديثة.',
   ultra: 'أعلى دقة وتفاصيل. للكمبيوترات القوية فقط.',
 };

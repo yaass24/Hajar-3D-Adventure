@@ -71,23 +71,25 @@ jobs:
           node scripts/assets/meshy.mjs > review/logs/assets-meshy.log 2>&1
           echo "assets_meshy=$?" >> review/status.txt
 
-      - name: Import purchased hero assets (assets/incoming)
+      - name: Import delivered models into the central library (assets/incoming -> assets/models)
         run: |
           set +e
           if ls assets/incoming/*.fbx assets/incoming/*.blend >/dev/null 2>&1; then
             sudo apt-get update -qq && sudo apt-get install -y -qq blender > review/logs/blender-install.log 2>&1
             blender --version >> review/logs/blender-install.log 2>&1
           fi
-          node scripts/assets/import-hero.mjs > review/logs/assets-import.log 2>&1
+          node scripts/assets/import-models.mjs > review/logs/assets-import.log 2>&1
+          node scripts/assets/inventory.mjs >> review/logs/assets-import.log 2>&1
+          cp assets/models/import-report.json review/logs/ 2>/dev/null || true
           echo "assets_import=$?" >> review/status.txt
 
       - name: Commit new asset files to the feature branch
         run: |
           git config user.name "hajar-asset-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add assets/environment assets/hero
+          git add assets/environment assets/hero assets/models ASSET_INVENTORY.md components/assets/assetIds.ts
           if ! git diff --cached --quiet; then
-            git commit -q -m "Assets: CC0 environment / hero models from the asset pipeline [ci assets]"
+            git commit -q -m "Assets: library models from the asset pipeline [ci assets]"
             git push origin HEAD:feature/hajar-visual-upgrade && echo "assets_committed=yes" >> review/status.txt
           else
             echo "assets_committed=no-change" >> review/status.txt

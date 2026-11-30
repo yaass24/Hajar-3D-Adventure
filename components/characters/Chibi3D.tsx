@@ -4,6 +4,8 @@ import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/ru
 import { Basket3D, GroundShadow } from '@/components/oasis-3d/models';
 import { CHARACTER_DEPTH } from '@/constants/characterDepth';
 import { NakhoolHero3D, SaudHero3D } from './HeroCharacters';
+import { LibraryCharacter } from '@/components/assets/LibraryCharacter';
+import type { AssetId } from '@/components/assets/assetIds';
 import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeKey } from '@/constants/playerCostumes';
 
 /**
@@ -401,7 +403,7 @@ function Feet({ lf, rf, color }: { lf: React.RefObject<THREE.Group | null>; rf: 
 export function Saud3D({ costume = MAIN_MENU_COSTUME, walking = false, action = 'idle', dates = 0, limes = 0 }: {
   costume?: PlayerCostumeKey; walking?: boolean; action?: Action; dates?: number; limes?: number;
 }) {
-  return <SaudHero3D costume={costume} walking={walking} action={action} dates={dates} limes={limes} />;
+  return <LibraryCharacter id="char.saud" walking={walking} fallback={<SaudHero3D costume={costume} walking={walking} action={action} dates={dates} limes={limes} />} />;
 }
 
 /** Primitive-built Saud kept as a fallback reference; not used in gameplay. */
@@ -450,7 +452,7 @@ function Hair({ color = '#1F1712' }: { color?: string }) {
 
 /** Nakhool, rebuilt to the approved character reference (see HeroCharacters.tsx). */
 export function NakhoolChibi3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
-  return <group scale={0.8}><NakhoolHero3D walking={walking} pose={pose} /></group>;
+  return <LibraryCharacter id="char.nakhool" walking={walking} fallback={<group scale={0.8}><NakhoolHero3D walking={walking} pose={pose} /></group>} />;
 }
 
 export function NakhoolPrimitive3D({ walking = false, pose = 'idle' }: { walking?: boolean; pose?: 'idle' | 'point' | 'celebrate' | 'discover' | 'wave' }) {
@@ -516,8 +518,14 @@ const NPC_SPRITE: Record<NpcKind, SpriteName> = {
 };
 const NPC_HEIGHT: Partial<Record<NpcKind, number>> = { friend: 1.5, girl: 1.5 };
 
+/** Library model for each NPC role (used only once delivered and approved; see ASSET_INVENTORY.md). */
+const NPC_ASSET: Record<NpcKind, AssetId> = {
+  grandfather: 'char.grandfather', elder: 'char.guide', nokhatha: 'char.nokhatha', farmer: 'char.farmer', friend: 'char.sailor',
+  girl: 'char.girl', mother: 'char.mother', host: 'char.merchant', craftsman: 'char.craftsman',
+};
+
 export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
-  return <NpcPrimitive3D kind={kind} walking={walking} action={action} />;
+  return <LibraryCharacter id={NPC_ASSET[kind]} walking={walking} fallback={<NpcPrimitive3D kind={kind} walking={walking} action={action} />} />;
 }
 
 export function NpcPrimitive3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {

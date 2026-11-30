@@ -6,7 +6,7 @@ import { useFrame } from '@/components/oasis-3d/runtime';
 /**
  * Character kit shared by every HAJAR character (see HajarCast.tsx and HeroCharacters.tsx).
  * Saud and Nakhool rebuilt to the approved character reference
- * (assets/images/reference/hajar-characters-reference.png): premium stylized low-poly, soft
+ * (assets/references/hajar-characters-reference.png): premium stylized low-poly, soft
  * bevelled forms, large rounded heads, expressive cartoon faces, chibi proportions, warm colours.
  *
  * All geometry is real 3D (bevelled rounded boxes, extruded shapes), not image billboards.
