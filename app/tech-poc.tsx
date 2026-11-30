@@ -92,12 +92,20 @@ function DenseField({ lod, sample }: { lod: boolean; sample: React.MutableRefObj
   const t = useRef(0);
   useFrame((_, dt) => {
     t.current += Math.min(dt, 0.1);
+    if (t.current < 2) return; // warm-up: shader compilation and first uploads are not part of the measurement
     camera.position.set(Math.sin(t.current * 0.25) * 20, 6, 12 - t.current * 6);
     camera.lookAt(camera.position.x * 0.5, 0, camera.position.z - 30);
     const sm = sample.current;
     sm.frames++; sm.tris += gl.info.render.triangles; sm.calls += gl.info.render.calls; sm.ms += dt * 1000;
   });
   return <ScatteredModel module={TEST_ASSETS.environment} lods={lod ? TEST_ASSETS.environmentLods : undefined} placements={DENSE} height={1.4} />;
+}
+
+/** Holds the LOD files from the start, so the dense measurement does not include their loading. */
+function LodHolder() {
+  useGLB(TEST_ASSETS.environmentLods?.[0]);
+  useGLB(TEST_ASSETS.environmentLods?.[1]);
+  return null;
 }
 
 function Scene({ phase, result, setPhase, sample }: { phase: Phase; result: React.MutableRefObject<PocResult>; setPhase: (p: Phase) => void; sample: React.MutableRefObject<Sample> }) {
@@ -131,6 +139,7 @@ function Scene({ phase, result, setPhase, sample }: { phase: Phase; result: Reac
     <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[10, 48]} /><meshStandardMaterial color="#E8D3AE" roughness={0.95} /></mesh>
     {show ? <Walker walking={walking} pos={pos} onModel={onModel} rockRadius={rockRadius} /> : null}
     {phase === 'remount' ? <group position={[-2.5, 0, 1.2]}><SkinnedCharacter module={TEST_ASSETS.character} walking={{ current: false }} height={0.9} /></group> : null}
+    <LodHolder />
     {phase === 'dense' || phase === 'denseFlat' ? <DenseField key={phase} lod={phase === 'dense'} sample={sample} /> : null}
     {show ? <>
       <RockCollider onRadius={setRockRadius} />
@@ -140,7 +149,7 @@ function Scene({ phase, result, setPhase, sample }: { phase: Phase; result: Reac
     <GpuProbe onGpu={g => {
       gpu.current = g;
       const slot = phase === 'loading' ? 'before' : phase === 'walk' ? 'loaded' : phase === 'unmounted' ? 'afterDispose' : phase === 'remount' ? 'remount' : null;
-      if (slot) result.current.gpu[slot] = g;
+      if (slot && !(slot === 'before' && result.current.gpu.before)) result.current.gpu[slot] = g;
       LAST_GPU.current = g;
     }} />
     <StatsProbe />
@@ -168,7 +177,7 @@ export default function TechPoc() {
     if (phase === 'cycleOn') { const t = at(2500, () => setPhase('cycleOff')); return () => clearTimeout(t); }
     if (phase === 'dense' || phase === 'denseFlat') {
       sample.current = { frames: 0, tris: 0, calls: 0, ms: 0 };
-      const t = at(8000, () => {
+      const t = at(10000, () => {
         const sm = sample.current, n = Math.max(1, sm.frames);
         const avg = { avgTriangles: Math.round(sm.tris / n), avgCalls: Math.round(sm.calls / n), avgFrameMs: +(sm.ms / n).toFixed(1) };
         if (phase === 'dense') {
@@ -209,7 +218,7 @@ export default function TechPoc() {
       r.pass = {
         modelLoading: r.clips.length > 0 && r.firstFrameMs !== null,
         skeletalClips: r.clips.length >= 2,
-        pbrTextures: (g.loaded?.textures ?? 0) > (g.before?.textures ?? 0),
+        pbrTextures: (r.textureMB.loaded ?? 0) > 1 && (r.textureMB.largest ?? []).some(t => /nor/i.test(t)),
         collision: r.collision.minGap !== null && !r.collision.penetrated && r.collision.minGap < 0.05,
         disposal: ASSET_STATS.disposed >= 2 && (g.afterDispose?.geometries ?? 1e9) < (g.loaded?.geometries ?? 0) && (g.afterDispose?.textures ?? 1e9) <= (g.before?.textures ?? 0),
         cacheSharing: ASSET_STATS.cacheHits >= 1,
