@@ -68,8 +68,7 @@ Per stage:
 | Cloudflare config checks | PASS | CI |
 | All 10 stages render, start screen and walking (web, software GPU) | PASS (visual review of all 10) | Before/after screenshots of all 10 stages from the built game |
 | Character review lineup (13) and Saud / Nakhool turnarounds | PASS (visual review) | Screenshots |
-| Android release build, install, launch and character screens | See PR #3 comment. The run on the final character geometry is reported there | `review/native-update-1` |
-| Android at commit ee5c3cf (before the art pass) | PASS | build, install, POC and character deep links all 0; app alive |
+| Android release build, install, launch, POC and character screens (final character geometry, ef4095c) | PASS | `review/native-update-1`: android_build=0, install=0, poc=0, characters=0, app_alive=0; launch to POC done 150 s on a software-GL emulator |
 | Real-device FPS / memory | NOT TESTED | Needs physical devices. Software-GPU FPS is not representative |
 | iOS simulator / device runtime | NOT TESTED | Paid macOS run not approved |
 | Preview deployment | BLOCKED | No Cloudflare preview secrets on the branch |
@@ -84,7 +83,7 @@ Per stage:
 | Market | 234 | 94k | 0.1 |
 | Factory | 219 | 59k | 3.1 |
 | Exhibition | 401 | 120k | 0.2 |
-| Uqair | 637 → reduced after measurement (palms without date clusters) | 95k | 0.1 |
+| Uqair | 637 (measured before the palm date clusters were removed) | 95k | 0.1 |
 | Jawatha | 264 | 106k | 0 |
 | Harah | 220 | 90k | 0 |
 | Farms | 359 | 132k | 0 |
@@ -95,6 +94,7 @@ The before build exposes statistics only on the oasis stage: 381 calls and 634k 
 - The characters are still built in code. They are cohesive and rounder, but they don't match the reference sheets exactly, especially faces and hands.
 - From the fixed opening camera, the environment changes are a clear improvement in lighting, materials and greenery, but they don't transform the scene. Several stages still have large open floor areas. A deeper re-composition of each stage, such as new buildings or terrain, would change layouts and is outside "preserve gameplay".
 - Uqair and Exhibition have the highest draw-call counts. They should be checked on a low-end Android device.
+- On a phone screen, the character review page's control panel covers the lower half of the model. This is a review tool, not gameplay.
 - iOS runtime is NOT TESTED. Device performance is NOT TESTED.
 
 ## Rollback
