@@ -49,7 +49,7 @@ export interface OasisSceneProps {
   showActors?: boolean;
   /**
    * Visual upgrade pilot (feature/hajar-visual-upgrade): detailed palms, PBR ground, flowing water,
-   * image-based light and a player-following sun. Gameplay default; `false` renders the previous
+   * image-based light and a player-following sun. Off by default (the owner prefers the original colours); `false` renders the previous
    * look unchanged, for side-by-side review in /art-review.
    */
   upgrade?: boolean;
@@ -59,7 +59,7 @@ export interface OasisSceneProps {
   reviewCostume?: PlayerCostumeKey;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = true, reviewAction, reviewCostume }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = false, reviewAction, reviewCostume }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
