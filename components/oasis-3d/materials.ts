@@ -6,7 +6,7 @@ export function makeTexture(kind: 'sand' | 'bark' | 'wicker' | 'izar' | 'scarf')
   const size = 64, data = new Uint8Array(size * size * 4), random = mulberry32(127);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let color: number[];
-    const noise = random() * 20 - 10;
+    const noise = kind === 'sand' ? random() * 8 - 4 : random() * 20 - 10;
     if (kind === 'sand') color = [208 + noise, 184 + noise, 140 + noise];
     else if (kind === 'bark') {
       const ridge = Math.sin(x * 0.65 + Math.floor(y / 12) * 2) * 17 + (y % 12 < 2 ? -26 : 0);
@@ -28,6 +28,11 @@ export function makeTexture(kind: 'sand' | 'bark' | 'wicker' | 'izar' | 'scarf')
   const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.colorSpace = THREE.SRGBColorSpace;
+  // Smooth filtering: the default nearest filter made the ground look like pixel art.
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
+  texture.anisotropy = 8;
   texture.repeat.set(kind === 'sand' ? 22 : 2, kind === 'sand' ? 22 : 2);
   texture.needsUpdate = true;
   return texture;

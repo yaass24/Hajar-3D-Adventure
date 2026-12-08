@@ -240,7 +240,7 @@ const s = StyleSheet.create({
   small: { fontSize: 12, lineHeight: 20, color: P.inkSoft },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   statusStripCompact: { alignSelf: 'center', maxWidth: 420, paddingVertical: 3 },
-  statusStrip: { backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 12, marginHorizontal: 12, paddingHorizontal: 12, paddingVertical: 7 },
+  statusStrip: { alignSelf: 'center', backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 7, maxWidth: 420 },
   lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
   actionsCompact: { flex: 0, width: 300 },
