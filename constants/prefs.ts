@@ -11,9 +11,14 @@ export type Prefs = {
   graphics: GraphicsSetting;
   /** Reduce camera motion: no circling stage intros, calmer camera follow. */
   reduceMotion: boolean;
+  /** Time of day and weather for the 3D scenes. */
+  sky: SkyMode;
 };
+export type SkyMode = 'day' | 'sunrise' | 'sunset' | 'rain';
+export const SKY_MODES: SkyMode[] = ['sunrise', 'day', 'sunset', 'rain'];
+export const SKY_LABELS: Record<SkyMode, string> = { sunrise: 'شروق', day: 'نهار', sunset: 'غروب', rain: 'مطر' };
 const KEY = 'hajar.prefs.v1';
-const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true, graphics: 'auto', reduceMotion: false };
+const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true, graphics: 'auto', reduceMotion: false, sky: 'day' };
 
 /** Keep only well-formed values from storage, so a damaged entry falls back to defaults field by field. */
 function sanitize(raw: unknown): Prefs {
@@ -25,6 +30,7 @@ function sanitize(raw: unknown): Prefs {
     vibration: bool('vibration'),
     reduceMotion: bool('reduceMotion'),
     graphics: isGraphicsSetting(r.graphics) ? r.graphics : DEFAULTS.graphics,
+    sky: SKY_MODES.includes(r.sky as SkyMode) ? r.sky as SkyMode : DEFAULTS.sky,
   };
 }
 let current: Prefs = DEFAULTS;

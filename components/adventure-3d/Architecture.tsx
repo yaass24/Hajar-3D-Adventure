@@ -138,7 +138,7 @@ function hash(a: number, b: number) {
 
 /** Wind-eroded Qarah sandstone pillar: lathe profile + deterministic noise + strata vertex colours. */
 export function rockGeometry(seed: number, h: number, r: number, cap = r * 1.2, finish: 'current' | 'proposed' = 'current') {
-  if (finish === 'proposed') return proposedRockGeometry(seed, h, r, cap);
+  if (finish === 'proposed') return strataRockGeometry(seed, h, r, cap);
   const pts: [number, number][] = [
     [r * 1.3, 0], [r * 1.2, h * 0.08], [r * 1.0, h * 0.2], [r * 0.78, h * 0.38], [r * 0.66, h * 0.55],
     [r * 0.72, h * 0.66], [cap * 0.95, h * 0.78], [cap, h * 0.88], [cap * 0.8, h * 0.96], [cap * 0.35, h], [0.01, h],
@@ -165,12 +165,63 @@ export function rockGeometry(seed: number, h: number, r: number, cap = r * 1.2, 
   return g;
 }
 
+
+/**
+ * Al-Qarah as in the reference footage: broad, low sandstone masses built of horizontal strata —
+ * each layer a rounded ledge with a dark groove beneath it, cliff faces cut by vertical gullies,
+ * a flat weathered top, and dusty beige-to-tan banded colour.
+ */
+function strataRockGeometry(seed: number, h0: number, r0: number, cap: number) {
+  const h = h0 * 0.62, r = r0 * 1.75;
+  const radial = 40, rings = Math.max(24, Math.round(h * 9));
+  const g = new THREE.CylinderGeometry(1, 1, h, radial, rings, false);
+  g.translate(0, h / 2, 0);
+  const p = g.getAttribute('position');
+  const colors = new Float32Array(p.count * 3);
+  const layers = 4 + Math.floor(hash(seed, 7) * 3);
+  const phase = hash(seed, 4) * Math.PI * 2;
+  const topR = Math.min(cap * 1.25, r * 0.98);
+  const tones = [new THREE.Color('#D9BE98'), new THREE.Color('#C9A47C'), new THREE.Color('#BE9670'), new THREE.Color('#D2B38C')];
+  const groove = new THREE.Color('#8A6A4E'), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rr = Math.hypot(x, z);
+    const t = Math.max(0, Math.min(1, y / h)), ang = Math.atan2(z, x);
+    const lt = t * layers, li = Math.min(layers - 1, Math.floor(lt)), lf = lt - li;
+    // each stratum: a rounded ledge (half-sine) with a pinched groove at its base
+    // near-vertical cliff face with a thin overhanging lip at the top of each layer
+    const sm = (a: number, b: number, v: number) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
+    const ledge = sm(0.72, 0.93, lf) * (1 - sm(0.95, 1, lf));
+    const pinch = lf < 0.1 ? (0.1 - lf) / 0.1 : 0;
+    const shrink = 1 - li * 0.055 * (0.8 + hash(seed, li) * 0.5); // upper layers step back
+    const gully = 0.1 * Math.max(0, Math.sin(ang * 6 + seed)) ** 6 + 0.05 * Math.max(0, Math.sin(ang * 13 - seed * 2)) ** 8;
+    const plan = 1 + 0.2 * Math.sin(ang * 2 + phase) + 0.12 * Math.sin(ang * 3 - seed) + 0.05 * Math.sin(ang * 5 + seed * 2) + 0.025 * Math.sin(ang * 9 + li);
+    let radius = r * plan * shrink * (0.93 + 0.06 * ledge - 0.05 * pinch) * (1 - gully);
+    let yy = y;
+    if (t > 0.94) { // flat, slightly rounded table top
+      const k = (t - 0.94) / 0.06;
+      radius = Math.min(radius, topR * plan) * Math.sqrt(Math.max(0, 1 - k * k * 0.85));
+      yy = h * (0.94 + 0.06 * Math.sqrt(k));
+    }
+    if (t < 0.05) radius *= 0.94 + t * 1.2; // slight undercut at the sand line
+    const nx = rr < 1e-5 ? 0 : x / rr, nz = rr < 1e-5 ? 0 : z / rr;
+    p.setXYZ(i, nx * radius, yy, nz * radius * 0.9);
+    c.copy(tones[(li + seed) % tones.length]);
+    c.lerp(groove, Math.min(0.55, pinch * 0.6 + gully * 3));
+    if (t > 0.94) c.lerp(tones[0], 0.5);
+    c.multiplyScalar(0.95 + hash(Math.round(ang * 24), Math.round(t * 40) + seed) * 0.08);
+    colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /**
  * Al-Qarah sandstone formation modelled on the reference photos: smooth, bulbous wind-eroded
  * lobes stacked on an undercut base, vertical fluting, rounded crown, warm ochre-to-cream colour
  * with darker crevices. Smooth-shaded, one geometry per rock (merged by the caller).
  */
-function proposedRockGeometry(seed: number, h: number, r: number, cap: number) {
+export function proposedRockGeometry(seed: number, h: number, r: number, cap: number) {
   const radial = 26, rings = Math.max(14, Math.round(h * 4));
   const g = new THREE.CylinderGeometry(1, 1, h, radial, rings, false);
   g.translate(0, h / 2, 0);

@@ -16,6 +16,7 @@ import { getPrefs } from '@/constants/prefs';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { RenderedLook } from '@/components/rendering/RenderedLook';
+import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
@@ -251,6 +252,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <fog attach="fog" args={viz ? ['#D6E2EC', 60, 160] : ['#DCEAF5', 50, 130]} />
     <RendererSetup profile={graphics} exposure={viz ? 1.0 : 1.0} neutral={!viz} environment={hdrSky ? null : 'oasis-day'} />
     {viz ? <RenderedLook smoothOnly /> : null}
+    <SkyMood />
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
@@ -282,6 +284,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   </>;
   return <>
     {rendered ? <RenderedLook /> : null}
+    <SkyMood />
     <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 24, 66]} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
     <hemisphereLight args={pr ? ['#D9E4E2', '#6F7448', 1.55] : ['#FFF3DB', '#7A8253', 2]} />

@@ -1,3 +1,4 @@
+import { ToyNpc3D } from './ToySaud3D';
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { ExpoTextureLoader, useFrame, useLoader } from '@/components/oasis-3d/runtime';
@@ -525,7 +526,7 @@ const NPC_ASSET: Record<NpcKind, AssetId> = {
 };
 
 export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {
-  return <LibraryCharacter id={NPC_ASSET[kind]} walking={walking} fallback={<NpcPrimitive3D kind={kind} walking={walking} action={action} />} />;
+  return <LibraryCharacter id={NPC_ASSET[kind]} walking={walking} fallback={<ToyNpc3D kind={kind} walking={walking} action={action} />} />;
 }
 
 export function NpcPrimitive3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {

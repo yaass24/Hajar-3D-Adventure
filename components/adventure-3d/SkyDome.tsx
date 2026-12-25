@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Kit } from './Architecture';
 import { useFrame } from '@/components/oasis-3d/runtime';
+import { SkyMode, usePrefs } from '@/constants/prefs';
 
-export type SkyPreset = 'sunset' | 'day' | 'welcome' | 'port' | 'souk' | 'factory';
+export type SkyPreset = 'sunset' | 'day' | 'welcome' | 'port' | 'souk' | 'factory' | 'dawn' | 'dusk' | 'rain';
 
 const PRESETS: Record<SkyPreset, { zenith: string; mid: string; horizon: string; glow: string; cloudTop: string; cloudBelly: string; rays: number }> = {
   // Ibrahim Palace reference: clear blue above, peach/gold near horizon, gold-lit cumulus.
@@ -12,6 +13,9 @@ const PRESETS: Record<SkyPreset, { zenith: string; mid: string; horizon: string;
   welcome: { zenith: '#4C9BE8', mid: '#65B5F7', horizon: '#D6E6F0', glow: '#FFE6C9', cloudTop: '#FFFFFF', cloudBelly: '#E3EBF2', rays: 0.022 },
   port: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#C8DDEE', glow: '#F4DAB9', cloudTop: '#FFF9F2', cloudBelly: '#D7D7D5', rays: 0.012 },
   souk: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#B9D7EE', glow: '#F6D8B2', cloudTop: '#FFFDF8', cloudBelly: '#D6D7D8', rays: 0.025 },
+  dawn: { zenith: '#5E86B8', mid: '#B9B9CF', horizon: '#F7C2A2', glow: '#FFD2A8', cloudTop: '#FFD9C2', cloudBelly: '#C89A9C', rays: 0.09 },
+  dusk: { zenith: '#4F6E9E', mid: '#A9AFC6', horizon: '#EDBE98', glow: '#FFD3A0', cloudTop: '#F6DCC4', cloudBelly: '#A9909A', rays: 0.07 },
+  rain: { zenith: '#5C6570', mid: '#7A838D', horizon: '#9BA2A9', glow: '#AEB3B8', cloudTop: '#A3A9B0', cloudBelly: '#666D75', rays: 0 },
   factory: { zenith: '#4299E8', mid: '#65B5F7', horizon: '#B9D7EE', glow: '#FFE0B6', cloudTop: '#FFFDF8', cloudBelly: '#D6D7D8', rays: 0.025 },
 };
 
@@ -20,7 +24,11 @@ const PRESETS: Record<SkyPreset, { zenith: string; mid: string; horizon: string;
  * 3 draw calls for clouds/dome, unlit, fog-immune, no textures, no postprocessing.
  * `sunAz` is the yaw (radians) of the sun/glow side; 0 = toward -z (looking in from the gate).
  */
-export function SkyDome({ preset = 'sunset', radius = 70, sunAz = 0.35, center = [0, 0, -3] as [number, number, number], raysOpacity }: { preset?: SkyPreset; radius?: number; sunAz?: number; center?: [number, number, number]; raysOpacity?: number }) {
+const MODE_PRESET: Record<SkyMode, SkyPreset | null> = { day: null, sunrise: 'dawn', sunset: 'dusk', rain: 'rain' };
+
+export function SkyDome({ preset: stagePreset = 'sunset', radius = 70, sunAz = 0.35, center = [0, 0, -3] as [number, number, number], raysOpacity }: { preset?: SkyPreset; radius?: number; sunAz?: number; center?: [number, number, number]; raysOpacity?: number }) {
+  const [prefs] = usePrefs();
+  const preset = MODE_PRESET[prefs.sky] ?? stagePreset;
   const P = PRESETS[preset];
   const cloudRef = useRef<THREE.Mesh>(null);
   const dome = useMemo(() => {

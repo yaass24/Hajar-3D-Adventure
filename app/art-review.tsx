@@ -1,6 +1,7 @@
-import { ToySaud3D } from '@/components/characters/ToySaud3D';
+import { SKY_MODES, SkyMode, usePrefs } from '@/constants/prefs';
+import { ToyNpc3D, ToySaud3D } from '@/components/characters/ToySaud3D';
 import { RenderedLook } from '@/components/rendering/RenderedLook';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -109,7 +110,9 @@ function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction, 
 }
 
 export default function ArtReview() {
-  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
+  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; cast?: string; sky?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
+  const [, setSkyPref] = usePrefs();
+  useEffect(() => { if (params.sky && SKY_MODES.includes(params.sky as SkyMode)) setSkyPref({ sky: params.sky as SkyMode }); }, [params.sky]);
   const insets = useSafeAreaInsets();
   const costume = Object.keys(PLAYER_COSTUMES).includes(params.costume ?? '') ? params.costume as PlayerCostumeKey : MAIN_MENU_COSTUME;
   if (params.closeup === 'lineup') return <Lineup angle={Number(params.action ?? 0) || 0} />;
@@ -153,6 +156,10 @@ export default function ArtReview() {
         </> : null}
       </FinishProvider>}
       {stage !== 'oasis' ? <RenderedLook smoothOnly /> : null}
+      {params.cast ? <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z - 2.2]}>
+        {(['grandfather', 'elder', 'nokhatha', 'farmer', 'friend', 'girl', 'mother', 'host', 'craftsman'] as const).map((k, i) =>
+          <group key={k} position={[(i - 4) * 0.75, 0, 0]}><ToyNpc3D kind={k} action={i % 3 === 0 ? 'talk' : 'idle'} /></group>)}
+      </group> : null}
       <StatsProbe />
     </Canvas>
 

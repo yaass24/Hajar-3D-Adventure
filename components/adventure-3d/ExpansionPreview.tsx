@@ -15,21 +15,43 @@ const rnd = (seed: number) => { let r = seed * 9301 + 49297; return () => { r = 
 
 /* ------------------------------ Al-Ahsa farms ------------------------------ */
 
-/** Hasawi rose: a tall leafy shrub with soft pink blooms, as in the farm photos. */
+/** Hasawi rose (Rosa damascena): a dense leafy shrub with open pink blooms and buds, as in the farm photos. */
+const ROSE_PINKS = ['#E0679F', '#EA86B5', '#D4558F', '#F2A3C7'];
+function roseBloom(k: Kit, x: number, y: number, z: number, s: number, col: string, r: () => number) {
+  const tilt = (r() - 0.5) * 0.8;
+  // cupped centre and five soft outer petals
+  k.add(new THREE.SphereGeometry(0.07 * s, 8, 6), col, [x, y + 0.02 * s, z], [tilt, 0, 0], [1, 0.7, 1]);
+  for (let p = 0; p < 5; p++) {
+    const a = p / 5 * Math.PI * 2 + r();
+    k.add(new THREE.SphereGeometry(0.065 * s, 7, 5), col, [x + Math.cos(a) * 0.07 * s, y, z + Math.sin(a) * 0.07 * s], [0, -a, 0.5], [1.15, 0.38, 0.9]);
+  }
+  k.add(new THREE.SphereGeometry(0.02 * s, 6, 4), '#F2C14E', [x, y + 0.05 * s, z]);
+}
 function roseBush(k: Kit, x: number, z: number, r: () => number) {
-  k.add(new THREE.DodecahedronGeometry(0.5, 0), '#4F7F36', [x, 0.5, z], [0, 0, 0], [1, 1.3, 1]);
-  k.add(new THREE.DodecahedronGeometry(0.34, 0), '#5C8C3E', [x + 0.2, 0.95, z - 0.1]);
-  for (let i = 0; i < 7; i++) {
-    const a = r() * Math.PI * 2, h = 0.55 + r() * 0.65;
-    k.add(new THREE.IcosahedronGeometry(0.11, 0), ['#E58AB8', '#D96AA6', '#F0A6C8'][i % 3], [x + Math.cos(a) * 0.42, h, z + Math.sin(a) * 0.42]);
+  const leaf = ['#3F6E2C', '#4E7F36', '#5A8C3F'];
+  for (let i = 0; i < 5; i++) {
+    const a = r() * Math.PI * 2, d = i ? 0.22 + r() * 0.18 : 0;
+    k.add(new THREE.IcosahedronGeometry(0.32 + r() * 0.12, 1), leaf[i % 3], [x + Math.cos(a) * d, 0.42 + r() * 0.45, z + Math.sin(a) * d], [r(), r(), r()], [1, 0.85, 1]);
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = r() * Math.PI * 2, h = 0.5 + r() * 0.75, d = 0.3 + r() * 0.2;
+    const bx = x + Math.cos(a) * d, bz = z + Math.sin(a) * d;
+    if (i % 4 === 3) k.add(new THREE.SphereGeometry(0.045, 6, 5), '#C2477F', [bx, h, bz], [0, 0, 0], [1, 1.5, 1]); // bud
+    else roseBloom(k, bx, h, bz, 1 + r() * 0.35, ROSE_PINKS[i % 4], r);
   }
 }
 
-/** Small woven palm-leaf basket (red and white bands) filled with pink roses. */
+/** Woven palm-leaf basket (red and natural bands, rope handles) heaped with rose blooms and petals. */
 function roseBasket(k: Kit, x: number, y: number, z: number, s = 1) {
-  k.cyl(0.26 * s, 0.2 * s, 0.24 * s, '#EDE3CF', [x, y + 0.12 * s, z], [0, 0, 0], 12);
-  for (const dy of [0.05, 0.15]) k.cyl(0.265 * s, 0.245 * s, 0.035 * s, '#B3263A', [x, y + dy * s, z], [0, 0, 0], 12);
-  for (let j = 0; j < 7; j++) k.add(new THREE.IcosahedronGeometry(0.09 * s, 0), j % 2 ? '#E58AB8' : '#D96AA6', [x - 0.15 * s + (j % 4) * 0.1 * s, y + 0.28 * s, z - 0.06 * s + Math.floor(j / 4) * 0.12 * s]);
+  const r = rnd(Math.abs(Math.round((x * 7 + z * 13) * 10)) + 1);
+  k.cyl(0.27 * s, 0.21 * s, 0.24 * s, '#CDAE74', [x, y + 0.12 * s, z], [0, 0, 0], 20);
+  for (const dy of [0.06, 0.16]) k.cyl(0.272 * s, 0.25 * s, 0.03 * s, '#B3263A', [x, y + dy * s, z], [0, 0, 0], 20);
+  for (const side of [-1, 1]) k.add(new THREE.TorusGeometry(0.06 * s, 0.012 * s, 6, 12), '#D8C08A', [x + side * 0.28 * s, y + 0.22 * s, z], [0, Math.PI / 2, 0]);
+  k.add(new THREE.SphereGeometry(0.24 * s, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), '#E27BAB', [x, y + 0.22 * s, z], [0, 0, 0], [1, 0.45, 1]);
+  for (let j = 0; j < 6; j++) {
+    const a = j / 6 * Math.PI * 2;
+    roseBloom(k, x + Math.cos(a) * 0.13 * s, y + 0.3 * s, z + Math.sin(a) * 0.13 * s, 0.9 * s, ROSE_PINKS[j % 4], r);
+  }
 }
 
 function lemonTree(k: Kit, x: number, z: number, r: () => number) {

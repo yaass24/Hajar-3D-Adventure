@@ -220,6 +220,78 @@ function PortCloud({ x, z, scale }: { x: number; z: number; scale: number }) {
   </group>;
 }
 
+
+/** Saw-tooth parapet (shurfat) along a roof edge, as on Uqair's gypsum buildings. */
+function Parapet({ x, y, z, length, along = 'x', color = edgeStone }: { x: number; y: number; z: number; length: number; along?: 'x' | 'z'; color?: string }) {
+  const n = Math.max(2, Math.round(length / 0.7));
+  return <group>{Array.from({ length: n }, (_, i) => {
+    const o = -length / 2 + (i + 0.5) * (length / n);
+    return <mesh key={i} position={along === 'x' ? [x + o, y, z] : [x, y, z + o]} rotation={[0, along === 'x' ? 0 : Math.PI / 2, Math.PI / 4]}>
+      <boxGeometry args={[0.32, 0.32, 0.22]} /><meshStandardMaterial color={color} roughness={1} />
+    </mesh>;
+  })}</group>;
+}
+
+/** Burj Abu Zahmul: a three-storey cylindrical watchtower on a mound, ringed by a round wall, guarding the fresh-water well. */
+function AbuZahmulTower({ x, z }: { x: number; z: number }) {
+  return <group position={[x, 0, z]}>
+    <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[4.2, 5.6, 1.2, 40]} /><meshStandardMaterial color="#CDB58A" roughness={1} /></mesh>
+    <mesh position={[0, 1.55, 0]}><cylinderGeometry args={[3.2, 3.2, 1.0, 48, 1, true]} /><meshStandardMaterial color={plaster} roughness={1} side={2} /></mesh>
+    <mesh position={[0, 4.1, 0]}><cylinderGeometry args={[1.25, 1.45, 6.2, 32]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+    {[2.4, 4.3].map(y => <mesh key={y} position={[0, y, 0]}><cylinderGeometry args={[1.47, 1.47, 0.12, 32]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>)}
+    {Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 1.25, 7.35, Math.sin(a) * 1.25]} rotation={[0, -a, Math.PI / 4]}>
+      <boxGeometry args={[0.3, 0.3, 0.2]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>; })}
+    {[1.9, 3.8, 5.7].map((y, i) => <mesh key={y} position={[Math.cos(i * 2.1) * 1.3, y, Math.sin(i * 2.1) * 1.3]} rotation={[0, -i * 2.1 + Math.PI / 2, 0]}>
+      <boxGeometry args={[0.28, 0.5, 0.12]} /><meshStandardMaterial color="#5A4630" roughness={1} />
+    </mesh>)}
+    <mesh position={[0, 1.15, 0]} rotation={[0, 0, 0]}><boxGeometry args={[0.7, 0.9, 1.6]} /><meshStandardMaterial color="#6B4A2C" roughness={1} /></mesh>
+    {/* the fresh-water well between tower and wall */}
+    <mesh position={[2.2, 1.3, 0.6]}><cylinderGeometry args={[0.45, 0.5, 0.5, 20]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
+    <mesh position={[2.2, 1.56, 0.6]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.36, 20]} /><meshStandardMaterial color="#2E5560" roughness={0.3} /></mesh>
+  </group>;
+}
+
+/** The Emirate fort: square walls with round corner towers and a single gate. */
+function UqairFort({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
+  const w = 7.5, h = 3.4;
+  return <group position={[x, 0, z]} rotation={[0, rot, 0]}>
+    {[[0, -w / 2, w, 0], [0, w / 2, w, 0], [-w / 2, 0, w, Math.PI / 2], [w / 2, 0, w, Math.PI / 2]].map(([px, pz, len, r], i) =>
+      <group key={i}>
+        <mesh position={[px, h / 2, pz]} rotation={[0, r, 0]}><boxGeometry args={[len, h, 0.5]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+        <Parapet x={px} y={h + 0.15} z={pz} length={len - 1} along={r ? 'z' : 'x'} />
+      </group>)}
+    {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => <group key={`${sx}${sz}`} position={[sx * w / 2, 0, sz * w / 2]}>
+      <mesh position={[0, (h + 1.2) / 2, 0]}><cylinderGeometry args={[0.95, 1.1, h + 1.2, 28]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+      <mesh position={[0, h + 1.25, 0]}><cylinderGeometry args={[1.0, 1.0, 0.14, 28]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
+    </group>)}
+    <mesh position={[0, 1.2, w / 2 + 0.26]}><boxGeometry args={[1.3, 2.4, 0.06]} /><meshStandardMaterial color="#6B4A2C" roughness={1} /></mesh>
+  </group>;
+}
+
+/** Small port mosque with a short square minaret. */
+function UqairMosque({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
+  return <group position={[x, 0, z]} rotation={[0, rot, 0]}>
+    <mesh position={[0, 1.5, 0]}><boxGeometry args={[6, 3, 4.6]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+    <Parapet x={0} y={3.15} z={2.3} length={5.6} />
+    <Parapet x={0} y={3.15} z={-2.3} length={5.6} />
+    {[-1.8, 0, 1.8].map(px => <Archway key={px} x={px} z={2.32} />)}
+    <mesh position={[3.4, 3, 1.6]}><boxGeometry args={[1.1, 6, 1.1]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+    <mesh position={[3.4, 6.15, 1.6]}><boxGeometry args={[1.35, 0.3, 1.35]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
+    <mesh position={[3.4, 6.65, 1.6]}><boxGeometry args={[0.8, 0.7, 0.8]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
+  </group>;
+}
+
+/** Emirate building: two storeys, a long upper gallery and saw-tooth parapet. */
+function EmirateBuilding({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
+  return <group position={[x, 0, z]} rotation={[0, rot, 0]}>
+    <mesh position={[0, 2.6, 0]}><boxGeometry args={[9, 5.2, 4.5]} /><meshStandardMaterial color="#DCCAA9" roughness={1} /></mesh>
+    {[-3.2, -1.6, 0, 1.6, 3.2].map(px => <Archway key={px} x={px} z={2.27} />)}
+    <mesh position={[0, 2.75, 2.4]}><boxGeometry args={[9, 0.14, 0.4]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
+    {[-3.2, -1.6, 0, 1.6, 3.2].map(px => <PortWindow key={px} x={px} y={3.9} z={2.26} />)}
+    <Parapet x={0} y={5.35} z={2.2} length={8.6} />
+  </group>;
+}
+
 function CustomsBuilding() {
   return <group>
     <mesh position={[-4.8, 1.55, -3.15]}><boxGeometry args={[5.4, 3.1, 0.3]} /><meshStandardMaterial color={plaster} roughness={1} /></mesh>
@@ -698,14 +770,16 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <PortCloud x={1.2} z={-17} scale={1.45} />
     <PortCloud x={10.8} z={-13} scale={1.15} />
     <CustomsBuilding />
+    {/* Landmarks of the real port around the quay: Abu Zahmul tower on its mound, the Emirate fort,
+        the mosque and the Emirate building (outside the walkable area). */}
+    <AbuZahmulTower x={-17} z={-15} />
+    <UqairFort x={-18.5} z={3} rot={0.15} />
+    <UqairMosque x={-3} z={-23} />
+    <EmirateBuilding x={6} z={-23} />
     <KhanCourtyard />
     <LoadingStore />
     <DateStall x={2.2} z={-7.6} />
-    <DateStall x={-2.2} z={-8.3} />
     <DateBasket x={3.4} z={-6.4} />
-    <DateBasket x={-3.1} z={-8.7} />
-    <FoldedFabric x={6.5} z={0.7} />
-    <FoldedFabric x={-5.8} z={-0.1} />
     <PortWorker />
     // Keep the central sightline from the plaza to the dhow and turquoise harbor open.
     {[{ x: -8.5, z: 6, seed: 4 }, { x: 7.1, z: -9.5, seed: 11 }, { x: -8.6, z: -5.5, seed: 13 }].map(tree =>

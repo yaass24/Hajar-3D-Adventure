@@ -2,6 +2,7 @@ import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { usePrefs } from '@/constants/prefs';
 import { GRAPHICS_LABELS, GRAPHICS_SETTINGS, GraphicsSetting } from '@/constants/graphicsQuality';
+import { SKY_LABELS, SKY_MODES, SkyMode } from '@/constants/prefs';
 import { palette as P } from '@/constants/colors';
 import { GameButton, T, useEdges } from '@/components/ui';
 
@@ -20,6 +21,22 @@ const GRAPHICS_HINT: Record<GraphicsSetting, string> = {
   high: 'ظلال أنعم وتفاصيل بيئة أكثر. للأجهزة الحديثة.',
   ultra: 'أعلى دقة وتفاصيل. للكمبيوترات القوية فقط.',
 };
+
+function SkyRow({ value, onChange }: { value: SkyMode; onChange: (v: SkyMode) => void }) {
+  return <View style={s.block}>
+    <T weight="semi" style={s.label}>الوقت والجو</T>
+    <View style={s.segments} accessibilityRole="radiogroup" accessibilityLabel="الوقت والجو">
+      {SKY_MODES.map(option => {
+        const on = option === value;
+        return <Pressable key={option} testID={`setting-sky-${option}`} onPress={() => onChange(option)}
+          accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`الوقت والجو: ${SKY_LABELS[option]}`}
+          style={({ pressed }) => [s.segment, on && s.segmentOn, { opacity: pressed ? 0.75 : 1 }]}>
+          <T weight={on ? 'black' : 'regular'} style={[s.segmentText, on && s.segmentTextOn]}>{on ? '✓ ' : ''}{SKY_LABELS[option]}</T>
+        </Pressable>;
+      })}
+    </View>
+  </View>;
+}
 
 /** Segmented quality picker: one tap, each option a large target, the current one marked by more than colour. */
 function GraphicsRow({ value, onChange }: { value: GraphicsSetting; onChange: (v: GraphicsSetting) => void }) {
@@ -54,6 +71,7 @@ export function SettingsSheet({ visible, onClose, onNewAdventure }: { visible: b
       <Row testID="setting-vibration" label="الاهتزاز" value={prefs.vibration} onChange={v => update({ vibration: v })} />
       <Row testID="setting-reduce-motion" label="تقليل حركة الكاميرا" value={prefs.reduceMotion} onChange={v => update({ reduceMotion: v })} />
       <GraphicsRow value={prefs.graphics} onChange={v => update({ graphics: v })} />
+      <SkyRow value={prefs.sky} onChange={v => update({ sky: v })} />
       <View style={s.resetCard}>
         <T weight="black" style={{ fontSize: 15, color: P.ink, textAlign: 'right' }}>مغامرة جديدة</T>
         <T style={{ fontSize: 13, lineHeight: 22, color: P.inkSoft, textAlign: 'right' }}>تمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة.</T>

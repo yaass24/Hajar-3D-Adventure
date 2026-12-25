@@ -14,6 +14,7 @@ import { useGraphics } from '@/hooks/useGraphics';
 import { getPrefs } from '@/constants/prefs';
 import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRendering';
 import { RenderedLook } from '@/components/rendering/RenderedLook';
+import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
@@ -67,6 +68,7 @@ export function WorldView(props: WorldViewProps) {
           <RendererSetup profile={graphics} environment={null} />
           <QualityGovernor enabled={props.active} />
           <RenderedLook smoothOnly />
+          <SkyMood />
           <WorldScene {...props} />
         </Canvas>
       </View>
