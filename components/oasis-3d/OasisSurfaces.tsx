@@ -44,11 +44,11 @@ const srgb = (hex: string) => new THREE.Color(hex);
  * under the palms and along the channel, damp shore at the lake, drier pale sand at the edges.
  * The variation breaks up the visible repetition of the tiled texture.
  */
-export function OasisGround({ profile }: { profile: GraphicsProfile }) {
+export function OasisGround({ profile, warm = false }: { profile: GraphicsProfile; warm?: boolean }) {
   const geometry = useMemo(() => {
     const g = new THREE.PlaneGeometry(100, 100, 96, 96);
     const pos = g.getAttribute('position'), colors = new Float32Array(pos.count * 3);
-    const dry = srgb('#FFF9F0'), damp = srgb('#9C8468'), green = srgb('#B9B485'), c = new THREE.Color();
+    const dry = srgb(warm ? '#E2C48E' : '#FFF9F0'), damp = srgb(warm ? '#93714A' : '#9C8468'), green = srgb(warm ? '#A3A062' : '#B9B485'), c = new THREE.Color();
     const palms = [...HARVEST_PALMS, ...DECORATIVE_PALMS];
     for (let i = 0; i < pos.count; i++) {
       // Plane is rotated -90° about x and moved to z = -10: local y maps to world -z.
@@ -69,18 +69,18 @@ export function OasisGround({ profile }: { profile: GraphicsProfile }) {
     }
     g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return g;
-  }, []);
+  }, [warm]);
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
-  const scanned = useTextureSet(ENVIRONMENT_ASSETS.ground_sand, 25, profile.anisotropy);
+  const scanned = useTextureSet(warm ? ENVIRONMENT_ASSETS.ground_sand_real : ENVIRONMENT_ASSETS.ground_sand, warm ? 18 : 25, profile.anisotropy);
   const material = useMemo(() => {
     // Scanned sand averages #90857A: neutral but dark, so it gets an albedo gain, not a tint.
-    if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: SAND_GAIN });
+    if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: warm ? WARM_SAND_GAIN : SAND_GAIN });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
       roughnessMap: withRepeat(set.roughnessMap, 16), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 1, metalness: 0,
     });
-  }, [profile.textureSize, scanned]);
+  }, [profile.textureSize, scanned, warm]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => { if (!scanned) disposeMaterial(material); else material.dispose(); }, [material, scanned]);
   return <mesh geometry={geometry} material={material} rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -10]} receiveShadow userData={{ noCast: true }} />;
@@ -115,30 +115,34 @@ export function applyAlbedoGain(m: THREE.MeshStandardMaterial, gain: [number, nu
 const SAND_GAIN: [number, number, number] = [2.75, 2.8, 2.55];
 /** Paths use the same sand scan, a little warmer and darker so they read as packed earth. */
 const PATH_GAIN: [number, number, number] = [2.35, 2.2, 1.85];
+/** Golden Al-Ahsa sand (#D9B57E) and packed earth (#C9A26E) for the walkthrough look. */
+// Measured for Poly Haven sand_03 (linear avg 0.152, 0.117, 0.076): natural sand #D6BC8F, packed earth #C9A26E.
+const WARM_SAND_GAIN: [number, number, number] = [4.42, 4.3, 3.64];
+const WARM_PATH_GAIN: [number, number, number] = [3.85, 3.04, 2.1];
 
 function disposeMaterial(m: THREE.MeshStandardMaterial) {
   m.map?.dispose(); m.normalMap?.dispose(); m.roughnessMap?.dispose(); m.dispose();
 }
 
-function useSurfaceMaterial(kind: 'path' | 'soil' | 'mud', size: number, repeat: number, tint = '#FFFFFF') {
-  const scanned = useTextureSet(kind === 'path' ? ENVIRONMENT_ASSETS.ground_sand : ENVIRONMENT_ASSETS.ground_soil, repeat);
+function useSurfaceMaterial(kind: 'path' | 'soil' | 'mud', size: number, repeat: number, tint = '#FFFFFF', warm = false) {
+  const scanned = useTextureSet(kind === 'path' ? (warm ? ENVIRONMENT_ASSETS.ground_sand_real : ENVIRONMENT_ASSETS.ground_sand) : ENVIRONMENT_ASSETS.ground_soil, repeat);
   const material = useMemo(() => {
     // The gravel scan averages #926E4C (orange, too dark): paths use the sand scan with their own gain.
-    if (scanned?.map) return kind === 'path' ? scannedMaterial(scanned, { gain: PATH_GAIN }) : scannedMaterial(scanned, { tint: kind === 'mud' ? '#D8D8D8' : tint });
+    if (scanned?.map) return kind === 'path' ? scannedMaterial(scanned, { gain: warm ? WARM_PATH_GAIN : PATH_GAIN }) : scannedMaterial(scanned, { tint: kind === 'mud' ? '#D8D8D8' : tint });
     // Paths, soil and mud cover small areas: 256 px is enough, and keeps scene start-up quick.
     const set = surfaceTextures(kind, Math.min(256, size));
     return new THREE.MeshStandardMaterial({
       color: tint, map: withRepeat(set.map, repeat), normalMap: withRepeat(set.normalMap, repeat),
       roughnessMap: withRepeat(set.roughnessMap, repeat), roughness: 1, metalness: 0,
     });
-  }, [kind, size, repeat, tint, scanned]);
+  }, [kind, size, repeat, tint, scanned, warm]);
   useEffect(() => () => { if (!scanned) disposeMaterial(material); else material.dispose(); }, [material, scanned]);
   return material;
 }
 
 /** Packed-earth footpaths (same layout as before, now textured). */
-export function OrchardPathsPilot({ profile }: { profile: GraphicsProfile }) {
-  const material = useSurfaceMaterial('path', profile.textureSize, 1);
+export function OrchardPathsPilot({ profile, warm = false }: { profile: GraphicsProfile; warm?: boolean }) {
+  const material = useSurfaceMaterial('path', profile.textureSize, 1, '#FFFFFF', warm);
   return <group>{ORCHARD_PATH_SEGMENTS.map(([x1, z1, x2, z2, width], i) => {
     const length = Math.hypot(x2 - x1, z2 - z1) + 0.4;
     return <mesh key={i} position={[(x1 + x2) / 2, -0.008, (z1 + z2) / 2]} rotation={[0, Math.atan2(x2 - x1, z2 - z1), 0]} receiveShadow userData={{ noCast: true }}>
@@ -183,7 +187,7 @@ export function useWaterMaterial(profile: GraphicsProfile, repeat: [number, numb
 /** Irrigation channel: flowing water between muddy banks. */
 export function IrrigationChannel({ profile, environment }: { profile: GraphicsProfile; environment: boolean }) {
   const width = CHANNEL.x1 - CHANNEL.x0, length = 40;
-  const water = useWaterMaterial(profile, [width / 2, length / 2], '#2AC2BE', environment);
+  const water = useWaterMaterial(profile, [width / 2, length / 2], '#4E8F86', environment);
   const banks = useSurfaceMaterial('mud', profile.textureSize, 1);
   return <group>
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.01, -10]} receiveShadow userData={{ noCast: true }}>

@@ -96,11 +96,11 @@ function trunkGeometry(top: number, lean: number, seed: number) {
 type Tier = { share: number; elev: [number, number]; len: [number, number]; droop: [number, number]; base: string; tip: string; lift: number };
 const TIERS: Tier[] = [
   // Young heart leaves: short, nearly upright, lighter yellow-green.
-  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#6DB43A', tip: '#A2D45A', lift: 0.45 },
+  { share: 0.22, elev: [0.95, 1.25], len: [1.5, 1.9], droop: [0.15, 0.3], base: '#6E8A3E', tip: '#9AA866', lift: 0.45 },
   // Mature fronds: long, rising then arching over.
-  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#3F952E', tip: '#72BE3E', lift: 0.32 },
+  { share: 0.46, elev: [0.4, 0.7], len: [2.2, 2.75], droop: [0.75, 1.05], base: '#55703A', tip: '#86965A', lift: 0.32 },
   // Old lower fronds: drooping, darker, some leaflet tips drying.
-  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#3E8030', tip: '#93A24A', lift: 0.12 },
+  { share: 0.32, elev: [-0.05, 0.25], len: [2.1, 2.6], droop: [1.05, 1.45], base: '#4E6534', tip: '#9C9A5E', lift: 0.12 },
 ];
 
 function crownGeometry(variant: number, frondCount: number, leaflets: number) {
@@ -111,7 +111,7 @@ function crownGeometry(variant: number, frondCount: number, leaflets: number) {
   const P: number[] = [], C: number[] = [], S: number[] = [];
   const up = new THREE.Vector3(0, 1, 0);
   const push = (v: THREE.Vector3, c: THREE.Color, sway: number) => { P.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); S.push(sway); };
-  const rachis = new THREE.Color('#8FA545'), dry = new THREE.Color('#B9A060');
+  const rachis = new THREE.Color('#8E9156'), dry = new THREE.Color('#B9A060');
   const a = new THREE.Vector3(), b = new THREE.Vector3(), tng = new THREE.Vector3(), dir = new THREE.Vector3(), tip = new THREE.Vector3();
   const mid = new THREE.Vector3(), ml = new THREE.Vector3(), mr = new THREE.Vector3(), q = new THREE.Vector3();
   const c = new THREE.Color();

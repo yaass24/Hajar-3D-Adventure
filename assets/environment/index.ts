@@ -4,6 +4,7 @@ import type { EnvironmentAssets } from '@/components/assets/assetTypes';
 export const ENVIRONMENT_ASSETS: EnvironmentAssets = {
   sky_day: require('./hdri/sky_day.hdr'),
   ground_sand: { albedo: require('./textures/ground_sand/albedo.jpg'), normal: require('./textures/ground_sand/normal.jpg'), rough: require('./textures/ground_sand/rough.jpg') },
+  ground_sand_real: { albedo: require('./textures/ground_sand_real/albedo.jpg'), normal: require('./textures/ground_sand_real/normal.jpg'), rough: require('./textures/ground_sand_real/rough.jpg') },
   ground_soil: { albedo: require('./textures/ground_soil/albedo.jpg'), normal: require('./textures/ground_soil/normal.jpg'), rough: require('./textures/ground_soil/rough.jpg') },
   ground_path: { albedo: require('./textures/ground_path/albedo.jpg'), normal: require('./textures/ground_path/normal.jpg'), rough: require('./textures/ground_path/rough.jpg') },
   wall_plaster: { albedo: require('./textures/wall_plaster/albedo.jpg'), normal: require('./textures/wall_plaster/normal.jpg'), rough: require('./textures/wall_plaster/rough.jpg') },

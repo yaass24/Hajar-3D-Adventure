@@ -3,4 +3,5 @@ import type { AssetModule } from '@/components/assets/assetTypes';
 
 /** Every model in the library, keyed by inventory id (clips as id@clip). */
 export const MODELS: Record<string, AssetModule> = {
+  'oasis.palm-mature': require('./oasis.palm-mature.glb'),
 };

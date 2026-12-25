@@ -15,6 +15,8 @@ import { useGraphics } from '@/hooks/useGraphics';
 import { getPrefs } from '@/constants/prefs';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
+import { RenderedLook } from '@/components/rendering/RenderedLook';
+import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
@@ -57,9 +59,13 @@ export interface OasisSceneProps {
   reviewAction?: 'harvest' | 'wave';
   /** Art review only: show Saud in this outfit instead of the stage's costume. */
   reviewCostume?: PlayerCostumeKey;
+  /** Smooth, softly lit "rendered" look (architectural-walkthrough style) on top of the original colours. */
+  rendered?: boolean;
+  /** Architectural-walkthrough look: the detailed pilot models with clear, saturated daylight. */
+  viz?: boolean;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = false, reviewAction, reviewCostume }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = false, reviewAction, reviewCostume, rendered = false, viz = true }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
@@ -233,26 +239,28 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const harvestRings = HARVEST_PALMS.map((p, i) => <mesh key={`ring-${p.id}`} rotation={[-Math.PI / 2, 0, 0]} position={[p.x + 1, 0.03, p.z]} userData={{ noCast: true }}><ringGeometry args={[0.12, 0.18, 10]} /><meshBasicMaterial color={i < 2 ? '#C8A451' : '#A28B55'} /></mesh>);
   const bunchesFor = (id: string) => BUNCHES.filter(b => b.palm === id && !picked.includes(b.id));
   const pilotActors = showActors ? <>
-    <group ref={player}><OasisSaud walking={walking} fallback={<AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} costume={reviewCostume} />} /></group>
+    <group ref={player}>{viz ? <ToySaud3D walking={walking} costume={reviewCostume ?? costumeForLevel('oasis')} action={reviewAction ?? (harvest && Date.now() / 1000 - harvest.at < 1 ? 'harvest' : 'idle')} /> : <OasisSaud walking={walking} fallback={<AnimatedPlayer walking={walking} harvest={harvest} dates={picked.length} limes={limes.length} forceAction={reviewAction} costume={reviewCostume} />} />}</group>
     <group ref={companion}><OasisNakhool walking={companionWalking} fallback={<NakhoolChibi3D walking={active && trail.current.length > 3} pose={picked.length >= 6 ? 'celebrate' : harvest && Date.now() / 1000 - harvest.at < 1.8 ? 'discover' : 'idle'} />} /></group>
     <FlyingFruit event={harvest} engine={engine} />
   </> : null;
-  if (upgrade) return <>
+  if (upgrade || viz) return <>
     {/* One direction: neutral white daylight, painted sky with soft clouds, no colour grade.
-        Colour comes from the materials themselves (see MATERIAL_COLOURS in OasisSurfaces). */}
-    <color attach="background" args={['#8CC4F0']} />
-    <fog attach="fog" args={['#DCEAF5', 50, 130]} />
-    <RendererSetup profile={graphics} exposure={1.0} neutral environment={hdrSky ? null : 'oasis-day'} />
+        Colour comes from the materials themselves (see MATERIAL_COLOURS in OasisSurfaces).
+        viz: filmic contrast, deeper sky and a stronger sun, so colours stay rich instead of pale. */}
+    <color attach="background" args={[viz ? '#86B6E2' : '#8CC4F0']} />
+    <fog attach="fog" args={viz ? ['#D6E2EC', 60, 160] : ['#DCEAF5', 50, 130]} />
+    <RendererSetup profile={graphics} exposure={viz ? 1.0 : 1.0} neutral={!viz} environment={hdrSky ? null : 'oasis-day'} />
+    {viz ? <RenderedLook smoothOnly /> : null}
     <SceneClock wind={graphics.wind} />
     <QualityGovernor enabled={active} />
     <OasisSkyAndScatter profile={graphics} onSky={onSky} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
-    <hemisphereLight args={['#E8F1FF', '#E3DFD6', 1.45]} />
-    <ambientLight color="#FFFFFF" intensity={0.2} />
-    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color="#FFFAF2" intensity={3.0} profile={graphics} extent={17} />
+    <hemisphereLight args={viz ? ['#CFE2FF', '#B8A57E', 0.95] : ['#E8F1FF', '#E3DFD6', 1.45]} />
+    <ambientLight color="#FFFFFF" intensity={viz ? 0.08 : 0.2} />
+    <FollowSun focus={sunFocus} offset={[-8, 11, 6]} color={viz ? '#FFF1DC' : '#FFFAF2'} intensity={viz ? 3.8 : 3.0} profile={graphics} extent={17} />
     <directionalLight position={[8, 6, -6]} color="#FFFFFF" intensity={0.7} />
-    <OasisGround profile={graphics} />
-    <OrchardPathsPilot profile={graphics} />
+    <OasisGround profile={graphics} warm={viz} />
+    <OrchardPathsPilot profile={graphics} warm={viz} />
     <PalmBasins profile={graphics} />
     <LakeWithRipples profile={graphics} />
     <IrrigationChannel profile={graphics} environment={environmentActive(graphics)} />
@@ -268,11 +276,12 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       </React.Fragment>)}
     </group>)}
     {harvestRings}
-    <GroundCover profile={graphics} />
+    {viz ? null : <GroundCover profile={graphics} />}
     {pilotLandmarks}
     {pilotActors}
   </>;
   return <>
+    {rendered ? <RenderedLook /> : null}
     <color attach="background" args={['#C7DEEF']} /><fog attach="fog" args={['#C7DEEF', 24, 66]} />
     <SkyDome preset="day" radius={60} sunAz={0.6} center={[0, 0, -10]} />
     <hemisphereLight args={pr ? ['#D9E4E2', '#6F7448', 1.55] : ['#FFF3DB', '#7A8253', 2]} />
@@ -300,7 +309,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
 
 /** Al-Asfar lake with the animated water finish of the pilot. */
 function LakeWithRipples({ profile }: { profile: GraphicsProfile }) {
-  const water = useWaterMaterial(profile, [0.25, 0.25], '#2CC6C2', environmentActive(profile));
+  const water = useWaterMaterial(profile, [0.25, 0.25], '#4E8F86', environmentActive(profile));
   return <AlAsfarLake3D waterMaterial={water} mounds={<LakeDunes profile={profile} />} />;
 }
 
