@@ -8,6 +8,7 @@ export interface EnvironmentAssets {
   sky_day?: AssetModule;
   ground_sand?: TextureSetModules;
   ground_sand_real?: TextureSetModules;
+  ground_grass?: TextureSetModules;
   ground_soil?: TextureSetModules;
   ground_path?: TextureSetModules;
   wall_plaster?: TextureSetModules;

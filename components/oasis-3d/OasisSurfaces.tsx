@@ -71,10 +71,11 @@ export function OasisGround({ profile, warm = false }: { profile: GraphicsProfil
     return g;
   }, [warm]);
   // Photoscanned sand (Poly Haven, CC0) when bundled; the procedural set otherwise.
-  const scanned = useTextureSet(warm ? ENVIRONMENT_ASSETS.ground_sand_real : ENVIRONMENT_ASSETS.ground_sand, warm ? 18 : 25, profile.anisotropy);
+  // warm (the realistic look): the grove floor is grass; paths stay sandy earth
+  const scanned = useTextureSet(warm ? ENVIRONMENT_ASSETS.ground_grass : ENVIRONMENT_ASSETS.ground_sand, warm ? 42 : 25, profile.anisotropy);
   const material = useMemo(() => {
     // Scanned sand averages #90857A: neutral but dark, so it gets an albedo gain, not a tint.
-    if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: warm ? WARM_SAND_GAIN : SAND_GAIN });
+    if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: warm ? GRASS_GAIN : SAND_GAIN });
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
@@ -118,6 +119,8 @@ const PATH_GAIN: [number, number, number] = [2.35, 2.2, 1.85];
 /** Golden Al-Ahsa sand (#D9B57E) and packed earth (#C9A26E) for the walkthrough look. */
 // Measured for Poly Haven sand_03 (linear avg 0.152, 0.117, 0.076): natural sand #D6BC8F, packed earth #C9A26E.
 const WARM_SAND_GAIN: [number, number, number] = [4.42, 4.3, 3.64];
+/** Grass floor (linear avg 0.082, 0.100, 0.019): lifted to a living, sunlit green. */
+const GRASS_GAIN: [number, number, number] = [1.75, 2.0, 1.7];
 const WARM_PATH_GAIN: [number, number, number] = [3.85, 3.04, 2.1];
 
 function disposeMaterial(m: THREE.MeshStandardMaterial) {
