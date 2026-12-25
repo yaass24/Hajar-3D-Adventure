@@ -66,11 +66,9 @@ export function ToySaud3D({ walking, costume = 'farmer', action }: {
   return <group ref={root}>
     <mesh ref={footL} geometry={g.foot} material={m.shoe} position={[-0.11, 0.045, 0.03]} castShadow />
     <mesh ref={footR} geometry={g.foot} material={m.shoe} position={[0.11, 0.045, 0.03]} castShadow />
-    <mesh geometry={g.skirt} material={m.thobe} position={[0, 0.33, 0]} castShadow />
+    {/* farmer: the blue izar is wrapped from the waist down to the ankles */}
+    <mesh geometry={g.skirt} material={costume === 'farmer' ? m.izar : m.thobe} position={[0, 0.33, 0]} castShadow />
     <mesh geometry={g.torso} material={m.thobe} position={[0, 0.74, 0]} castShadow />
-    {costume === 'farmer' ? <mesh position={[0, 0.5, 0]} material={m.izar} castShadow>
-      <boxGeometry args={[0.555, 0.2, 0.37]} />
-    </mesh> : null}
     {formal ? <>
       <mesh geometry={g.bisht} material={m.bisht} position={[0, 0.54, -0.02]} scale={[1, 1, 0.96]} castShadow />
       {[-1, 1].map(side => <mesh key={side} position={[side * 0.1, 0.62, 0.17]} material={m.gold}>
