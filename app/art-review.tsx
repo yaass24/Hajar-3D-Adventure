@@ -4,6 +4,7 @@ import { RenderedLook } from '@/components/rendering/RenderedLook';
 import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { BUS_ARRIVAL } from '@/components/adventure-3d/CityBus';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas } from '@/components/oasis-3d/runtime';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
@@ -28,7 +29,7 @@ import { costumeForLevel, MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeKey }
  */
 type LookKey = 'current' | 'proposed' | 'pilot';
 type StageKey = 'oasis' | WorldKey;
-type ViewKey = 'overview' | 'detail' | 'map' | 'start' | OasisExtraView;
+type ViewKey = 'overview' | 'detail' | 'map' | 'start' | 'bus' | OasisExtraView;
 /** Extra oasis close-ups for the visual-upgrade pilot review (identical in both looks). */
 type OasisExtraView = 'palms' | 'harvest' | 'channel' | 'lake' | 'house' | 'heroes' | 'heroes-close';
 const OASIS_EXTRA: Record<OasisExtraView, Cam & { player?: { x: number; z: number; yaw: number } }> = {
@@ -115,7 +116,9 @@ function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction, 
 }
 
 export default function ArtReview() {
-  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; cast?: string; sky?: string; closeup?: string; action?: string; side?: string; costume?: string }>();
+  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; cast?: string; sky?: string; closeup?: string; action?: string; side?: string; costume?: string; busAt?: string }>();
+  // freeze the market bus arrival at a moment (seconds) for review captures
+  if (params.busAt !== undefined) BUS_ARRIVAL.t = Number(params.busAt);
   const [, setSkyPref] = usePrefs();
   useEffect(() => { if (params.sky && SKY_MODES.includes(params.sky as SkyMode)) setSkyPref({ sky: params.sky as SkyMode }); }, [params.sky]);
   const insets = useSafeAreaInsets();
@@ -126,7 +129,7 @@ export default function ArtReview() {
   const lookKey: LookKey = params.look === 'current' ? 'current' : params.look === 'proposed' ? 'proposed' : 'pilot';
   const look: Finish = lookKey === 'current' ? 'current' : 'proposed';
   const stage: StageKey = STAGES.some(([k]) => k === params.stage) ? params.stage as StageKey : 'qarah';
-  const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' ? params.view
+  const view: ViewKey = params.view === 'detail' || params.view === 'map' || params.view === 'start' || params.view === 'bus' ? params.view
     : stage === 'oasis' && params.view && isOasisExtra(params.view) ? params.view : 'overview';
   const capture = params.capture === '1';
   const set = (next: { look?: LookKey; view?: ViewKey; stage?: StageKey }) =>
@@ -135,7 +138,7 @@ export default function ArtReview() {
   const spawn = stage === 'oasis' ? PLAYER_START : WORLD_STARTS[stage];
   const dir = { x: Math.sin(spawn.yaw), z: Math.cos(spawn.yaw) };
   const extra = isOasisExtra(view) ? OASIS_EXTRA[view] : null;
-  const cam: Cam = extra ?? (view === 'start'
+  const cam: Cam = extra ?? (view === 'bus' ? { position: [1.5, 3.4, 14.8], target: [-3.5, 1.3, 25], fov: 54 } : view === 'start'
     ? { position: [spawn.x - dir.x * 5.6, 3.3, spawn.z - dir.z * 5.6], target: [spawn.x + dir.x * 6, 1.7, spawn.z + dir.z * 6], fov: 56 }
     : ART_REVIEW_CAMERAS[stage][view as 'overview' | 'detail' | 'map']);
   const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;

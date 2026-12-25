@@ -1,6 +1,14 @@
 import React, { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@/components/oasis-3d/runtime';
+import { ToySaud3D } from '@/components/characters/ToySaud3D';
+import { costumeForLevel } from '@/constants/playerCostumes';
+
+/** While ≥ 0, the market intro drives the bus: Saud rides in, the bus stops, he steps off (seconds). */
+export const BUS_ARRIVAL = { t: -1 };
+/** Where Saud steps off: matches the market start position. */
+export const BUS_ARRIVAL_END = { x: -1.5, z: 18.6 };
+export const BUS_ARRIVAL_DONE = 12.5;
 
 /**
  * Al-Ahsa city bus in the colours of the town's green buses (bright green roof and skirt,
@@ -71,9 +79,11 @@ function BusStop({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
  * waits, then (every cycle) leaves to the east — a living street in front of Al-Qaisariya.
  */
 export function CityBusRoute({ z, stopX, from = 90, to = -90 }: { z: number; stopX: number; from?: number; to?: number }) {
-  const bus = useRef<THREE.Group>(null), open = useRef(0);
+  const bus = useRef<THREE.Group>(null), open = useRef(0), rider = useRef<THREE.Group>(null), walker = useRef<THREE.Group>(null), walking = useRef(false);
   useFrame(({ clock }) => {
-    const T = 34, t = clock.elapsedTime % T;
+    const arrival = BUS_ARRIVAL.t >= 0;
+    // arrival: 0–8 s drive in, doors open at 8.5, Saud steps off 9–12.5
+    const T = 34, t = arrival ? Math.min(BUS_ARRIVAL.t * (9 / 8), 21) : clock.elapsedTime % T;
     // 0–9 s drive in (easing), 9–22 s stopped with doors open, 22–34 s drive away
     let x: number;
     if (t < 9) { const e = t / 9; x = from + (stopX - from) * (1 - (1 - e) * (1 - e)); }
@@ -81,10 +91,25 @@ export function CityBusRoute({ z, stopX, from = 90, to = -90 }: { z: number; sto
     else { const e = (t - 22) / 12; x = stopX + (to - stopX) * e * e; }
     open.current = t > 10 && t < 21 ? Math.min(1, (t - 10) * 2, (21 - t) * 2) : 0;
     if (bus.current) bus.current.position.set(x, 0, z);
+    const at = BUS_ARRIVAL.t;
+    if (rider.current) rider.current.visible = arrival && at < 9;
+    if (walker.current) {
+      const k = Math.max(0, Math.min(1, (at - 9) / 3.5));
+      walker.current.visible = arrival && at >= 9 && at < BUS_ARRIVAL_DONE;
+      // from the front door down to the kerb and on towards the souk gate
+      const sx = stopX - 4.55, sz = z - 1.4;
+      walker.current.position.set(sx + (BUS_ARRIVAL_END.x - sx) * k, 0, sz + (BUS_ARRIVAL_END.z - sz) * k);
+      walker.current.rotation.y = Math.atan2(BUS_ARRIVAL_END.x - sx, BUS_ARRIVAL_END.z - sz);
+      walking.current = k > 0 && k < 1;
+    }
   });
   return <group>
     {/* heading west: the door side faces the souk */}
-    <group ref={bus} rotation={[0, Math.PI, 0]}><Bus /><Doors open={open} /></group>
-    <BusStop x={stopX - 2} z={z - 3.2} />
+    <group ref={bus} rotation={[0, Math.PI, 0]}><Bus /><Doors open={open} />
+      {/* Saud riding, seen through the windows */}
+      <group ref={rider} position={[2.6, 0.55, -0.6]} rotation={[0, Math.PI / 2, 0]} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={false} /></group>
+    </group>
+    <group ref={walker} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={walking} /></group>
+    <BusStop x={stopX - 8.5} z={z - 3.2} />
   </group>;
 }

@@ -157,7 +157,9 @@ export function MarketEntrance() {
     pointedArchTrim(k, FACADE_Z);
 
     // Cream shop awnings, timber brackets, woven goods, and pottery outside the arcade.
-    [-5.25, 5.3, 8.25].forEach((x, i) => {
+    // (no awning at x -5.25: it stood in front of the souk sign)
+    [5.3, 8.25].forEach((x, j) => {
+      const i = j + 1;
       const z = FACADE_Z + 0.65;
       k.box(2.35, 0.14, 1.32, '#F2DEC5', [x, 2.7, z + 0.55], [0.08, 0, 0]);
       k.box(2.35, 0.15, 0.18, '#D9AF87', [x, 2.53, z + 1.16]);

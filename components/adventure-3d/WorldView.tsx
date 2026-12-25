@@ -16,6 +16,7 @@ import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRend
 import { RenderedLook } from '@/components/rendering/RenderedLook';
 import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
+import { BUS_ARRIVAL, BUS_ARRIVAL_DONE } from './CityBus';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
@@ -253,8 +254,15 @@ function WorldScene(props: WorldViewProps) {
     const elevatedPlayer = { ...p, y: playerY };
     // "Reduce camera motion" skips the circling intro: the camera starts behind Saud instead.
     const circling = !!props.intro && !getPrefs().reduceMotion;
-    if (circling) introClock.current += dt; else introClock.current = 0;
-    const cameraPose = circling ? introCameraPose(elevatedPlayer, introClock.current)
+    if (circling || (stage === 'market' && props.intro)) introClock.current += dt; else introClock.current = 0;
+    // Al-Qaisariya: the stage opens with Saud arriving on the city bus at the stop by the souk gate.
+    const busIntro = stage === 'market' && !!props.intro;
+    BUS_ARRIVAL.t = busIntro ? introClock.current : -1;
+    const busShown = busIntro && introClock.current < BUS_ARRIVAL_DONE;
+    if (player.current && busShown) player.current.visible = false;
+    if (companion.current) companion.current.visible = !busShown;
+    const cameraPose = busIntro ? { position: [1.5, 3.4, 14.8] as [number, number, number], target: [-3.5, 1.3, 25] as [number, number, number] }
+      : circling ? introCameraPose(elevatedPlayer, introClock.current)
       : cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)
       : lookFollowPose(elevatedPlayer, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);

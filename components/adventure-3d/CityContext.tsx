@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, Merged, archWallGeometry, useMerged, type V3 } from './Architecture';
 import { ScatteredModel, type Placement } from '@/components/assets/AssetComponents';
 import { MODELS } from '@/assets/models';
+import { RealCars, randomPaint, type CarPlacement } from './RealCars';
 
 /**
  * Hofuf / Al-Ahsa town context around a landmark so stages never sit in an empty desert:
@@ -106,10 +107,13 @@ function streetLight(k: Kit, x: number, z: number, rot: number) {
 export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [] }: CityOptions) {
   const ring: Rect = { x0: site.x0 - road - 3, x1: site.x1 + road + 3, z0: site.z0 - road - 3, z1: site.z1 + road + 3 };
   const palmsRef = useRef<Placement[]>([]);
+  const carsRef = useRef<CarPlacement[]>([]);
   const g = useMerged((k: Kit) => {
     const r = rng(seed);
     const palms: Placement[] = [];
     palmsRef.current = palms;
+    const cars: CarPlacement[] = [];
+    carsRef.current = cars;
     // paved town ground out to the horizon (no desert around the stage)
     const lot = (x0: number, x1: number, z0: number, z1: number, c: string, y = 0.006) => k.box(x1 - x0, 0.02, z1 - z0, c, [(x0 + x1) / 2, y, (z0 + z1) / 2]);
     const F = 95;
@@ -146,7 +150,8 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
       for (let t = -L / 2 + 6; t < L / 2 - 6; t += 7 + r() * 9) {
         if (r() < 0.45) continue;
         const o = (Wd / 2 - 1.2) * (r() < 0.5 ? 1 : -1);
-        car(k, cx + (X ? t : o), cz + (X ? o : t), X ? Math.PI / 2 : 0, r);
+        const kr = r();
+        cars.push({ x: cx + (X ? t : o), z: cz + (X ? o : t), rot: (X ? 0 : Math.PI / 2) + (r() < 0.5 ? Math.PI : 0), kind: kr < 0.45 ? 'sedan' : kr < 0.85 ? 'suv' : 'pickup', color: randomPaint(r) });
       }
     });
     // blocks of houses (or palm farms) beyond the road, rows facing the street, never repeating
@@ -189,6 +194,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
   const palms = palmsRef.current;
   return <group>
     <Merged geometry={g} roughness={0.95} />
+    <RealCars cars={carsRef.current} />
     {palms.length ? <ScatteredModel module={palmModel} placements={palms} height={7.5} wind={0.08} /> : null}
   </group>;
 }
