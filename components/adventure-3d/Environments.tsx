@@ -17,6 +17,8 @@ import { CityBusRoute } from './CityBus';
 import { FactoryLine } from './FactoryLine';
 import { GrassField, Shrubs, type Tuft } from '@/components/oasis-3d/Vegetation';
 import { WORLD_COLLIDERS } from '@/constants/adventure3dLayout';
+import { ScatteredModel, type Placement } from '@/components/assets/AssetComponents';
+import { MODELS } from '@/assets/models';
 import { RealFinish } from '@/components/rendering/RealFinish';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
@@ -1142,7 +1144,23 @@ function StageGreenery({ stage }: { stage: 'farms' | 'harah' }) {
     }
     return { tufts, shrubs };
   }, [stage]);
-  return <group><GrassField tufts={veg.tufts} /><Shrubs items={veg.shrubs} /></group>;
+  // Farms: a real date-palm grove all around and between the plots (instanced, one draw).
+  const palms = useMemo(() => {
+    if (stage !== 'farms') return [] as Placement[];
+    let sd = 41; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const cols = WORLD_COLLIDERS.farms, out: Placement[] = [];
+    for (let x = -48; x <= 48; x += 3.1) for (let z = -48; z <= 38; z += 3.1) {
+      const px = x + (r() - 0.5) * 1.4, pz = z + (r() - 0.5) * 1.4;
+      if (Math.abs(px) < 2.6) continue; // main path
+      const inner = Math.abs(px) < 13 && pz > -20 && pz < 20;
+      if (inner && (cols.some(c => Math.abs(px - c.x) < c.rx + 1.6 && Math.abs(pz - c.z) < c.rz + 1.4) || r() < 0.2)) continue;
+      out.push({ x: px, z: pz, rot: r() * 6.3, scale: 0.8 + r() * 0.4 });
+    }
+    return out;
+  }, [stage]);
+  return <group><GrassField tufts={veg.tufts} /><Shrubs items={veg.shrubs} />
+    {palms.length ? <ScatteredModel module={MODELS['oasis.palm-mature']} placements={palms} height={8} wind={0.08} /> : null}
+  </group>;
 }
 
 /* ---------------- entry ---------------- */
