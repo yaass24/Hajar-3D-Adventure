@@ -114,6 +114,22 @@ export function useTextureSet(set: TextureSetModules | undefined, repeat: number
   return loaded;
 }
 
+/** One colour texture with alpha (foliage cards); clamped, mipmapped, sRGB. */
+export function useImageTexture(module: AssetModule | undefined): THREE.Texture | null {
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    if (!module || !assetsSupported()) return;
+    let alive = true;
+    new THREE.TextureLoader().loadAsync(uriOf(module)).then(t => {
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      if (alive) setTex(t); else t.dispose();
+    }).catch(e => { if (__DEV__) console.warn('[assets] texture failed', e); });
+    return () => { alive = false; };
+  }, [module]);
+  useEffect(() => () => { tex?.dispose(); }, [tex]);
+  return tex;
+}
+
 /** Height-normalising scale and ground offset for a model scene (feet / base on y = 0). */
 export function fitToHeight(object: THREE.Object3D, height: number) {
   const box = new THREE.Box3().setFromObject(object);

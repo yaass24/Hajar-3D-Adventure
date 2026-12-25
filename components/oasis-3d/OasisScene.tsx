@@ -16,6 +16,7 @@ import { getPrefs } from '@/constants/prefs';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { SkyDome } from '@/components/adventure-3d/SkyDome';
 import { RenderedLook } from '@/components/rendering/RenderedLook';
+import { GrassField, scatterVegetation, Shrubs } from './Vegetation';
 import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { advanceFarmer, farmerStart, FarmerMotion } from '@/constants/farmerMotion';
@@ -25,7 +26,7 @@ import { costumeForLevel, PlayerCostumeKey } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_FARM_LABEL,
-  NAME_STONE, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32, GROVE_PALMS } from '@/constants/oasisWorld';
+  NAME_STONE, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32, GROVE_PALMS, BOUNDS, LAKE_TRAIL, collides } from '@/constants/oasisWorld';
 
 export interface EnginePosition extends Vec2 { yaw: number }
 export interface HarvestEvent { at: number; kind: 'date' | 'lime'; source: { x: number; y: number; z: number } }
@@ -97,6 +98,18 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     return Array.from({ length: 16 }, (_, i) => ({ x: i % 2 ? -15 - r() * 3 : 16 + r() * 4, z: 5 - i * 2.5, h: 6 + r() * 3 }));
   }, []);
   // The dense grove (instanced): how many of the nearest palms to draw depends on the graphics tier.
+  const vegetation = useMemo(() => scatterVegetation({
+    x0: -40, x1: 40, z0: -92, z1: 30, step: graphics.textureSize >= 512 ? 1.5 : graphics.textureSize >= 256 ? 1.9 : 2.6, shrubEvery: 9,
+    blocked: (x, z) => {
+      const inside = x > BOUNDS.minX && x < BOUNDS.maxX && z > BOUNDS.minZ && z < BOUNDS.maxZ;
+      if (x > -16 && x < 14 && z > -60 && z < -40) return true; // lake water
+      if (Math.abs(x + 0.6) < 2.2 && z > 4) return true; // entrance path
+      if (!inside) return false;
+      if (Math.abs(x - 3.2) < 2.4) return true; // channel and main path
+      if (LAKE_TRAIL.some(q => (x - q.x) ** 2 + (z - q.z) ** 2 < 1.6)) return true;
+      return collides({ x, z }, 0.6);
+    },
+  }), [graphics.textureSize]);
   const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 360 : graphics.textureSize >= 256 ? 250 : 150), [graphics.textureSize]);
   useEffect(() => () => sand.dispose(), [sand]);
   useEffect(() => {
@@ -279,7 +292,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       </React.Fragment>)}
     </group>)}
     {harvestRings}
-    {viz ? null : <GroundCover profile={graphics} />}
+    {viz ? <><GrassField tufts={vegetation.tufts} /><Shrubs items={vegetation.shrubs} /></> : <GroundCover profile={graphics} />}
     {pilotLandmarks}
     {pilotActors}
   </>;
