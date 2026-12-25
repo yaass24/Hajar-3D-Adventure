@@ -1,3 +1,4 @@
+import { NakhoolFacts } from '@/components/NakhoolFacts';
 import { playSfx } from '@/constants/sound';
 import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
@@ -254,6 +255,7 @@ export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraMo
         </View>
         {cameraMode && onCameraModeChange ? <CameraModeButton mode={cameraMode} onChange={onCameraModeChange} testID={cameraButtonTestID} /> : null}
       </View>
+      <NakhoolFacts stageKey={stage.key} compact />
     </View>
   );
   return (
@@ -279,6 +281,7 @@ export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraMo
           <T weight="black" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} style={st.objectiveCounterText}>{counter}</T>
         </View> : null}
       </View>
+      <NakhoolFacts stageKey={stage.key} />
     </View>
   );
 }

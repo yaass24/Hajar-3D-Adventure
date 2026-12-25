@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PackageKey, ProductKey, StageId } from '@/constants/content';
 import { AdventureState } from '@/constants/adventure';
 import { CameraMode } from '@/constants/cameraFollow';
-import { emptyGame, finishStage, GameState, normalizeAdventure, normalizeGame, stageUnlocked } from '@/constants/progress';
+import { emptyGame, finishStage, GameState, normalizeAdventure, normalizeGame, stageUnlocked, addDiscoveries } from '@/constants/progress';
 
 export type { GameState } from '@/constants/progress';
 
@@ -29,6 +29,8 @@ interface Ctx {
   setProduct: (p: ProductKey, pkg: PackageKey) => void;
   markFestival: () => void;
   restart: () => void;
+  /** Record encyclopedia facts as discovered. */
+  discover: (ids: string[]) => void;
 }
 
 const GameContext = createContext<Ctx | null>(null);
@@ -105,6 +107,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       setProduct: (product, pkg) => update((s) => ({ ...s, product, pkg })),
       markFestival: () => update((s) => ({ ...s, festivalSeen: true })),
       restart: () => update(() => ({ ...emptyGame(), started: true })),
+      discover: (ids) => update((s) => addDiscoveries(s, ids)),
     };
   }, [state, status, saveError, load, persist, update]);
 

@@ -116,6 +116,10 @@ export default function MapScreen() {
           <GameButton testID="map-story" label="القصة" icon="book-open" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/story')} />
           <GameButton testID="map-achievements" label="الإنجازات" icon="award" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/achievements')} />
         </View>
+        <View style={{ flexDirection: 'row-reverse', gap: 8 }}>
+          <GameButton testID="map-encyclopedia" label="موسوعة هجر" icon="book" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/encyclopedia')} />
+          <GameButton testID="map-passport" label="جواز المستكشف" icon="map" variant="cream" small style={{ flex: 1 }} onPress={() => router.push('/passport')} />
+        </View>
       </View>
       <InventoryModal visible={inv} onClose={() => setInv(false)} />
     </View>

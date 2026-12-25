@@ -16,7 +16,7 @@ import { MAIN_MENU_COSTUME, PLAYER_COSTUMES, PlayerCostumeConfig, PlayerCostumeK
  */
 
 export type Action = 'idle' | 'harvest' | 'talk' | 'craft' | 'wave';
-export type NpcKind = 'grandfather' | 'elder' | 'nokhatha' | 'farmer' | 'friend' | 'girl' | 'mother' | 'host' | 'craftsman';
+export type NpcKind = 'grandfather' | 'elder' | 'nokhatha' | 'farmer' | 'friend' | 'girl' | 'mother' | 'host' | 'craftsman' | 'tailor' | 'merchant' | 'worker';
 
 const SKIN = '#E8B48A';
 const SKIN_LIGHT = '#F1C59E';
@@ -523,6 +523,7 @@ const NPC_HEIGHT: Partial<Record<NpcKind, number>> = { friend: 1.5, girl: 1.5 };
 const NPC_ASSET: Record<NpcKind, AssetId> = {
   grandfather: 'char.grandfather', elder: 'char.guide', nokhatha: 'char.nokhatha', farmer: 'char.farmer', friend: 'char.sailor',
   girl: 'char.girl', mother: 'char.mother', host: 'char.merchant', craftsman: 'char.craftsman',
+  tailor: 'char.craftsman', merchant: 'char.merchant', worker: 'char.craftsman',
 };
 
 export function Npc3D({ kind, walking = false, action = 'idle' }: { kind: NpcKind; walking?: boolean; action?: Action }) {

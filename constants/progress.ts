@@ -1,5 +1,6 @@
 import { AdventureState, EMPTY_ADVENTURE, OasisDiscovery, PatternKey } from './adventure';
-import { PackageKey, POINTS_PER_STAGE, ProductKey, StageId, STAGE_ORDER } from './content';
+import { PackageKey, POINTS_PER_STAGE, ProductKey, StageId, STAGE_ORDER, STAGES } from './content';
+import { entriesFor, isEncyId, STAGE_LANDMARK } from './encyclopedia';
 import { CameraMode } from './cameraFollow';
 
 export interface GameState {
@@ -12,12 +13,14 @@ export interface GameState {
   stageProgress: Record<string, unknown>;
   adventure: AdventureState;
   cameraMode: CameraMode;
+  /** موسوعة هجر: ids of the facts the player has discovered. */
+  discoveries: string[];
 }
 
 export function emptyGame(): GameState {
   return {
     started: false, completed: [], points: 0, product: null, pkg: null,
-    festivalSeen: false, stageProgress: {}, adventure: { ...EMPTY_ADVENTURE, patterns: [], oasisDiscoveries: [] }, cameraMode: 'follow',
+    festivalSeen: false, stageProgress: {}, adventure: { ...EMPTY_ADVENTURE, patterns: [], oasisDiscoveries: [] }, cameraMode: 'follow', discoveries: [],
   };
 }
 
@@ -71,6 +74,9 @@ export function normalizeGame(value: unknown): GameState {
     stageProgress: record(v.stageProgress),
     adventure: normalizeAdventure(v.adventure, completed),
     cameraMode: v.cameraMode === 'first-person' || v.cameraMode === 'wide' ? v.cameraMode : 'follow',
+    discoveries: Array.isArray(v.discoveries) ? [...new Set(v.discoveries.filter(isEncyId))]
+      // older saves: the essentials of every finished stage count as discovered
+      : completed.flatMap(id => essentialsOf(id)),
   };
 }
 
@@ -81,10 +87,22 @@ export function stageUnlocked(completed: readonly number[], id: number): boolean
   return STAGE_ORDER.slice(0, index).every(previous => completed.includes(previous));
 }
 
+/** The essential (level 1) facts a stage teaches; they are recorded when the stage is finished. */
+export function essentialsOf(id: number): string[] {
+  const key = STAGES.find(st => st.id === id)?.key;
+  const landmark = key ? STAGE_LANDMARK[key] : undefined;
+  return landmark ? entriesFor(landmark, 1).map(e => e.id) : [];
+}
+
+export function addDiscoveries(state: GameState, ids: readonly string[]): GameState {
+  const fresh = ids.filter(id => isEncyId(id) && !state.discoveries.includes(id));
+  return fresh.length ? { ...state, discoveries: [...state.discoveries, ...fresh] } : state;
+}
+
 export function finishStage(state: GameState, id: StageId): GameState {
   if (!stageUnlocked(state.completed, id) || state.completed.includes(id)) return state;
-  return {
+  return addDiscoveries({
     ...state, started: true, completed: [...state.completed, id].sort((a, b) => a - b),
     points: state.points + POINTS_PER_STAGE,
-  };
+  }, essentialsOf(id));
 }

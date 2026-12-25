@@ -129,7 +129,8 @@ function WorldScene(props: WorldViewProps) {
     const dt = Math.min(delta, 0.045), p = engine.current, g = guidePosition.current;
     const npc: Collider3D[] = stage === 'palace' ? [{ x: g.x, z: g.z, rx: 0.24, rz: 0.24 }]
       : stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map(n => ({ x: n.x, z: n.z, rx: 0.25, rz: 0.25 }))
-        : stage === 'market' ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }]
+        : stage === 'market' ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }, { x: -8.3, z: 7.2, rx: 0.25, rz: 0.25 }, { x: -8.3, z: -3.8, rx: 0.25, rz: 0.25 }]
+          : stage === 'factory' ? [{ x: -8.3, z: 7.3, rx: 0.25, rz: 0.25 }, { x: 8.3, z: 3.3, rx: 0.25, rz: 0.25 }]
           : stage === 'jawatha' ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
           : stage === 'harah' ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
           : stage === 'farms' ? [{ x: -1.8, z: 3.5, rx: 0.28, rz: 0.28 }]
@@ -305,7 +306,16 @@ function WorldScene(props: WorldViewProps) {
     <group ref={companion}><CompanionActor moving={motion} celebrating={stage === 'uqair' ? completed.includes('return') : completed.length >= objects.length} pointing={!!selected} /></group>
     {stage === 'palace' ? <group ref={guide}><GuideActor moving={motion} /></group> : null}
     {captain ? <group position={[captain.x, 0, captain.z]} rotation={[0, Math.atan2(props.engine.current.x - captain.x, props.engine.current.z - captain.z), 0]}><NakhudaActor talking={selected === 'meet' || selected === 'return'} /></group> : null}
-    {stage === 'market' ? <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="craftsman" action="craft" /></group> : null}
+    {stage === 'market' ? <>
+      {/* the bisht shop's tailor, and merchants behind the date and syrup stalls */}
+      <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="tailor" action="craft" /></group>
+      <group position={[-8.3, 0, 7.2]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="merchant" action={selected === 'dates' ? 'talk' : 'idle'} /></group>
+      <group position={[-8.3, 0, -3.8]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="merchant" action={selected === 'syrup' ? 'talk' : 'idle'} /></group>
+    </> : null}
+    {stage === 'factory' ? <>
+      <group position={[-8.3, 0, 7.3]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'wash' ? 'talk' : 'idle'} /></group>
+      <group position={[8.3, 0, 3.3]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'extract' ? 'talk' : 'idle'} /></group>
+    </> : null}
     {stage === 'jawatha' ? <group position={[-1.6, 0, 5.4]} rotation={[0, 0.15, 0]}><Npc3D kind="elder" action={selected === 'guide' || selected === 'timeline' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'harah' ? <group position={[1.5, 0, 6.7]} rotation={[0, 0.5, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'farms' ? <group position={[-1.8, 0, 3.5]} rotation={[0, 0.4, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}

@@ -37,6 +37,9 @@ const NPC_LOOKS: Record<NpcKind, ToyLook> = {
   mother: { robe: '#141313', head: 'hijab' },
   host: { robe: '#F2EFE8', head: 'ghutra', beard: '#1E1712' },
   craftsman: { robe: '#F2EFE8', head: 'shemagh', beard: '#2A1F18', apron: '#7A5233' },
+  tailor: { robe: '#F2EFE8', head: 'ghutra', beard: '#9A938A', sash: '#E2BE52', skin: '#BE8A62' },
+  merchant: { robe: '#F2EFE8', bisht: '#9C7A52', head: 'shemagh', beard: '#1E1712', skin: '#B07A52' },
+  worker: { robe: '#4F79AE', head: 'hair', hair: '#1E1712', apron: '#F2EFE8' },
 };
 
 export function ToySaud3D({ walking, costume = 'farmer', action }: {
