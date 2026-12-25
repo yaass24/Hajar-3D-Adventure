@@ -1167,7 +1167,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'harah' ? <RealFinish><HarahPreview actors={false} lights={false} gates={process} /><StageGreenery stage="harah" /></RealFinish> : null}
     {stage === 'farms' ? <RealFinish><FarmsPreview actors={false} lights={false} /><StageGreenery stage="farms" /></RealFinish> : null}
     {stage === 'asfar' ? <AsfarLake /> : null}
-    {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
+    {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} clear={[{ x0: -8, x1: 26, z0: 14, z1: 22 }]} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
       <IbrahimPalaceNeighbour x={57} z={0} rot={-Math.PI / 2} />
       {/* Al-Ahsa city bus pulls up at the stop in front of the souk gate */}
       <CityBusRoute z={25} stopX={2} /></> : null}

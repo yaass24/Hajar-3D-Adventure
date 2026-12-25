@@ -33,7 +33,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     return saved;
   });
   const live = useRef(data); live.current = data;
-  const [phase, setPhase] = useState<'intro' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' && data.done.length > 0 ? 'play' : 'intro');
+  const [phase, setPhase] = useState<'intro' | 'bus' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' && data.done.length > 0 ? 'play' : 'intro');
   const phaseRef = useRef(phase); phaseRef.current = phase;
   const [panel, setPanel] = useState<string | null>(null);
   useEffect(() => {
@@ -252,7 +252,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     setMessage(text); showNotice(text);
   };
   if (!isUnlocked(id)) return <LockedStage stage={stage} />;
-  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} intro={phase === 'intro'} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
+  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} intro={phase === 'intro'} busRide={phase === 'bus'} onBusDone={() => { if (phaseRef.current === 'bus') { phaseRef.current = 'play'; setPhase('play'); } }} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
         completed={data.done} selected={selected}
         nearbyId={nearby?.id ?? null}
          process={world === 'harah' ? (data.done.includes('water') ? 7 : Number(data.values.gates ?? 0) || 0) : Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
@@ -267,8 +267,20 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     <View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>
     <SceneIntro live stage={stage} done={done} onStart={() => {
       if (done) reset();
+      else if (world === 'market') { phaseRef.current = 'bus'; setPhase('bus'); }
       else { phaseRef.current = 'play'; setPhase('play'); }
     }} />
+  </View>;
+  // Al-Qaisariya: Saud boards the city bus down the street and rides it to the souk gate.
+  if (phase === 'bus') return <View style={{ flex: 1 }}>
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>
+    <View style={{ position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center' }} pointerEvents="none">
+      <T weight="bold" style={{ fontSize: 17, color: '#FAF7F0', backgroundColor: 'rgba(27,51,40,0.82)', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 999, overflow: 'hidden' }}>سعود يركب حافلة الأحساء إلى سوق القيصرية</T>
+    </View>
+    <Pressable testID="skip-bus" accessibilityRole="button" accessibilityLabel="تخطي الرحلة" onPress={() => { phaseRef.current = 'play'; setPhase('play'); }}
+      style={{ position: 'absolute', bottom: 24, left: 24, minHeight: 44, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 999, backgroundColor: 'rgba(250,247,240,0.92)' }}>
+      <T weight="bold" style={{ fontSize: 15, color: '#2E4A3A' }}>تخطي ←</T>
+    </Pressable>
   </View>;
   if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
     fact={world === 'exhibition' ? `قدّمت زجاجتك المحفوظة للزوار. النتيجة تجمع تقدمك وجودة الحصاد والإنتاج وقرارات العرض: ${finalScore(state.points, adv).toLocaleString('ar-SA')} نقطة.` : world === 'uqair' ? 'أنهيت رحلة الشحنة من مباني الميناء إلى المركب. المشهد مبسّط للعب ولا يُقدّم بوصفه مخططًا أثريًا.' : stage.contribution}

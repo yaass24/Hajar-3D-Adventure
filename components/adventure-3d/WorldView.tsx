@@ -16,7 +16,7 @@ import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRend
 import { RenderedLook } from '@/components/rendering/RenderedLook';
 import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
-import { BUS_ARRIVAL, BUS_ARRIVAL_DONE } from './CityBus';
+import { BUS_ARRIVAL, BUS_ARRIVAL_DONE, busRideX } from './CityBus';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
@@ -33,6 +33,9 @@ export interface WorldViewProps extends EnvironmentsProps {
   active: boolean;
   /** Stage intro: the camera circles Saud and Nakhool at the start instead of following. */
   intro?: boolean;
+  /** Al-Qaisariya: play the city-bus ride (board, ride, step off) before control starts. */
+  busRide?: boolean;
+  onBusDone?: () => void;
   sailing?: boolean;
   animateSailing?: boolean;
   onPosition: (p: WorldHeartbeat) => void;
@@ -86,6 +89,7 @@ function WorldScene(props: WorldViewProps) {
   const cameraAim = useRef(new THREE.Vector3()), cameraAimDestination = useRef(new THREE.Vector3());
   const cameraInitialized = useRef(false);
   const introClock = useRef(0);
+  const busDoneSent = useRef(false);
   const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
   const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
@@ -254,14 +258,17 @@ function WorldScene(props: WorldViewProps) {
     const elevatedPlayer = { ...p, y: playerY };
     // "Reduce camera motion" skips the circling intro: the camera starts behind Saud instead.
     const circling = !!props.intro && !getPrefs().reduceMotion;
-    if (circling || (stage === 'market' && props.intro)) introClock.current += dt; else introClock.current = 0;
+    if (circling || (stage === 'market' && props.busRide)) introClock.current += dt; else introClock.current = 0;
+    if (stage === 'market' && props.busRide && introClock.current >= BUS_ARRIVAL_DONE && !busDoneSent.current) { busDoneSent.current = true; props.onBusDone?.(); }
     // Al-Qaisariya: the stage opens with Saud arriving on the city bus at the stop by the souk gate.
-    const busIntro = stage === 'market' && !!props.intro;
+    const busIntro = stage === 'market' && !!props.busRide;
     BUS_ARRIVAL.t = busIntro ? introClock.current : -1;
     const busShown = busIntro && introClock.current < BUS_ARRIVAL_DONE;
     if (player.current && busShown) player.current.visible = false;
     if (companion.current) companion.current.visible = !busShown;
-    const cameraPose = busIntro ? { position: [1.5, 3.4, 14.8] as [number, number, number], target: [-3.5, 1.3, 25] as [number, number, number] }
+    // the camera rides alongside the bus, then settles on the stop by the souk gate
+    const bx = busIntro ? Math.min(Math.max(busRideX(introClock.current), -2), 20) : 0;
+    const cameraPose = busIntro ? { position: [bx + 1.5, 3.6, 14.2] as [number, number, number], target: [bx - 3.2, 1.4, 24.6] as [number, number, number] }
       : circling ? introCameraPose(elevatedPlayer, introClock.current)
       : cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)

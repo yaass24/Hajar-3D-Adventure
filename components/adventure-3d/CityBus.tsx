@@ -8,7 +8,7 @@ import { costumeForLevel } from '@/constants/playerCostumes';
 export const BUS_ARRIVAL = { t: -1 };
 /** Where Saud steps off: matches the market start position. */
 export const BUS_ARRIVAL_END = { x: -1.5, z: 18.6 };
-export const BUS_ARRIVAL_DONE = 12.5;
+export const BUS_ARRIVAL_DONE = 20.5;
 
 /**
  * Al-Ahsa city bus in the colours of the town's green buses (bright green roof and skirt,
@@ -78,29 +78,56 @@ function BusStop({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
  * The bus arrives from the west along the street at z, pulls up at the stop (stopX), opens its doors,
  * waits, then (every cycle) leaves to the east — a living street in front of Al-Qaisariya.
  */
-export function CityBusRoute({ z, stopX, from = 90, to = -90 }: { z: number; stopX: number; from?: number; to?: number }) {
+/** The ride timeline (seconds): board down the street, ride to the souk, step off at the gate. */
+export const BUS_RIDE = { board: { x: 20 }, boardWait: 5, boardIn: 8.5, depart: 9.5, arrive: 16.5, alight: 17, end: 20.5 };
+const STOP_X = 2, ROAD_Z = 25;
+/** Bus x along the street at ride time t (it heads west, from the far east end of the street). */
+export function busRideX(t: number) {
+  const R = BUS_RIDE, b = R.board.x;
+  if (t < R.boardWait) { const e = t / R.boardWait; return 70 + (b - 70) * (1 - (1 - e) * (1 - e)); }
+  if (t < R.depart) return b;
+  if (t < R.arrive) { const e = (t - R.depart) / (R.arrive - R.depart); const s = e * e * (3 - 2 * e); return b + (STOP_X - b) * s; }
+  return STOP_X;
+}
+const lerp = (a: number, b: number, k: number) => a + (b - a) * Math.max(0, Math.min(1, k));
+
+export function CityBusRoute({ z = ROAD_Z, stopX = STOP_X, from = 90, to = -90 }: { z?: number; stopX?: number; from?: number; to?: number }) {
   const bus = useRef<THREE.Group>(null), open = useRef(0), rider = useRef<THREE.Group>(null), walker = useRef<THREE.Group>(null), walking = useRef(false);
   useFrame(({ clock }) => {
-    const arrival = BUS_ARRIVAL.t >= 0;
-    // arrival: 0–8 s drive in, doors open at 8.5, Saud steps off 9–12.5
-    const T = 34, t = arrival ? Math.min(BUS_ARRIVAL.t * (9 / 8), 21) : clock.elapsedTime % T;
-    // 0–9 s drive in (easing), 9–22 s stopped with doors open, 22–34 s drive away
+    const ride = BUS_ARRIVAL.t >= 0, at = BUS_ARRIVAL.t, R = BUS_RIDE;
     let x: number;
-    if (t < 9) { const e = t / 9; x = from + (stopX - from) * (1 - (1 - e) * (1 - e)); }
-    else if (t < 22) x = stopX;
-    else { const e = (t - 22) / 12; x = stopX + (to - stopX) * e * e; }
-    open.current = t > 10 && t < 21 ? Math.min(1, (t - 10) * 2, (21 - t) * 2) : 0;
+    if (ride) {
+      x = busRideX(at);
+      const doorA = Math.min(1, (at - R.boardWait) * 2, (R.depart - 0.2 - at) * 2), doorB = Math.min(1, (at - R.arrive) * 2);
+      open.current = Math.max(0, at > R.boardWait && at < R.depart ? doorA : 0, at > R.arrive ? doorB : 0);
+    } else {
+      // street life: arrive, wait with doors open, drive away
+      const T = 34, t = clock.elapsedTime % T;
+      if (t < 9) { const e = t / 9; x = from + (stopX - from) * (1 - (1 - e) * (1 - e)); }
+      else if (t < 22) x = stopX;
+      else { const e = (t - 22) / 12; x = stopX + (to - stopX) * e * e; }
+      open.current = t > 10 && t < 21 ? Math.min(1, (t - 10) * 2, (21 - t) * 2) : 0;
+    }
     if (bus.current) bus.current.position.set(x, 0, z);
-    const at = BUS_ARRIVAL.t;
-    if (rider.current) rider.current.visible = arrival && at < 9;
+    if (rider.current) rider.current.visible = ride && at >= R.boardIn && at < R.alight;
     if (walker.current) {
-      const k = Math.max(0, Math.min(1, (at - 9) / 3.5));
-      walker.current.visible = arrival && at >= 9 && at < BUS_ARRIVAL_DONE;
-      // from the front door down to the kerb and on towards the souk gate
-      const sx = stopX - 4.55, sz = z - 1.4;
-      walker.current.position.set(sx + (BUS_ARRIVAL_END.x - sx) * k, 0, sz + (BUS_ARRIVAL_END.z - sz) * k);
-      walker.current.rotation.y = Math.atan2(BUS_ARRIVAL_END.x - sx, BUS_ARRIVAL_END.z - sz);
-      walking.current = k > 0 && k < 1;
+      const door = (bx: number) => [bx - 4.55, z - 1.45] as const;
+      const waitX = R.board.x - 4.55, waitZ = z - 3.6;
+      walker.current.visible = ride && (at < R.boardIn || (at >= R.alight && at < R.end));
+      let px = waitX, pz = waitZ, face = Math.PI; walking.current = false;
+      if (at < R.boardIn) {
+        // waiting at the far stop, then walking up to the front door and stepping in
+        const k = (at - (R.boardWait + 0.6)) / (R.boardIn - R.boardWait - 0.6);
+        const [dx, dz] = door(R.board.x);
+        px = lerp(waitX, dx, k); pz = lerp(waitZ, dz, k); face = 0; walking.current = k > 0 && k < 1;
+        if (k <= 0) face = 0.3;
+      } else if (at >= R.alight) {
+        const k = (at - R.alight) / (R.end - R.alight);
+        const [dx, dz] = door(stopX);
+        px = lerp(dx, BUS_ARRIVAL_END.x, k); pz = lerp(dz, BUS_ARRIVAL_END.z, k);
+        face = Math.atan2(BUS_ARRIVAL_END.x - dx, BUS_ARRIVAL_END.z - dz); walking.current = k > 0 && k < 1;
+      }
+      walker.current.position.set(px, 0, pz); walker.current.rotation.y = face;
     }
   });
   return <group>
@@ -111,5 +138,7 @@ export function CityBusRoute({ z, stopX, from = 90, to = -90 }: { z: number; sto
     </group>
     <group ref={walker} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={walking} /></group>
     <BusStop x={stopX - 8.5} z={z - 3.2} />
+    {/* the stop down the street where Saud boards */}
+    <BusStop x={BUS_RIDE.board.x - 6} z={z - 3.2} />
   </group>;
 }

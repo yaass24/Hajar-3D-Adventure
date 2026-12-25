@@ -26,6 +26,8 @@ export type CityOptions = {
   seed?: number;
   /** Optional sides without a street (e.g. a stage entrance plaza). */
   noRoad?: ('n' | 's' | 'e' | 'w')[];
+  /** Areas kept free of street lights and palms (e.g. a camera path). */
+  clear?: Rect[];
 };
 
 const PLASTERS = ['#E9DFCC', '#E3D3B6', '#EFE7D8', '#D9C6A3', '#E6D8BF', '#F2ECE0', '#D8CBB4', '#E0CDA9'];
@@ -104,7 +106,7 @@ function streetLight(k: Kit, x: number, z: number, rot: number) {
   });
 }
 
-export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [] }: CityOptions) {
+export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [], clear = [] }: CityOptions) {
   const ring: Rect = { x0: site.x0 - road - 3, x1: site.x1 + road + 3, z0: site.z0 - road - 3, z1: site.z1 + road + 3 };
   const palmsRef = useRef<Placement[]>([]);
   const carsRef = useRef<CarPlacement[]>([]);
@@ -140,7 +142,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
         // street lights and palms along the outer pavement
         for (let t = -L / 2 + 4; t < L / 2 - 2; t += 11) {
           const px = cx + (X ? t : po), pz = cz + (X ? po : t);
-          if (inside(px, pz, site, 0.5)) continue;
+          if (inside(px, pz, site, 0.5) || clear.some(c => inside(px, pz, c))) continue;
           if (((t / 11) | 0) % 2 === 0) streetLight(k, px, pz, X ? (s > 0 ? Math.PI : 0) : (s > 0 ? -Math.PI / 2 : Math.PI / 2));
           else palms.push({ x: px, z: pz, rot: r() * 6, scale: 0.55 + r() * 0.2 });
         }
