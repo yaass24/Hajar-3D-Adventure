@@ -1,3 +1,6 @@
+import { libraryModel } from '@/components/assets/library';
+import { useGLB } from '@/components/assets/loaders';
+import { ScatteredModel } from '@/components/assets/AssetComponents';
 import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from './runtime';
@@ -64,7 +67,16 @@ function makeChunkyFronds(primary: THREE.Color, highlight: THREE.Color, count = 
   return g;
 }
 
-export function Palm3D({ height = 6, seed = 0, sway = false, lush = false, foliageColors, crownScale = 1 }: {
+/** Every stage palm uses the real date-palm model once it is bundled and loaded; the chunky palm meanwhile. */
+export function Palm3D(props: { height?: number; seed?: number; sway?: boolean; lush?: boolean; foliageColors?: PalmFoliageColors; crownScale?: number }) {
+  const module = libraryModel('oasis.palm-mature');
+  const gltf = useGLB(module);
+  const { height = 6, seed = 0 } = props;
+  if (gltf) return <ScatteredModel module={module} placements={[{ x: 0, z: 0, rot: seed * 2.3, scale: height * 1.05 + 0.6 }]} height={1} wind={props.sway ? 0.06 : 0} />;
+  return <ProceduralPalm3D {...props} />;
+}
+
+function ProceduralPalm3D({ height = 6, seed = 0, sway = false, lush = false, foliageColors, crownScale = 1 }: {
   height?: number;
   seed?: number;
   sway?: boolean;

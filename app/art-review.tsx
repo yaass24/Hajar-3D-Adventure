@@ -1,3 +1,5 @@
+import { ToySaud3D } from '@/components/characters/ToySaud3D';
+import { RenderedLook } from '@/components/rendering/RenderedLook';
 import React, { useRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -146,10 +148,11 @@ export default function ArtReview() {
           decoration={exhibitionPreview ? 'heritage' : null} selected={null} />
         {view === 'overview' || view === 'start' ? <>
           {/* identical static figures in both looks; models unchanged */}
-          <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><Saud3D costume={costumeForLevel(stage)} /></group>
+          <group position={[WORLD_STARTS[stage].x, 0, WORLD_STARTS[stage].z]} rotation={[0, WORLD_STARTS[stage].yaw, 0]}><ToySaud3D walking={false} costume={costumeForLevel(stage)} /></group>
           <group position={[WORLD_STARTS[stage].x + 0.9, 0, WORLD_STARTS[stage].z + 0.7]} rotation={[0, Math.PI, 0]}><NakhoolChibi3D /></group>
         </> : null}
       </FinishProvider>}
+      {stage !== 'oasis' ? <RenderedLook smoothOnly /> : null}
       <StatsProbe />
     </Canvas>
 

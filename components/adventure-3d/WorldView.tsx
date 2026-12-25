@@ -13,6 +13,8 @@ import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, st
 import { useGraphics } from '@/hooks/useGraphics';
 import { getPrefs } from '@/constants/prefs';
 import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRendering';
+import { RenderedLook } from '@/components/rendering/RenderedLook';
+import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
@@ -64,6 +66,7 @@ export function WorldView(props: WorldViewProps) {
               resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
           <RendererSetup profile={graphics} environment={null} />
           <QualityGovernor enabled={props.active} />
+          <RenderedLook smoothOnly />
           <WorldScene {...props} />
         </Canvas>
       </View>
@@ -312,7 +315,7 @@ function WorldScene(props: WorldViewProps) {
 }
 function PlayerActor({ moving, stage }: { moving: React.RefObject<{ player: boolean }>; stage: WorldKey }) {
   // Heartbeat re-renders update props; limb animation remains frame-driven.
-  return <Saud3D costume={costumeForLevel(stage)} walking={moving.current.player} />;
+  return <ToySaud3D costume={costumeForLevel(stage)} walking={moving.current.player} />;
 }
 function CompanionActor({ moving, celebrating, pointing }: { moving: React.RefObject<{ companion: boolean }>; celebrating: boolean; pointing: boolean }) {
   return <NakhoolChibi3D walking={moving.current.companion} pose={celebrating ? 'celebrate' : pointing ? 'point' : 'idle'} />;
