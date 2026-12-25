@@ -181,6 +181,36 @@ export const BOX_COLLIDERS: Box[] = [
   { x0: -13.2, x1: -10.4, z0: -26.6, z1: -23.4 },
 ];
 
+/* ---------- the dense grove ----------
+ * Al-Ahsa's palms stand close together: a jittered grid of palms fills everything around the walkable
+ * orchard, and the open spots inside it, so the player is always in the middle of the grove.
+ * Inside the walkable area a palm is placed only with 2.2 m clearance from every path, building,
+ * channel and gameplay object, and it gets a trunk collider. Sorted nearest-first so a graphics tier
+ * can take just the closest ones. */
+export const GROVE_PALMS: { x: number; z: number; h: number; inside: boolean }[] = (() => {
+  let seed = 7319;
+  const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const out: { x: number; z: number; h: number; inside: boolean; d: number }[] = [];
+  const near = (p: Vec2, pts: Vec2[], r: number) => pts.some(q => (p.x - q.x) ** 2 + (p.z - q.z) ** 2 < r * r);
+  for (let gx = -46; gx <= 46; gx += 3.3) for (let gz = -96; gz <= 36; gz += 3.3) {
+    const p = { x: gx + (rand() - 0.5) * 2.2, z: gz + (rand() - 0.5) * 2.2 };
+    const h = 6 + rand() * 3.6;
+    const inside = p.x > BOUNDS.minX - 1.2 && p.x < BOUNDS.maxX + 1.2 && p.z > BOUNDS.minZ - 1.2 && p.z < BOUNDS.maxZ + 1.2;
+    if (inside) {
+      if (p.x < BOUNDS.minX + 1 || p.x > BOUNDS.maxX - 1 || p.z < BOUNDS.minZ + 1 || p.z > BOUNDS.maxZ - 1) continue;
+      if (Math.abs(p.x - 3.2) < 4.2) continue; // main path and channel
+      if (near(p, [...LAKE_TRAIL, PLAYER_START, FARMER, ...FARMER_ROUTE, RICE_PLOT, KANAR_TREE, NAME_STONE, LAKE_SIGN, ...LIME_TREES], 3.2)) continue;
+      if (CIRCLE_COLLIDERS.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 2.2) ** 2)) continue;
+      if (BOX_COLLIDERS.some(b => p.x > b.x0 - 2.2 && p.x < b.x1 + 2.2 && p.z > b.z0 - 2.2 && p.z < b.z1 + 2.2)) continue;
+    } else if (p.x > -16 && p.x < 14 && p.z > -62 && p.z < -38) continue; // keep the lake open
+    else if (Math.abs(p.x + 0.6) < 8 && p.z > 8 && p.z < 26) continue; // the entrance: room for the follow camera behind the player
+    out.push({ ...p, h, inside, d: Math.hypot(p.x + 0.6, (p.z + 20) * 0.8) });
+  }
+  out.sort((a, b) => a.d - b.d);
+  return out.map(({ d: _d, ...rest }) => rest);
+})();
+for (const p of GROVE_PALMS) if (p.inside) CIRCLE_COLLIDERS.push({ x: p.x, z: p.z, r: 0.4 });
+
 export function collides(p: Vec2, r = PLAYER_RADIUS, extra: Circle[] = []): boolean {
   if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) return true;
   if (p.x < BOUNDS.minX + r || p.x > BOUNDS.maxX - r || p.z < BOUNDS.minZ + r || p.z > BOUNDS.maxZ - r) return true;

@@ -25,8 +25,7 @@ import { costumeForLevel, PlayerCostumeKey } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import {
   BRIDGE, BUNCHES, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, ENTRANCE_CAMERA, FARMER, HARVEST_PALMS, KANAR_TREE, LIME_FARM_LABEL,
-  NAME_STONE, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32,
-} from '@/constants/oasisWorld';
+  NAME_STONE, Vec2, WALK_SPEED, companionStart, dampAngle, inputToVelocity, moveWithCollision, mulberry32, GROVE_PALMS } from '@/constants/oasisWorld';
 
 export interface EnginePosition extends Vec2 { yaw: number }
 export interface HarvestEvent { at: number; kind: 'date' | 'lime'; source: { x: number; y: number; z: number } }
@@ -97,6 +96,8 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     const r = mulberry32(195);
     return Array.from({ length: 16 }, (_, i) => ({ x: i % 2 ? -15 - r() * 3 : 16 + r() * 4, z: 5 - i * 2.5, h: 6 + r() * 3 }));
   }, []);
+  // The dense grove (instanced): how many of the nearest palms to draw depends on the graphics tier.
+  const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 360 : graphics.textureSize >= 256 ? 250 : 150), [graphics.textureSize]);
   useEffect(() => () => sand.dispose(), [sand]);
   useEffect(() => {
     // Everything solid casts a shadow, except surfaces flagged `noCast` (ground, water, grass):
@@ -270,7 +271,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#8E6E4A" roughness={0.9} /></mesh>
       {Array.from({ length: 7 }, (_, j) => <mesh key={j} position={[0, 0.09, (j / 6 - 0.5) * (bridge.z1 - bridge.z0 - 0.12)]}><boxGeometry args={[1.65, 0.025, 0.12]} /><meshStandardMaterial color={j % 2 ? '#A8875C' : '#B38F61'} roughness={0.85} /></mesh>)}
     </group>)}
-    <OasisPalms profile={graphics} backdrop={backdrop} />
+    <OasisPalms profile={graphics} backdrop={viz ? grove : backdrop} />
     {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
       {bunchesFor(p.id).map(b => <React.Fragment key={b.id}>
         {heroPalmAvailable() ? null : <FruitStalk crown={palmCrownHeight(p.height)} angle={b.angle} y={b.y} />}
