@@ -1,7 +1,7 @@
 import { ImageSourcePropType } from 'react-native';
 
-export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
-export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms';
+export type StageId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+export type StageKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms' | 'asfar';
 
 export interface StageInfo {
   id: StageId;
@@ -28,6 +28,7 @@ export const SCENES: Record<StageKey, ImageSourcePropType | null> = {
   jawatha: null,
   harah: null,
   farms: null,
+  asfar: null,
 };
 
 /** Independent landscape captures from the matching playable 3D scenes, framed for the map cards. */
@@ -42,6 +43,7 @@ export const MAP_SCENES: Record<StageKey, ImageSourcePropType | null> = {
   jawatha: require('@/assets/images/map-renders/jawatha.jpg'),
   harah: require('@/assets/images/map-renders/harah.jpg'),
   farms: require('@/assets/images/map-renders/farms.jpg'),
+  asfar: require('@/assets/images/map-renders/asfar.jpg'),
 };
 
 export const STAGES: StageInfo[] = [
@@ -86,6 +88,12 @@ export const STAGES: StageInfo[] = [
     intro: 'ماء العين يوصل للمزارع! هنا ما نشوف بس نخل: الورد الحساوي واللومي الحساوي والأرز الحساوي. الفلاح بيعرّفنا عليها، وناخذ للمعرض باقة ورد.',
     goal: 'سلّم على الفلاح، ثم اقطف الورد الحساوي المتفتّح، واجمع اللومي الأخضر، واكتشف حقل الأرز وركن الجميد.',
     contribution: 'ختم مزارع الأحساء',
+  },
+  {
+    id: 11, key: 'asfar', name: 'بحيرة الأصفر', short: 'محمية الطيور المهاجرة', route: '/stage/asfar', image: SCENES.asfar, mapImage: MAP_SCENES.asfar,
+    intro: 'وصلنا بحيرة الأصفر شرق الواحة! هنا تتجمع مياه الواحة بين الكثبان، وتنزل فيها الطيور المهاجرة في الشتاء. والمرشد البيئي بيعطينا منظار.',
+    goal: 'قابل المرشد البيئي، واقرأ لوحة المحمية ولوحة الماء، ثم امشِ إلى شاطئ البحيرة وارصد الطيور بالمنظار.',
+    contribution: 'ختم بحيرة الأصفر',
   },
   {
     id: 5, key: 'factory', name: 'مصنع التمور بالأحساء', short: 'خمس محطات', route: '/stage/factory', image: SCENES.factory, mapImage: MAP_SCENES.factory,

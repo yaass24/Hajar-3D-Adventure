@@ -5,7 +5,7 @@ import { Feather } from '@expo/vector-icons';
 import { palette as P } from '@/constants/colors';
 import { T } from '@/components/ui';
 
-type StampKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms';
+type StampKey = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms' | 'asfar';
 
 /** One round passport-style stamp per stage, in the style of the Al-Uqair port stamp. */
 const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; art: React.ReactNode }> = {
@@ -92,6 +92,15 @@ const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; ar
       <Path d="M44 18c7 0 10 5 10 10s-4 10-10 10-10-5-10-10 3-10 10-10Z" fill="#6FAE35" />
       <Path d="M44 18l2-4" stroke="#5E8A3A" strokeWidth={1.6} />
       <Path d="M2 42h60" stroke="#C9A86A" strokeWidth={2} />
+    </Svg>,
+  },
+  asfar: {
+    title: 'بحيرة الأصفر', sub: 'محمية الطيور', caption: 'ختم بحيرة الأصفر',
+    art: <Svg width={64} height={44} viewBox="0 0 64 44">
+      <Path d="M2 34c8-10 20-12 30-10s20 2 30-4v24H2z" fill="#E2BE7E" />
+      <Path d="M8 38c10-6 38-6 48 0-10 4-38 4-48 0z" fill="#2F8E99" />
+      <Path d="M14 16q5-5 10 0q5-5 10 0M36 10q4-4 8 0q4-4 8 0" stroke="#5B4A3A" strokeWidth={2} fill="none" strokeLinecap="round" />
+      {[10, 14, 50, 54].map(x => <Path key={x} d={`M${x} 38v-9`} stroke="#7E8F45" strokeWidth={1.6} />)}
     </Svg>,
   },
   harah: {

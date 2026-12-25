@@ -43,6 +43,7 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
   jawatha: { x: 0, z: 13.5, yaw: Math.PI },
   harah: { x: -1.5, z: 13, yaw: Math.PI },
   farms: { x: 0, z: 14, yaw: Math.PI },
+  asfar: { x: 0, z: 14, yaw: Math.PI },
 };
 export const COLLIDER_MARGIN = 0.4;
 export const INTERACTION_RANGE = 2.3;
@@ -114,6 +115,12 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'lemon', name: 'بستان اللومي', kind: 'puzzle', x: 4.6, z: 1.2 },
     { id: 'rice', name: 'حقل الأرز', kind: 'discovery', x: -2.2, z: 7.6 },
     { id: 'jameed', name: 'ركن الجميد', kind: 'discovery', x: 6.0, z: 6.6 },
+  ],
+  asfar: [
+    { id: 'guide', name: 'المرشد البيئي', kind: 'npc', x: 2.6, z: 8.2 },
+    { id: 'reserve', name: 'لوحة المحمية', kind: 'discovery', x: -2, z: 6.6 },
+    { id: 'drain', name: 'لوحة ماء الواحة', kind: 'discovery', x: 6.5, z: 0.4 },
+    { id: 'birds', name: 'منظار رصد الطيور', kind: 'puzzle', x: 0, z: -0.6 },
   ],
 };
 
@@ -233,6 +240,14 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     { x: 13.5, z: 8.5, rx: 1.9, rz: 1.5 },
     // Palm rows at the farm edges.
     { x: -19, z: 0, rx: 1.4, rz: 16 }, { x: 19, z: 0, rx: 1.4, rz: 16 }, { x: 0, z: -15.5, rx: 17, rz: 1 },
+  ],
+  asfar: [
+    // The lake and its reed belt (no boardwalk: birds are watched from the sandy shore).
+    { x: 0, z: -11.5, rx: 12.5, rz: 8.2 },
+    // Binocular post at the shore viewpoint.
+    { x: 0, z: -1.6, rx: 0.2, rz: 0.15 },
+    // Reserve sign and shore sign posts.
+    { x: -2, z: 5.5, rx: 0.8, rz: 0.2 }, { x: 6.5, z: -0.6, rx: 0.8, rz: 0.2 },
   ],
 };
 

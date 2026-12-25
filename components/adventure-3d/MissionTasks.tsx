@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
-import { FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
+import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -33,7 +33,8 @@ export function MissionTasks(p: Props) {
           p.stage === 'factory' ? <FactoryTask {...p} /> :
             p.stage === 'jawatha' ? <JawathaTask {...p} /> :
               p.stage === 'harah' ? <HarahTask {...p} /> :
-                p.stage === 'farms' ? <FarmsTask {...p} /> : <ExhibitionTask {...p} />;
+                p.stage === 'farms' ? <FarmsTask {...p} /> :
+                  p.stage === 'asfar' ? <AsfarTask {...p} /> : <ExhibitionTask {...p} />;
 }
 function Choice({ label, onPress, selected, testID, mark }: { label: string; onPress: () => void; selected?: boolean; testID: string; mark?: keyof typeof Feather.glyphMap }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[s.choice, selected && s.selected]}>
@@ -446,6 +447,40 @@ function FarmPicking({ kind, data, change, solve, fail }: { kind: 'roses' | 'lem
 }
 
 /* ---------------- Stage 9: Ain Al-Harah ---------------- */
+function AsfarTask({ node, solve, fail }: Props) {
+  if (node.id === 'guide') return <DialogueSequence testPrefix="asfar-guide" finalLabel="خذ المنظار"
+    lines={[
+      { speaker: 'المرشد البيئي', text: ASFAR_INFO.guide[0] },
+      { speaker: 'نخول', text: 'يعني الماء اللي سقى النخل يجي هنا بعدين؟' },
+      { speaker: 'المرشد البيئي', text: ASFAR_INFO.guide[1] },
+    ]} onComplete={() => solve('guide')} />;
+  if (node.id === 'reserve' || node.id === 'drain') return <View style={s.gap}>
+    <T style={s.text}>{ASFAR_INFO[node.id]}</T>
+    <GameButton label="سجّل الاكتشاف" testID={`asfar-discover-${node.id}`} icon="book-open" onPress={() => solve(node.id)} />
+  </View>;
+  return <AsfarBinoculars solve={solve} fail={fail} />;
+}
+
+/** Shore binoculars: spot the four groups of birds through the binoculars, then answer three questions from the signs. */
+function AsfarBinoculars({ solve, fail }: Pick<Props, 'solve' | 'fail'>) {
+  const [seen, setSeen] = useState<number[]>([]);
+  const [step, setStep] = useState(0);
+  const allSeen = seen.length === ASFAR_INFO.spots.length;
+  if (!allSeen) return <View style={s.gap}>
+    <T weight="bold" style={s.text}>{`ارفع المنظار وارصد الطيور: ${seen.length.toLocaleString('ar-SA')}/${ASFAR_INFO.spots.length.toLocaleString('ar-SA')}`}</T>
+    {ASFAR_INFO.spots.map((label, i) => <Choice key={i} testID={`asfar-spot-${i}`} label={label} selected={seen.includes(i)} mark={seen.includes(i) ? 'check-circle' : 'eye'}
+      onPress={() => { if (!seen.includes(i)) setSeen([...seen, i]); }} />)}
+  </View>;
+  const q = ASFAR_INFO.quiz[step];
+  return <View style={s.gap}>
+    <T weight="bold" style={s.text}>{`سؤال ${(step + 1).toLocaleString('ar-SA')} من ${ASFAR_INFO.quiz.length.toLocaleString('ar-SA')}: ${q.q}`}</T>
+    {q.options.map((o, i) => <Choice key={o} testID={`asfar-quiz-${step}-${i}`} label={o} onPress={() => {
+      if (i !== q.correct) { fail('مو هذي. ارجع للوحات اللي قريتها وجرّب مرة ثانية.'); return; }
+      if (step + 1 < ASFAR_INFO.quiz.length) setStep(step + 1); else solve('birds');
+    }} />)}
+  </View>;
+}
+
 function HarahTask({ node, data, change, solve, fail }: Props) {
   if (node.id === 'farmer') return <DialogueSequence testPrefix="harah-farmer" finalLabel="يلا نكتشف"
     lines={[

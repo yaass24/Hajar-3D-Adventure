@@ -134,6 +134,7 @@ function WorldScene(props: WorldViewProps) {
           : stage === 'jawatha' ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
           : stage === 'harah' ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
           : stage === 'farms' ? [{ x: -1.8, z: 3.5, rx: 0.28, rz: 0.28 }]
+          : stage === 'asfar' ? [{ x: 2.6, z: 7.4, rx: 0.28, rz: 0.28 }]
           : stage === 'uqair' ? objects.filter(n => n.id === 'meet').map(n => ({ x: n.x, z: n.z, rx: 0.28, rz: 0.28 })) : [];
     const move = input.current;
     motion.current.player = false;
@@ -318,6 +319,7 @@ function WorldScene(props: WorldViewProps) {
     </> : null}
     {stage === 'jawatha' ? <group position={[-1.6, 0, 5.4]} rotation={[0, 0.15, 0]}><Npc3D kind="elder" action={selected === 'guide' || selected === 'timeline' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'harah' ? <group position={[1.5, 0, 6.7]} rotation={[0, 0.5, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'asfar' ? <group position={[2.6, 0, 7.4]} rotation={[0, -0.4, 0]}><Npc3D kind="host" action={selected === 'guide' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'farms' ? <group position={[-1.8, 0, 3.5]} rotation={[0, 0.4, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map((n, i) => <group key={n.id} position={[n.x, 0, n.z]} rotation={[0, i % 2 ? 0.5 : -0.5, 0]}>
       <Npc3D kind={(['mother', 'girl', 'friend'] as const)[i % 3]} action="talk" />

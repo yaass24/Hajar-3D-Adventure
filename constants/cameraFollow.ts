@@ -1,4 +1,4 @@
-export type CameraStage = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms';
+export type CameraStage = 'oasis' | 'qarah' | 'palace' | 'market' | 'uqair' | 'factory' | 'exhibition' | 'jawatha' | 'harah' | 'farms' | 'asfar';
 export type CameraMode = 'follow' | 'first-person' | 'wide';
 
 export const CAMERA_MODE_ORDER: CameraMode[] = ['follow', 'first-person', 'wide'];
@@ -44,6 +44,7 @@ export const CAMERA_FOLLOW_PROFILES: Record<CameraStage, FollowCameraProfile> = 
   jawatha: { distance: 5.6, height: 2.55, targetHeight: 1.12, lookAhead: 1.25, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.38, checkInterval: 0.1 },
   farms: { distance: 5.6, height: 2.55, targetHeight: 1.12, lookAhead: 1.25, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.38, checkInterval: 0.1 },
   harah: { distance: 5.6, height: 2.55, targetHeight: 1.12, lookAhead: 1.25, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.38, checkInterval: 0.1 },
+  asfar: { distance: 5.6, height: 2.55, targetHeight: 1.12, lookAhead: 1.25, minDistance: 1.8, deadZone: 0.12, turnSpeed: 2.2, maxTurnRate: 1.35, collisionSpeed: 9, recoverySpeed: 2.6, clearance: 0.38, checkInterval: 0.1 },
 };
 
 const TAU = Math.PI * 2;

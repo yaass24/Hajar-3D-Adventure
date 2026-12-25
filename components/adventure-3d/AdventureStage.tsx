@@ -17,7 +17,7 @@ import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
 import { palette as P } from '@/constants/colors';
 import { LIGHT_SUCCESS } from '@/constants/qarahLight';
-import { FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
+import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 
 export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const stage = STAGES.find(item => item.id === id)!;
@@ -120,10 +120,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     // New stages: meet the host first, then the discoveries in any order, then the challenge.
     // Farms: greet the farmer first, then the four corners of the farm in any order.
     if (world === 'farms') return data.done.includes('farmer') ? n.id !== 'farmer' : n.id === 'farmer';
-    if (world === 'jawatha' || world === 'harah') {
-      const host = world === 'jawatha' ? 'guide' : 'farmer';
-      const finale = world === 'jawatha' ? 'timeline' : 'water';
-      const infos = world === 'jawatha' ? ['info1', 'info2', 'info3'] : ['spring', 'rivers'];
+    if (world === 'jawatha' || world === 'harah' || world === 'asfar') {
+      const host = world === 'harah' ? 'farmer' : 'guide';
+      const finale = world === 'jawatha' ? 'timeline' : world === 'asfar' ? 'birds' : 'water';
+      const infos = world === 'jawatha' ? ['info1', 'info2', 'info3'] : world === 'asfar' ? ['reserve', 'drain'] : ['spring', 'rivers'];
       if (!data.done.includes(host)) return n.id === host;
       if (infos.some(id => !data.done.includes(id))) return infos.includes(n.id);
       return n.id === finale;
@@ -137,7 +137,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     input.current = { x: 0, y: 0 };
     if (world === 'uqair' && ['customs', 'khan', 'fardah'].includes(nearby.id)) { solve(nearby.id); return; }
     if (world === 'uqair' && ['crate1', 'crate2', 'crate3'].includes(nearby.id)) { solve(nearby.id); return; }
-    if ((world === 'jawatha' && ['info1', 'info2', 'info3'].includes(nearby.id)) || (world === 'harah' && ['spring', 'rivers'].includes(nearby.id))) { solve(nearby.id); return; }
+    if ((world === 'jawatha' && ['info1', 'info2', 'info3'].includes(nearby.id)) || (world === 'harah' && ['spring', 'rivers'].includes(nearby.id)) || (world === 'asfar' && ['reserve', 'drain'].includes(nearby.id))) { solve(nearby.id); return; }
     setPanel(nearby.id);
   };
   // ✕ / E: interact with what is close; with nothing close and every task done, it saves the stage.
@@ -188,6 +188,9 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       : world === 'harah' && (target === 'spring' || target === 'rivers') ? HARAH_INFO[target]
       : world === 'harah' && target === 'farmer' ? 'اكتشف حوض العين وأنهارها قبل بوابات الري.'
       : world === 'harah' && target === 'water' ? 'ارتوت مجموعات النخل الثلاث! أحسنت إدارة الماء.'
+      : world === 'asfar' && (target === 'reserve' || target === 'drain') ? ASFAR_INFO[target]
+      : world === 'asfar' && target === 'guide' ? 'اقرأ لوحة المحمية ولوحة ماء الواحة، ثم امشِ إلى المنظار عند الشاطئ.'
+      : world === 'asfar' && target === 'birds' ? 'رصدت طيور بحيرة الأصفر! أنت الحين مستكشف طيور.'
       : world === 'farms' && target === 'farmer' ? 'اقطف الورد، واجمع اللومي، واكتشف حقل الأرز وركن الجميد.'
       : world === 'farms' && target === 'roses' ? 'باقة ورد حساوي جاهزة للمعرض!'
       : world === 'farms' && target === 'lemon' ? 'سلة لومي حساوي أخضر! يعطيك العافية.'

@@ -135,7 +135,7 @@ function Birds() {
   </group>)}</group>;
 }
 
-export function AsfarPreview({ actors = true }: { actors?: boolean }) {
+export function AsfarPreview({ actors = true, lights = true }: { actors?: boolean; lights?: boolean }) {
   const lake = useMemo(() => {
     const s = new THREE.Shape();
     for (let i = 0; i <= 40; i++) {
@@ -174,11 +174,15 @@ export function AsfarPreview({ actors = true }: { actors?: boolean }) {
     // A reserve sign at the start of the boardwalk.
     k.box(0.12, 1.4, 0.12, '#5A4430', [-2, 0.7, 5.5]);
     k.box(1.4, 0.8, 0.08, '#2F6B5E', [-2, 1.5, 5.5]);
+    k.box(0.12, 1.4, 0.12, '#5A4430', [-1.4, 0.7, 5.5]);
+    // Shore sign about the oasis drainage water.
+    for (const x of [5.9, 7.1]) k.box(0.12, 1.4, 0.12, '#5A4430', [x, 0.7, -0.6]);
+    k.box(1.5, 0.8, 0.08, '#2F5F6B', [6.5, 1.5, -0.6]);
   }, []);
   const water = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => { if (water.current) (water.current.material as THREE.MeshStandardMaterial).color.setHSL(0.49, 0.42, 0.4 + Math.sin(clock.elapsedTime * 0.6) * 0.015); });
   return <group>
-    <Lights />
+    {lights ? <Lights /> : null}
     <Merged geometry={g} roughness={1} />
     <mesh ref={water} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, -14]} receiveShadow>
       <shapeGeometry args={[lake]} /><meshStandardMaterial color="#3E9EA6" roughness={0.22} metalness={0.08} />

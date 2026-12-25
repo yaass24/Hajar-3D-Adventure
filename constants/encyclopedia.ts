@@ -162,7 +162,7 @@ export const CHARACTER_NAMES: Record<EncyCharacter, string> = {
 /** Stage key (from content.ts) → encyclopedia landmark. The exhibition has no entries of its own. */
 export const STAGE_LANDMARK: Record<string, EncyLandmark | undefined> = {
   oasis: 'oasis', qarah: 'qarah', palace: 'palace', market: 'market', jawatha: 'jawatha',
-  harah: 'harah', farms: 'farms', factory: 'factory', uqair: 'uqair', lake: 'lake',
+  harah: 'harah', farms: 'farms', factory: 'factory', uqair: 'uqair', lake: 'lake', asfar: 'lake',
 };
 
 export const entriesFor = (landmark: EncyLandmark, level?: 1 | 2) =>

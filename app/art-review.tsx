@@ -44,7 +44,7 @@ const OASIS_EXTRA: Record<OasisExtraView, Cam & { player?: { x: number; z: numbe
 const isOasisExtra = (v: string): v is OasisExtraView => v in OASIS_EXTRA;
 type Cam = { position: [number, number, number]; target: [number, number, number]; fov: number };
 const STAGES: [StageKey, string][] = [
-  ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'], ['farms', 'المزارع'],
+  ['oasis', 'الواحة'], ['qarah', 'القارة'], ['palace', 'القصر'], ['market', 'القيصرية'], ['uqair', 'العقير'], ['factory', 'المصنع'], ['exhibition', 'المعرض'], ['jawatha', 'جواثا'], ['harah', 'عين الحارة'], ['farms', 'المزارع'], ['asfar', 'بحيرة الأصفر'],
 ];
 const ART_REVIEW_CAMERAS: Record<StageKey, Record<'overview' | 'detail' | 'map', Cam>> = {
   oasis: {
@@ -86,6 +86,11 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<'overview' | 'detail' | 'map',
     overview: { position: [12, 11, 24], target: [0, 0, -2], fov: 52 },
     detail: { position: [-6, 2.6, 6], target: [-9, 0.4, -3], fov: 50 },
     map: { position: [9, 8, 21], target: [-1, 0, -3], fov: 48 },
+  },
+  asfar: {
+    overview: { position: [0, 9, 16], target: [0, 0, -14], fov: 62 },
+    detail: { position: [2.5, 2.2, 2.5], target: [-2, 0.6, -10], fov: 55 },
+    map: { position: [0, 10, 14], target: [0, 0, -16], fov: 58 },
   },
   harah: {
     overview: { position: [12, 10, 20], target: [1, 0, -2], fov: 52 },
