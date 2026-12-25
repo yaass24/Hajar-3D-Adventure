@@ -50,5 +50,13 @@
     "@types/three": "0.163.0",
     "babel-plugin-react-compiler": "^19.0.0-beta-e993439-20250117",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.1",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
