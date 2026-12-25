@@ -45,7 +45,7 @@ function GrassKindMesh({ kind, tufts }: { kind: GrassKind; tufts: Tuft[] }) {
   const map = useImageTexture(spec.tex);
   const ref = useRef<THREE.InstancedMesh>(null);
   const geometry = useMemo(() => crossedCard(spec.w, spec.w), [spec.w]);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9, color: '#D8DCC0' }), []);
+  const material = useMemo(() => new THREE.MeshStandardMaterial({ alphaTest: 0.45, side: THREE.DoubleSide, roughness: 1, color: '#FFFFFF', emissive: new THREE.Color('#2E3A1C'), emissiveIntensity: 0.6 }), []);
   useLayoutEffect(() => { material.map = map; material.needsUpdate = true; }, [map, material]);
   useLayoutEffect(() => {
     const mesh = ref.current; if (!mesh) return;
@@ -60,7 +60,7 @@ function GrassKindMesh({ kind, tufts }: { kind: GrassKind; tufts: Tuft[] }) {
   }, [tufts, map]);
   useLayoutEffect(() => () => { geometry.dispose(); material.dispose(); }, [geometry, material]);
   if (!map || !tufts.length) return null;
-  return <instancedMesh ref={ref} args={[geometry, material, tufts.length]} userData={{ noCast: true }} receiveShadow />;
+  return <instancedMesh ref={ref} args={[geometry, material, tufts.length]} userData={{ noCast: true }} />;
 }
 
 export function GrassField({ tufts }: { tufts: Tuft[] }) {
