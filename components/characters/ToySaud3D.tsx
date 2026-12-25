@@ -97,7 +97,7 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
     if (armR.current) { armR.current.rotation.x = raise || -s * 0.45; armR.current.rotation.z = action === 'wave' ? -0.3 + Math.sin(t.current * 7) * 0.25 : 0; }
   });
   const bisht = !!look.bisht, man = !abaya && !dress;
-  return <group scale={(look.scale ?? 1) * 1.08}>
+  return <group scale={(look.scale ?? 1) * 0.94}>
     <group ref={body}>
       <mesh geometry={geo.robe} material={m.robe} castShadow />
       {look.lower ? <mesh position={[0, 0.43, 0]} material={m.lower} castShadow><cylinderGeometry args={[0.188, 0.222, 0.74, 40]} /></mesh> : null}

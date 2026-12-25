@@ -148,7 +148,7 @@ export default function ArtReview() {
       camera={{ position: cam.position, fov: cam.fov, near: 0.1, far: 110 }}
       onCreated={({ camera }) => { camera.lookAt(...cam.target); camera.updateProjectionMatrix(); }}>
     {stage === 'oasis' ? <OasisCapture finish={look} cam={cam} showActors={view !== 'map' && view !== 'palms' && view !== 'channel' && view !== 'lake' && view !== 'house'} upgrade={lookKey === 'pilot'} rendered={params.style === 'rendered'} viz={params.style === 'viz' || params.style === undefined}
-      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : view === 'heroes' || view === 'heroes-close' ? 'wave' : undefined}
+      player={extra?.player} reviewAction={view === 'harvest' ? 'harvest' : undefined}
       reviewCostume={view === 'heroes' || view === 'heroes-close' ? 'formal' : undefined} /> : <FinishProvider value={look}>
         <StageEnvironment stage={stage} completed={NONE} process={0} bottle={BOTTLE}
           placed={exhibitionPreview ? ['bottle', 'basket', 'panel'] : NONE}
