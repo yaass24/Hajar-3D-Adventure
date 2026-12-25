@@ -19,6 +19,7 @@ import { GrassField, Shrubs, type Tuft } from '@/components/oasis-3d/Vegetation'
 import { WORLD_COLLIDERS } from '@/constants/adventure3dLayout';
 import { ScatteredModel, type Placement } from '@/components/assets/AssetComponents';
 import { MODELS } from '@/assets/models';
+import { GrassGround } from '@/components/oasis-3d/OasisSurfaces';
 import { RealFinish } from '@/components/rendering/RealFinish';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
@@ -1158,7 +1159,7 @@ function StageGreenery({ stage }: { stage: 'farms' | 'harah' }) {
     }
     return out;
   }, [stage]);
-  return <group><GrassField tufts={veg.tufts} /><Shrubs items={veg.shrubs} />
+  return <group>{stage === 'farms' ? <GrassGround /> : null}<GrassField tufts={veg.tufts} /><Shrubs items={veg.shrubs} />
     {palms.length ? <ScatteredModel module={MODELS['oasis.palm-mature']} placements={palms} height={8} wind={0.08} /> : null}
   </group>;
 }

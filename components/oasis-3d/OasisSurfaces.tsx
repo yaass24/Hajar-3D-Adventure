@@ -369,3 +369,10 @@ export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
   useEffect(() => () => material.dispose(), [material]);
   return <>{LAKE_DUNES.map((d, i) => <mesh key={i} geometry={geometries[i]} material={material} position={[d.x, -0.02, d.z]} rotation={[0, d.rot, 0]} castShadow receiveShadow />)}</>;
 }
+
+/** A real-grass ground sheet (same scanned grass as the oasis floor) for other stages' open ground. */
+export function GrassGround({ size = [140, 140], position = [0, 0.003, -10], repeat = 46 }: { size?: [number, number]; position?: [number, number, number]; repeat?: number }) {
+  const set = useTextureSet(ENVIRONMENT_ASSETS.ground_grass, repeat, 4);
+  const mat = useMemo(() => set?.map ? scannedMaterial(set, { normalScale: 0.8, gain: GRASS_GAIN }) : new THREE.MeshStandardMaterial({ color: '#6F8F45', roughness: 1 }), [set]);
+  return <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow material={mat}><planeGeometry args={size} /></mesh>;
+}

@@ -67,7 +67,7 @@ function lemonTree(k: Kit, x: number, z: number, r: () => number) {
 export function FarmsPreview({ actors = true, lights = true }: { actors?: boolean; lights?: boolean }) {
   const g = useMerged((k: Kit) => {
     const r = rnd(41);
-    k.box(120, 0.02, 120, '#D9C7A2', [0, -0.01, -10]);
+    k.box(120, 0.02, 120, '#7B8F4E', [0, -0.01, -10]);
     // Earth paths between plots.
     k.box(3, 0.03, 40, '#C9B48C', [0, 0.005, -2]);
     k.box(40, 0.03, 2.6, '#C9B48C', [0, 0.006, 2]);
