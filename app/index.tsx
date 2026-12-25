@@ -60,7 +60,7 @@ export default function Home() {
                 <T weight="semi" style={styles.creditsTagline} testID="about-tagline">من أرض الحضارات «الحسا» إلى العالم 🌴</T>
                 <T style={styles.creditsDescription} testID="about-description">«هجر | HAJAR» لعبة مغامرات ثلاثية الأبعاد مستوحاة من تاريخ الأحساء وتراثها، تأخذ اللاعب في رحلة تفاعلية لاستكشاف معالمها وهويتها المحلية.</T>
                 <T style={styles.creditsCreator}>Created by: Yasmin Almomen</T>
-                <T style={styles.copyright}>Date Palm model by evolveduk (Sketchfab), CC BY 4.0 · Desert rocks by Erroratten (Sketchfab), CC BY 4.0 · Sand, grass and shrub textures: Poly Haven (CC0)</T>
+                <T style={styles.copyright}>Date Palm model by evolveduk (Sketchfab), CC BY 4.0 · Desert rocks by Erroratten (Sketchfab), CC BY 4.0 · Factory equipment: Kenney (CC0) · Sand, grass and shrub textures: Poly Haven (CC0)</T>
                 <T style={styles.copyright}>© 2026 Yasmin Almomen. All rights reserved.</T>
                 <GameButton testID="close-credits" label="إغلاق" variant="cream" small onPress={() => setCreditsOpen(false)} />
               </View>

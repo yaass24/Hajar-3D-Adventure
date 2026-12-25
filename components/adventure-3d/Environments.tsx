@@ -14,6 +14,9 @@ import { FarmsPreview } from './ExpansionPreview';
 import { AsfarLake } from './AsfarLake';
 import { CityContext, IbrahimPalaceNeighbour } from './CityContext';
 import { CityBusRoute } from './CityBus';
+import { FactoryLine } from './FactoryLine';
+import { GrassField, Shrubs, type Tuft } from '@/components/oasis-3d/Vegetation';
+import { WORLD_COLLIDERS } from '@/constants/adventure3dLayout';
 import { RealFinish } from '@/components/rendering/RealFinish';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
@@ -257,6 +260,28 @@ function QarahWorld({
       rockGeometry(40 + i, h, r, Math.min(cap, r * 0.94)), '#FFFFFF', [x, 0, z], [0, Math.sin(i * 1.7) * 0.18, 0],
       [1 + (i % 2) * 0.08, 1, 1.08 + (i % 3) * 0.12],
     ));
+    // One continuous massif: overlapping strata blocks close ranks behind the rim on three sides,
+    // so Jabal Al-Qarah reads as a single mountain cut by narrow canyons, not separate pillars.
+    if (pr) {
+      const wall = (x0: number, z0: number, x1: number, z1: number, base: number, seed: number) => {
+        const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 1.7);
+        for (let i = 0; i <= n; i++) {
+          const t = i / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+          const h = base + Math.sin(i * 1.9 + seed) * 1.6 + Math.sin(i * 0.7) * 1.1, r = 2.1 + Math.abs(Math.sin(i * 2.3 + seed)) * 0.6;
+          k.add(rockGeometry(seed + i, h, r, r * 0.92), '#FFFFFF', [x, 0, z], [0, i * 0.9, 0], [1.15, 1, 1.15]);
+        }
+      };
+      wall(-18.5, 16, -18.5, -22, 9.5, 200);
+      wall(18.5, 15, 18.5, -22, 9.8, 260);
+      wall(-18, -24.5, 18, -24.5, 10.5, 320);
+      // a second, higher tier behind for depth
+      wall(-23, 14, -23, -27, 12.5, 380); wall(23, 14, 23, -27, 12.5, 440); wall(-22, -28.5, 22, -28.5, 13.5, 500);
+      // dark cave mouths in the inner faces of the massif
+      [[-16.6, -6, Math.PI / 2], [16.6, 2, -Math.PI / 2], [-5, -22.6, 0], [7, -22.6, 0]].forEach(([cx, cz, ry]) => {
+        k.add(archWallGeometry(2.6, 3.2, 0.15, [{ x: 0, w: 2.0, h: 2.9 }]), '#8A7A64', [cx, 0, cz], [0, ry, 0]);
+        k.box(2.0, 2.4, 0.1, '#2A231C', [cx, 1.2, cz], [0, ry, 0]);
+      });
+    }
     // Broken distant escarpment and palms echo the oasis visible beyond the real rock outcrops.
     for (let i = 0; i < 11; i++) {
       const x = -18 + i * 3.6, z = -23 + Math.sin(i * 1.8) * 0.8;
@@ -1101,6 +1126,25 @@ function QarahFinishWorld({ completed }: { completed: string[] }) {
   return <QarahWorld completed={completed} finish={useFinish()} />;
 }
 
+/** Real grass tufts and bushes on the open ground of the farm and spring stages (kept off paths and plots). */
+function StageGreenery({ stage }: { stage: 'farms' | 'harah' }) {
+  const veg = useMemo(() => {
+    let sd = stage === 'farms' ? 17 : 29; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const cols = WORLD_COLLIDERS[stage];
+    const tufts: Tuft[] = [], shrubs: { x: number; z: number; s: number; r: number }[] = [];
+    for (let i = 0; i < 700; i++) {
+      const x = -24 + r() * 48, z = -22 + r() * 44;
+      if (Math.abs(x) < 2.2) continue; // main path
+      if (cols.some(c => Math.abs(x - c.x) < c.rx + 0.4 && Math.abs(z - c.z) < c.rz + 0.4)) continue;
+      if (stage === 'harah' && Math.abs(x - 4) < 1.6 && z > -2) continue; // irrigation channels
+      tufts.push({ x, z, s: 0.8 + r() * 0.8, r: r() * 6.3, kind: (['a', 'b', 'c', 'd'] as const)[Math.floor(r() * 4)] });
+      if (i % 14 === 0 && Math.abs(x) > 12) shrubs.push({ x, z, s: 0.8 + r() * 0.6, r: r() * 6.3 });
+    }
+    return { tufts, shrubs };
+  }, [stage]);
+  return <group><GrassField tufts={veg.tufts} /><Shrubs items={veg.shrubs} /></group>;
+}
+
 /* ---------------- entry ---------------- */
 
 export function StageEnvironment({ stage, completed, process, bottle, placed, layout, selected, nearbyId, sailing = false, decoration = null, skyPreset, captureFocus = false, disableLights = false }: StageEnvironmentProps) {
@@ -1118,10 +1162,10 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'palace' ? <PalaceWorld completed={completed} captureFocus={captureFocus} /> : null}
     {stage === 'market' ? <RealFinish><MarketWorld completed={completed} /></RealFinish> : null}
     {stage === 'uqair' ? <UqairEnvironment completed={completed} process={process} nearbyId={nearbyId} sailing={sailing} /> : null}
-    {stage === 'factory' ? <FactoryWorld completed={completed} process={process} bottle={bottle} /> : null}
-    {stage === 'jawatha' ? <JawathaPreview actors={false} lights={false} /> : null}
-    {stage === 'harah' ? <HarahPreview actors={false} lights={false} gates={process} /> : null}
-    {stage === 'farms' ? <FarmsPreview actors={false} lights={false} /> : null}
+    {stage === 'factory' ? <><FactoryWorld completed={completed} process={process} bottle={bottle} /><FactoryLine /></> : null}
+    {stage === 'jawatha' ? <RealFinish><JawathaPreview actors={false} lights={false} /></RealFinish> : null}
+    {stage === 'harah' ? <RealFinish><HarahPreview actors={false} lights={false} gates={process} /><StageGreenery stage="harah" /></RealFinish> : null}
+    {stage === 'farms' ? <RealFinish><FarmsPreview actors={false} lights={false} /><StageGreenery stage="farms" /></RealFinish> : null}
     {stage === 'asfar' ? <AsfarLake /> : null}
     {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
       <IbrahimPalaceNeighbour x={57} z={0} rot={-Math.PI / 2} />
