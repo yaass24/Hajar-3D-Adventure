@@ -1,4 +1,5 @@
 import { NakhoolFacts } from '@/components/NakhoolFacts';
+import { entriesFor, STAGE_LANDMARK } from '@/constants/encyclopedia';
 import { playSfx } from '@/constants/sound';
 import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
@@ -331,6 +332,7 @@ export function SceneIntro({ stage, done, onStart, live = false }: { stage: Stag
           <T style={{ fontSize: 14, lineHeight: 25, color: P.inkSoft }}>{UQAIR_INFO.intro}</T>
           <GameButton testID="open-about-uqair" label="اقرأ عن العقير" icon="book-open" variant="cream" small onPress={() => router.push('/about-uqair' as never)} />
         </View> : null}
+        <LearnList stageKey={stage.key} mode="intro" />
         <View style={st.goalBox}>
           <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
             <Feather name="flag" size={16} color={P.terracotta} />
@@ -363,6 +365,7 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
             {awarded ? '+١٠٠ نقطة · فُتحت المحطة التالية' : 'إعادة لعب: النقاط ونتائج الحملة محفوظة كما هي'}
           </T>
         </Card>
+        <LearnList stageKey={stage.key} mode="summary" />
         {fact ? (
           <Card>
             <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
@@ -386,6 +389,34 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
       </ScrollView>
     </View>
   );
+}
+
+/** What the stage teaches: a short list before playing, and the learning summary (with sources) after it. */
+export function LearnList({ stageKey, mode }: { stageKey: string; mode: 'intro' | 'summary' }) {
+  const landmark = STAGE_LANDMARK[stageKey];
+  if (!landmark) return null;
+  const essentials = entriesFor(landmark, 1), extras = entriesFor(landmark, 2);
+  if (!essentials.length) return null;
+  if (mode === 'intro') return <View style={st.learnBox} testID="stage-learn-goals">
+    <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
+      <Feather name="book-open" size={16} color={P.palm} />
+      <T weight="black" style={{ color: P.palm, fontSize: 15 }}>بتتعلم في هذه المحطة</T>
+    </View>
+    {essentials.map(e => <T key={e.id} style={{ fontSize: 14, lineHeight: 23 }}>{`• ${e.title}`}</T>)}
+    <T style={{ fontSize: 12.5, color: P.inkSoft }}>{`واسأل نخول «هل تعلم؟» أثناء اللعب عن ${extras.length.toLocaleString('ar-SA')} معلومات إضافية.`}</T>
+  </View>;
+  return <Card>
+    <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
+      <Feather name="check-circle" size={16} color={P.palm} />
+      <T weight="black" style={{ color: P.palm, fontSize: 16 }}>ملخص ما تعلّمته</T>
+    </View>
+    {essentials.map(e => <View key={e.id} style={{ gap: 2, paddingVertical: 4 }}>
+      <T weight="bold" style={{ fontSize: 14.5, color: P.palmDeep }}>{e.title}</T>
+      <T style={{ fontSize: 14, lineHeight: 23 }}>{e.short}</T>
+      <T style={{ fontSize: 11.5, color: P.inkSoft }}>{`المصدر: ${e.source.name}`}</T>
+    </View>)}
+    <GameButton testID="summary-open-ency" label="افتح موسوعة هجر" icon="book" variant="cream" small onPress={() => router.push('/encyclopedia' as never)} />
+  </Card>;
 }
 
 /** On web, a drag on the joystick must move the character, not scroll or zoom the page. */
@@ -482,6 +513,7 @@ const st = StyleSheet.create({
   hintBtn: { flexDirection: 'row-reverse', gap: 4, alignItems: 'center', alignSelf: 'flex-start', paddingTop: 2 },
   introCard: { backgroundColor: P.cream, borderTopLeftRadius: 30, borderTopRightRadius: 30, padding: 18, gap: 10, width: '100%', maxWidth: 620, alignSelf: 'center' },
   goalBox: { backgroundColor: P.sand, borderRadius: 18, padding: 12, gap: 4, borderWidth: 1, borderColor: P.dune },
+  learnBox: { backgroundColor: '#EEF3E2', borderRadius: 18, padding: 12, gap: 4, borderWidth: 1, borderColor: '#C9D7AE' },
   modalBack: { flex: 1, backgroundColor: P.overlay, justifyContent: 'center', padding: 18 },
   sheet: { backgroundColor: P.cream, borderRadius: 28, padding: 18, gap: 8, maxHeight: '90%', width: '100%', maxWidth: 420, alignSelf: 'center' },
   sheetHead: { flexDirection: 'row-reverse', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },

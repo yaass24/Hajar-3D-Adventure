@@ -13,7 +13,7 @@ import {
 } from '@/constants/oasisWorld';
 import { useGame } from '@/context/GameContext';
 import { Basket } from '@/components/Art';
-import { HUD, Joystick, KeyboardHint, PauseMenu, SceneComplete, usePause, useCompactLandscape, useWideScreen } from '@/components/Game';
+import { HUD, Joystick, LearnList, KeyboardHint, PauseMenu, SceneComplete, usePause, useCompactLandscape, useWideScreen } from '@/components/Game';
 import { useGamepadMovement, useInputProfile, useKeyboardMovement, usePauseKey } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
@@ -158,6 +158,7 @@ export default function Oasis() {
     {phase === 'intro' ? <View style={[s.card, { marginBottom: bottom + 12 }]} testID="oasis-3d-intro">
       <T weight="black" style={s.title}>امشِ في واحة الأحساء</T>
       <T style={s.body}>{OASIS_LINES.start}</T>
+      <LearnList stageKey="oasis" mode="intro" />
       <T style={s.small}>عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة (أو اضغط E). ويد البلايستيشن: العصا للمشي و✕ للتفاعل، و△ ينهي المرحلة لما تكتمل السلة.</T>
           <T style={s.small} testID="lake-guidance-intro">{OASIS_LINES.lakeGuide}</T>
       <T style={[s.small, { fontSize: 10, lineHeight: 16 }]}>{OASIS_LINES.sceneNote}</T>

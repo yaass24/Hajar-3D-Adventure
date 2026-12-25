@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@/components/oasis-3d/runtime';
 import { Basket3D, Palm3D, PalmFoliageColors } from '@/components/oasis-3d/models';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { BISHT_DESIGNS, BishtDesign, DesignMotif, PackagingStyle } from '@/constants/adventure';
+import { RealRocks, scatterRocks, type RockPlacement } from './RealRocks';
 import { OUTDOOR_GATE_Z, QARAH_BOOK, QARAH_ROCKS, WORLD_NODES, WorldKey } from '@/constants/adventure3dLayout';
 import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
@@ -274,7 +275,7 @@ function QarahWorld({
     k.add(rockGeometry(41, 3.1, 0.45, 0.5), '#FFFFFF', [-5, 0, -13.4]);
     for (let i = 0; i < 9; i++) { const a = -Math.PI * 0.1 + i * Math.PI / 8; k.box(0.32, 0.14, 0.22, '#D8B47C', [-5 + Math.cos(a) * 2.2, 0.07, -13.4 + Math.sin(a) * 2.2], [0, -a, 0]); }
     // pebbles & low ridges along the trodden path
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < (pr ? 0 : 40); i++) {
       const x = Math.sin(i * 7.3) * 10, z = 11 - i * 0.75;
       if (Math.abs(x) < 1.6) continue;
       k.add(new THREE.DodecahedronGeometry(0.12 + (i % 4) * 0.05, 0), pr ? (i % 3 ? '#A99B85' : '#C8BDA9') : i % 3 ? '#C99B60' : '#E2C796', [x, 0.05, z], [i, i * 2, 0]);
@@ -297,6 +298,7 @@ function QarahWorld({
   const shaft = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => { if (shaft.current) (shaft.current.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(clock.elapsedTime * 1.4) * 0.05 + (completed.includes('light') ? 0.15 : 0); });
   return <group>
+    {pr ? <RealRocks placements={QARAH_REAL_ROCKS} /> : null}
     {pr ? <ProposedGround /> : <Ground color="#D9C4A1" sand />}
     {pr ? <FlagstonePath width={3.2} length={30} z={-3} /> : <Merged geometry={path} />}
     <Merged geometry={rocks} roughness={0.95} />
@@ -967,6 +969,13 @@ function ExhibitionWorld({ bottle, placed, layout, decoration }: { bottle: Bottl
 /* ---------------- art review (read-only benchmark) ---------------- */
 
 /** Qarah world with fixed lights; no selection, no gameplay state. */
+/** Scanned stones along the trodden path and boulders at the feet of the rock rim (Jabal Al-Qarah). */
+const QARAH_REAL_ROCKS: RockPlacement[] = [
+  ...scatterRocks(3, 34, { x0: -10.5, x1: 10.5, z0: -18, z1: 12 }, ['small', 'mid1', 'mid3'], [0.18, 0.42], (x, z) => Math.abs(x) < 1.7 || (Math.abs(x) > 3.2 && Math.abs(x) < 4.6 && z > -9 && z < 4)),
+  ...[-1, 1].flatMap(side => scatterRocks(side > 0 ? 7 : 9, 9, { x0: side > 0 ? 12 : -13.6, x1: side > 0 ? 13.6 : -12, z0: -17, z1: 14 }, ['mid1', 'mid2', 'big1', 'big3'], [0.9, 1.8])),
+  ...scatterRocks(11, 7, { x0: -17, x1: 17, z0: -21, z1: -19 }, ['big1', 'big2', 'big3'], [1.4, 2.4]),
+];
+
 export function QarahBenchmarkScene({
   finish,
   disableLights = false,
