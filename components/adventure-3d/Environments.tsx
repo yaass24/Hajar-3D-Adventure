@@ -12,6 +12,9 @@ import { QarahBookSign } from './QarahBookSign';
 import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { FarmsPreview } from './ExpansionPreview';
 import { AsfarLake } from './AsfarLake';
+import { CityContext, IbrahimPalaceNeighbour } from './CityContext';
+import { CityBusRoute } from './CityBus';
+import { RealFinish } from '@/components/rendering/RealFinish';
 import { SkyDome, SkyPreset } from './SkyDome';
 import { MarketEntrance } from './MarketEntrance';
 import { UqairEnvironment } from './UqairEnvironment';
@@ -480,13 +483,79 @@ function PalaceWorld({ completed, captureFocus = false }: { completed: string[];
 
 const SHOPS = [10.6, 7, 2, -4, -10, -14.6];
 
+/** Side alleys of Al-Qaisariya branching from the main nave: covered, vaulted, lined with small shops. */
+const SOUK_ALLEYS: { side: -1 | 1; z: number }[] = [{ side: -1, z: -10 }, { side: 1, z: -4 }, { side: 1, z: 10.6 }, { side: -1, z: 2 }];
+const ALLEY_GOODS = ['#7D3B32', '#2E4A5A', '#C8B48E', '#3E5B3C', '#8A6A3F', '#B98A3E', '#6A2E3A', '#4F6B5A', '#D9C7A0'];
+
+function SoukAlleys() {
+  const g = useMerged(k => {
+    const len = 13, wd = 2.8, H = 4.6, plaster = '#E9E2D3', ochre = '#CDBEA2';
+    SOUK_ALLEYS.forEach(({ side, z }, ai) => {
+      const x0 = side * 12.05, cx = x0 + side * len / 2;
+      // floor: worn stone tiles
+      for (let t = 0; t < len; t += 1.3) k.box(1.25, 0.03, wd - 0.05, (t / 1.3) % 2 ? '#C9C0AE' : '#BDB3A0', [x0 + side * (t + 0.65), 0.015, z]);
+      // shopfront walls on both sides with arched openings
+      [-1, 1].forEach(w => {
+        const openings = Array.from({ length: 4 }, (_, i) => ({ x: -len / 2 + 1.7 + i * 3.2, w: 2.2, h: 2.9 }));
+        k.add(archWallGeometry(len, H, 0.3, openings), ochre, [cx, 0, z + w * (wd / 2 + 0.15)], [0, w > 0 ? Math.PI : 0, 0]);
+        openings.forEach((o, i) => {
+          const sx = cx + (w > 0 ? -o.x : o.x);
+          const sz = z + w * (wd / 2 + 1.1);
+          k.box(2.1, 3, 1.6, '#4A3A2C', [sx, 1.5, sz]); // shop interior
+          // goods: stacked bolts of cloth, sacks, brass, baskets
+          const kind = (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 4;
+          if (kind === 0) for (let j = 0; j < 8; j++) k.box(0.5, 0.16, 0.9, ALLEY_GOODS[(j + i) % 9], [sx - 0.6 + (j % 3) * 0.6, 0.3 + Math.floor(j / 3) * 0.17, sz - w * 0.1]);
+          else if (kind === 1) for (let j = 0; j < 4; j++) k.cyl(0.24, 0.28, 0.55, ['#C9A86A', '#B78F50', '#D6BD8A', '#A88452'][j], [sx - 0.75 + j * 0.5, 0.28, sz - w * 0.25], [0, 0, 0], 10);
+          else if (kind === 2) for (let j = 0; j < 5; j++) k.sphere(0.16, '#B8913F', [sx - 0.7 + j * 0.35, 1.05, sz - w * 0.55], [1, 0.8, 1], 8);
+          else for (let j = 0; j < 3; j++) k.cyl(0.32, 0.22, 0.3, '#A27B4C', [sx - 0.6 + j * 0.6, 0.15, sz - w * 0.3], [0, 0, 0], 12);
+          k.box(1.4, 0.32, 0.05, ['#2F5E3E', '#7E2431', '#2F4F6B', '#8C6A2E'][(ai + i) % 4], [sx, 3.35, z + w * (wd / 2 + 0.32)]); // painted shop sign
+          k.box(0.9, 0.06, 0.6, '#7A5A3A', [sx, 0.9, z + w * (wd / 2 + 0.55)]); // display bench
+        });
+      });
+      // barrel vault with transverse ribs, plastered
+      const vault = new THREE.CylinderGeometry(wd / 2 + 0.3, wd / 2 + 0.3, len, 16, 1, true, 0, Math.PI);
+      vault.rotateZ(Math.PI / 2); vault.rotateX(-Math.PI / 2); vault.rotateY(Math.PI / 2);
+      k.add(vault, plaster, [cx, H, z], [0, Math.PI / 2, 0]);
+      for (let t = 1; t < len; t += 2.6) k.add(new THREE.TorusGeometry(wd / 2 + 0.25, 0.09, 5, 14, Math.PI), '#D8CDB6', [x0 + side * t, H, z], [0, Math.PI / 2, 0]);
+      // daylight at the far end: arched opening onto the street
+      k.add(archWallGeometry(wd + 1, H + 1.8, 0.4, [{ x: 0, w: wd - 0.4, h: 3.6 }]), plaster, [x0 + side * len, 0, z], [0, Math.PI / 2, 0]);
+      // lantern chains
+      for (let t = 2; t < len; t += 3.2) k.beam([x0 + side * t, H + 0.9, z], [x0 + side * t, H - 0.3, z], 0.012, '#3B3328', 4);
+    });
+    // the souk block's flat roof over the alleys, seen from outside
+    [-1, 1].forEach(s => {
+      k.box(14, 0.3, 30, '#D6C8AC', [s * 19, 6.1, -2.5]);
+      k.box(0.3, 6.1, 30, '#CDBEA2', [s * 26, 3.05, -2.5]);
+      for (let i = 0; i < 30; i++) k.box(0.32, 0.35, 0.22, '#D6C8AC', [s * 26, 6.45, -17 + i], [0, Math.PI / 2, Math.PI / 4]);
+      [-17.5, 12.5].forEach(z => k.box(14, 6.1, 0.3, '#CDBEA2', [s * 19, 3.05, z]));
+    });
+  }, []);
+  const lamps = useMerged(k => {
+    SOUK_ALLEYS.forEach(({ side, z }) => { for (let t = 2; t < 13; t += 3.2) k.sphere(0.16, '#F6E7C4', [side * 12.05 + side * t, 4.2, z], [1, 1.3, 1], 8); });
+  }, []);
+  return <group>
+    <Merged geometry={g} roughness={0.95} side={THREE.DoubleSide} />
+    <Merged geometry={lamps} glow />
+    {SOUK_ALLEYS.map(({ side, z }) => <pointLight key={`${side}${z}`} position={[side * 18, 3.6, z]} intensity={3} distance={10} color="#FFE2B0" />)}
+  </group>;
+}
+
 function MarketWorld({ completed }: { completed: string[] }) {
   const souk = useMerged(k => {
     const ochre = '#C8B99D', plaster = '#E6E1D5', wood = '#644D37';
     [-1, 1].forEach(s => {
       // arched shopfront wall along z
       k.add(archWallGeometry(32, 5.6, 0.45, SHOPS.map(z => ({ x: s < 0 ? z + 3 : -(z + 3), w: 2.8, h: 3.4 }))), ochre, [s * 9.9, 0, -3], [0, s * Math.PI / 2, 0]);
-      k.box(0.3, 5.6, 32, '#5A4A37', [s * 11.9, 2.8, -3]);
+      // back wall, open where a side alley (ممر) branches off the main nave
+      {
+        const gaps = SOUK_ALLEYS.filter(al => al.side === s).map(al => al.z).sort((p, q) => p - q);
+        let from = -19;
+        [...gaps, 13].forEach(gz => {
+          const to = gz === 13 ? 13 : gz - 1.4;
+          if (to > from) k.box(0.3, 5.6, to - from, '#5A4A37', [s * 11.9, 2.8, (from + to) / 2]);
+          from = gz + 1.4;
+        });
+      }
       SHOPS.forEach((z, i) => {
         k.box(2.0, 0.08, 2.8, '#7A5A3A', [s * 10.9, 0.04, z]);
         k.box(1.2, 0.95, 2.4, wood, [s * 8.75, 0.47, z]); k.box(1.3, 0.06, 2.5, '#8C5E35', [s * 8.75, 0.97, z]);
@@ -587,6 +656,7 @@ function MarketWorld({ completed }: { completed: string[] }) {
       <planeGeometry args={[7.6, 1.4]} /><meshStandardMaterial color={i % 2 ? '#D4CEBF' : '#BDB5A5'} roughness={0.9} />
     </mesh>)}
     <Surface geometry={souk} weather={WEATHER.souk} />
+    <SoukAlleys />
     <Merged geometry={lamps} glow />
     <pointLight position={[0, 4.2, 10]} intensity={5.5} distance={18} color="#E9F0F1" />
     <pointLight position={[0, 4.2, -11]} intensity={4.5} distance={15} color="#EEE8D9" />
@@ -1027,13 +1097,21 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {!disableLights ? <StageLights stage={stage} /> : null}
     {stage === 'qarah' ? <QarahFinishWorld completed={completed} /> : null}
     {stage === 'palace' ? <PalaceWorld completed={completed} captureFocus={captureFocus} /> : null}
-    {stage === 'market' ? <MarketWorld completed={completed} /> : null}
+    {stage === 'market' ? <RealFinish><MarketWorld completed={completed} /></RealFinish> : null}
     {stage === 'uqair' ? <UqairEnvironment completed={completed} process={process} nearbyId={nearbyId} sailing={sailing} /> : null}
     {stage === 'factory' ? <FactoryWorld completed={completed} process={process} bottle={bottle} /> : null}
     {stage === 'jawatha' ? <JawathaPreview actors={false} lights={false} /> : null}
     {stage === 'harah' ? <HarahPreview actors={false} lights={false} gates={process} /> : null}
     {stage === 'farms' ? <FarmsPreview actors={false} lights={false} /> : null}
     {stage === 'asfar' ? <AsfarLake /> : null}
+    {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
+      <IbrahimPalaceNeighbour x={57} z={0} rot={-Math.PI / 2} />
+      {/* Al-Ahsa city bus pulls up at the stop in front of the souk gate */}
+      <CityBusRoute z={25} stopX={2} /></> : null}
+    {stage === 'jawatha' ? <CityContext site={{ x0: -16, x1: 16, z0: -18, z1: 18 }} seed={23} farms={['e', 'w', 's']} /> : null}
+    {stage === 'palace' ? <CityContext site={{ x0: -21, x1: 21, z0: -24, z1: 23 }} seed={5} /> : null}
+    {stage === 'harah' ? <CityContext site={{ x0: -19, x1: 19, z0: -22, z1: 20 }} seed={31} farms={['s']} /> : null}
+    {stage === 'factory' ? <CityContext site={{ x0: -20, x1: 20, z0: -22, z1: 24 }} seed={41} /> : null}
     {stage === 'exhibition' ? <ExhibitionWorld bottle={bottle} placed={placed} layout={layout} decoration={decoration} /> : null}
     {stage === 'palace' ? <SkyDome preset={skyPreset ?? 'day'} sunAz={skyPreset === 'welcome' ? 0.65 : 0.35} raysOpacity={skyPreset === 'welcome' ? 0.022 : captureFocus ? 0 : undefined} /> : null}
     {stage === 'qarah' ? <SkyDome preset="day" sunAz={-0.9} /> : null}

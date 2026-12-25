@@ -4,6 +4,8 @@ import { Palm3D } from '@/components/oasis-3d/models';
 import { useFrame } from '@/components/oasis-3d/runtime';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { palette as P } from '@/constants/colors';
+import { RealFinish } from '@/components/rendering/RealFinish';
+import { CustomsAdmin, CustomsArcades, Fardah, FortTurret, UqairNature } from './UqairLandmarks';
 import { UQAIR_INDIA_ISLAND, UQAIR_MERCHANT_BOAT, UQAIR_RETURN_VOYAGE_SECONDS, uqairDeliveryProgress, uqairVoyageOffset } from '@/constants/adventure3dLayout';
 
 const hullShape = new THREE.Shape();
@@ -265,6 +267,9 @@ function UqairFort({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
       <mesh position={[0, h + 1.25, 0]}><cylinderGeometry args={[1.0, 1.0, 0.14, 28]} /><meshStandardMaterial color={edgeStone} roughness={1} /></mesh>
     </group>)}
     <mesh position={[0, 1.2, w / 2 + 0.26]}><boxGeometry args={[1.3, 2.4, 0.06]} /><meshStandardMaterial color="#6B4A2C" roughness={1} /></mesh>
+    {/* arched entrance flanked by two turrets over 6 m */}
+    <FortTurret x={-1.7} z={w / 2 + 0.5} />
+    <FortTurret x={1.7} z={w / 2 + 0.5} />
   </group>;
 }
 
@@ -669,7 +674,7 @@ function Sea() {
       <planeGeometry args={[2.4 - (i % 2) * 0.5, 0.055]} />
       <meshBasicMaterial color="#D7F1E4" transparent opacity={0.4} />
     </mesh>)}
-    {[9.2, 11.5, 13.7, 15].map((x, i) => <mesh key={`coast-${i}`} position={[x, 0.35 + (i % 2) * 0.12, -9.7]} scale={[1.5 + (i % 3) * 0.3, 0.42 + (i % 2) * 0.08, 0.32]}>
+    {[].map((x: number, i: number) => <mesh key={`coast-${i}`} position={[x, 0.35 + (i % 2) * 0.12, -9.7]} scale={[1.5 + (i % 3) * 0.3, 0.42 + (i % 2) * 0.08, 0.32]}>
       <icosahedronGeometry args={[1, 0]} /><meshStandardMaterial color={i % 2 ? '#918C73' : '#A69B7B'} roughness={1} />
     </mesh>)}
     <group position={[13.4, -0.02, -8.9]} scale={0.3}>
@@ -760,10 +765,11 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     }, 700);
   }, [completed]);
   useEffect(() => () => { if (pickupTimer.current) clearTimeout(pickupTimer.current); }, []);
-  return <group>
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.12, -2.5]}>
-      <planeGeometry args={[30, 36]} /><meshStandardMaterial color="#FFFFFF" map={groundTexture} roughness={1} />
-    </mesh>
+  return <RealFinish>
+    <UqairNature />
+    <CustomsArcades x={17.2} z={4.2} rot={-Math.PI / 2} />
+    <CustomsAdmin x={18.5} z={15} rot={-Math.PI / 2} />
+    <Fardah x={11.7} z={-9.6} rot={Math.PI} />
     <StoneCourtyard />
     <Sea />
     <PortCloud x={-5.5} z={-12} scale={1.25} />
@@ -812,5 +818,5 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <mesh position={[0, 0.03, -2]}><boxGeometry args={[2.4, 0.06, 1.5]} /><meshStandardMaterial color="#B69A70" roughness={1} /></mesh>
     <mesh position={[0, 0.48, -2]}><boxGeometry args={[0.1, 0.9, 0.1]} /><meshStandardMaterial color="#725638" roughness={1} /></mesh>
     {[-0.7, 0.7].map(x => <mesh key={x} position={[x, 0.08, -2]}><boxGeometry args={[0.06, 0.05, 0.8]} /><meshStandardMaterial color="#765A3D" roughness={1} /></mesh>)}
-  </group>;
+  </RealFinish>;
 }

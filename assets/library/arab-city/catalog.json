@@ -1,0 +1,2537 @@
+[
+ {
+  "name": "basket0",
+  "category": "Baskets",
+  "group": "Baskets",
+  "tris": 146,
+  "size_m": [
+   0.42,
+   0.42,
+   0.42
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16760
+ },
+ {
+  "name": "basket1",
+  "category": "Baskets",
+  "group": "Baskets",
+  "tris": 96,
+  "size_m": [
+   0.38,
+   0.18,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 11360
+ },
+ {
+  "name": "basket2",
+  "category": "Baskets",
+  "group": "Baskets",
+  "tris": 64,
+  "size_m": [
+   0.38,
+   0.1,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7900
+ },
+ {
+  "name": "basket3",
+  "category": "Baskets",
+  "group": "Baskets",
+  "tris": 160,
+  "size_m": [
+   0.38,
+   0.25,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 18272
+ },
+ {
+  "name": "awning_cloth",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 32,
+  "size_m": [
+   2.3,
+   1.19,
+   1.34
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4448
+ },
+ {
+  "name": "awning_cloth1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 32,
+  "size_m": [
+   2.3,
+   1.19,
+   1.34
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4452
+ },
+ {
+  "name": "awning_wood",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 64,
+  "size_m": [
+   2.29,
+   0.58,
+   1.4
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7904
+ },
+ {
+  "name": "balcony0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 22,
+  "size_m": [
+   1.91,
+   0.92,
+   1.59
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3356
+ },
+ {
+  "name": "balcony1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 146,
+  "size_m": [
+   1.48,
+   1.92,
+   1.03
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16756
+ },
+ {
+  "name": "basic_roof",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 2,
+  "size_m": [
+   1.0,
+   0.0,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1116
+ },
+ {
+  "name": "basic_structure0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 10,
+  "size_m": [
+   1.0,
+   2.5,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2000
+ },
+ {
+  "name": "basic_structure_stripe",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 26,
+  "size_m": [
+   1.0,
+   2.5,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3740
+ },
+ {
+  "name": "basic_wall0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 2,
+  "size_m": [
+   1.0,
+   2.5,
+   0.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1116
+ },
+ {
+  "name": "basic_wall_stripe",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 6,
+  "size_m": [
+   1.0,
+   2.5,
+   0.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1568
+ },
+ {
+  "name": "beam0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 10,
+  "size_m": [
+   0.31,
+   0.31,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2060
+ },
+ {
+  "name": "beam1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 22,
+  "size_m": [
+   0.24,
+   0.24,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3356
+ },
+ {
+  "name": "dome0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 56,
+  "size_m": [
+   2.0,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 7000
+ },
+ {
+  "name": "dome1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 56,
+  "size_m": [
+   2.0,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6984
+ },
+ {
+  "name": "door0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   2.33,
+   3.11,
+   0.33
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13832
+ },
+ {
+  "name": "door0_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   2.33,
+   3.11,
+   0.33
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13836
+ },
+ {
+  "name": "door0_2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   2.33,
+   3.11,
+   0.33
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13836
+ },
+ {
+  "name": "door1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 70,
+  "size_m": [
+   1.7,
+   2.14,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8540
+ },
+ {
+  "name": "door1_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 70,
+  "size_m": [
+   1.7,
+   2.14,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8548
+ },
+ {
+  "name": "door1_2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 70,
+  "size_m": [
+   1.7,
+   2.14,
+   0.38
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8544
+ },
+ {
+  "name": "door1_3",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 91,
+  "size_m": [
+   1.35,
+   1.96,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10812
+ },
+ {
+  "name": "door1_4",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   1.88,
+   2.16,
+   0.29
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13836
+ },
+ {
+  "name": "door2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 91,
+  "size_m": [
+   1.35,
+   1.96,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10812
+ },
+ {
+  "name": "door2_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 91,
+  "size_m": [
+   1.35,
+   1.96,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10816
+ },
+ {
+  "name": "door3",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   1.88,
+   2.16,
+   0.29
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13832
+ },
+ {
+  "name": "door3_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 119,
+  "size_m": [
+   1.88,
+   2.16,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13840
+ },
+ {
+  "name": "rail",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 6,
+  "size_m": [
+   0.11,
+   0.23,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1592
+ },
+ {
+  "name": "rail_closed",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 10,
+  "size_m": [
+   0.11,
+   0.23,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2040
+ },
+ {
+  "name": "roof_adornment",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 12,
+  "size_m": [
+   0.93,
+   1.3,
+   0.93
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2288
+ },
+ {
+  "name": "roof_fence0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 6,
+  "size_m": [
+   1.0,
+   0.41,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1604
+ },
+ {
+  "name": "roof_fence0_corner",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 12,
+  "size_m": [
+   1.0,
+   0.41,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2296
+ },
+ {
+  "name": "roof_fence1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 10,
+  "size_m": [
+   0.45,
+   0.41,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2068
+ },
+ {
+  "name": "roof_fence1_corner",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 16,
+  "size_m": [
+   0.45,
+   0.41,
+   0.45
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2732
+ },
+ {
+  "name": "roof_fence2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 38,
+  "size_m": [
+   0.49,
+   0.42,
+   0.31
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5100
+ },
+ {
+  "name": "stair0",
+  "category": "Casbah Set",
+  "group": "Stairs",
+  "tris": 74,
+  "size_m": [
+   0.67,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8976
+ },
+ {
+  "name": "stair0_base",
+  "category": "Casbah Set",
+  "group": "Stairs",
+  "tris": 4,
+  "size_m": [
+   0.67,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1416
+ },
+ {
+  "name": "stair0_rails",
+  "category": "Casbah Set",
+  "group": "Stairs",
+  "tris": 20,
+  "size_m": [
+   0.89,
+   1.23,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3148
+ },
+ {
+  "name": "stair0_rails_bottom",
+  "category": "Casbah Set",
+  "group": "Stairs",
+  "tris": 8,
+  "size_m": [
+   0.89,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1836
+ },
+ {
+  "name": "stair1",
+  "category": "Casbah Set",
+  "group": "Stairs",
+  "tris": 16,
+  "size_m": [
+   0.67,
+   0.22,
+   0.44
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2708
+ },
+ {
+  "name": "wall0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 10,
+  "size_m": [
+   1.0,
+   1.68,
+   0.29
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2024
+ },
+ {
+  "name": "wall0_broken",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 30,
+  "size_m": [
+   1.0,
+   1.68,
+   0.29
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4204
+ },
+ {
+  "name": "wall0_open",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 6,
+  "size_m": [
+   1.0,
+   1.68,
+   0.29
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1600
+ },
+ {
+  "name": "window0",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 106,
+  "size_m": [
+   0.87,
+   0.77,
+   0.18
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12440
+ },
+ {
+  "name": "window1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 61,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7576
+ },
+ {
+  "name": "window1_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 61,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7580
+ },
+ {
+  "name": "window1_2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 61,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7580
+ },
+ {
+  "name": "window1_grid",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 55,
+  "size_m": [
+   0.44,
+   0.8,
+   0.11
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6940
+ },
+ {
+  "name": "window2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 47,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6064
+ },
+ {
+  "name": "window2_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 47,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6068
+ },
+ {
+  "name": "window2_2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 47,
+  "size_m": [
+   0.67,
+   1.1,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6068
+ },
+ {
+  "name": "window2_grid",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 54,
+  "size_m": [
+   0.44,
+   0.79,
+   0.11
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6828
+ },
+ {
+  "name": "window3",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 26,
+  "size_m": [
+   0.67,
+   0.59,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3792
+ },
+ {
+  "name": "window3_1",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 26,
+  "size_m": [
+   0.67,
+   0.59,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3796
+ },
+ {
+  "name": "window3_2",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 26,
+  "size_m": [
+   0.67,
+   0.59,
+   0.13
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3796
+ },
+ {
+  "name": "window3_grid",
+  "category": "Casbah Set",
+  "group": "Casbah_Set",
+  "tris": 44,
+  "size_m": [
+   0.44,
+   0.35,
+   0.11
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5752
+ },
+ {
+  "name": "basic_structure1",
+  "category": "Casbah_Set",
+  "group": "Casbah_Set",
+  "tris": 18,
+  "size_m": [
+   1.0,
+   2.5,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2864
+ },
+ {
+  "name": "basic_wall1",
+  "category": "Casbah_Set",
+  "group": "Casbah_Set",
+  "tris": 4,
+  "size_m": [
+   1.0,
+   2.5,
+   0.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1340
+ },
+ {
+  "name": "crate0",
+  "category": "Crates",
+  "group": "Crates",
+  "tris": 144,
+  "size_m": [
+   0.45,
+   0.45,
+   0.45
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16536
+ },
+ {
+  "name": "crate1",
+  "category": "Crates",
+  "group": "Crates",
+  "tris": 156,
+  "size_m": [
+   0.76,
+   0.39,
+   0.6
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 17836
+ },
+ {
+  "name": "crate2",
+  "category": "Crates",
+  "group": "Crates",
+  "tris": 138,
+  "size_m": [
+   0.45,
+   0.45,
+   0.45
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 15888
+ },
+ {
+  "name": "banana",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 60,
+  "size_m": [
+   0.07,
+   0.05,
+   0.2
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7472
+ },
+ {
+  "name": "date",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 40,
+  "size_m": [
+   0.05,
+   0.09,
+   0.05
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5308
+ },
+ {
+  "name": "grapes",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 518,
+  "size_m": [
+   0.1,
+   0.12,
+   0.11
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 56940
+ },
+ {
+  "name": "lime",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 48,
+  "size_m": [
+   0.09,
+   0.08,
+   0.09
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6172
+ },
+ {
+  "name": "orange",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 48,
+  "size_m": [
+   0.12,
+   0.11,
+   0.12
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6176
+ },
+ {
+  "name": "pear",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 78,
+  "size_m": [
+   0.12,
+   0.16,
+   0.12
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 9412
+ },
+ {
+  "name": "pomegranate",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 70,
+  "size_m": [
+   0.12,
+   0.12,
+   0.12
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8564
+ },
+ {
+  "name": "powder0",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 22,
+  "size_m": [
+   0.17,
+   0.1,
+   0.15
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3360
+ },
+ {
+  "name": "powder0_1",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 22,
+  "size_m": [
+   0.17,
+   0.1,
+   0.15
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3364
+ },
+ {
+  "name": "powder1",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 22,
+  "size_m": [
+   0.17,
+   0.07,
+   0.15
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3360
+ },
+ {
+  "name": "tomato",
+  "category": "Crops",
+  "group": "Crops",
+  "tris": 48,
+  "size_m": [
+   0.09,
+   0.07,
+   0.09
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6176
+ },
+ {
+  "name": "dune0",
+  "category": "Dunes",
+  "group": "Dunes",
+  "tris": 12,
+  "size_m": [
+   3.13,
+   0.17,
+   1.98
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2272
+ },
+ {
+  "name": "dune1",
+  "category": "Dunes",
+  "group": "Dunes",
+  "tris": 8,
+  "size_m": [
+   3.0,
+   0.17,
+   1.58
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1836
+ },
+ {
+  "name": "dune2",
+  "category": "Dunes",
+  "group": "Dunes",
+  "tris": 12,
+  "size_m": [
+   3.77,
+   0.21,
+   2.22
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2272
+ },
+ {
+  "name": "dune3",
+  "category": "Dunes",
+  "group": "Dunes",
+  "tris": 6,
+  "size_m": [
+   2.24,
+   0.36,
+   1.5
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1620
+ },
+ {
+  "name": "fence0",
+  "category": "Fences",
+  "group": "Fences",
+  "tris": 28,
+  "size_m": [
+   1.26,
+   0.88,
+   0.26
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4004
+ },
+ {
+  "name": "fence1",
+  "category": "Fences",
+  "group": "Fences",
+  "tris": 18,
+  "size_m": [
+   1.1,
+   0.88,
+   0.26
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2924
+ },
+ {
+  "name": "brick_floor",
+  "category": "Floors",
+  "group": "Floors",
+  "tris": 180,
+  "size_m": [
+   0.92,
+   0.02,
+   0.95
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 20436
+ },
+ {
+  "name": "rock_floor",
+  "category": "Floors",
+  "group": "Floors",
+  "tris": 82,
+  "size_m": [
+   0.81,
+   0.02,
+   0.81
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 9844
+ },
+ {
+  "name": "tiles_floor",
+  "category": "Floors",
+  "group": "Floors",
+  "tris": 60,
+  "size_m": [
+   0.81,
+   0.03,
+   0.83
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7476
+ },
+ {
+  "name": "dome2",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 158,
+  "size_m": [
+   2.58,
+   1.31,
+   2.58
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 18040
+ },
+ {
+  "name": "dome3",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 190,
+  "size_m": [
+   2.16,
+   1.38,
+   2.16
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 21520
+ },
+ {
+  "name": "dome4",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 190,
+  "size_m": [
+   3.02,
+   2.83,
+   3.02
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 21504
+ },
+ {
+  "name": "fort_door_left",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 44,
+  "size_m": [
+   2.0,
+   2.8,
+   0.34
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5720
+ },
+ {
+  "name": "fort_door_right",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 44,
+  "size_m": [
+   2.0,
+   2.8,
+   0.34
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5724
+ },
+ {
+  "name": "fort_tower0",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 146,
+  "size_m": [
+   3.2,
+   5.0,
+   3.2
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16760
+ },
+ {
+  "name": "fort_tower1",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 10,
+  "size_m": [
+   2.0,
+   4.26,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2004
+ },
+ {
+  "name": "fort_tower1_1",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 26,
+  "size_m": [
+   2.0,
+   4.26,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3736
+ },
+ {
+  "name": "fort_tower2",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 102,
+  "size_m": [
+   2.0,
+   4.26,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 11948
+ },
+ {
+  "name": "fort_tower4",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 56,
+  "size_m": [
+   2.0,
+   4.26,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6980
+ },
+ {
+  "name": "fort_tower5",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 56,
+  "size_m": [
+   3.61,
+   6.61,
+   3.61
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7040
+ },
+ {
+  "name": "fort_tower_entrance_arc",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 96,
+  "size_m": [
+   4.0,
+   2.19,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 11328
+ },
+ {
+  "name": "fort_wall0",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 6,
+  "size_m": [
+   1.0,
+   4.0,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1568
+ },
+ {
+  "name": "fort_wall1",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 50,
+  "size_m": [
+   2.32,
+   5.08,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6360
+ },
+ {
+  "name": "fort_wall2",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 54,
+  "size_m": [
+   4.0,
+   5.08,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6760
+ },
+ {
+  "name": "fort_wall_curve",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 60,
+  "size_m": [
+   4.0,
+   5.08,
+   4.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7420
+ },
+ {
+  "name": "fort_wall_small_curve",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 9,
+  "size_m": [
+   1.0,
+   4.0,
+   1.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1916
+ },
+ {
+  "name": "fort_wall_straight_to_curve",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 12,
+  "size_m": [
+   1.34,
+   4.0,
+   1.26
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2292
+ },
+ {
+  "name": "fort_wall_with_hole",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 36,
+  "size_m": [
+   4.0,
+   4.0,
+   0.15
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4868
+ },
+ {
+  "name": "latch",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 12,
+  "size_m": [
+   3.47,
+   0.22,
+   0.09
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2268
+ },
+ {
+  "name": "latch_holder",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 104,
+  "size_m": [
+   2.51,
+   0.14,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12232
+ },
+ {
+  "name": "palace_door_frame",
+  "category": "Fort Set",
+  "group": "Fort_set",
+  "tris": 80,
+  "size_m": [
+   2.6,
+   2.79,
+   0.34
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 9648
+ },
+ {
+  "name": "fort_tower4_1",
+  "category": "Fort_set",
+  "group": "Fort_set",
+  "tris": 24,
+  "size_m": [
+   2.0,
+   4.26,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3520
+ },
+ {
+  "name": "fort_tower5_1",
+  "category": "Fort_set",
+  "group": "Fort_set",
+  "tris": 24,
+  "size_m": [
+   3.61,
+   6.61,
+   3.61
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3580
+ },
+ {
+  "name": "lamp0",
+  "category": "Lamps",
+  "group": "Lamps",
+  "tris": 124,
+  "size_m": [
+   0.15,
+   0.24,
+   0.48
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14380
+ },
+ {
+  "name": "lamp1",
+  "category": "Lamps",
+  "group": "Lamps",
+  "tris": 124,
+  "size_m": [
+   0.17,
+   0.25,
+   0.57
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14376
+ },
+ {
+  "name": "light_lamp0",
+  "category": "Light Lamps",
+  "group": "Light_Lamps",
+  "tris": 266,
+  "size_m": [
+   0.15,
+   0.61,
+   0.24
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 29744
+ },
+ {
+  "name": "light_lamp1",
+  "category": "Light Lamps",
+  "group": "Light_Lamps",
+  "tris": 62,
+  "size_m": [
+   0.15,
+   0.34,
+   0.22
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7692
+ },
+ {
+  "name": "Clothes_line",
+  "category": "Others",
+  "group": "Others",
+  "tris": 124,
+  "size_m": [
+   3.43,
+   2.25,
+   0.24
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14392
+ },
+ {
+  "name": "barrel0",
+  "category": "Others",
+  "group": "Others",
+  "tris": 240,
+  "size_m": [
+   0.5,
+   0.6,
+   0.5
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 26908
+ },
+ {
+  "name": "barrel1",
+  "category": "Others",
+  "group": "Others",
+  "tris": 286,
+  "size_m": [
+   0.5,
+   0.6,
+   0.5
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 31880
+ },
+ {
+  "name": "bench",
+  "category": "Others",
+  "group": "Others",
+  "tris": 36,
+  "size_m": [
+   1.47,
+   0.41,
+   0.59
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4868
+ },
+ {
+  "name": "big_tent",
+  "category": "Others",
+  "group": "Others",
+  "tris": 400,
+  "size_m": [
+   12.78,
+   3.58,
+   11.82
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 44196
+ },
+ {
+  "name": "broom",
+  "category": "Others",
+  "group": "Others",
+  "tris": 140,
+  "size_m": [
+   0.45,
+   1.3,
+   0.19
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16108
+ },
+ {
+  "name": "bucket",
+  "category": "Others",
+  "group": "Others",
+  "tris": 62,
+  "size_m": [
+   0.27,
+   0.27,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7684
+ },
+ {
+  "name": "cart",
+  "category": "Others",
+  "group": "Others",
+  "tris": 520,
+  "size_m": [
+   2.3,
+   1.18,
+   1.35
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 57148
+ },
+ {
+  "name": "chest_crate",
+  "category": "Others",
+  "group": "Others",
+  "tris": 156,
+  "size_m": [
+   0.9,
+   0.45,
+   0.53
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 17844
+ },
+ {
+  "name": "hookah",
+  "category": "Others",
+  "group": "Others",
+  "tris": 358,
+  "size_m": [
+   0.27,
+   0.27,
+   0.2
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 39660
+ },
+ {
+  "name": "ladder",
+  "category": "Others",
+  "group": "Others",
+  "tris": 180,
+  "size_m": [
+   1.17,
+   3.29,
+   0.15
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 20428
+ },
+ {
+  "name": "scimitar",
+  "category": "Others",
+  "group": "Others",
+  "tris": 113,
+  "size_m": [
+   0.05,
+   1.17,
+   0.24
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 13216
+ },
+ {
+  "name": "torch",
+  "category": "Others",
+  "group": "Others",
+  "tris": 114,
+  "size_m": [
+   0.1,
+   0.38,
+   0.16
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13300
+ },
+ {
+  "name": "well",
+  "category": "Others",
+  "group": "Others",
+  "tris": 164,
+  "size_m": [
+   3.24,
+   2.31,
+   2.73
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 18692
+ },
+ {
+  "name": "pot0",
+  "category": "Pots",
+  "group": "Pots",
+  "tris": 64,
+  "size_m": [
+   0.21,
+   0.09,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7896
+ },
+ {
+  "name": "pot1",
+  "category": "Pots",
+  "group": "Pots",
+  "tris": 64,
+  "size_m": [
+   0.21,
+   0.14,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7896
+ },
+ {
+  "name": "pot2",
+  "category": "Pots",
+  "group": "Pots",
+  "tris": 80,
+  "size_m": [
+   0.24,
+   0.14,
+   0.24
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 9624
+ },
+ {
+  "name": "rock0",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.28,
+   0.19,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4860
+ },
+ {
+  "name": "rock0_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.28,
+   0.19,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4864
+ },
+ {
+  "name": "rock1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 38,
+  "size_m": [
+   0.19,
+   0.14,
+   0.19
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5084
+ },
+ {
+  "name": "rock10",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 88,
+  "size_m": [
+   9.49,
+   5.01,
+   4.56
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10484
+ },
+ {
+  "name": "rock1_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 38,
+  "size_m": [
+   0.19,
+   0.14,
+   0.19
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5088
+ },
+ {
+  "name": "rock2",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 22,
+  "size_m": [
+   0.24,
+   0.17,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3344
+ },
+ {
+  "name": "rock2_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 22,
+  "size_m": [
+   0.24,
+   0.17,
+   0.21
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 3348
+ },
+ {
+  "name": "rock3",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.21,
+   0.16,
+   0.2
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4872
+ },
+ {
+  "name": "rock3_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.21,
+   0.16,
+   0.2
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4876
+ },
+ {
+  "name": "rock4",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 30,
+  "size_m": [
+   1.02,
+   0.53,
+   1.04
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4220
+ },
+ {
+  "name": "rock4_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 30,
+  "size_m": [
+   1.02,
+   0.53,
+   1.04
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4224
+ },
+ {
+  "name": "rock5",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.91,
+   0.53,
+   0.9
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4868
+ },
+ {
+  "name": "rock5_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.91,
+   0.53,
+   0.9
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4872
+ },
+ {
+  "name": "rock6",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.79,
+   0.48,
+   0.71
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4872
+ },
+ {
+  "name": "rock6_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 36,
+  "size_m": [
+   0.79,
+   0.48,
+   0.71
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4876
+ },
+ {
+  "name": "rock7",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 30,
+  "size_m": [
+   0.43,
+   0.36,
+   0.97
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4216
+ },
+ {
+  "name": "rock7_1",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 30,
+  "size_m": [
+   0.43,
+   0.36,
+   0.97
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4220
+ },
+ {
+  "name": "rock8",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 68,
+  "size_m": [
+   5.31,
+   4.66,
+   5.66
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 8324
+ },
+ {
+  "name": "rock9",
+  "category": "Rocks",
+  "group": "Rocks",
+  "tris": 50,
+  "size_m": [
+   7.78,
+   5.61,
+   7.93
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6376
+ },
+ {
+  "name": "rug0",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 90,
+  "size_m": [
+   1.84,
+   0.03,
+   1.84
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10696
+ },
+ {
+  "name": "rug1",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 46,
+  "size_m": [
+   2.8,
+   0.03,
+   1.84
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5948
+ },
+ {
+  "name": "rug2",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 58,
+  "size_m": [
+   2.14,
+   0.02,
+   2.14
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7244
+ },
+ {
+  "name": "rug3",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 42,
+  "size_m": [
+   1.44,
+   0.03,
+   0.93
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5520
+ },
+ {
+  "name": "rug4",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 58,
+  "size_m": [
+   2.14,
+   0.02,
+   2.14
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7244
+ },
+ {
+  "name": "rug5",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 90,
+  "size_m": [
+   1.84,
+   0.03,
+   1.84
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 10696
+ },
+ {
+  "name": "rug6",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 46,
+  "size_m": [
+   2.8,
+   0.03,
+   1.84
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5948
+ },
+ {
+  "name": "rug7",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 46,
+  "size_m": [
+   2.8,
+   0.03,
+   1.84
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5948
+ },
+ {
+  "name": "rug8",
+  "category": "Rugs",
+  "group": "Rugs",
+  "tris": 82,
+  "size_m": [
+   2.14,
+   0.02,
+   2.14
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 9836
+ },
+ {
+  "name": "rug_enrolled",
+  "category": "Rugs",
+  "group": "Others",
+  "tris": 104,
+  "size_m": [
+   0.27,
+   0.19,
+   0.52
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12232
+ },
+ {
+  "name": "sack0",
+  "category": "Sacks",
+  "group": "Sacks",
+  "tris": 32,
+  "size_m": [
+   0.42,
+   0.09,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 4440
+ },
+ {
+  "name": "sack1",
+  "category": "Sacks",
+  "group": "Sacks",
+  "tris": 112,
+  "size_m": [
+   0.28,
+   0.25,
+   0.28
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 13080
+ },
+ {
+  "name": "sack2",
+  "category": "Sacks",
+  "group": "Sacks",
+  "tris": 44,
+  "size_m": [
+   0.39,
+   0.2,
+   0.3
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5740
+ },
+ {
+  "name": "stair0_rail_solo",
+  "category": "Stairs",
+  "group": "Stairs",
+  "tris": 10,
+  "size_m": [
+   0.11,
+   1.23,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 2076
+ },
+ {
+  "name": "stair0_rail_solo_bottom",
+  "category": "Stairs",
+  "group": "Stairs",
+  "tris": 4,
+  "size_m": [
+   0.11,
+   1.0,
+   2.0
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 1412
+ },
+ {
+  "name": "tent0",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 162,
+  "size_m": [
+   2.24,
+   2.03,
+   1.76
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 18480
+ },
+ {
+  "name": "tent0_1",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 162,
+  "size_m": [
+   2.24,
+   2.03,
+   1.76
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 18484
+ },
+ {
+  "name": "tent1",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 110,
+  "size_m": [
+   2.18,
+   2.03,
+   0.94
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12864
+ },
+ {
+  "name": "tent1_1",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 110,
+  "size_m": [
+   2.18,
+   2.03,
+   0.94
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12868
+ },
+ {
+  "name": "tent2",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 56,
+  "size_m": [
+   1.51,
+   2.2,
+   0.75
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7028
+ },
+ {
+  "name": "tent3",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 108,
+  "size_m": [
+   2.18,
+   2.03,
+   0.94
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 12648
+ },
+ {
+  "name": "tent4",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 44,
+  "size_m": [
+   2.18,
+   1.21,
+   0.94
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5736
+ },
+ {
+  "name": "tent5",
+  "category": "Tents",
+  "group": "Tents",
+  "tris": 38,
+  "size_m": [
+   1.35,
+   0.71,
+   0.66
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 5088
+ },
+ {
+  "name": "coin",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 24,
+  "size_m": [
+   0.1,
+   0.02,
+   0.09
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 3588
+ },
+ {
+  "name": "crown",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 96,
+  "size_m": [
+   0.34,
+   0.17,
+   0.35
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 11368
+ },
+ {
+  "name": "diamond",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 44,
+  "size_m": [
+   0.08,
+   0.05,
+   0.07
+  ],
+  "material": "lowpoly_arab_pack_gems",
+  "bytes": 5776
+ },
+ {
+  "name": "earring",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 60,
+  "size_m": [
+   0.07,
+   0.02,
+   0.06
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 7492
+ },
+ {
+  "name": "emerald",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 152,
+  "size_m": [
+   0.09,
+   0.04,
+   0.09
+  ],
+  "material": "lowpoly_arab_pack_gems",
+  "bytes": 17440
+ },
+ {
+  "name": "garnet",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 76,
+  "size_m": [
+   0.08,
+   0.03,
+   0.11
+  ],
+  "material": "lowpoly_arab_pack_gems",
+  "bytes": 9232
+ },
+ {
+  "name": "necklace",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 100,
+  "size_m": [
+   0.16,
+   0.02,
+   0.31
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 11812
+ },
+ {
+  "name": "ring",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 48,
+  "size_m": [
+   0.06,
+   0.02,
+   0.05
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 6168
+ },
+ {
+  "name": "ruby",
+  "category": "Treasures",
+  "group": "Treasures",
+  "tris": 108,
+  "size_m": [
+   0.07,
+   0.02,
+   0.09
+  ],
+  "material": "lowpoly_arab_pack_gems",
+  "bytes": 12680
+ },
+ {
+  "name": "date_tree0",
+  "category": "Trees",
+  "group": "Trees",
+  "tris": 372,
+  "size_m": [
+   3.08,
+   3.08,
+   3.03
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 41176
+ },
+ {
+  "name": "date_tree1",
+  "category": "Trees",
+  "group": "Trees",
+  "tris": 372,
+  "size_m": [
+   3.09,
+   3.43,
+   3.14
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 41176
+ },
+ {
+  "name": "vase0",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 128,
+  "size_m": [
+   0.4,
+   0.7,
+   0.4
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14812
+ },
+ {
+  "name": "vase1",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 128,
+  "size_m": [
+   0.57,
+   0.7,
+   0.57
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14808
+ },
+ {
+  "name": "vase2",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 144,
+  "size_m": [
+   0.57,
+   0.7,
+   0.57
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 16536
+ },
+ {
+  "name": "vase3",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 224,
+  "size_m": [
+   0.64,
+   0.7,
+   0.4
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 25180
+ },
+ {
+  "name": "vase4",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 224,
+  "size_m": [
+   0.72,
+   0.7,
+   0.57
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 25176
+ },
+ {
+  "name": "vase5",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 224,
+  "size_m": [
+   0.77,
+   0.7,
+   0.57
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 25176
+ },
+ {
+  "name": "vase6",
+  "category": "Vases",
+  "group": "Vases",
+  "tris": 128,
+  "size_m": [
+   0.71,
+   0.72,
+   0.71
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14812
+ },
+ {
+  "name": "bucket_handle",
+  "category": "bucket",
+  "group": "bucket",
+  "tris": 60,
+  "size_m": [
+   0.27,
+   0.14,
+   0.02
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 7484
+ },
+ {
+  "name": "chest_contents",
+  "category": "chest_crate",
+  "group": "chest_crate",
+  "tris": 32,
+  "size_m": [
+   0.75,
+   0.09,
+   0.39
+  ],
+  "material": "lowpoly_arab_pack_gold",
+  "bytes": 4472
+ },
+ {
+  "name": "chest_lid",
+  "category": "chest_crate",
+  "group": "chest_crate",
+  "tris": 126,
+  "size_m": [
+   0.9,
+   0.53,
+   0.27
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14600
+ },
+ {
+  "name": "palace_door_left",
+  "category": "palace_door_frame",
+  "group": "palace_door_frame",
+  "tris": 128,
+  "size_m": [
+   0.94,
+   2.52,
+   0.35
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14828
+ },
+ {
+  "name": "palace_door_right",
+  "category": "palace_door_frame",
+  "group": "palace_door_frame",
+  "tris": 128,
+  "size_m": [
+   0.95,
+   2.52,
+   0.35
+  ],
+  "material": "lowpoly_arab",
+  "bytes": 14832
+ },
+ {
+  "name": "well_water",
+  "category": "well",
+  "group": "well",
+  "tris": 12,
+  "size_m": [
+   1.35,
+   0.0,
+   1.35
+  ],
+  "material": "lowpoly_arab_pack_gems",
+  "bytes": 2296
+ }
+]
