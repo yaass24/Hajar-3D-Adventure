@@ -60,7 +60,7 @@ export function OasisGround({ profile, warm = false }: { profile: GraphicsProfil
         moist = Math.max(moist, Math.exp(-(d * d) / (2 * 1.1 * 1.1)));
       }
       const lake = Math.hypot((wx - LAKE_CENTER.x) / 11.5, (wz - LAKE_CENTER.z) / 9);
-      moist = Math.max(moist, Math.exp(-((lake - 1) ** 2) / 0.02) * 0.7);
+      void lake;
       const macro = worldNoise(wx * 0.09, wz * 0.09, 7) * 0.65 + worldNoise(wx * 0.31, wz * 0.31, 9) * 0.35;
       c.copy(dry).multiplyScalar(0.9 + macro * 0.14);
       c.lerp(damp, moist * 0.6);
@@ -312,9 +312,6 @@ export function GroundCover({ profile }: { profile: GraphicsProfile }) {
         const palms = [...HARVEST_PALMS, ...DECORATIVE_PALMS], p = palms[Math.floor(rand() * palms.length)];
         const a = rand() * Math.PI * 2, r = 0.85 + rand() * 0.9;
         place(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
-      } else {
-        const a = rand() * Math.PI * 2, r = 1.04 + rand() * 0.14;
-        place(LAKE_CENTER.x + Math.cos(a) * 10.6 * r, LAKE_CENTER.z + Math.sin(a) * 8.2 * r);
       }
     }
     return out;

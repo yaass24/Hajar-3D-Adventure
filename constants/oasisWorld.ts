@@ -143,11 +143,8 @@ export const HERITAGE_HOUSE = { x: -11.8, z: -30, yaw: Math.PI / 2 };
 export const LAKE_CENTER = { x: -0.5, z: -49.5 };
 export const LAKE_VIEWPOINT = { x: 11.5, z: -40.8 };
 export const LAKE_SIGN = { x: 6.7, z: -13.0 };
-export const LAKE_TRAIL: Vec2[] = [
-  { x: 7.4, z: -8.5 }, { x: 8.2, z: -14.0 }, { x: 9.2, z: -18.6 },
-  { x: 11.1, z: -23.4 }, { x: 12.5, z: -25.5 }, { x: 13.2, z: -32.0 },
-  { x: 12.0, z: -37.0 }, LAKE_VIEWPOINT,
-];
+/** The lake is its own stage now (Al-Asfar Lake): no trail or shore in the oasis. */
+export const LAKE_TRAIL: Vec2[] = [];
 
 /* ---------- collision ---------- */
 export interface Circle { x: number; z: number; r: number }
@@ -158,10 +155,6 @@ export const CIRCLE_COLLIDERS: Circle[] = [
   ...DECORATIVE_PALMS.map(p => ({ x: p.x, z: p.z, r: 0.4 })),
   { x: KANAR_TREE.x, z: KANAR_TREE.z, r: 0.6 },
   { x: NAME_STONE.x, z: NAME_STONE.z, r: 0.5 },
-  { x: LAKE_SIGN.x, z: LAKE_SIGN.z, r: 0.28 },
-  { x: -12.8, z: -49.5, r: 3.2 },
-  { x: 0, z: -60, r: 2.2 },
-  { x: 13.2, z: -50, r: 3.0 },
 ];
 
 export const BOX_COLLIDERS: Box[] = [
@@ -172,8 +165,7 @@ export const BOX_COLLIDERS: Box[] = [
   // jareed (palm-rib) fences
   { x0: 16.4, x1: 16.8, z0: -62, z1: 2 },
   { x0: 8.2, x1: 16.8, z0: 1.6, z1: 2.0 },
-  // Lake water and the far northern edge of the expanded oasis.
-  { x0: -11.0, x1: 9.4, z0: -58.0, z1: -42.0 },
+  // The far northern edge of the expanded oasis.
   { x0: -17, x1: 16.8, z0: -62.4, z1: -62.0 },
   // Heritage farm house: main block, arcade wing and store room.
   { x0: -14.2, x1: -9.4, z0: -34.2, z1: -25.8 },
@@ -202,7 +194,7 @@ export const GROVE_PALMS: { x: number; z: number; h: number; inside: boolean }[]
       if (near(p, [...LAKE_TRAIL, PLAYER_START, FARMER, ...FARMER_ROUTE, RICE_PLOT, KANAR_TREE, NAME_STONE, LAKE_SIGN, ...LIME_TREES], 3.2)) continue;
       if (CIRCLE_COLLIDERS.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 2.2) ** 2)) continue;
       if (BOX_COLLIDERS.some(b => p.x > b.x0 - 2.2 && p.x < b.x1 + 2.2 && p.z > b.z0 - 2.2 && p.z < b.z1 + 2.2)) continue;
-    } else if (p.x > -16 && p.x < 14 && p.z > -62 && p.z < -38) continue; // keep the lake open
+    }
     else if (Math.abs(p.x + 0.6) < 8 && p.z > 8 && p.z < 26) continue; // the entrance: room for the follow camera behind the player
     out.push({ ...p, h, inside, d: Math.hypot(p.x + 0.6, (p.z + 20) * 0.8) });
   }
@@ -300,7 +292,6 @@ export function nearestInteractable(p: Vec2, rt: OasisRuntime, radius = INTERACT
   // Hasawi lemon and rice moved to their own stage (the farms); the oasis is about dates.
   push('kanar', 'kanar', KANAR_TREE.x, KANAR_TREE.z, 0.6);
   if (rt.nameAvailable) push('name', 'name', NAME_STONE.x, NAME_STONE.z);
-  push('lake', 'lake', LAKE_VIEWPOINT.x, LAKE_VIEWPOINT.z, 0.45);
   cands.sort((a, b) => a.dist - b.dist);
   return cands[0] ?? null;
 }

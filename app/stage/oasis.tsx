@@ -160,7 +160,6 @@ export default function Oasis() {
       <T style={s.body}>{OASIS_LINES.start}</T>
       <LearnList stageKey="oasis" mode="intro" />
       <T style={s.small}>عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة (أو اضغط E). ويد البلايستيشن: العصا للمشي و✕ للتفاعل، و△ ينهي المرحلة لما تكتمل السلة.</T>
-          <T style={s.small} testID="lake-guidance-intro">{OASIS_LINES.lakeGuide}</T>
       <T style={[s.small, { fontSize: 10, lineHeight: 16 }]}>{OASIS_LINES.sceneNote}</T>
       <GameButton label={ready ? done ? 'استكشف وأعد اللعب' : 'ادخل الواحة' : 'بانتظار المشهد ثلاثي الأبعاد'} disabled={!ready} testID="start-stage" icon="play" onPress={() => { started.current = true; setPhase('play'); persist(); }} />
     </View> : <>
@@ -215,7 +214,7 @@ export default function Oasis() {
           {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠`}
         </T>
       </View>
-      {!adv.oasisDiscoveries.includes('lake') && position.z < -8 ? <View style={s.lakeHint} testID="lake-guidance">
+      {false ? <View style={s.lakeHint} testID="lake-guidance">
         <T weight="medium" style={{ color: P.palmDeep, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
       </View> : null}
       <GameNotice text={notice} offset={174} />

@@ -489,11 +489,11 @@ const ALLEY_GOODS = ['#7D3B32', '#2E4A5A', '#C8B48E', '#3E5B3C', '#8A6A3F', '#B9
 
 function SoukAlleys() {
   const g = useMerged(k => {
-    const len = 13, wd = 2.8, H = 4.6, plaster = '#E9E2D3', ochre = '#CDBEA2';
+    const len = 13, wd = 2.8, H = 4.6, plaster = '#EEE8DC', ochre = '#E4DACA';
     SOUK_ALLEYS.forEach(({ side, z }, ai) => {
       const x0 = side * 12.05, cx = x0 + side * len / 2;
       // floor: worn stone tiles
-      for (let t = 0; t < len; t += 1.3) k.box(1.25, 0.03, wd - 0.05, (t / 1.3) % 2 ? '#C9C0AE' : '#BDB3A0', [x0 + side * (t + 0.65), 0.015, z]);
+      for (let t = 0; t < len; t += 1.3) k.box(1.25, 0.03, wd - 0.05, Math.round(t / 1.3) % 2 ? '#D3C7B1' : '#C4B69E', [x0 + side * (t + 0.65), 0.015, z]);
       // shopfront walls on both sides with arched openings
       [-1, 1].forEach(w => {
         const openings = Array.from({ length: 4 }, (_, i) => ({ x: -len / 2 + 1.7 + i * 3.2, w: 2.2, h: 2.9 }));
@@ -501,7 +501,9 @@ function SoukAlleys() {
         openings.forEach((o, i) => {
           const sx = cx + (w > 0 ? -o.x : o.x);
           const sz = z + w * (wd / 2 + 1.1);
-          k.box(2.1, 3, 1.6, '#4A3A2C', [sx, 1.5, sz]); // shop interior
+          k.box(2.1, 3, 1.6, '#8A6E50', [sx, 1.5, sz]); // lit shop interior
+          // garments hung on the shop front, as in the souk's clothing alleys
+          if ((ai + i) % 2 === 0) for (let gI = 0; gI < 4; gI++) k.box(0.42, 0.95, 0.05, ALLEY_GOODS[(gI * 2 + i + ai) % 9], [sx - 0.75 + gI * 0.5, 2.1, z + w * (wd / 2 - 0.02)]);
           // goods: stacked bolts of cloth, sacks, brass, baskets
           const kind = (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 4;
           if (kind === 0) for (let j = 0; j < 8; j++) k.box(0.5, 0.16, 0.9, ALLEY_GOODS[(j + i) % 9], [sx - 0.6 + (j % 3) * 0.6, 0.3 + Math.floor(j / 3) * 0.17, sz - w * 0.1]);
@@ -512,15 +514,28 @@ function SoukAlleys() {
           k.box(0.9, 0.06, 0.6, '#7A5A3A', [sx, 0.9, z + w * (wd / 2 + 0.55)]); // display bench
         });
       });
-      // barrel vault with transverse ribs, plastered
-      const vault = new THREE.CylinderGeometry(wd / 2 + 0.3, wd / 2 + 0.3, len, 16, 1, true, 0, Math.PI);
-      vault.rotateZ(Math.PI / 2); vault.rotateX(-Math.PI / 2); vault.rotateY(Math.PI / 2);
-      k.add(vault, plaster, [cx, H, z], [0, Math.PI / 2, 0]);
-      for (let t = 1; t < len; t += 2.6) k.add(new THREE.TorusGeometry(wd / 2 + 0.25, 0.09, 5, 14, Math.PI), '#D8CDB6', [x0 + side * t, H, z], [0, Math.PI / 2, 0]);
+      // flat timber ceiling: dark beams close together, as in the souk's alleys
+      k.box(len, 0.12, wd + 0.7, '#5A3E26', [cx, H + 0.06, z]);
+      for (let t = 0.3; t < len; t += 0.42) k.box(0.12, 0.16, wd + 0.7, '#3E2A18', [x0 + side * t, H - 0.04, z]);
+      // white lime walls above the shops with square lattice vents and wall-bracket lanterns
+      [-1, 1].forEach(w => {
+        k.box(len, 1.3, 0.12, plaster, [cx, H - 0.65, z + w * (wd / 2 + 0.02)]);
+        for (let t = 1.2; t < len - 0.5; t += 1.6) {
+          const lx = x0 + side * t, lz = z + w * (wd / 2 - 0.05);
+          k.box(0.62, 0.62, 0.05, '#D9CFBB', [lx, H - 0.6, lz]);
+          for (let q = -2; q <= 2; q++) { k.box(0.05, 0.56, 0.06, '#8E7E62', [lx + q * 0.12, H - 0.6, lz]); k.box(0.56, 0.05, 0.06, '#8E7E62', [lx, H - 0.6 + q * 0.12, lz]); }
+        }
+        for (let t = 2.8; t < len; t += 3.2) {
+          const lx = x0 + side * t, lz = z + w * (wd / 2 - 0.25);
+          k.box(0.05, 0.05, 0.4, '#2B2420', [lx, 3.15, lz]);
+          k.box(0.05, 0.36, 0.05, '#2B2420', [lx, 3.05, z + w * (wd / 2 - 0.45)]);
+        }
+      });
+      // patterned grey stone paving down the middle
+      for (let t = 0; t < len; t += 0.65) k.box(0.6, 0.035, 0.6, (Math.round(t / 0.65) % 3) ? '#C7BBA6' : '#AE9F88', [x0 + side * (t + 0.33), 0.02, z], [0, Math.PI / 4, 0]);
       // daylight at the far end: arched opening onto the street
       k.add(archWallGeometry(wd + 1, H + 1.8, 0.4, [{ x: 0, w: wd - 0.4, h: 3.6 }]), plaster, [x0 + side * len, 0, z], [0, Math.PI / 2, 0]);
       // lantern chains
-      for (let t = 2; t < len; t += 3.2) k.beam([x0 + side * t, H + 0.9, z], [x0 + side * t, H - 0.3, z], 0.012, '#3B3328', 4);
     });
     // the souk block's flat roof over the alleys, seen from outside
     [-1, 1].forEach(s => {
@@ -531,12 +546,16 @@ function SoukAlleys() {
     });
   }, []);
   const lamps = useMerged(k => {
-    SOUK_ALLEYS.forEach(({ side, z }) => { for (let t = 2; t < 13; t += 3.2) k.sphere(0.16, '#F6E7C4', [side * 12.05 + side * t, 4.2, z], [1, 1.3, 1], 8); });
+    SOUK_ALLEYS.forEach(({ side, z }) => {
+      // round ceiling lights between the beams and the glow of the wall lanterns
+      for (let t = 1.5; t < 13; t += 2.2) k.cyl(0.14, 0.14, 0.05, '#FFF1CF', [side * 12.05 + side * t, 4.5, z], [0, 0, 0], 12);
+      [-1, 1].forEach(w => { for (let t = 2.8; t < 13; t += 3.2) k.box(0.2, 0.28, 0.2, '#FFC978', [side * 12.05 + side * t, 2.78, z + w * 0.95]); });
+    });
   }, []);
   return <group>
     <Merged geometry={g} roughness={0.95} side={THREE.DoubleSide} />
     <Merged geometry={lamps} glow />
-    {SOUK_ALLEYS.map(({ side, z }) => <pointLight key={`${side}${z}`} position={[side * 18, 3.6, z]} intensity={3} distance={10} color="#FFE2B0" />)}
+    {SOUK_ALLEYS.flatMap(({ side, z }) => [3.5, 9].map(t => <pointLight key={`${side}${z}${t}`} position={[side * (12 + t), 3.2, z]} intensity={6} distance={9} decay={1.6} color="#FFD9A0" />))}
   </group>;
 }
 

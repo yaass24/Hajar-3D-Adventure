@@ -64,7 +64,7 @@ const ART_REVIEW_CAMERAS: Record<StageKey, Record<'overview' | 'detail' | 'map',
   },
   market: {
     overview: { position: [-1, 8.5, 27.6], target: [-1, 4.3, OUTDOOR_GATE_Z.market], fov: 86 },
-    detail: { position: [-1.5, 3.2, 22.5], target: [-10.5, 3.2, 16.6], fov: 60 },
+    detail: { position: [12.6, 1.7, -4], target: [24, 1.4, -4], fov: 62 },
     map: { position: [3.6, 3.0, 31.5], target: [-0.6, 5.7, OUTDOOR_GATE_Z.market], fov: 38 },
   },
   uqair: {

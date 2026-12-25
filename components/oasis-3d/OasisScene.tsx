@@ -102,7 +102,6 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     x0: -40, x1: 40, z0: -92, z1: 30, step: graphics.textureSize >= 512 ? 1.5 : graphics.textureSize >= 256 ? 1.9 : 2.6, shrubEvery: 9,
     blocked: (x, z) => {
       const inside = x > BOUNDS.minX && x < BOUNDS.maxX && z > BOUNDS.minZ && z < BOUNDS.maxZ;
-      if (x > -16 && x < 14 && z > -60 && z < -40) return true; // lake water
       if (Math.abs(x + 0.6) < 2.2 && z > 4) return true; // entrance path
       if (!inside) return false;
       if (Math.abs(x - 3.2) < 2.4) return true; // channel and main path
@@ -278,7 +277,6 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <OasisGround profile={graphics} warm={viz} />
     <OrchardPathsPilot profile={graphics} warm={viz} />
     <PalmBasins profile={graphics} />
-    <LakeWithRipples profile={graphics} />
     <IrrigationChannel profile={graphics} environment={environmentActive(graphics)} />
     {[BRIDGE, ENTRANCE_BRIDGE].map((bridge, i) => <group key={i} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.16, (bridge.z0 + bridge.z1) / 2]}>
       <mesh receiveShadow><boxGeometry args={[1.65, 0.16, bridge.z1 - bridge.z0]} /><meshStandardMaterial color="#8E6E4A" roughness={0.9} /></mesh>
@@ -305,7 +303,6 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     <directionalLight position={pr ? [-8, 11, 6] : [-7, 14, 5]} intensity={pr ? 2.7 : 2.3} color={pr ? '#FFE6C2' : '#FFE4B0'} castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={14} shadow-camera-bottom={-24} shadow-normalBias={0.08} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.025, -10]} receiveShadow><planeGeometry args={[100, 100]} /><meshStandardMaterial map={sand} roughness={1} /></mesh>
     <OrchardPaths />
-    <AlAsfarLake3D />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.01, -10]}><planeGeometry args={[CHANNEL.x1 - CHANNEL.x0, 40]} /><meshStandardMaterial color={pr ? '#5C978E' : '#6BABA1'} metalness={0.15} roughness={pr ? 0.16 : 0.22} /></mesh>
     {[CHANNEL.x0 - 0.12, CHANNEL.x1 + 0.12].map(x => <mesh key={x} position={[x, 0.05, -10]}><boxGeometry args={[0.2, 0.18, 40]} /><meshStandardMaterial color={pr ? '#A9946C' : '#B9A57D'} roughness={1} /></mesh>)}
     {[BRIDGE, ENTRANCE_BRIDGE].map((bridge, i) => <group key={i} position={[(CHANNEL.x0 + CHANNEL.x1) / 2, 0.16, (bridge.z0 + bridge.z1) / 2]}>
