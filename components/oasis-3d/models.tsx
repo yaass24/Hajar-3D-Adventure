@@ -149,20 +149,26 @@ function makeDrapedBishtSleeve() {
   return geometry;
 }
 
-export function DateCluster({ kind }: { kind: BunchKind }) {
+const STAGE_COLORS: Record<string, string[]> = {
+  kimri: ['#6F9A3A', '#7FA845'], khalal: ['#E0B53A', '#D3A22C'], rutab: ['#8E4F1F', '#D9A62E', '#A4622A'],
+  tamr: ['#5A3219', '#6E3818', '#4C2A15'], damaged: ['#3D261A', '#94613B'],
+};
+export function DateCluster({ kind, stage }: { kind: BunchKind; stage?: string }) {
   const fruit = useRef<THREE.InstancedMesh>(null);
   useEffect(() => {
     const m = new THREE.Object3D();
     for (let i = 0; i < 19; i++) {
       m.position.set(Math.sin(i * 2.4) * 0.17 * (1 - i / 28), -i * 0.025, Math.cos(i * 2.4) * 0.17 * (1 - i / 28));
       m.scale.set(0.75, 1.25, 0.75); m.updateMatrix(); fruit.current?.setMatrixAt(i, m.matrix);
-      fruit.current?.setColorAt(i, new THREE.Color(kind === 'ripe' ? (i % 3 ? '#9E5D24' : '#6E3818') : kind === 'unripe' ? '#B3B741' : (i % 2 ? '#3D261A' : '#94613B')));
+      const pal = stage ? STAGE_COLORS[stage] : null;
+      if (stage === 'kimri') { m.scale.set(0.55, 0.9, 0.55); m.updateMatrix(); fruit.current?.setMatrixAt(i, m.matrix); }
+      fruit.current?.setColorAt(i, new THREE.Color(pal ? pal[i % pal.length] : kind === 'ripe' ? (i % 3 ? '#9E5D24' : '#6E3818') : kind === 'unripe' ? '#B3B741' : (i % 2 ? '#3D261A' : '#94613B')));
     }
     if (fruit.current) { fruit.current.instanceMatrix.needsUpdate = true; if (fruit.current.instanceColor) fruit.current.instanceColor.needsUpdate = true; }
-  }, [kind]);
+  }, [kind, stage]);
   return <group>
     <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[0.018, 0.018, 0.4, 5]} /><meshStandardMaterial color="#BA9651" /></mesh>
-    <instancedMesh ref={fruit} args={[undefined, undefined, 19]}><sphereGeometry args={[0.075, 7, 5]} /><meshStandardMaterial roughness={kind === 'ripe' ? 0.4 : 0.9} /></instancedMesh>
+    <instancedMesh ref={fruit} args={[undefined, undefined, 19]}><sphereGeometry args={[0.075, 7, 5]} /><meshStandardMaterial roughness={stage === 'khalal' ? 0.3 : stage === 'tamr' ? 0.75 : kind === 'ripe' ? 0.4 : 0.9} /></instancedMesh>
   </group>;
 }
 

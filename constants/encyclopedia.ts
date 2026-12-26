@@ -31,9 +31,16 @@ const SP_PALACE = { name: 'سعوديبيديا — قصر إبراهيم الأ
 const SP_QUBBA = { name: 'سعوديبيديا — مسجد القبة بالأحساء', url: 'https://saudipedia.com/مسجد-القبة-بالأحساء' };
 const SP_SOUQ = { name: 'سعوديبيديا — سوق القيصرية التاريخي', url: 'https://saudipedia.com/ar/%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D9%82%D9%8A%D8%B5%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A' };
 const SP_UQAIR = { name: 'سعوديبيديا — ميناء العقير التاريخي', url: 'https://saudipedia.com/%D9%85%D9%8A%D9%86%D8%A7%D8%A1-%D8%A7%D9%84%D8%B9%D9%82%D9%8A%D8%B1-%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A' };
+const FAO_DATES = { name: 'منظمة الأغذية والزراعة (فاو) — ثمار النخيل: فسلجتها، جنيها، تداولها', url: 'https://iraqi-datepalms.net/wp-content/uploads/2018/11/ثمار-النخيل-فسلجتها،-جنيها،-تداولها-و-.....pdf' };
+const TIKRIT_DATES = { name: 'جامعة تكريت — كلية الزراعة: مراحل نضوج ثمرة التمر', url: 'https://cagr.tu.edu.iq/images/mohadharat/uloom%20aghthya/ahmd%20mhsn/mnwt/tmwr%20mly%201.pdf' };
 const BUKHARI = { name: 'صحيح البخاري 892 — الدرر السنية', url: 'https://dorar.net/hadith/sharh/10872' };
 
 export const ENCYCLOPEDIA: EncyEntry[] = [
+  { id: 'oasis-date-stages', title: 'مراحل نضج التمر الخمس', short: 'تمر ثمرة النخلة بخمس مراحل: الحبابوك ثم الكمري (الجمري) ثم الخلال ثم الرطب ثم التمر.',
+    detail: 'الكمري أخضر قاسٍ، والخلال يتلوّن بالأصفر أو الأحمر ويبقى صلبًا، والرطب يلين ويغمق، والتمر أجفّ وأغمق ويتحمل الخزن.',
+    category: 'palms', landmark: 'oasis', character: 'farmer', level: 1, source: FAO_DATES, status: 'official' },
+  { id: 'oasis-tamr-storage', title: 'لماذا نقطف في مرحلة التمر للتصنيع؟', short: 'مرحلة التمر هي آخر مراحل الثمرة، وتمرها قابل للخزن والتصنيع، بينما الرطب طري ويُؤكل طازجًا.',
+    category: 'palms', landmark: 'oasis', character: 'farmer', level: 1, source: TIKRIT_DATES, status: 'official' },
   // — Al-Ahsa Oasis —
   { id: 'oasis-unesco', title: 'الأحساء في قائمة التراث العالمي', short: 'أدرجت اليونسكو واحة الأحساء في قائمة التراث العالمي عام 2018 بوصفها «منظرًا ثقافيًا آخذًا بالتطور».',
     category: 'landmarks', landmark: 'oasis', character: 'grandfather', level: 1, source: UNESCO_DECISION, status: 'official' },

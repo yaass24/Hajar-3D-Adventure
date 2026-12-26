@@ -6,7 +6,7 @@ import { cameraObstructionDistance, collectCameraOccluders } from '@/components/
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
-import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey, QUEST_SHOPS, questShopKeeper } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D, setExtraWalk } from '@/constants/worldPhysics';
 import { SOUK_ALLEY_WALK } from '@/constants/adventure3dLayout';
 import { costumeForLevel } from '@/constants/playerCostumes';
@@ -294,7 +294,7 @@ function WorldScene(props: WorldViewProps) {
       camera.position.lerp(cameraDestination.current, cameraDampingAlpha(dt, CAMERA_POSITION_TIME_CONSTANT));
       cameraAim.current.lerp(cameraAimDestination.current, cameraDampingAlpha(dt, CAMERA_TARGET_TIME_CONSTANT));
     }
-    if (cameraMode === 'first-person' && !props.intro) {
+    if (cameraMode === 'first-person' && !props.intro && !busIntro) {
       const step = stepFirstPersonView(firstPerson.current, elevatedPlayer, dt);
       firstPerson.current = step.view;
       camera.position.set(...step.pose.position);
@@ -330,10 +330,10 @@ function WorldScene(props: WorldViewProps) {
     {stage === 'palace' ? <group ref={guide}><GuideActor moving={motion} /></group> : null}
     {captain ? <group position={[captain.x, 0, captain.z]} rotation={[0, Math.atan2(props.engine.current.x - captain.x, props.engine.current.z - captain.z), 0]}><NakhudaActor talking={selected === 'meet' || selected === 'return'} /></group> : null}
     {stage === 'market' ? <>
-      {/* the bisht shop's tailor, and merchants behind the date and syrup stalls */}
-      <group position={[8, 0, -10.5]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="tailor" action="craft" /></group>
-      <group position={[-8.3, 0, 7.2]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="merchant" action={selected === 'dates' ? 'talk' : 'idle'} /></group>
-      <group position={[-8.3, 0, -3.8]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="merchant" action={selected === 'syrup' ? 'talk' : 'idle'} /></group>
+      {/* shopkeepers inside their shops in the side alleys */}
+      {QUEST_SHOPS.map(q => { const k = questShopKeeper(q); return <group key={q.id} position={[k.x, 0, k.z]} rotation={[0, k.rot, 0]}>
+        <Npc3D kind={q.id === 'bisht' ? 'tailor' : 'merchant'} action={q.id === 'bisht' && selected !== 'bisht' ? 'craft' : selected === q.id ? 'talk' : 'idle'} />
+      </group>; })}
     </> : null}
     {stage === 'factory' ? <>
       <group position={[-8.3, 0, 7.3]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'wash' ? 'talk' : 'idle'} /></group>

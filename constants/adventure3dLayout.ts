@@ -28,6 +28,17 @@ export interface WorldCollider { x: number; z: number; rx: number; rz: number }
 export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
 /** Al-Qaisariya's side alleys (must match the souk scene): which side of the nave and at what z. */
 export const SOUK_ALLEY_DOORS: { side: -1 | 1; z: number }[] = [{ side: -1, z: -10 }, { side: 1, z: -4 }, { side: 1, z: 10.6 }, { side: -1, z: 2 }];
+/** The quest shops sit inside the side alleys: shop centre x, the alley's z, the side of the alley (w) and its goods. */
+export const QUEST_SHOPS: { id: string; x: number; alleyZ: number; w: -1 | 1; kind: number }[] = [
+  { id: 'dates', x: -16.95, alleyZ: 2, w: -1, kind: 1 },
+  { id: 'syrup', x: -16.95, alleyZ: -10, w: 1, kind: 1 },
+  { id: 'paste', x: 16.95, alleyZ: 10.6, w: -1, kind: 1 },
+  { id: 'bisht', x: 16.95, alleyZ: -4, w: -1, kind: 0 },
+  { id: 'packaging', x: 20.15, alleyZ: -4, w: 1, kind: 4 },
+];
+/** Where the shopkeeper stands inside a quest shop, facing the alley. */
+export const questShopKeeper = (q: { x: number; alleyZ: number; w: -1 | 1 }) => ({ x: q.x + 0.5, z: q.alleyZ + q.w * (1.7 + 1.4), rot: q.w > 0 ? Math.PI : 0 });
+const questNode = (id: string) => { const q = QUEST_SHOPS.find(s => s.id === id)!; return { x: q.x, z: q.alleyZ + q.w * 0.65 }; };
 export const SOUK_ALLEY_WALK = SOUK_ALLEY_DOORS.map(a => a.side > 0 ? { x0: 7, x1: 25, z0: a.z - 1.25, z1: a.z + 1.25 } : { x0: -25, x1: -7, z0: a.z - 1.25, z1: a.z + 1.25 });
 export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
 /** The factory's street gate (sign beam on turquoise pillars) stands in front of the hall. */
@@ -64,11 +75,12 @@ export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
     { id: 'room', name: 'غرفة النوافذ', kind: 'checkpoint', x: 0, z: -14 },
   ],
   market: [
-    { id: 'dates', name: 'دكان التمور', kind: 'stall', x: -7, z: 7 },
-    { id: 'paste', name: 'دكان العجوة', kind: 'stall', x: 7, z: 2 },
-    { id: 'syrup', name: 'دكان الدبس', kind: 'stall', x: -7, z: -4 },
-    { id: 'bisht', name: 'دكان البشوت', kind: 'craftsman', x: 7, z: -10 },
-    { id: 'packaging', name: 'ركن التغليف', kind: 'stall', x: 0, z: -16 },
+    // the shops are inside the side alleys (ممرات), not out in the main nave
+    { id: 'dates', name: 'دكان التمور', kind: 'stall', ...questNode('dates') },
+    { id: 'paste', name: 'دكان العجوة', kind: 'stall', ...questNode('paste') },
+    { id: 'syrup', name: 'دكان الدبس', kind: 'stall', ...questNode('syrup') },
+    { id: 'bisht', name: 'دكان البشوت', kind: 'craftsman', ...questNode('bisht') },
+    { id: 'packaging', name: 'دكان التغليف', kind: 'stall', ...questNode('packaging') },
   ],
   uqair: [
     { id: 'meet', name: 'النوخذة', kind: 'npc', x: 5.5, z: 3.5 },

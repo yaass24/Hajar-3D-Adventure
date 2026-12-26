@@ -44,7 +44,9 @@ export const BRIDGE = { z0: -9.2, z1: -7.4 };
 export const ENTRANCE_BRIDGE = { z0: 3, z1: 5 };
 
 export interface HarvestPalm { id: string; x: number; z: number; height: number; lean: number; rot: number }
-export interface Bunch { id: string; palm: string; kind: BunchKind; angle: number; y: number }
+/** Ripening stage of a bunch (FAO: الحبابوك ← الكمري ← الخلال ← الرطب ← التمر); 'damaged' = cracked/spotted. */
+export type DateStage = 'kimri' | 'khalal' | 'rutab' | 'tamr' | 'damaged';
+export interface Bunch { id: string; palm: string; kind: BunchKind; stage: DateStage; angle: number; y: number }
 
 /** Young fruiting palms in the harvest grove (west side) whose bunches hang within reach. */
 export const HARVEST_PALMS: HarvestPalm[] = [
@@ -59,22 +61,43 @@ export const HARVEST_PALMS: HarvestPalm[] = [
 ];
 
 export const BUNCHES: Bunch[] = [
-  { id: 'b1', palm: 'p1', kind: 'ripe', angle: 0.6, y: 2.1 },
-  { id: 'b2', palm: 'p1', kind: 'unripe', angle: 3.4, y: 2.3 },
-  { id: 'b3', palm: 'p2', kind: 'ripe', angle: 5.6, y: 2.4 },
-  { id: 'b4', palm: 'p3', kind: 'damaged', angle: 0.2, y: 2.0 },
-  { id: 'b5', palm: 'p3', kind: 'ripe', angle: 2.9, y: 2.1 },
-  { id: 'b6', palm: 'p4', kind: 'ripe', angle: 0.9, y: 2.3 },
-  { id: 'b7', palm: 'p4', kind: 'unripe', angle: 4.0, y: 2.4 },
-  { id: 'b8', palm: 'p5', kind: 'ripe', angle: 5.9, y: 2.2 },
-  { id: 'b9', palm: 'p6', kind: 'damaged', angle: 1.2, y: 2.5 },
-  { id: 'b10', palm: 'p6', kind: 'ripe', angle: 3.8, y: 2.5 },
-  { id: 'b11', palm: 'p7', kind: 'ripe', angle: 0.4, y: 2.1 },
-  { id: 'b12', palm: 'p7', kind: 'unripe', angle: 2.6, y: 2.2 },
-  { id: 'b13', palm: 'p8', kind: 'ripe', angle: 5.0, y: 2.3 },
-  { id: 'b14', palm: 'p8', kind: 'damaged', angle: 2.0, y: 2.4 },
+  { id: 'b1', palm: 'p1', kind: 'ripe', stage: 'tamr', angle: 0.6, y: 2.1 },
+  { id: 'b2', palm: 'p1', kind: 'unripe', stage: 'khalal', angle: 3.4, y: 2.3 },
+  { id: 'b3', palm: 'p2', kind: 'ripe', stage: 'tamr', angle: 5.6, y: 2.4 },
+  { id: 'b4', palm: 'p3', kind: 'damaged', stage: 'damaged', angle: 0.2, y: 2.0 },
+  { id: 'b5', palm: 'p3', kind: 'ripe', stage: 'tamr', angle: 2.9, y: 2.1 },
+  { id: 'b6', palm: 'p4', kind: 'ripe', stage: 'tamr', angle: 0.9, y: 2.3 },
+  { id: 'b7', palm: 'p4', kind: 'unripe', stage: 'rutab', angle: 4.0, y: 2.4 },
+  { id: 'b8', palm: 'p5', kind: 'ripe', stage: 'tamr', angle: 5.9, y: 2.2 },
+  { id: 'b9', palm: 'p6', kind: 'damaged', stage: 'damaged', angle: 1.2, y: 2.5 },
+  { id: 'b10', palm: 'p6', kind: 'ripe', stage: 'tamr', angle: 3.8, y: 2.5 },
+  { id: 'b11', palm: 'p7', kind: 'ripe', stage: 'tamr', angle: 0.4, y: 2.1 },
+  { id: 'b12', palm: 'p7', kind: 'unripe', stage: 'kimri', angle: 2.6, y: 2.2 },
+  { id: 'b13', palm: 'p8', kind: 'ripe', stage: 'tamr', angle: 5.0, y: 2.3 },
+  { id: 'b14', palm: 'p8', kind: 'damaged', stage: 'damaged', angle: 2.0, y: 2.4 },
+  { id: 'b15', palm: 'p2', kind: 'unripe', stage: 'rutab', angle: 2.4, y: 2.3 },
+  { id: 'b16', palm: 'p5', kind: 'unripe', stage: 'khalal', angle: 2.7, y: 2.3 },
+  { id: 'b17', palm: 'p6', kind: 'unripe', stage: 'kimri', angle: 5.6, y: 2.2 },
+  { id: 'b18', palm: 'p8', kind: 'unripe', stage: 'rutab', angle: 3.6, y: 2.2 },
 ];
 export const RIPE_IDS = BUNCHES.filter((b) => b.kind === 'ripe').map((b) => b.id);
+
+/** What each stage looks like on the palm, and what Nakhool explains after a pick. */
+export const STAGE_INFO: Record<DateStage, { name: string; color: string; look: string; verdict: string }> = {
+  kimri: { name: 'الكمري (الجمري)', color: '#6F9A3A', look: 'حبات خضراء صغيرة وقاسية جدًا.', verdict: 'هذا كمري: الثمرة للحين خضراء وتكبر. باقي عليها الخلال والرطب قبل التمر.' },
+  khalal: { name: 'الخلال', color: '#E0B53A', look: 'حبات صفراء لامعة ممتلئة، صلبة ومقرمشة.', verdict: 'هذا خلال: لونه أصفر وطعمه فيه قبض. لازم يمر بمرحلة الرطب قبل ما يصير تمر.' },
+  rutab: { name: 'الرطب', color: '#9A5A24', look: 'نصف الحبة طري وغامق، والنصف الثاني للحين أصفر.', verdict: 'هذا رطب: لذيذ ويُؤكل طازج، بس طري وما يتحمل الخزن. للمصنع نبي مرحلة التمر.' },
+  tamr: { name: 'التمر', color: '#5A3219', look: 'حبات بنية داكنة، قشرتها مجعدة قليلًا وأجف من الرطب.', verdict: 'صح! هذا تمر: آخر مراحل النضج، ويتحمل الخزن ويصلح للتصنيع.' },
+  damaged: { name: 'عذق متضرر', color: '#3E2A20', look: 'حبات متشققة عليها بقع داكنة.', verdict: 'الحبات المتشققة والمبقعة ما تصلح للأكل ولا للتصنيع، نتركها.' },
+};
+/** The five stages in order, for the in-game guide (الحبابوك is too young to appear on the bunches). */
+export const STAGE_GUIDE: { name: string; color: string; note: string }[] = [
+  { name: 'الحبابوك', color: '#A9C47A', note: 'بعد التلقيح، حبات صغيرة جدًا' },
+  { name: 'الكمري', color: '#6F9A3A', note: 'أخضر يكبر بسرعة، قاسٍ' },
+  { name: 'الخلال', color: '#E0B53A', note: 'يتلوّن أصفر أو أحمر، صلب' },
+  { name: 'الرطب', color: '#9A5A24', note: 'يلين ويغمق، يُؤكل طازجًا' },
+  { name: 'التمر', color: '#5A3219', note: 'أجف وأغمق، يُخزن ويُصنّع' },
+];
 
 export const BUNCH_TEXT: Record<BunchKind, { look: string; verdictOk: string; verdictBad: string }> = {
   ripe: {

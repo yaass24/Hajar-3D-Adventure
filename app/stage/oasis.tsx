@@ -7,7 +7,7 @@ import { palette as P } from '@/constants/colors';
 import { OASIS_FACT, STAGES } from '@/constants/content';
 import { NAME_DIALOGUE, OasisDiscovery, OASIS_DISCOVERY_LABELS, OASIS_DISCOVERY_POINTS } from '@/constants/adventure';
 import {
-  BUNCH_TEXT, BUNCHES, FARMER, HARVEST_PALMS, HARVEST_TARGET, LIME_FARM_LABEL, LIME_PICKS, LIME_TARGET, LIME_TREES, OASIS_LEGACY_KEY, OASIS_LINES, OASIS_SAVE_KEY,
+  BUNCH_TEXT, BUNCHES, STAGE_GUIDE, STAGE_INFO, FARMER, HARVEST_PALMS, HARVEST_TARGET, LIME_FARM_LABEL, LIME_PICKS, LIME_TARGET, LIME_TREES, OASIS_LEGACY_KEY, OASIS_LINES, OASIS_SAVE_KEY,
   OasisSaveV3, PLAYER_START, POS_SAVE_INTERVAL_MS, addDiscovery, harvestQuality, nearestInteractable,
   nextLimeOnTree, normalizeOasisSave, palmBunches, Interactable,
 } from '@/constants/oasisWorld';
@@ -100,11 +100,11 @@ export default function Oasis() {
     if (!b || data.picked.includes(id) || data.picked.length >= HARVEST_TARGET) return;
     if (b.kind !== 'ripe') {
       if (!data.rejected.includes(id)) commit({ ...data, mistakes: data.mistakes + 1, rejected: [...data.rejected, id] });
-      showNotice(BUNCH_TEXT[b.kind].verdictBad); tap('warn'); setPanel(null); return;
+      showNotice(STAGE_INFO[b.stage].verdict); tap('warn'); setPanel(null); return;
     }
     const picked = [...data.picked, id];
     commit({ ...data, picked });
-    showNotice(picked.length >= HARVEST_TARGET ? 'اكتملت سلة التمر. تقدر تستكشف الواحة أو تنهي المرحلة.' : BUNCH_TEXT.ripe.verdictOk);
+    showNotice(picked.length >= HARVEST_TARGET ? 'اكتملت سلة التمر: ٦ عذوق في مرحلة التمر، جاهزة للخزن والتصنيع.' : STAGE_INFO.tamr.verdict);
     const palm = HARVEST_PALMS.find(p => p.id === b.palm)!;
     engine.current.yaw = Math.atan2(palm.x - engine.current.x, palm.z - engine.current.z);
     setHarvest({ at: Date.now() / 1000, kind: 'date', source: { x: palm.x + Math.sin(b.angle) * 0.6, y: b.y, z: palm.z + Math.cos(b.angle) * 0.6 } }); tap('success'); setPanel(null);
@@ -168,11 +168,20 @@ export default function Oasis() {
           <Pressable testID="oasis-close-panel" accessibilityRole="button" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable></View>
         <ScrollView style={{ maxHeight: 310 }} contentContainerStyle={{ gap: 10, paddingBottom: 6 }}>
           {panel.kind === 'palm' ? <>
-            <T weight="black" style={s.title}>تمر</T>
-            <T style={s.small}>تفحّص اللون والحالة، ثم اقطف المناسب. التمر الناضج بني كهرماني، لا أخضر أو متضرر.</T>
-            {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} accessibilityRole="button" accessibilityLabel={`اقطف: ${BUNCH_TEXT[b.kind].look}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
-              <View style={[s.fruitSwatch, { backgroundColor: b.kind === 'ripe' ? '#93531E' : b.kind === 'unripe' ? '#B6B545' : '#4D3121' }]} />
-              <T style={[s.body, { flex: 1 }]}>{BUNCH_TEXT[b.kind].look}</T>
+            <T weight="black" style={s.title}>أي عذق وصل مرحلة التمر؟</T>
+            <T style={s.small}>نخول: «للمصنع والمعرض نبي تمر يتحمل الخزن. تفحّص اللون والقوام واختر العذق اللي في مرحلة التمر.»</T>
+            <View style={s.guide} testID="oasis-stage-guide">
+              <T weight="bold" style={s.small}>دليل مراحل النضج (من الأصغر للأنضج)</T>
+              <View style={s.guideRow}>{STAGE_GUIDE.map((g, i) => <View key={g.name} style={s.guideCell}>
+                <View style={[s.guideDot, { backgroundColor: g.color }]} />
+                <T weight="bold" style={s.guideName}>{`${(i + 1).toLocaleString('ar-SA')}. ${g.name}`}</T>
+                <T style={s.guideNote}>{g.note}</T>
+              </View>)}</View>
+              <T style={s.guideNote}>المصدر: منظمة الأغذية والزراعة (فاو) — ثمار النخيل</T>
+            </View>
+            {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} accessibilityRole="button" accessibilityLabel={`اقطف: ${STAGE_INFO[b.stage].look}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
+              <View style={[s.fruitSwatch, { backgroundColor: STAGE_INFO[b.stage].color }]} />
+              <T style={[s.body, { flex: 1 }]}>{data.rejected.includes(b.id) ? `${STAGE_INFO[b.stage].name}: ${STAGE_INFO[b.stage].look}` : STAGE_INFO[b.stage].look}</T>
               <Feather name={data.rejected.includes(b.id) ? 'alert-circle' : 'download'} size={21} color={P.palm} />
             </Pressable>)}
             {data.picked.length >= HARVEST_TARGET ? <T style={s.small}>سلتك ممتلئة؛ اترك باقي التمر على النخلة.</T> : null}
@@ -248,4 +257,10 @@ const s = StyleSheet.create({
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
   bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
   fruitSwatch: { width: 22, height: 32, borderRadius: 10 },
+  guide: { backgroundColor: '#F6EFDF', borderRadius: 12, padding: 8, gap: 6 },
+  guideRow: { flexDirection: 'row-reverse', gap: 4 },
+  guideCell: { flex: 1, alignItems: 'center', gap: 2 },
+  guideDot: { width: 16, height: 22, borderRadius: 8 },
+  guideName: { fontSize: 11, textAlign: 'center' },
+  guideNote: { fontSize: 9.5, lineHeight: 14, textAlign: 'center', color: '#6B5A45' },
 });

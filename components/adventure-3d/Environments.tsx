@@ -5,7 +5,7 @@ import { Basket3D, Palm3D, PalmFoliageColors } from '@/components/oasis-3d/model
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { BISHT_DESIGNS, BishtDesign, DesignMotif, PackagingStyle } from '@/constants/adventure';
 import { RealRocks, scatterRocks, type RockPlacement } from './RealRocks';
-import { OUTDOOR_GATE_Z, QARAH_BOOK, QARAH_ROCKS, WORLD_NODES, WorldKey } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, QARAH_BOOK, QARAH_ROCKS, WORLD_NODES, WorldKey, QUEST_SHOPS } from '@/constants/adventure3dLayout';
 import { Bottle3D } from './Bottle3D';
 import { FactoryEntrance } from './FactoryEntrance';
 import { QarahBookSign } from './QarahBookSign';
@@ -570,7 +570,8 @@ function SoukAlleys() {
         k.add(archWallGeometry(len, H, 0.3, openings), ochre, [cx, 0, z + w * (wd / 2 + 0.15)], [0, w > 0 ? Math.PI : 0, 0]);
         openings.forEach((o, i) => {
           const sx = cx + (w > 0 ? -o.x : o.x);
-          const kind = (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 5;
+          const quest = QUEST_SHOPS.find(q => Math.abs(q.x - sx) < 0.2 && q.alleyZ === z && q.w === w);
+          const kind = quest ? quest.kind : (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 5;
           alleyShopRoom(k, sx, z + w * (wd / 2 + 0.3), w, kind, ai + i);
           [-1, 1].forEach(e => shopDoorLeaf(k, [sx + e * 1.38, 0, z + w * (wd / 2 - 0.02)], w > 0 ? Math.PI : 0, 0.5, 2.8));
           k.box(1.4, 0.32, 0.05, ['#2F5E3E', '#7E2431', '#2F4F6B', '#8C6A2E'][(ai + i) % 4], [sx, 3.35, z + w * (wd / 2 - 0.04)]); // painted shop sign
@@ -745,7 +746,7 @@ function MarketWorld({ completed }: { completed: string[] }) {
     <Merged geometry={lamps} glow />
     <pointLight position={[0, 4.2, 10]} intensity={5.5} distance={18} color="#E9F0F1" />
     <pointLight position={[0, 4.2, -11]} intensity={4.5} distance={15} color="#EEE8D9" />
-    {completed.includes('bisht') ? <GoldPlaque position={[11.7, 3.4, -10]} rotY={-Math.PI / 2} scale={0.7} /> : null}
+    {completed.includes('bisht') ? <GoldPlaque position={[16.95, 3.9, -5.3]} rotY={0} scale={0.6} /> : null}
   </group>;
 }
 

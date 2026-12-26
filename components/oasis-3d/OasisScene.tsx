@@ -286,7 +286,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
       {bunchesFor(p.id).map(b => <React.Fragment key={b.id}>
         {heroPalmAvailable() ? null : <FruitStalk crown={palmCrownHeight(p.height)} angle={b.angle} y={b.y} />}
-        <group position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>
+        <group position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} stage={b.stage} /></group>
       </React.Fragment>)}
     </group>)}
     {harvestRings}
@@ -311,7 +311,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     </group>)}
     {HARVEST_PALMS.map(p => <group key={p.id} position={[p.x, 0, p.z]}>
       <Palm3D height={p.height} seed={p.rot} sway lush />
-      {bunchesFor(p.id).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} /></group>)}
+      {bunchesFor(p.id).map(b => <group key={b.id} position={[Math.sin(b.angle) * 0.6, b.y, Math.cos(b.angle) * 0.6]}><DateCluster kind={b.kind} stage={b.stage} /></group>)}
     </group>)}
     {harvestRings}
     {backdrop.map((p, i) => <group key={i} position={[p.x, 0, p.z]}><Palm3D height={p.h} seed={i} sway lush /></group>)}
