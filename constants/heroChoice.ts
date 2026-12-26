@@ -41,6 +41,8 @@ async function load() {
   try { const raw = await AsyncStorage.getItem(KEY); if (raw) { const p = JSON.parse(raw); current = validHero(p.hero, p.outfit); listeners.forEach(l => l(current)); } } catch { /* first run */ }
 }
 export function getHero() { return current; }
+/** The saved choice, after it has been read from storage. */
+export async function heroReady(): Promise<HeroChoice> { await load(); return current; }
 export function setHero(c: HeroChoice) {
   current = validHero(c.hero, c.outfit);
   listeners.forEach(l => l(current));
