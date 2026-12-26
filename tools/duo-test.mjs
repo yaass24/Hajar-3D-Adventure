@@ -177,7 +177,9 @@ async function browsers() {
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctxA = await browser.createBrowserContext(), ctxB = await browser.createBrowserContext();
   const A = await ctxA.newPage(), B = await ctxB.newPage();
-  for (const p of [A, B]) await p.setViewport({ width: 1100, height: 720 });
+  await A.setViewport({ width: 1100, height: 720 });
+  // B is a phone: touch, small screen (the Auto quality tier picks what a phone would get)
+  await B.emulate({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
   const state = p => p.evaluate(() => window.__hajarDuo ?? null);
   const waitFor = async (p, fn, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { const s = await state(p); if (s && fn(s)) return s; await sleep(250); } return null; };
   await A.setViewport({ width: 1366, height: 768 });
@@ -210,7 +212,7 @@ async function browsers() {
   check('A sees B as the girl explorer', pa?.room?.players.find(x => x.slot === 'p2')?.hero === 'girl', pa?.room?.players.find(x => x.slot === 'p2')?.hero);
   // walk B forward with the keyboard so A sees the partner move
   await sleep(6000);
-  await B.bringToFront(); await B.mouse.click(550, 400); await sleep(300);
+  await B.bringToFront(); await B.mouse.click(200, 400); await sleep(300);
   await B.keyboard.down('ArrowUp'); await sleep(3000); await B.keyboard.up('ArrowUp'); await sleep(500);
   // headless software rendering runs at a few frames a second, so also step B's character directly (the network path is the same)
   for (let i = 0; i < 6; i++) { await B.evaluate(() => { window.__hajarDuoPlay.engine.z -= 0.4; }); await sleep(200); }
