@@ -1,0 +1,267 @@
+[
+  {
+    "name": "room code is 6 safe characters",
+    "ok": true,
+    "extra": "BUD6M9"
+  },
+  {
+    "name": "players get seats p1 and p2",
+    "ok": true,
+    "extra": "p1 p2"
+  },
+  {
+    "name": "a third player cannot enter a full room",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "cannot start before both are ready",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "stage starts when both are ready",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "malformed messages are rejected",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "server refuses teleporting (speed clamp)",
+    "ok": true,
+    "extra": "-1.7,5.3"
+  },
+  {
+    "name": "only the harvester can pick",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "must stand by the palm to pick",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "an unripe pick is wasted (mistake counted)",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "wrong bin is a mistake and the bunch stays",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "six tamr bunches sorted",
+    "ok": true,
+    "extra": "6"
+  },
+  {
+    "name": "partner sees the disconnect",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "reconnect keeps the same seat and progress",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "lifting 2 s apart does not count",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "lifting together completes the stage",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "back to the lobby resets the stage for a replay",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: stage can be chosen in the lobby",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: the code is never sent to clients",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: walls are dark before the levers",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: stones locked until both levers",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: p1 lever lights p2 wall only",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: each wall shows a different half",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: pressing the stones together opens the panel",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: entering your own wall is wrong (must ask the partner)",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "qarah: crossed clues complete the stage",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "palace: route stays on the server",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "palace: each player hears a different whisper",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "palace: a stamp needs both players present",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "palace: the wrong order sends you back to the start",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "palace: whispers combined rebuild the route",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: you can only buy from your own shops",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: the big purchase needs the partner, not yourself",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: approved bottle bought at the cheaper shop",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: budget refuses the expensive label",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: different label choices do not finish",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "market: agreed label completes the stage within budget",
+    "ok": true,
+    "extra": "18"
+  },
+  {
+    "name": "jawatha: you can only place your own cards",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "jawatha: a wrong order clears with evidence feedback",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "jawatha: the right order completes the timeline",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "jawatha: a wrong answer counts",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "jawatha: both answers about the partner's sign finish the stage",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "harah: partner valves cannot be turned",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "harah: partner valves are hidden",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "harah: a wrong flow is a mistake (flooded/dry)",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "harah: stage one done",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "harah: all four fields watered completes the stage",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "browser A created a room",
+    "ok": true,
+    "extra": "ENW9J3"
+  },
+  {
+    "name": "browser B joined from the invite link",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "both browsers entered the stage",
+    "ok": true,
+    "extra": ""
+  },
+  {
+    "name": "A sees B as the girl explorer",
+    "ok": true,
+    "extra": "girl"
+  },
+  {
+    "name": "A sees B move in real time",
+    "ok": true,
+    "extra": "0.20,3.79"
+  },
+  {
+    "name": "reloading keeps the seat (reconnect)",
+    "ok": true,
+    "extra": ""
+  }
+]
