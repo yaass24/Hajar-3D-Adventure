@@ -8,7 +8,8 @@ import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { F, GameButton, T } from '@/components/ui';
 import { BISHT_DESIGNS, DesignMotif, PACKAGING_STYLES } from '@/constants/adventure';
 import { WorldKey, WorldNode } from '@/constants/adventure3dLayout';
-import { MissionValues, UQAIR_SORT_MATCHES, uqairCargoSorted, WorldProgress } from '@/constants/worldProgress';
+import { MissionValues, readWorldProgress, UQAIR_SORT_MATCHES, uqairCargoSorted, WorldProgress } from '@/constants/worldProgress';
+import { useGame } from '@/context/GameContext';
 import { palette as P } from '@/constants/colors';
 
 interface Props {
@@ -271,11 +272,16 @@ function Pump({ value, onChange, onComplete, label, testID }: { value: number; o
 }
 function FactoryTask(p: Props) {
   const { node, data, change, solve, fail, availableMotifs } = p;
+  const { state } = useGame();
+  const adv = state.adventure;
   const v = data.values, progress = Math.min(1, number(v.progress)), step = number(v.step);
   if (node.id === 'wash') {
     const removed = nums(v.removed);
+    const dates = adv.dates;
     const labels = ['تمر سليم', 'تمر متضرر', 'تمر سليم', 'تمر سليم', 'حجر صغير', 'تمر سليم', 'ورقة جافة', 'تمر سليم'];
-    return <View style={s.gap}><T style={s.text}>أزل التمر المتضرر والشوائب فقط، ثم شغّل الغسيل.</T>
+    return <View style={s.gap}>
+      <View style={s.carry}><Feather name="shopping-bag" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{dates > 0 ? `هذا تمرك من الواحة: ${dates.toLocaleString('ar-SA')} عذوق في مرحلة التمر · جودة الحصاد ${adv.rawScore.toLocaleString('ar-SA')}/١٠٠` : 'ما جمعت تمر من الواحة بعد، فنشتغل على تمر تجريبي من المصنع.'}</T></View>
+      <T style={s.text}>أزل التمر المتضرر والشوائب فقط، ثم شغّل الغسيل.</T>
       <View style={s.grid}>{labels.map((label, i) => <Pressable key={i} disabled={removed.includes(i)} testID={`factory-sort-${i}`} style={[s.sortItem, removed.includes(i) && { opacity: 0.3 }]} onPress={() => [1, 4, 6].includes(i) ? change('removed', [...removed, i]) : fail('هذه تمرة سليمة؛ اتركها على السير.')}><T style={{ fontSize: 12 }}>{removed.includes(i) ? 'أُزيل' : label}</T></Pressable>)}</View>
       {[1, 4, 6].every(i => removed.includes(i)) ? <Pump testID="factory-wash-hold" label="شغّل الغسيل" value={progress} onChange={n => change('progress', n)} onComplete={() => solve(node.id, { step: 0, progress: 0 })} /> : null}
     </View>;
@@ -289,7 +295,10 @@ function FactoryTask(p: Props) {
   }
   if (node.id === 'concentrate') return <ConcentrationTask {...p} />;
   const checks = nums(v.checks), fill = Math.min(1, number(v.fill)), sealed = v.sealed === true;
+  const market = readWorldProgress('market', state).values;
+  const bought = market.container === 'glass';
   return <View style={s.gap}>
+    <View style={s.carry}><Feather name="package" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{bought ? `زجاجتك وغطاؤها وملصقك من سوق القيصرية${typeof market.budgetLeft === 'number' ? ` (بقي من ميزانيتك ${market.budgetLeft.toLocaleString('ar-SA')} ريال)` : ''}.` : 'ما اشتريت مواد التغليف من السوق بعد، فنستخدم زجاجة المصنع.'}</T></View>
     <T style={s.text}>افحص العلامات الثلاث، عبّئ الزجاجة ثم أغلقها. هذا فحص بصري مبسط.</T>
     {['لون كهرماني داكن متجانس', 'لا شوائب مرئية في العينة', 'قوام كثيف ينساب ببطء'].map((c, i) => <Choice key={c} testID={`factory-check-${i}`} label={c} selected={checks.includes(i)} onPress={() => change('checks', [...new Set([...checks, i])])} />)}
     {checks.length === 3 && fill < 1 ? <Pump testID="factory-fill-hold" label="تعبئة الزجاجة" value={fill} onChange={n => change('fill', n)} /> : null}
@@ -319,14 +328,27 @@ function ConcentrationTask({ change, solve, fail, node }: Props) {
   </View>;
 }
 function ExhibitionTask({ node, data, change, solve, fail }: Props) {
+  const { state } = useGame();
   if (node.id === 'booth') {
     const placed = strings(data.values.placed);
+    const adv = state.adventure;
+    const factoryDone = readWorldProgress('factory', state).done.includes('fill');
+    const album = strings(readWorldProgress('asfar', state).values.album).length;
+    const marketVals = readWorldProgress('market', state).values;
+    const product = typeof marketVals.productName === 'string' ? marketVals.productName : 'دبس هجر';
     return <View style={s.gap}>
       <T weight="black" style={s.text}>جناح هجر</T>
        <T style={s.text}>اختر التخطيط والزينة، ثم ضع المنتج وسلة التمر ولوحة النقوش.</T>
       {['podium', 'shelves', 'tasting'].map((l, i) => <Choice key={l} testID={`exhibition-layout-${l}`} label={['منصة مركزية', 'رفوف جدارية', 'طاولة تذوق'][i]} selected={data.values.layout === l} onPress={() => change('layout', l)} />)}
       {['palms', 'lanterns', 'heritage'].map((d, i) => <Choice key={d} testID={`exhibition-decor-${d}`} label={['زينة النخيل', 'فوانيس دافئة', 'ألواح نقوش تراثية'][i]} selected={data.values.decoration === d} onPress={() => change('decoration', d)} />)}
-      {['bottle', 'basket', 'panel'].map((item, i) => <Choice key={item} testID={`exhibition-place-${item}`} label={['ضع زجاجتك المحفوظة', 'رتّب سلة تمر الواحة', 'علّق لوحة النقوش'][i]} selected={placed.includes(item)} onPress={() => change('placed', [...new Set([...placed, item])])} />)}
+      <T weight="bold" style={s.text}>اللي جبته من رحلتك</T>
+      {['bottle', 'basket', 'panel', 'album'].map((item, i) => <Choice key={item} testID={`exhibition-place-${item}`}
+        label={[
+          factoryDone ? `زجاجة «${product}» اللي صنعتها في المصنع` : 'زجاجة عيّنة من المعرض (ما أكملت المصنع)',
+          adv.dates > 0 ? `سلة تمر الواحة: ${adv.dates.toLocaleString('ar-SA')} عذوق` : 'سلة تمر عيّنة (ما حصدت من الواحة)',
+          'لوحة النقوش من القارة والقصر',
+          album > 0 ? `ألبوم بحيرة الأصفر: ${album.toLocaleString('ar-SA')} صور` : 'ألبوم الطيور (ما صوّرت في الأصفر بعد)',
+        ][i]} selected={placed.includes(item)} onPress={() => change('placed', [...new Set([...placed, item])])} />)}
       <GameButton label="الجناح جاهز للزوار" testID="exhibition-booth-ready" onPress={() => placed.length >= 3 && data.values.layout && data.values.decoration ? solve(node.id) : fail('اختر تخطيطًا وزينة وضع عناصر العرض الثلاثة أولًا.')} />
     </View>;
   }
@@ -399,20 +421,7 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
         : fail('راجع سجل الشحنة وتأكد أن لكل صندوق وجهة مختلفة وصحيحة.')} />
     </View>;
   }
-  if (node.id === 'load') {
-    const loaded = strings(data.values.loaded);
-    const cargo = ['crate1', 'crate2', 'crate3'];
-    const next = cargo.find(id => !loaded.includes(id));
-    return <View style={s.gap}>
-      <T style={s.text}>{`التحميل: ${loaded.length.toLocaleString('ar-SA')}/٣. حمّل الصندوق التالي، وسيظهر على المركب.`}</T>
-      {next ? <GameButton label={`حمّل الصندوق ${cargo.indexOf(next) + 1}`} testID="uqair-load-crate" icon="upload" onPress={() => {
-        const updated = [...loaded, next];
-        change('loaded', updated);
-        if (updated.length === cargo.length) solve(node.id, { loaded: updated });
-        else announce?.(`تم تحميل الصناديق: ${updated.length.toLocaleString('ar-SA')}/٣`);
-      }} /> : null}
-    </View>;
-  }
+  if (node.id === 'load') return <UqairBalance data={data} change={change} solve={solve} fail={fail} />;
   if (node.id === 'approach') return <View style={s.gap}>
     <T style={s.text}>وصلت إلى رصيف السفينة. اصعد عبر الممر الخشبي حتى تصل إلى سطحها.</T>
     <GameButton label="وصلت إلى نقطة الصعود" testID="uqair-approach-ship" icon="anchor" onPress={() => solve(node.id)} />
@@ -450,6 +459,39 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
     ]}
     onComplete={() => solve(node.id)}
   />;
+}
+
+/** Load the dhow so it sits level: crates go to port, starboard or over the keel (one crate only fits there). */
+const UQAIR_CRATES = [{ id: 'crate1', kg: 40 }, { id: 'crate2', kg: 25 }, { id: 'crate3', kg: 15 }];
+const WATER_KG = 30; // fresh-water jars already lashed on the starboard side
+function UqairBalance({ data, change, solve, fail }: Pick<Props, 'data' | 'change' | 'solve' | 'fail'>) {
+  const place = strings(data.values.place);
+  const at = (i: number) => place[i] ?? '';
+  const right = WATER_KG + UQAIR_CRATES.reduce((t, c, i) => t + (at(i) === 'R' ? c.kg : 0), 0);
+  const left = UQAIR_CRATES.reduce((t, c, i) => t + (at(i) === 'L' ? c.kg : 0), 0);
+  const tilt = right - left, allPlaced = UQAIR_CRATES.every((_, i) => at(i));
+  const set = (i: number, side: string) => {
+    if (side === 'M' && place.some((p, j) => p === 'M' && j !== i)) { fail('فوق القاعدة (الوسط) ما يتسع إلا صندوق واحد.'); return; }
+    const next = UQAIR_CRATES.map((_, j) => (j === i ? side : at(j))); change('place', next);
+  };
+  return <View style={s.gap}>
+    <T weight="bold" style={s.text}>وازن حمولة السفينة</T>
+    <T style={s.text}>{`النوخذة: «جرار الماء (${WATER_KG.toLocaleString('ar-SA')} كجم) مربوطة على اليمين. وزّع الصناديق بحيث ما تميل السفينة أكثر من ١٠ كجم لأي جهة.»`}</T>
+    <Svg width="100%" height={110} viewBox="0 0 240 110">
+      <Rect x={0} y={78} width={240} height={32} fill="#7FB3C8" />
+      <Path d={`M40 70 L200 70 L182 92 L58 92 Z`} fill="#8C5E35" transform={`rotate(${Math.max(-14, Math.min(14, tilt / 4))} 120 80)`} />
+      <Line x1={120} y1={18} x2={120} y2={70} stroke="#5A3D25" strokeWidth={3} transform={`rotate(${Math.max(-14, Math.min(14, tilt / 4))} 120 80)`} />
+    </Svg>
+    <T weight="bold" style={[s.text, { textAlign: 'center', color: Math.abs(tilt) <= 10 ? P.palmDeep : P.terracottaDeep }]}>{tilt === 0 ? 'متوازنة تمامًا' : `تميل ${tilt > 0 ? 'لليمين' : 'لليسار'} ${Math.abs(tilt).toLocaleString('ar-SA')} كجم`}</T>
+    {UQAIR_CRATES.map((c, i) => <View key={c.id} style={s.sortGroup}>
+      <T weight="semi" style={s.text}>{`صندوق دبس ${(i + 1).toLocaleString('ar-SA')} · ${c.kg.toLocaleString('ar-SA')} كجم`}</T>
+      <View style={s.row}>{[['L', 'يسار'], ['M', 'الوسط'], ['R', 'يمين']].map(([k, l]) => <Choice key={k} testID={`uqair-place-${i}-${k}`} label={l} selected={at(i) === k} onPress={() => set(i, k)} />)}</View>
+    </View>)}
+    <GameButton label="ثبّت الحمولة" testID="uqair-balance-check" icon="anchor" onPress={() => !allPlaced ? fail('وزّع الصناديق الثلاثة أولًا.') : Math.abs(tilt) <= 10
+      ? solve('load', { loaded: UQAIR_CRATES.map(c => c.id), place, tilt })
+      : fail(`السفينة تميل ${Math.abs(tilt).toLocaleString('ar-SA')} كجم. انقل صندوقًا للجهة الثانية.`)} />
+    <T style={s.note}>توزيع الحمولة يحفظ توازن السفينة في البحر. الأوزان هنا تبسيط للعب.</T>
+  </View>;
 }
 
 interface DialogueLine { speaker: string; text: string }
@@ -573,20 +615,27 @@ function AsfarTask({ node, solve, fail }: Props) {
 
 /** Shore binoculars: spot the four groups of birds through the binoculars, then answer three questions from the signs. */
 function AsfarBinoculars({ solve, fail }: Pick<Props, 'solve' | 'fail'>) {
-  const [seen, setSeen] = useState<number[]>([]);
+  const [album, setAlbum] = useState<number[]>([]);
+  const [focus, setFocus] = useState<number | null>(null);
   const [step, setStep] = useState(0);
-  const allSeen = seen.length === ASFAR_INFO.spots.length;
+  const allSeen = album.length === ASFAR_INFO.spots.length;
   if (!allSeen) return <View style={s.gap}>
-    <T weight="bold" style={s.text}>{`ارفع المنظار وارصد الطيور: ${seen.length.toLocaleString('ar-SA')}/${ASFAR_INFO.spots.length.toLocaleString('ar-SA')}`}</T>
-    {ASFAR_INFO.spots.map((label, i) => <Choice key={i} testID={`asfar-spot-${i}`} label={label} selected={seen.includes(i)} mark={seen.includes(i) ? 'check-circle' : 'eye'}
-      onPress={() => { if (!seen.includes(i)) setSeen([...seen, i]); }} />)}
+    <T weight="bold" style={s.text}>{`ارفع المنظار والكاميرا: ألبوم الرصد ${album.length.toLocaleString('ar-SA')}/${ASFAR_INFO.spots.length.toLocaleString('ar-SA')}`}</T>
+    <T style={s.text}>اختر مشهدًا، وصوّره من بعيد بالتقريب. لا تقترب من الطيور حتى ما تنزعج.</T>
+    {ASFAR_INFO.spots.map((label, i) => <Choice key={i} testID={`asfar-spot-${i}`} label={label} selected={album.includes(i) || focus === i} mark={album.includes(i) ? 'image' : 'eye'}
+      onPress={() => { if (!album.includes(i)) setFocus(i); }} />)}
+    {focus !== null ? <View style={s.row}>
+      <GameButton small testID="asfar-zoom-photo" icon="camera" label="قرّب العدسة وصوّر" onPress={() => { setAlbum([...album, focus]); setFocus(null); }} />
+      <GameButton small variant="cream" testID="asfar-walk-closer" icon="alert-triangle" label="امشِ أقرب للطيور" onPress={() => { setFocus(null); fail('الطيور طارت! في المحمية نرصد من مسافة بعيدة بالمنظار والعدسة، بدون ما نقترب.'); }} />
+    </View> : null}
   </View>;
   const q = ASFAR_INFO.quiz[step];
   return <View style={s.gap}>
+    <View style={s.carry}><Feather name="image" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{`صار عندك ألبوم فيه ${album.length.toLocaleString('ar-SA')} صور، وبيُعرض في جناح المعرض.`}</T></View>
     <T weight="bold" style={s.text}>{`سؤال ${(step + 1).toLocaleString('ar-SA')} من ${ASFAR_INFO.quiz.length.toLocaleString('ar-SA')}: ${q.q}`}</T>
     {q.options.map((o, i) => <Choice key={o} testID={`asfar-quiz-${step}-${i}`} label={o} onPress={() => {
       if (i !== q.correct) { fail('مو هذي. ارجع للوحات اللي قريتها وجرّب مرة ثانية.'); return; }
-      if (step + 1 < ASFAR_INFO.quiz.length) setStep(step + 1); else solve('birds');
+      if (step + 1 < ASFAR_INFO.quiz.length) setStep(step + 1); else solve('birds', { album: album.map(String) });
     }} />)}
   </View>;
 }
@@ -683,6 +732,7 @@ const s = StyleSheet.create({
   pickTick: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 },
   note: { fontFamily: F.medium, fontSize: 12, lineHeight: 19, color: '#6B5A45' },
+  carry: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, backgroundColor: '#EEF3E6', borderRadius: 12, padding: 10 },
   thermo: { alignSelf: 'center', width: 26, height: 120, borderRadius: 13, borderWidth: 2, borderColor: '#5A4A37', justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: '#FFF8EC' },
   thermoFill: { width: '100%' }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
   dialogue: { gap: 12, padding: 12, backgroundColor: P.sand, borderRadius: 18, borderWidth: 1, borderColor: P.dune },
