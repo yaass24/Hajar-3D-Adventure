@@ -10,6 +10,7 @@ import { MISSION_IDS, MissionValues, missionComplete, readWorldProgress, uqairMi
 import { nearestNode } from '@/constants/worldPhysics';
 import { WORLD_NODES, WORLD_STARTS, WorldKey } from '@/constants/adventure3dLayout';
 import { HUD, Joystick, KeyboardHint, LockedStage, PauseMenu, SceneComplete, SceneIntro, usePause, useCompactLandscape, useWideScreen } from '@/components/Game';
+import { useStageLessons } from '@/components/StageLessons';
 import { useGamepadMovement, useInputProfile, useKeyboardMovement, usePauseKey } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
@@ -85,12 +86,14 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const voyagePending = world === 'uqair' && data.done.includes('voyage') && !data.done.includes('arrived');
   const sailing = voyagePending;
   const animateSailing = sailing && phase === 'play' && !paused && !panel && ready && !failed;
-  const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending;
+  // Required reading waits while a task panel is open or the dhow is at sea.
+  const lessons = useStageLessons(stage.key, data.done.filter(id => MISSION_IDS[world].includes(id)).length, MISSION_IDS[world].length, phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending);
+  const active = phase === 'play' && focused && !paused && !panel && ready && !failed && !voyagePending && !lessons.pending;
   const interactRef = useRef<() => void>(() => {});
   const finishRef = useRef<null | (() => void)>(null);
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p), () => finishRef.current?.());
-  usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
+  usePauseKey(() => { if (phase === 'play' && !lessons.pending) setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
@@ -206,7 +209,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       if (world === 'market' && target === 'bisht') setAdventure({ bishtDesign: String(updated.values.embroidery) as BishtDesign });
     }
   };
-  const finishReady = allDone && !paused && ready && !failed;
+  const finishReady = allDone && !paused && ready && !failed && !lessons.pending;
   useEffect(() => { finishRef.current = finishReady ? finish : null; });
   const finish = () => {
     if (!missionComplete(world, live.current) || completeLock.current) return;
@@ -298,7 +301,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         <T weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: entrance ? C.white : C.white, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{finished ? `✓ ${sign.name}` : sign.name}</T>
       </View>;
     })}
-    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode}
+    <HUD lessons stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode}
       objective={allDone ? 'اكتملت مهام المكان. احفظ إنجازك وانتقل.' : world === 'uqair' ? uqairObjective(data, nearby?.id) : world === 'palace' && next !== 'guide' ? 'امشِ خلف الجد، وانتظره عند القرينة قبل التفاعل.' : WORLD_NODES[world].find(n => n.id === next)?.name ?? stage.goal}
       counter={world === 'uqair' ? uqairCounter(data, panel) : `${data.done.length.toLocaleString('ar-SA')}/${MISSION_IDS[world].length.toLocaleString('ar-SA')}`} onPause={() => setPaused(true)} />
     <View style={{ flex: 1 }} pointerEvents="box-none">
@@ -314,7 +317,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         {(nearby || world !== 'uqair') ? <GameButton variant="action" label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {world === 'market' && active && heartbeat.z > 16.5 ? <GameButton small label="اركب الحافلة" icon="truck" variant="cream" testID="market-bus" onPress={() => { input.current = { x: 0, y: 0 }; phaseRef.current = 'bus'; setPhase('bus'); }} /> : null}
         {world === 'uqair' && active && Math.hypot(heartbeat.x - UQAIR_FISH_SPOT.x, heartbeat.z - UQAIR_FISH_SPOT.z) < 2.4 ? <GameButton small label="صيد السمك" icon="anchor" variant="cream" testID="uqair-fishing" onPress={() => { input.current = { x: 0, y: 0 }; setFishing(true); }} /> : null}
-        {allDone ? <GameButton variant="action" label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
+        {allDone ? <GameButton variant="action" label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={!finishReady} /> : null}
       </View>
     </View>
     {world === 'uqair' ? <UqairFishing visible={fishing} onClose={() => setFishing(false)} caught={Array.isArray(data.values.fish) ? data.values.fish as string[] : []}
@@ -333,6 +336,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         </View>
       </View>
     </Modal>
+    {lessons.card}
     <PauseMenu visible={paused} onResume={() => setPaused(false)} onRetry={reset} />
   </View>;
 }

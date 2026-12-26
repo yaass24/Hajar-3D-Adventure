@@ -1,11 +1,12 @@
 import { C, shade } from '@/components/home/kit';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { STAGES, StageInfo } from '@/constants/content';
 import { GameButton, IconBtn, MenuBar, PointsPill, T, TopBar, tap, useEdges } from '@/components/ui';
+import { MapGround } from '@/components/MapGround';
+import { StageArt } from '@/components/StageStamp';
 import { InventoryModal } from '@/components/Game';
 
 import { useGame } from '@/context/GameContext';
@@ -29,14 +30,19 @@ export default function MapScreen() {
   const colW = (W - 48) / cols;
   const cardW = wideMap ? Math.min(330, colW - 40) : Math.min(W * 0.58, 250);
   const imgH = wideMap ? Math.round(cardW * 0.52) : IMG_H;
-  const rowH = imgH + 104;
+  const rowH = imgH + 170;
   const xs = STAGES.map((_, i) => {
     if (!wideMap) return i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14;
     const r = Math.floor(i / cols), k = i % cols;
     return r % 2 === 0 ? W - 24 - colW * (k + 0.5) : 24 + colW * (k + 0.5);
   });
   const ys = STAGES.map((_, i) => (wideMap ? 30 + Math.floor(i / cols) * rowH : 24 + i * ROW) + imgH / 2);
-  const totalH = ys[n - 1] + imgH;
+  const totalH = ys[n - 1] + imgH / 2 + (wideMap ? 130 : 70);
+  // Each landmark's drawing stands beside its card on phones, and under it on wide screens.
+  const artScale = wideMap ? 1.7 : Math.min(1.6, (W - cardW - 40) / 64);
+  const artAt = (i: number) => wideMap
+    ? { left: xs[i] - cardW / 2 + 4, top: ys[i] + imgH / 2 + 38 }
+    : { left: i % 2 === 0 ? (W - cardW - 14) / 2 - 32 * artScale : W - (W - cardW - 14) / 2 - 32 * artScale, top: ys[i] - 22 * artScale };
   // The road from the oasis to the given stop. The part already travelled is drawn over it in yellow.
   const route = (last: number) => {
   let d = `M ${xs[0]} ${ys[0]}`;
@@ -71,14 +77,13 @@ export default function MapScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
-      <TopBar title="رحلة هجر" section="/map" onBack={() => router.replace('/')}
+      <TopBar title="خريطة الرحلة" section="/map" onBack={() => router.replace('/')}
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" onPress={() => setInv(true)} /></View>} />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, height: totalH }}>
-          <Svg width={W} height={totalH} style={StyleSheet.absoluteFill}>
-            <Path d={route(n - 1)} stroke={C.line} strokeWidth={4} strokeDasharray="3 12" fill="none" strokeLinecap="round" />
-            <Path d={route(currentIndex < 0 ? n - 1 : currentIndex)} stroke={C.yellow} strokeWidth={4} fill="none" strokeLinecap="round" />
-          </Svg>
+          <MapGround width={W} height={totalH} road={route(n - 1)} travelled={route(currentIndex < 0 ? n - 1 : currentIndex)}
+            clear={{ at: STAGES.map((_, i) => { const a = artAt(i); return { x: a.left + 32 * artScale, y: a.top + 22 * artScale }; }), r: 42 * artScale }} />
+          {STAGES.map((st, i) => <View key={st.key} pointerEvents="none" style={[s.art, artAt(i), !isUnlocked(st.id) && { opacity: 0.55 }]}><StageArt stage={st.key} scale={artScale} /></View>)}
           {STAGES.map((st, i) => {
             const locked = !isUnlocked(st.id);
             const done = isCompleted(st.id);
@@ -86,14 +91,14 @@ export default function MapScreen() {
             return (
               <Pressable key={st.id} testID={`map-stage-${st.key}`} accessibilityRole="button" accessibilityLabel={st.name} onPress={() => open(st)}
                 style={({ pressed }) => [s.node, { width: cardW, left: xs[i] - cardW / 2, top: ys[i] - imgH / 2, transform: [{ scale: pressed ? 0.96 : 1 }] }]}>
-                <View style={[s.poster, { height: imgH }, isCur && s.posterCurrent]}>
-                  <Image source={st.mapImage ?? undefined} style={[{ width: '100%', height: '100%' }, locked && { opacity: 0.35 }]} resizeMode="cover" />
-                  {locked || done ? <View style={[s.mark, done && { backgroundColor: C.yellow }]}><Feather name={done ? 'check' : 'lock'} size={16} color={done ? C.ink : C.white} /></View> : null}
+                <View style={[s.poster, { height: imgH }, done && { borderColor: C.yellow }, isCur && s.posterCurrent]}>
+                  <Image source={st.mapImage ?? undefined} style={[{ width: '100%', height: '100%' }, locked && { opacity: 0.45 }]} resizeMode="cover" />
+                  {locked ? <View style={s.lockVeil}><View style={s.lock}><Feather name="lock" size={18} color={C.white} /></View></View> : null}
                 </View>
                 <View style={[s.plate, isCur && { backgroundColor: C.yellow }]}>
                   <T weight="black" style={[s.plateNumber, { color: isCur ? C.ink : locked ? C.soft : C.yellow }]}>{(i + 1).toLocaleString('ar-SA')}</T>
                   <T weight="semi" numberOfLines={1} style={[s.plateName, { color: isCur ? C.ink : locked ? C.soft : C.white }]}>{st.name}</T>
-                  {isCur ? <Feather name="play" size={17} color={C.ink} style={{ transform: [{ scaleX: -1 }] }} /> : null}
+                  {isCur || done ? <Feather name={done ? 'check' : 'play'} size={17} color={isCur ? C.ink : C.yellow} style={isCur ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
                 </View>
               </Pressable>
             );
@@ -114,12 +119,14 @@ export default function MapScreen() {
 
 const s = StyleSheet.create({
   node: { position: 'absolute', alignItems: 'center' },
-  poster: { width: '100%', height: IMG_H, borderTopLeftRadius: 8, borderTopRightRadius: 8, overflow: 'hidden', backgroundColor: C.deep },
-  posterCurrent: { borderWidth: 4, borderBottomWidth: 0, borderColor: C.yellow },
-  mark: { position: 'absolute', top: 8, right: 8, width: 32, height: 32, borderRadius: 6, backgroundColor: shade(0.86), alignItems: 'center', justifyContent: 'center' },
-  plate: { width: '100%', minHeight: 44, flexDirection: 'row-reverse', alignItems: 'center', gap: 10, paddingHorizontal: 12, backgroundColor: C.raised, borderBottomLeftRadius: 8, borderBottomRightRadius: 8 },
+  art: { position: 'absolute' },
+  poster: { width: '100%', height: IMG_H, borderRadius: 8, overflow: 'hidden', backgroundColor: C.deep, borderWidth: 3, borderColor: C.line },
+  posterCurrent: { borderWidth: 5, borderColor: C.yellow },
+  lockVeil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  lock: { width: 40, height: 40, borderRadius: 20, backgroundColor: shade(0.86), alignItems: 'center', justifyContent: 'center' },
+  plate: { marginTop: -18, maxWidth: '94%', minHeight: 42, flexDirection: 'row-reverse', alignItems: 'center', gap: 9, paddingHorizontal: 12, backgroundColor: C.deep, borderRadius: 8 },
   plateNumber: { fontSize: 20, lineHeight: 31 },
-  plateName: { flex: 1, fontSize: 16, lineHeight: 26 },
+  plateName: { flexShrink: 1, fontSize: 16, lineHeight: 26 },
   footer: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, backgroundColor: C.deep, paddingHorizontal: 16, paddingVertical: 10 },
   disclaimer: { fontSize: 12, color: C.soft, textAlign: 'center', paddingHorizontal: 30 },
 });

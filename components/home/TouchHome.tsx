@@ -34,7 +34,6 @@ export function TabletHome(p: HomeProps) {
       <Points n={p.points} size={20} height={short ? 48 : 58} />
       <View style={{ flexDirection: 'row-reverse', gap: 10 }}>
         <IconTile icon="map" label="خريطة الرحلة" size={short ? 48 : 58} onPress={() => p.go('/map')} />
-        <IconTile icon="book-open" label="موسوعة هجر" size={short ? 48 : 58} onPress={() => p.go('/encyclopedia')} />
         <IconTile icon="award" label="الأختام" size={short ? 48 : 58} onPress={() => p.go('/achievements')} />
         <IconTile icon="sliders" label="الإعدادات" testID="settings-button" size={short ? 48 : 58} onPress={p.onSettings} />
       </View>
@@ -111,7 +110,7 @@ export function PhoneHome(p: HomeProps) {
         </View>
       </View>
       <View testID="home-footer" style={{ flexDirection: 'row-reverse', backgroundColor: C.deep, paddingBottom: Math.max(0, bottom - 6) }}>
-        {([['map', 'الرحلة', '/map'], ['book', 'الموسوعة', '/encyclopedia'], ['bookmark', 'الجواز', '/passport'], ['award', 'الأختام', '/achievements']] as const).map(([icon, l, to]) =>
+        {([['map', 'الخريطة', '/map'], ['bookmark', 'الجواز', '/passport'], ['award', 'الأختام', '/achievements']] as const).map(([icon, l, to]) =>
           <Pressable key={to} accessibilityRole="button" accessibilityLabel={l} onPress={() => p.go(to)} style={({ pressed }) => ({ flex: 1, minHeight: 64, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
             <Feather name={icon} size={22} color={C.white} /><X style={{ fontSize: 14, lineHeight: 22 }}>{l}</X>
           </Pressable>)}

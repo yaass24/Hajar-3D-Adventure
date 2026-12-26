@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased: the map returns, lessons inside the stages
+- The journey map has its winding sand road again, over illustrated farm plots, palms and a canal, with a drawing of each landmark.
+- The encyclopedia section is gone. Its facts are now each stage's ordered, required instructions: they open before each task and all must be read before the stage can be finished. A button in the stage reopens the ones already read. The old link goes to the map.
+- The two-player game never stops for them; there the same button lists them all.
+
 ## Unreleased: title screen per device
 - New title screen with one identity and four layouts: laptop website (header, stages, characters, footer), PlayStation mode, iPad and phone.
 - PlayStation mode turns on by itself when a controller is connected to a laptop; players can also pick لابتوب / بلايستيشن on the screen or in Settings.

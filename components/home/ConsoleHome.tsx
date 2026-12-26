@@ -19,7 +19,7 @@ export function ConsoleHome(p: HomeProps) {
   const s = p.stages[sel];
   const tabs = [
     { id: 'ps-tab-journey', label: 'الرحلة', go: () => p.go('/map') },
-    { id: 'ps-tab-encyclopedia', label: 'الموسوعة', go: () => p.go('/encyclopedia') },
+    { id: 'ps-tab-map', label: 'الخريطة', go: () => p.go('/map') },
     { id: 'ps-tab-passport', label: 'الجواز', go: () => p.go('/passport') },
     { id: 'ps-tab-achievements', label: 'الأختام', go: () => p.go('/achievements') },
     { id: 'settings-button', label: 'الإعدادات', go: p.onSettings },

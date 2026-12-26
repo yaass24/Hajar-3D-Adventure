@@ -14,6 +14,7 @@ import {
 import { useGame } from '@/context/GameContext';
 import { Basket } from '@/components/Art';
 import { HUD, Joystick, LearnList, KeyboardHint, PauseMenu, SceneComplete, usePause, useCompactLandscape, useWideScreen } from '@/components/Game';
+import { useStageLessons } from '@/components/StageLessons';
 import { useGamepadMovement, useInputProfile, useKeyboardMovement, usePauseKey } from '@/hooks/useGameInput';
 import { MoveInput } from '@/constants/input';
 import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/components/ui';
@@ -64,7 +65,8 @@ export default function Oasis() {
     const id = setInterval(persist, POS_SAVE_INTERVAL_MS);
     return () => clearInterval(id);
   }, [phase, paused, focused, persist]);
-  const active = ready && phase === 'play' && !paused && focused && !panel;
+  const lessons = useStageLessons('oasis', data.picked.length, HARVEST_TARGET, ready && phase === 'play' && !paused && focused && !panel);
+  const active = ready && phase === 'play' && !paused && focused && !panel && !lessons.pending;
   const nearby = nearestInteractable(position, {
     ...data, farmer: farmerPosition, limeDone: adv.oasisDiscoveries.includes('lime'), nameAvailable: !adv.nameSeen,
   });
@@ -128,13 +130,13 @@ export default function Oasis() {
   const interactRef = useRef(interact);
   const finishPadRef = useRef<() => void>(() => {});
   // ✕ / E: interact with what is close; with nothing close and the basket full, it finishes the stage.
-  const canFinish = data.picked.length >= HARVEST_TARGET && !panel && !paused;
+  const canFinish = data.picked.length >= HARVEST_TARGET && !panel && !paused && !lessons.pending;
   // With a full basket, ✕ by a palm finishes too (there is nothing left to pick).
   interactRef.current = () => { if (canFinish && (!nearby || nearby.kind === 'palm')) finish(); else if (nearby) interact(); };
   finishPadRef.current = () => { if (canFinish) finish(); };
   const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
   const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => setPaused(p => !p), () => finishPadRef.current());
-  usePauseKey(() => { if (phase === 'play') setPaused(p => !p); });
+  usePauseKey(() => { if (phase === 'play' && !lessons.pending) setPaused(p => !p); });
   const device = useInputProfile();
   // The joystick is for touch. Once the keyboard is in use, or on a mouse-only computer, a key hint
   // takes its place; touching the screen brings the joystick back on a hybrid device.
@@ -151,7 +153,7 @@ export default function Oasis() {
     {false && farmLabel.visible && phase === 'play' ? <View pointerEvents="none" testID="oasis-lime-farm-label" style={[s.farmLabel, { left: Math.max(8, Math.min(width - 192, farmLabel.x - 92)), top: Math.max(150, farmLabel.y - 35) }]}>
       <T weight="bold" style={{ color: C.white, fontSize: 13, textAlign: 'center' }}>{LIME_FARM_LABEL.text}</T>
     </View> : null}
-    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} cameraButtonTestID="oasis-camera-mode-button" counter={`${data.picked.length.toLocaleString('ar-SA')}/٦`}
+    <HUD lessons stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} cameraButtonTestID="oasis-camera-mode-button" counter={`${data.picked.length.toLocaleString('ar-SA')}/٦`}
       objective={phase === 'intro' ? 'مهمتك: اجمع ٦ عذوق خلاص ناضجة.' : 'اقترب من النخيل، ثم اقطف العذوق الناضجة.'}
       onPause={() => { persist(); setPaused(true); }} />
     <View style={{ flex: 1 }} pointerEvents="none" />
@@ -233,10 +235,11 @@ export default function Oasis() {
         </View>
         <View style={[{ flex: 1, gap: 7 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
           <GameButton variant="action" testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
-          {data.picked.length >= HARVEST_TARGET ? <GameButton variant="action" testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
+          {data.picked.length >= HARVEST_TARGET ? <GameButton variant="action" testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!canFinish} /> : null}
         </View>
       </View>
     </>}
+    {lessons.card}
     <PauseMenu visible={paused} onResume={() => setPaused(false)} onRetry={reset} />
   </View>;
 }

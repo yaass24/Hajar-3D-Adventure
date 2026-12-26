@@ -1,7 +1,6 @@
 import { C } from '@/components/home/kit';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { STAGES } from '@/constants/content';
 import { ENCY_CATEGORIES, ENCYCLOPEDIA, entriesFor, STAGE_LANDMARK } from '@/constants/encyclopedia';
 import { MenuBar, PointsPill, T, TopBar, useEdges } from '@/components/ui';
@@ -48,14 +47,11 @@ export default function Passport() {
             <T style={s.meta}>{done ? 'خُتم الجواز ✓' : 'لم تُختم بعد'}</T>
             {all.length ? <>
               <View style={s.bar}><View style={[s.fill, { width: `${Math.round(have / all.length * 100)}%` }]} /></View>
-              <T style={s.meta}>{`${have.toLocaleString('ar-SA')}/${all.length.toLocaleString('ar-SA')} معلومات${have < all.length && done ? ' — ارجع للمحطة واسأل نخول عن الباقي' : ''}`}</T>
+              <T style={s.meta}>{`${have.toLocaleString('ar-SA')}/${all.length.toLocaleString('ar-SA')} معلومات${have < all.length && done ? ' — أعد المحطة لتقرأ الباقي' : ''}`}</T>
             </> : null}
           </View>
         </View>;
       })}</View>
-      <Pressable testID="passport-open-ency" onPress={() => router.push('/encyclopedia')} style={s.btn}>
-        <T weight="black" style={s.btnText}>افتح موسوعة هجر</T>
-      </Pressable>
       <T style={s.note}>{`الفئات: ${ENCY_CATEGORIES.filter(c => found.some(e => e.category === c.key)).map(c => c.name).join('، ') || '—'}`}</T>
     </ScrollView>
     <MenuBar section="/passport" />
@@ -76,7 +72,5 @@ const s = StyleSheet.create({
   meta: { fontSize: 12, color: C.soft, textAlign: 'right' },
   bar: { height: 8, borderRadius: 5, backgroundColor: C.raised, overflow: 'hidden', flexDirection: 'row-reverse' },
   fill: { height: '100%', backgroundColor: C.yellow },
-  btn: { backgroundColor: C.yellow, borderRadius: 8, minHeight: 54, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: C.ink, fontSize: 18 },
   note: { fontSize: 12, color: C.soft, textAlign: 'center' },
 });
