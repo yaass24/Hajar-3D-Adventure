@@ -11,7 +11,7 @@ export interface HeroChoice { hero: HeroKey; outfit: OutfitKey }
 
 export const HEROES: { key: HeroKey; name: string; note: string }[] = [
   { key: 'saud', name: 'سعود', note: 'المستكشف الأساسي' },
-  { key: 'girl', name: 'المستكشفة', note: 'بالعباية والشيلة' },
+  { key: 'girl', name: 'سارة', note: 'المستكشفة بعباية البشت' },
 ];
 export const OUTFITS: Record<HeroKey, { key: OutfitKey; name: string }[]> = {
   saud: [
