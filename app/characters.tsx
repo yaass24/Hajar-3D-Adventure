@@ -33,7 +33,7 @@ export default function Characters() {
   })).current;
   const changed = choice.hero !== saved.hero || choice.outfit !== saved.outfit;
   const preview = <View style={[s.stage, wide ? { flex: 1 } : { height: 340 }]} {...pan.panHandlers} testID="hero-preview">
-    <Canvas shadows camera={{ position: [0, 0.95, 2.55], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.82, 0)}>
+    <Canvas shadows camera={{ position: [0, 0.85, 2.85], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.76, 0)}>
       <color attach="background" args={[C.panel]} />
       <hemisphereLight args={['#FFF3DB', '#3B5244', 1.6]} />
       <directionalLight position={[2, 4, 3]} intensity={2.2} castShadow />
