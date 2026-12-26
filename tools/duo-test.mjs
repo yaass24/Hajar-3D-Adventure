@@ -195,9 +195,9 @@ async function market() {
   a.send({ t: 'act', a: { kind: 'approve' } });
   check('market: approved bottle bought at the cheaper shop', await a.until(x => x.room.market.bought.glass?.price === 9));
   pa = await go(a, pa, { x: -16.95, z: 1.35 });
+  a.send({ t: 'act', a: { kind: 'buy', item: 'cap', shop: 'dates' } }); await a.until(x => x.room.market.bought.cap);
   a.send({ t: 'act', a: { kind: 'buy', item: 'label', shop: 'dates' } }); await sleep(150);
   check('market: budget refuses the expensive label', a.room.market.mistakes === 1 && !a.room.market.bought.label);
-  a.send({ t: 'act', a: { kind: 'buy', item: 'cap', shop: 'dates' } }); await a.until(x => x.room.market.bought.cap);
   pb = await go(b, pb, { x: 16.95, z: 9.95 });
   b.send({ t: 'act', a: { kind: 'buy', item: 'label', shop: 'paste' } }); await a.until(x => x.room.market.bought.label);
   a.send({ t: 'act', a: { kind: 'motif', motif: 0 } }); b.send({ t: 'act', a: { kind: 'motif', motif: 1 } }); await sleep(200);
