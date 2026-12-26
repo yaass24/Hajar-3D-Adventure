@@ -231,6 +231,33 @@ async function jawatha() {
   a.ws.close(); b.ws.close();
 }
 
+async function harah() {
+  const code = await createRoom();
+  const a = client(code, 'أ'); await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب'); await b.ready; await b.until(x => x.you);
+  a.send({ t: 'stage', stage: 'harah' }); await b.until(x => x.room.stage === 'harah');
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
+  await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
+  const V = { 1: { x: -6, z: 3.5 }, 2: { x: -6, z: 5.5 }, 3: { x: -6, z: 7.5 }, 4: { x: 6.4, z: 3.5 }, 5: { x: 6.4, z: 5.5 }, 6: { x: 6.4, z: 7.5 } };
+  let pa = { x: -2, z: 12 }, pb = { x: 0.5, z: 12 };
+  const tog = async (c, n) => { const from = c === a ? pa : pb; await walk(c, from, V[n]); if (c === a) pa = V[n]; else pb = V[n]; c.send({ t: 'act', a: { kind: 'valve', valve: n } }); await sleep(150); };
+  await tog(a, 4); check('harah: partner valves cannot be turned', a.errors.some(e => /شريكك/.test(e.text)));
+  check('harah: partner valves are hidden', JSON.stringify(b.room.harah.valves.slice(1, 4)) === '[false,false,false]');
+  // stage 1 (orchard + rice) with solution (1,1,0,0,1,1) also valid for stage 2
+  await tog(a, 1); await tog(a, 2); await tog(b, 5);
+  await walk(a, pa, { x: -2, z: 2.8 }); pa = { x: -2, z: 2.8 }; await walk(b, pb, { x: 2, z: 2.8 }); pb = { x: 2, z: 2.8 };
+  a.send({ t: 'act', a: { kind: 'release' } }); await sleep(100); b.send({ t: 'act', a: { kind: 'release' } }); await sleep(250);
+  check('harah: a wrong flow is a mistake (flooded/dry)', a.room.harah.mistakes === 1 && a.room.harah.stage === 0);
+  await tog(b, 6);
+  await walk(b, pb, { x: 2, z: 2.8 }); pb = { x: 2, z: 2.8 };
+  a.send({ t: 'act', a: { kind: 'release' } }); await sleep(100); b.send({ t: 'act', a: { kind: 'release' } });
+  check('harah: stage one done', await a.until(x => x.room.harah.stage === 1));
+  a.send({ t: 'act', a: { kind: 'release' } }); await sleep(100); b.send({ t: 'act', a: { kind: 'release' } });
+  check('harah: all four fields watered completes the stage', await a.until(x => x.room.harah.done));
+  a.ws.close(); b.ws.close();
+}
+
 async function browsers() {
   const puppeteer = (await import('puppeteer')).default;
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -311,6 +338,7 @@ try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e))
 try { await palace(); } catch (e) { check('palace test crashed', false, String(e)); }
 try { await market(); } catch (e) { check('market test crashed', false, String(e)); }
 try { await jawatha(); } catch (e) { check('jawatha test crashed', false, String(e)); }
+try { await harah(); } catch (e) { check('harah test crashed', false, String(e)); }
 try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter(r => !r.ok).length;

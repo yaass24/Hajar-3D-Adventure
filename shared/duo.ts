@@ -61,9 +61,11 @@ export type DuoAction =
   | { kind: 'reject' }
   | { kind: 'motif'; motif: number }
   | { kind: 'place'; card: number; slot: number }
-  | { kind: 'answer'; choice: number };
-export type DuoStage = 'oasis' | 'qarah' | 'palace' | 'market' | 'jawatha';
-export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }, { key: 'market', name: 'المرحلة ٤: سوق القيصرية — هوية المنتج' }, { key: 'jawatha', name: 'المرحلة ٥: مسجد جواثا — ثاني جمعة في الإسلام' }];
+  | { kind: 'answer'; choice: number }
+  | { kind: 'valve'; valve: number }
+  | { kind: 'release' };
+export type DuoStage = 'oasis' | 'qarah' | 'palace' | 'market' | 'jawatha' | 'harah';
+export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }, { key: 'market', name: 'المرحلة ٤: سوق القيصرية — هوية المنتج' }, { key: 'jawatha', name: 'المرحلة ٥: مسجد جواثا — ثاني جمعة في الإسلام' }, { key: 'harah', name: 'المرحلة ٦: عين الحارة — عيون الأحساء' }];
 /** Where each player starts in each duo stage. */
 export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; yaw: number }>> = {
   oasis: { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } },
@@ -71,6 +73,7 @@ export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; ya
   palace: { p1: { x: -1.0, z: 9, yaw: Math.PI }, p2: { x: 1.0, z: 9, yaw: Math.PI } },
   market: { p1: { x: -2.5, z: 11, yaw: Math.PI }, p2: { x: 0.5, z: 11, yaw: Math.PI } },
   jawatha: { p1: { x: -1.0, z: 13, yaw: Math.PI }, p2: { x: 1.0, z: 13, yaw: Math.PI } },
+  harah: { p1: { x: -2.0, z: 12, yaw: Math.PI }, p2: { x: 0.5, z: 12, yaw: Math.PI } },
 };
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -315,6 +318,56 @@ export function applyJawathaAction(s: JawathaDuoState, who: Slot, at: { x: numbe
   return { state: s, error: 'غير متاح هنا.' };
 }
 
+/* ---------------- Level 6 duo: Ain Al-Harrah ---------------- */
+
+/** Each field is fed by two channels; a channel runs only when both its valves are open. A field needs exactly one running channel (two floods it). */
+export const HARAH_FIELDS: Record<'A' | 'B' | 'C' | 'D', { name: string; feeds: [number, number][] }> = {
+  A: { name: 'بستان النخيل', feeds: [[1, 4], [2, 5]] },
+  B: { name: 'حقل الأرز', feeds: [[2, 6], [3, 4]] },
+  C: { name: 'مزرعة اللومي', feeds: [[1, 6], [3, 5]] },
+  D: { name: 'حوض البرسيم', feeds: [[1, 5], [2, 4]] },
+};
+/** p1 works valves 1–3 on the west bank, p2 valves 4–6 on the east bank. */
+export const HARAH_VALVES: Record<number, { slot: Slot; x: number; z: number }> = {
+  1: { slot: 'p1', x: -6, z: 3.5 }, 2: { slot: 'p1', x: -6, z: 5.5 }, 3: { slot: 'p1', x: -6, z: 7.5 },
+  4: { slot: 'p2', x: 6.4, z: 3.5 }, 5: { slot: 'p2', x: 6.4, z: 5.5 }, 6: { slot: 'p2', x: 6.4, z: 7.5 },
+};
+export const HARAH_GATES: Record<Slot, { x: number; z: number }> = { p1: { x: -2, z: 2.8 }, p2: { x: 2, z: 2.8 } };
+export const HARAH_STAGES: ('A' | 'B' | 'C' | 'D')[][] = [['A', 'B'], ['A', 'B', 'C', 'D']];
+export interface HarahDuoState { valves: boolean[]; stage: number; press: Partial<Record<Slot, number>>; mistakes: number; done: boolean }
+export const newHarahDuo = (): HarahDuoState => ({ valves: [false, false, false, false, false, false, false], stage: 0, press: {}, mistakes: 0, done: false });
+export function harahFlow(valves: boolean[]): Record<'A' | 'B' | 'C' | 'D', number> {
+  const out = {} as Record<'A' | 'B' | 'C' | 'D', number>;
+  (Object.keys(HARAH_FIELDS) as ('A' | 'B' | 'C' | 'D')[]).forEach(f => { out[f] = HARAH_FIELDS[f].feeds.filter(([a, b]) => valves[a] && valves[b]).length; });
+  return out;
+}
+export function applyHarahAction(s: HarahDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction, now: number):
+  { state: HarahDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind === 'valve') {
+    const v = HARAH_VALVES[a.valve];
+    if (!v) return { state: s, error: 'بوابة غير معروفة.' };
+    if (v.slot !== who) return { state: s, error: 'هذي بوابة شريكك على الضفة الثانية.' };
+    if (dist(at, v) > 1.8) return { state: s, error: 'اقترب من البوابة.' };
+    const valves = s.valves.map((x, i) => (i === a.valve ? !x : x));
+    return { state: { ...s, valves, press: {} }, event: `${valves[a.valve] ? 'فتحت' : 'سكّرت'} البوابة ${a.valve.toLocaleString('ar-SA')}.` };
+  }
+  if (a.kind === 'release') {
+    if (dist(at, HARAH_GATES[who]) > 1.6) return { state: s, error: 'قف عند بوابة العين حقتك.' };
+    const press = { ...s.press, [who]: now }, other = press[who === 'p1' ? 'p2' : 'p1'];
+    if (other === undefined || now - other > LIFT_WINDOW_MS) return { state: { ...s, press }, event: 'رفعت بوابة العين… شريكك لازم يرفع معك في نفس اللحظة.' };
+    const flow = harahFlow(s.valves), need = HARAH_STAGES[s.stage];
+    const flooded = need.filter(f => flow[f] > 1), dry = need.filter(f => flow[f] === 0);
+    if (flooded.length || dry.length) {
+      const msg = [flooded.length ? `غرق: ${flooded.map(f => HARAH_FIELDS[f].name).join('، ')}` : '', dry.length ? `عطشان: ${dry.map(f => HARAH_FIELDS[f].name).join('، ')}` : ''].filter(Boolean).join(' · ');
+      return { state: { ...s, press: {}, mistakes: s.mistakes + 1 }, event: `جرى الماء: ${msg}. عدّلوا البوابات.` };
+    }
+    const stage = s.stage + 1, done = stage >= HARAH_STAGES.length;
+    return { state: { ...s, press: {}, stage: done ? s.stage : stage, done }, event: done ? 'وصل الماء للحقول الأربعة بالتساوي!' : 'ارتوى البستان وحقل الأرز. الحين وزّعوا الماء على الحقول الأربعة.' };
+  }
+  return { state: s, error: 'غير متاح هنا.' };
+}
+
 /* ---------------- Messages ---------------- */
 
 export type ClientMsg =
@@ -326,7 +379,11 @@ export type ClientMsg =
   | { t: 'lobby' }
   | { t: 'stage'; stage: DuoStage };
 
-export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState; market: MarketDuoState; jawatha: JawathaDuoState;
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState; market: MarketDuoState; jawatha: JawathaDuoState; harah: HarahDuoState;
+  /** your own valves only (the partner's are hidden) */
+  harahMine?: number[];
+  /** how many channels reach each field right now */
+  harahFlow?: Record<'A' | 'B' | 'C' | 'D', number>;
   /** your own whisper from the guide */
   palaceClue?: string;
   /** only the symbols on YOUR wall (the server never sends the full code before the end) */
@@ -354,7 +411,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };
-    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' || o.stage === 'market' || o.stage === 'jawatha' ? { t: 'stage', stage: o.stage } : null;
+    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' || o.stage === 'market' || o.stage === 'jawatha' || o.stage === 'harah' ? { t: 'stage', stage: o.stage } : null;
     case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
     case 'act': {
       const a = o.a as Record<string, unknown> | undefined;
@@ -368,6 +425,8 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (a.kind === 'motif' && Number.isInteger(a.motif) && (a.motif as number) >= 0 && (a.motif as number) < 3) return { t: 'act', a: { kind: 'motif', motif: a.motif as number } };
       if (a.kind === 'place' && Number.isInteger(a.card) && Number.isInteger(a.slot)) return { t: 'act', a: { kind: 'place', card: a.card as number, slot: a.slot as number } };
       if (a.kind === 'answer' && Number.isInteger(a.choice)) return { t: 'act', a: { kind: 'answer', choice: a.choice as number } };
+      if (a.kind === 'valve' && Number.isInteger(a.valve)) return { t: 'act', a: { kind: 'valve', valve: a.valve as number } };
+      if (a.kind === 'release') return { t: 'act', a: { kind: 'release' } };
       if (a.kind === 'mark' && str(a.place, 12)) return { t: 'act', a: { kind: 'mark', place: a.place as string } };
       if (a.kind === 'lever') return { t: 'act', a: { kind: 'lever' } };
       if (a.kind === 'press') return { t: 'act', a: { kind: 'press' } };

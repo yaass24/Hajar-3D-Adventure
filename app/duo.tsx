@@ -15,7 +15,7 @@ import { EnginePosition } from '@/components/oasis-3d/OasisScene';
 import { createDuoRoom, DuoStatus, useDuoRoom } from '@/hooks/useDuoRoom';
 import { choiceOf, DuoOasisProps, DuoPartner, DuoSelfRing, SLOT_COLOR } from '@/components/duo/DuoOasisProps';
 import {
-  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, JAWATHA_BOARD, JAWATHA_CARDS, JAWATHA_EVENTS, JAWATHA_QUESTIONS, JAWATHA_SIGNS, MARKET_BUDGET, MARKET_ITEMS, MARKET_MOTIFS, MARKET_SHOPS, MarketItem, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
+  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, HARAH_FIELDS, HARAH_GATES, HARAH_STAGES, HARAH_VALVES, JAWATHA_BOARD, JAWATHA_CARDS, JAWATHA_EVENTS, JAWATHA_QUESTIONS, JAWATHA_SIGNS, MARKET_BUDGET, MARKET_ITEMS, MARKET_MOTIFS, MARKET_SHOPS, MarketItem, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
 } from '@/shared/duo';
 import { WorldView } from '@/components/adventure-3d/WorldView';
 import { DuoPalaceProps, DuoQarahProps } from '@/components/duo/DuoQarahProps';
@@ -26,6 +26,7 @@ const QARAH_ROLE: Record<Slot, string> = { p1: 'مستكشف الكهف الغر
 const PALACE_ROLE: Record<Slot, string> = { p1: 'يعرف بداية الجولة', p2: 'يعرف نهاية الجولة' };
 const MARKET_ROLE: Record<Slot, string> = { p1: 'مشتري الممرات الغربية', p2: 'مشتري الممرات الشرقية' };
 const JAWATHA_ROLE: Record<Slot, string> = { p1: 'قارئ لوحة البناء', p2: 'قارئ لوحة الجمعة' };
+const HARAH_ROLE: Record<Slot, string> = { p1: 'بوابات الضفة الغربية ١–٣', p2: 'بوابات الضفة الشرقية ٤–٦' };
 const SYMBOL_COLORS = ['#3E6B4E', '#D99A2B', '#2F6F9A', '#A0643A', '#7A4E9A', '#A8432F'];
 const STATUS_TEXT: Record<DuoStatus, string> = {
   idle: '', connecting: 'جارٍ الاتصال…', online: 'متصل', reconnecting: 'انقطع الاتصال، نعيد المحاولة…',
@@ -45,7 +46,7 @@ export default function Duo() {
     setJoining(true);
     try { enter(await createDuoRoom()); } catch (e) { alert(String((e as Error).message)); } finally { setJoining(false); }
   }} onJoin={enter} busy={joining} />;
-  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'palace' ? <DuoPalace room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'market' ? <DuoMarket room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'jawatha' ? <DuoJawatha room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
+  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'palace' ? <DuoPalace room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'market' ? <DuoMarket room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'jawatha' ? <DuoJawatha room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'harah' ? <DuoHarah room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
   return <Lobby code={code} duo={duo} onLeave={() => { setCode(null); if (Platform.OS === 'web') router.setParams({ room: '' }); }} />;
 }
 
@@ -102,7 +103,7 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
       return <View key={slot} style={[s.player, { borderColor: SLOT_COLOR[slot] }]} testID={`duo-seat-${slot}`}>
         <View style={[s.dot, { backgroundColor: SLOT_COLOR[slot] }]} />
         <View style={{ flex: 1 }}>
-          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : duo.room?.stage === 'palace' ? PALACE_ROLE : duo.room?.stage === 'market' ? MARKET_ROLE : duo.room?.stage === 'jawatha' ? JAWATHA_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
+          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : duo.room?.stage === 'palace' ? PALACE_ROLE : duo.room?.stage === 'market' ? MARKET_ROLE : duo.room?.stage === 'jawatha' ? JAWATHA_ROLE : duo.room?.stage === 'harah' ? HARAH_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
           <T style={s.small}>{p ? `${p.name}${p.connected ? '' : ' · غير متصل'}` : 'بانتظار لاعب…'}</T>
         </View>
         <T weight="bold" style={{ color: p?.ready ? C.good : C.soft }}>{p ? (p.ready ? 'جاهز' : 'غير جاهز') : ''}</T>
@@ -111,7 +112,9 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
     <View style={s.card}>
       <T weight="black" style={s.h2}>اختيار المرحلة</T>
       <View style={{ gap: 8 }}>{DUO_STAGES.map(st => <GameButton key={st.key} testID={`duo-stage-${st.key}`} small variant="cream" icon={duo.room?.stage === st.key ? 'check' : 'map'} label={st.name} onPress={() => duo.send({ t: 'stage', stage: st.key })} />)}</View>
-      <T style={s.small}>{duo.room?.stage === 'jawatha'
+      <T style={s.small}>{duo.room?.stage === 'harah'
+        ? 'كل لاعب يتحكم بثلاث بوابات على ضفة، ولا يشوف بوابات شريكه. كل حقل تجيه قناتين، والقناة تجري بس إذا انفتحت بوابتها من الضفتين. الحقل يحتاج قناة وحدة: لو جته ثنتين يغرق. وفي الأخير ترفعون بوابة العين معًا.'
+        : duo.room?.stage === 'jawatha'
         ? 'تحقيق تاريخي باحترام حول المسجد: كل لاعب معه بطاقتين من قصة المسجد ولوحة يقرأها. رتبوا الخط الزمني معًا، وبعدها كل واحد يجاوب عن اللوحة اللي قرأها شريكه.'
         : duo.room?.stage === 'market'
         ? `ميزانية مشتركة ${MARKET_BUDGET} ريال. كل لاعب يشتري من دكاكين ممراته بس، ويشوف أسعارها بس: قارنوا الأسعار بالكلام. الزجاجة شراء كبير يحتاج موافقة الثاني، وفي الأخير تتفقون على نقش الملصق.`
@@ -580,6 +583,82 @@ function DuoJawatha({ room, you, duo }: { room: RoomView; you: Slot; duo: Return
     <GameNotice text={notice} offset={174} />
     <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
       {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
+    </View>
+  </View>;
+}
+
+/** المرحلة ٦ الثنائية: two banks of valves, channels that need both, fields that flood with too much water. */
+function DuoHarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnType<typeof useDuoRoom> }) {
+  const stage = STAGES[5];
+  const { state, setCameraMode } = useGame();
+  const { bottom } = useEdges();
+  const compact = useCompactLandscape();
+  const partner: Slot = you === 'p1' ? 'p2' : 'p1';
+  const mine = room.players.find(p => p.slot === you)!;
+  const engine = useRef<{ x: number; z: number; yaw: number }>({ x: mine.x, z: mine.z, yaw: mine.yaw });
+  const input = useRef<MoveInput>({ x: 0, y: 0 });
+  const orbit = useRef(0);
+  const [pos, setPos] = useState({ x: mine.x, z: mine.z });
+  const [ready, setReady] = useState(false);
+  const { notice, showNotice } = useTransientNotice();
+  const h = room.harah, flow = room.harahFlow ?? { A: 0, B: 0, C: 0, D: 0 }, open = room.harahMine ?? [];
+  const partnerSeat = room.players.find(p => p.slot === partner);
+  const sent = useRef({ x: mine.x, z: mine.z, yaw: mine.yaw, moving: false });
+  useEffect(() => { if (duo.event) { showNotice(duo.event.text); if (!duo.event.error) tap('success'); } }, [duo.event]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const e = engine.current, last = sent.current, mv = Math.hypot(input.current.x, input.current.y) > 0.05;
+      if (Math.hypot(e.x - last.x, e.z - last.z) > 0.03 || Math.abs(e.yaw - last.yaw) > 0.05 || mv !== last.moving) {
+        duo.send({ t: 'pos', x: e.x, z: e.z, yaw: e.yaw, moving: mv }); sent.current = { x: e.x, z: e.z, yaw: e.yaw, moving: mv };
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+  const active = ready && duo.status === 'online';
+  if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarDuoPlay: unknown }).__hajarDuoPlay = { active, ready, engine: engine.current };
+  const myValves = Object.entries(HARAH_VALVES).filter(([, v]) => v.slot === you).map(([k, v]) => ({ n: Number(k), ...v }));
+  const nearValve = myValves.find(v => Math.hypot(v.x - pos.x, v.z - pos.z) < 1.8);
+  const atGate = Math.hypot(HARAH_GATES[you].x - pos.x, HARAH_GATES[you].z - pos.z) < 1.6;
+  const interact = () => { if (nearValve) duo.send({ t: 'act', a: { kind: 'valve', valve: nearValve.n } }); else if (atGate) duo.send({ t: 'act', a: { kind: 'release' } }); };
+  const interactRef = useRef(interact); interactRef.current = interact;
+  const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => {}, () => {});
+  const device = useInputProfile();
+  const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
+  const need = HARAH_STAGES[h.stage];
+  if (h.done) return <View style={[s.page, s.pageInner, { justifyContent: 'center' }]} testID="duo-complete">
+    <T weight="black" style={[s.h1, { textAlign: 'center' }]}>وصل ماء عين الحارة للحقول الأربعة!</T>
+    <T style={[s.body, { textAlign: 'center' }]}>{`الأخطاء: ${h.mistakes.toLocaleString('ar-SA')}`}</T>
+    <T style={[s.small, { textAlign: 'center' }]}>كانت أنهار عين الحارة تسقي نخيل المبرز والشعبة والبطالية. (نموذج الري هنا مبسّط للعب.)</T>
+    <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
+  </View>;
+  const places = [...myValves, HARAH_GATES[you]];
+  return <View style={s.root}>
+    <WorldView stage="harah" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+      completed={['farmer']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
+      onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
+      extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={places} stamped={0} /></>} />
+    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} counter={`${(h.stage + 1).toLocaleString('ar-SA')}/٢`}
+      objective={`المرحلة ${(h.stage + 1).toLocaleString('ar-SA')}: كل حقل من (${need.map(f => HARAH_FIELDS[f].name).join('، ')}) يحتاج قناة وحدة. بعدها ارفعوا بوابة العين معًا.`} onPause={() => duo.send({ t: 'lobby' })} />
+    <View style={s.duoBar} testID="duo-hud">
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[you] }]} /><T weight="bold" style={s.barText}>{`أنت: ${HARAH_ROLE[you]}`}</T>
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[partner] }]} /><T style={s.barText}>{`${partnerSeat?.name ?? 'شريكك'}${partnerSeat?.connected ? '' : ' · غير متصل'}`}</T>
+      <T style={[s.barText, { opacity: 0.8 }]}>{`· الأخطاء ${h.mistakes.toLocaleString('ar-SA')}`}</T>
+    </View>
+    <View style={{ flex: 1 }} pointerEvents="none" />
+    <View style={[s.card, s.panel]} testID="duo-water">
+      <T weight="bold" style={s.body}>{`بواباتك المفتوحة: ${open.length ? open.map(n => n.toLocaleString('ar-SA')).join('، ') : 'ولا وحدة'}`}</T>
+      {(Object.keys(HARAH_FIELDS) as ('A' | 'B' | 'C' | 'D')[]).map(f => <View key={f} style={[s.row, { opacity: need.includes(f) ? 1 : 0.5 }]}>
+        <T style={[s.small, { flex: 1 }]}>{`${HARAH_FIELDS[f].name}: قنوات ${HARAH_FIELDS[f].feeds.map(([a, b]) => `(${a.toLocaleString('ar-SA')}+${b.toLocaleString('ar-SA')})`).join(' أو ')}`}</T>
+        <T weight="bold" style={{ color: flow[f] === 1 ? C.good : flow[f] > 1 ? C.bad : C.soft }}>{flow[f] === 1 ? 'مرتوي' : flow[f] > 1 ? 'يغرق' : 'عطشان'}</T>
+      </View>)}
+    </View>
+    <GameNotice text={notice} offset={174} />
+    <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+      {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
+      <View style={{ flex: 1 }}>
+        <GameButton testID="duo-interact" icon="droplet" disabled={!active || !(nearValve || atGate)} label={nearValve ? `${open.includes(nearValve.n) ? 'سكّر' : 'افتح'} البوابة ${nearValve.n.toLocaleString('ar-SA')}` : atGate ? 'ارفع بوابة العين' : 'روح لبوابة عليها حلقة صفراء'} onPress={interact} />
+      </View>
     </View>
   </View>;
 }

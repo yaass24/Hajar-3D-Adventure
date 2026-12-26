@@ -4,7 +4,7 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import {
-  applyJawathaAction, applyMarketAction, applyOasisAction, newJawathaDuo, JawathaDuoState, applyPalaceAction, newMarketDuo, MarketDuoState, applyQarahAction, newPalaceDuo, PalaceDuoState, palaceClueFor, qarahWallFor, ClientMsg, CODE_ALPHABET, CODE_LENGTH, DUO_START, DuoStage, emptyOasisDuo, isRoomCode, newQarahDuo,
+  applyHarahAction, applyJawathaAction, newHarahDuo, HarahDuoState, harahFlow, HARAH_VALVES, applyMarketAction, applyOasisAction, newJawathaDuo, JawathaDuoState, applyPalaceAction, newMarketDuo, MarketDuoState, applyQarahAction, newPalaceDuo, PalaceDuoState, palaceClueFor, qarahWallFor, ClientMsg, CODE_ALPHABET, CODE_LENGTH, DUO_START, DuoStage, emptyOasisDuo, isRoomCode, newQarahDuo,
   OasisDuoState, parseClientMsg, PlayerView, QarahDuoState, RoomView, ServerMsg, Slot,
 } from '../shared/duo';
 
@@ -52,7 +52,7 @@ export default {
 };
 
 interface Seat { token: string; name: string; hero?: string; outfit?: string; ready: boolean; x: number; z: number; yaw: number; moving: boolean; lastPos: number }
-interface Stored { code: string; created: number; touched: number; phase: 'lobby' | 'play'; stage?: DuoStage; seats: Partial<Record<Slot, Seat>>; oasis: OasisDuoState; qarah?: QarahDuoState; palace?: PalaceDuoState; market?: MarketDuoState; jawatha?: JawathaDuoState }
+interface Stored { code: string; created: number; touched: number; phase: 'lobby' | 'play'; stage?: DuoStage; seats: Partial<Record<Slot, Seat>>; oasis: OasisDuoState; qarah?: QarahDuoState; palace?: PalaceDuoState; market?: MarketDuoState; jawatha?: JawathaDuoState; harah?: HarahDuoState }
 interface Attachment { slot?: Slot; window: number; count: number }
 
 const MAX_SPEED = 7.5; // m/s, generous for running + latency
@@ -86,7 +86,11 @@ export class HajarRoom extends DurableObject {
     const pal = r.palace ?? newPalaceDuo();
     return { code: r.code, phase: r.phase, stage: r.stage ?? 'oasis', players, oasis: r.oasis, qarah: { ...q, code: q.done ? q.code : [] },
       qarahWall: forSlot ? qarahWallFor(q, forSlot) : null,
-      palace: { ...pal, route: pal.done ? pal.route : [] }, market: r.market ?? newMarketDuo(), jawatha: r.jawatha ?? newJawathaDuo(), palaceClue: forSlot ? palaceClueFor(pal, forSlot) : undefined };
+      palace: { ...pal, route: pal.done ? pal.route : [] }, market: r.market ?? newMarketDuo(), jawatha: r.jawatha ?? newJawathaDuo(),
+      // the partner's valves stay hidden: each player sees only their own, plus how the water flows
+      harah: { ...(r.harah ?? newHarahDuo()), valves: (r.harah ?? newHarahDuo()).valves.map((v, i) => (forSlot && HARAH_VALVES[i]?.slot === forSlot ? v : false)) },
+      harahFlow: harahFlow((r.harah ?? newHarahDuo()).valves),
+      harahMine: forSlot ? Object.entries(HARAH_VALVES).filter(([, v]) => v.slot === forSlot).map(([k]) => Number(k)).filter(k => (r.harah ?? newHarahDuo()).valves[k]) : [], palaceClue: forSlot ? palaceClueFor(pal, forSlot) : undefined };
   }
   private send(ws: WebSocket, msg: ServerMsg) { try { ws.send(JSON.stringify(msg)); } catch { /* socket closing */ } }
   /** Room state is sent per player, because each player sees different clues. */
@@ -106,7 +110,7 @@ export class HajarRoom extends DurableObject {
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const code = url.searchParams.get('code') ?? '';
-      this.room = { code, created: Date.now(), touched: Date.now(), phase: 'lobby', stage: 'oasis', seats: {}, oasis: emptyOasisDuo(), qarah: newQarahDuo(), palace: newPalaceDuo(), market: newMarketDuo(), jawatha: newJawathaDuo() };
+      this.room = { code, created: Date.now(), touched: Date.now(), phase: 'lobby', stage: 'oasis', seats: {}, oasis: emptyOasisDuo(), qarah: newQarahDuo(), palace: newPalaceDuo(), market: newMarketDuo(), jawatha: newJawathaDuo(), harah: newHarahDuo() };
       await this.save();
       return new Response('ok');
     }
@@ -183,6 +187,7 @@ export class HajarRoom extends DurableObject {
         if (r.palace?.done) r.palace = newPalaceDuo();
         if (r.market?.done) r.market = newMarketDuo();
         if (r.jawatha?.done) r.jawatha = newJawathaDuo();
+        if (r.harah?.done) r.harah = newHarahDuo();
         for (const s of ['p1', 'p2'] as Slot[]) if (r.seats[s]) r.seats[s]!.ready = false;
         await this.save(); this.broadcastRoom(); return;
       case 'stage':
@@ -205,7 +210,8 @@ export class HajarRoom extends DurableObject {
       case 'act': {
         if (r.phase !== 'play') return;
         let res: { error?: string; event?: string };
-        if (r.stage === 'jawatha') { const jr = applyJawathaAction(r.jawatha ?? newJawathaDuo(), slot, seat, msg.a); res = jr; if (!jr.error) r.jawatha = jr.state; }
+        if (r.stage === 'harah') { const hr = applyHarahAction(r.harah ?? newHarahDuo(), slot, seat, msg.a, now); res = hr; if (!hr.error) r.harah = hr.state; }
+        else if (r.stage === 'jawatha') { const jr = applyJawathaAction(r.jawatha ?? newJawathaDuo(), slot, seat, msg.a); res = jr; if (!jr.error) r.jawatha = jr.state; }
         else if (r.stage === 'market') { const mr = applyMarketAction(r.market ?? newMarketDuo(), slot, seat, msg.a); res = mr; if (!mr.error) r.market = mr.state; }
         else if (r.stage === 'palace') { const other = r.seats[slot === 'p1' ? 'p2' : 'p1']; const pr = applyPalaceAction(r.palace ?? newPalaceDuo(), slot, seat, other, msg.a); res = pr; if (!pr.error) r.palace = pr.state; }
         else if ((r.stage ?? 'oasis') === 'qarah') { const q = applyQarahAction(r.qarah ?? newQarahDuo(), slot, seat, msg.a, now); res = q; if (!q.error) r.qarah = q.state; }
