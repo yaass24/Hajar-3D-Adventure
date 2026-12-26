@@ -26,6 +26,10 @@ export type CityOptions = {
   seed?: number;
   /** Optional sides without a street (e.g. a stage entrance plaza). */
   noRoad?: ('n' | 's' | 'e' | 'w')[];
+  /** ground-floor shop awnings on houses (off where the shops belong inside a souk) */
+  shops?: boolean;
+  /** lanes kept free of parked cars (e.g. the city bus route) */
+  noCars?: Rect[];
   /** Areas kept free of street lights and palms (e.g. a camera path). */
   clear?: Rect[];
 };
@@ -38,6 +42,7 @@ const rng = (seed: number) => { let s = seed * 9301 + 49297; return () => { s = 
 const inside = (x: number, z: number, r: Rect, m = 0) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
 
 /** One Hasawi house: varied footprint/height, door, shuttered windows, parapet, roof clutter. */
+let HOUSE_SHOPS = true;
 function house(k: Kit, x: number, z: number, w: number, d: number, face: number, r: () => number) {
   const floors = 1 + Math.floor(r() * 3), fh = 3.3, h = floors * fh;
   const tone = PLASTERS[Math.floor(r() * PLASTERS.length)], door = DOORS[Math.floor(r() * DOORS.length)];
@@ -80,7 +85,7 @@ function house(k: Kit, x: number, z: number, w: number, d: number, face: number,
     if (r() < 0.6) k.box(0.8, 0.55, 0.5, '#D9D9D6', [(r() - 0.5) * (w - 1), h + 0.28, -d / 2 + 0.5]);
     if (r() < 0.5) k.box(0.7, 0.5, 0.35, '#CFCFCB', [w / 2 + 0.2, fh * 0.75, d / 4]);
     // ground-floor shop with awning on a third of the houses
-    if (r() < 0.33) {
+    if (r() < 0.33 && HOUSE_SHOPS) {
       const col = ['#2F5E3E', '#7E2431', '#2F4F6B', '#9A6A2A'][Math.floor(r() * 4)];
       k.box(Math.min(w - 0.6, 3.4), 0.5, 0.06, col, [0, 2.9, d / 2 + 0.05]);
       k.box(Math.min(w - 0.4, 3.6), 0.06, 0.9, col, [0, 2.6, d / 2 + 0.45], [0.25, 0, 0]);
@@ -106,12 +111,13 @@ function streetLight(k: Kit, x: number, z: number, rot: number) {
   });
 }
 
-export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [], clear = [] }: CityOptions) {
+export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [], clear = [], shops = true, noCars = [] }: CityOptions) {
   const ring: Rect = { x0: site.x0 - road - 3, x1: site.x1 + road + 3, z0: site.z0 - road - 3, z1: site.z1 + road + 3 };
   const palmsRef = useRef<Placement[]>([]);
   const carsRef = useRef<CarPlacement[]>([]);
   const g = useMerged((k: Kit) => {
     const r = rng(seed);
+    HOUSE_SHOPS = shops;
     const palms: Placement[] = [];
     palmsRef.current = palms;
     const cars: CarPlacement[] = [];
@@ -153,6 +159,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
         if (r() < 0.45) continue;
         const o = (Wd / 2 - 1.2) * (r() < 0.5 ? 1 : -1);
         const kr = r();
+        if (noCars.some(c => inside(cx + (X ? t : o), cz + (X ? o : t), c, 1.2))) continue;
         cars.push({ x: cx + (X ? t : o), z: cz + (X ? o : t), rot: (X ? 0 : Math.PI / 2) + (r() < 0.5 ? Math.PI : 0), kind: kr < 0.45 ? 'sedan' : kr < 0.85 ? 'suv' : 'pickup', color: randomPaint(r) });
       }
     });
@@ -191,7 +198,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
         }
       }
     });
-  }, [site.x0, site.x1, site.z0, site.z1, road, seed]);
+  }, [site.x0, site.x1, site.z0, site.z1, road, seed, shops]);
   const palmModel = MODELS['oasis.palm-mature'];
   const palms = palmsRef.current;
   return <group>

@@ -17,7 +17,7 @@ import { QualityGovernor, RendererSetup } from '@/components/rendering/SceneRend
 import { RenderedLook } from '@/components/rendering/RenderedLook';
 import { SkyMood } from '@/components/rendering/SkyMood';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
-import { BUS_ARRIVAL, BUS_ARRIVAL_DONE, busRideX } from './CityBus';
+import { BUS_ARRIVAL, BUS_ARRIVAL_DONE, busCameraPose } from './CityBus';
 import { attachLookDrag, introCameraPose, LOOK, lookFirstPersonTarget, lookFollowPose, relaxLook, resetLook } from '@/constants/look';
 import { CAMERA_FOLLOW_PROFILES, CAMERA_POSITION_TIME_CONSTANT, CAMERA_TARGET_TIME_CONSTANT, cameraDampingAlpha, CameraMode, createFollowCameraState, firstPersonCameraPose, followCameraPose, FollowCameraState, profileForCameraMode, stepFollowCamera, FirstPersonView, stepFirstPersonView } from '@/constants/cameraFollow';
 
@@ -91,6 +91,7 @@ function WorldScene(props: WorldViewProps) {
   const cameraInitialized = useRef(false);
   const introClock = useRef(0);
   const busDoneSent = useRef(false);
+  const busInside = useRef(false);
   // Al-Qaisariya's side alleys are walkable beyond the nave's bounds.
   useEffect(() => { setExtraWalk(stage === 'market' ? SOUK_ALLEY_WALK : []); return () => setExtraWalk([]); }, [stage]);
   const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
@@ -270,14 +271,17 @@ function WorldScene(props: WorldViewProps) {
     if (player.current && busShown) player.current.visible = false;
     if (companion.current) companion.current.visible = !busShown;
     // the camera rides alongside the bus, then settles on the stop by the souk gate
-    const bx = busIntro ? Math.min(Math.max(busRideX(introClock.current), -2), 20) : 0;
-    const cameraPose = busIntro ? { position: [bx + 1.5, 3.6, 14.2] as [number, number, number], target: [bx - 3.2, 1.4, 24.6] as [number, number, number] }
+    const busPose = busIntro ? busCameraPose(introClock.current) : null;
+    // inside the cabin the camera rides with the bus (no lag); cut in and out of it
+    if (busPose && busPose.inside !== busInside.current) { busInside.current = busPose.inside; cameraInitialized.current = false; }
+    if (busPose?.inside) cameraInitialized.current = false;
+    const cameraPose = busPose ? { position: busPose.position, target: busPose.target }
       : circling ? introCameraPose(elevatedPlayer, introClock.current)
       : cameraMode === 'first-person'
       ? firstPersonCameraPose(elevatedPlayer)
       : lookFollowPose(elevatedPlayer, cameraFollow.current.azimuth, cameraFollow.current.distance, profile);
     if (camera instanceof THREE.PerspectiveCamera) {
-      const targetFov = cameraMode === 'first-person' ? 70 : stage === 'uqair' ? 70 : 54;
+      const targetFov = busPose?.inside ? 72 : cameraMode === 'first-person' ? 70 : stage === 'uqair' ? 70 : 54;
       if (camera.fov !== targetFov) { camera.fov = targetFov; camera.updateProjectionMatrix(); }
     }
     cameraDestination.current.set(...cameraPose.position);

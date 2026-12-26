@@ -156,31 +156,7 @@ export function MarketEntrance() {
     [-3.02, 3.02].forEach((x) => k.at([x, 3.6, FACADE_Z + 0.39], 0, () => addPalaceWindow(k, 0.8, 1.28)));
     pointedArchTrim(k, FACADE_Z);
 
-    // Cream shop awnings, timber brackets, woven goods, and pottery outside the arcade.
-    // (no awning at x -5.25: it stood in front of the souk sign)
-    [5.3, 8.25].forEach((x, j) => {
-      const i = j + 1;
-      const z = FACADE_Z + 0.65;
-      k.box(2.35, 0.14, 1.32, '#F2DEC5', [x, 2.7, z + 0.55], [0.08, 0, 0]);
-      k.box(2.35, 0.15, 0.18, '#D9AF87', [x, 2.53, z + 1.16]);
-      [-0.9, 0.9].forEach((side) => {
-        k.beam([x + side, 1.08, z + 1.13], [x + side, 2.55, z + 0.18], 0.055, wood, 6);
-        k.box(0.12, 1.0, 0.12, wood, [x + side, 0.56, z + 1.12]);
-      });
-      if (i !== 0) {
-        k.box(1.35, 0.82, 0.2, wood, [x, 0.64, z + 0.98]);
-        k.box(1.28, 0.12, 0.24, ['#9A473B', '#446653', '#8C633F'][i - 1], [x, 1.11, z + 0.98]);
-        [-0.55, 0.45].forEach((offset, j) => k.add(
-          latheGeometry([[0.05, 0], [0.16, 0.04], [0.2, 0.26], [0.14, 0.38], [0.07, 0.4]], 8),
-          j ? '#C28F5F' : '#AF7950', [x + offset, 0.91, z + 1.22],
-        ));
-      } else {
-        for (let stripe = 0; stripe < 5; stripe++) {
-          k.box(0.09, 0.06, 1.24, stripe % 2 ? '#E9CDAE' : '#D8A77E', [x - 0.8 + stripe * 0.4, 2.78, z + 0.55], [0.08, 0, 0]);
-        }
-      }
-    });
-
+    // (no stalls out on the plaza: the shops are inside the souk and its alleys)
     // Low green planting at the outer edges keeps the entry and central path clear.
     for (const [x, z] of [[-10.2, FACADE_Z + 2.6], [-6.25, FACADE_Z + 2.65], [6.1, FACADE_Z + 2.85], [10.3, FACADE_Z + 2.8]] as const) {
       k.sphere(0.43, '#526E3F', [x, 0.35, z], [1.3, 0.8, 0.9], 7);

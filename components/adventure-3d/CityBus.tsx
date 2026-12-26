@@ -8,7 +8,7 @@ import { costumeForLevel } from '@/constants/playerCostumes';
 export const BUS_ARRIVAL = { t: -1 };
 /** Where Saud steps off: matches the market start position. */
 export const BUS_ARRIVAL_END = { x: -1.5, z: 18.6 };
-export const BUS_ARRIVAL_DONE = 20.5;
+export const BUS_ARRIVAL_DONE = 22;
 
 /**
  * Al-Ahsa city bus in the colours of the town's green buses (bright green roof and skirt,
@@ -18,20 +18,51 @@ export const BUS_ARRIVAL_DONE = 20.5;
 const GREEN = '#5DC43A', TEAL = '#17495A', GLASS = '#14191D';
 
 function Bus() {
-  const L = 12, W = 2.55, H = 3.1;
+  const L = 12, W = 2.55;
+  const FLOOR = 0.72, ROOF = 2.8;
+  // seats in pairs on both sides of the aisle, facing forward (+x)
+  const seats: [number, number][] = [];
+  for (let x = -5.1; x <= 3.2; x += 0.95) [-1.02, -0.6, 0.6, 1.02].forEach(z => { if (!(z > 0 && (Math.abs(x - 4.55) < 0.9 || Math.abs(x + 0.1) < 0.9))) seats.push([x, z]); });
   return <group>
-    {/* body: teal, green skirt + roof, black window band */}
-    <mesh position={[0, 1.25, 0]} castShadow><boxGeometry args={[L, 1.3, W]} /><meshStandardMaterial color={TEAL} roughness={0.35} metalness={0.2} /></mesh>
-    <mesh position={[0, 0.5, 0]} castShadow><boxGeometry args={[L, 0.5, W + 0.02]} /><meshStandardMaterial color={GREEN} roughness={0.4} /></mesh>
-    <mesh position={[0, 2.35, 0]}><boxGeometry args={[L - 0.1, 0.95, W - 0.02]} /><meshStandardMaterial color={GLASS} roughness={0.05} metalness={0.6} /></mesh>
+    {/* hollow body: floor, side panels, glass band, roof — so the interior shows through the windows */}
+    <mesh position={[0, FLOOR - 0.04, 0]} receiveShadow><boxGeometry args={[L - 0.1, 0.08, W - 0.08]} /><meshStandardMaterial color="#3F454B" roughness={0.9} /></mesh>
+    {Array.from({ length: 20 }, (_, i) => <mesh key={`st${i}`} position={[-5.7 + i * 0.6, FLOOR + 0.002, 0]}><boxGeometry args={[0.03, 0.004, 0.6]} /><meshStandardMaterial color="#C9C24A" /></mesh>)}
+    {[-1, 1].map(s => <mesh key={`sk${s}`} position={[0, 0.5, s * (W / 2 - 0.02)]} castShadow><boxGeometry args={[L, 0.5, 0.06]} /><meshStandardMaterial color={GREEN} roughness={0.4} /></mesh>)}
+    <mesh position={[0, 0.45, 0]}><boxGeometry args={[L - 0.2, 0.4, W - 0.2]} /><meshStandardMaterial color="#1E2124" /></mesh>
+    {[-1, 1].map(s => <mesh key={`sp${s}`} position={[0, 1.31, s * (W / 2 - 0.03)]} castShadow><boxGeometry args={[L, 1.18, 0.06]} /><meshStandardMaterial color={TEAL} roughness={0.35} metalness={0.2} /></mesh>)}
+    {[-1, 1].map(s => <mesh key={`in${s}`} position={[0, 1.31, s * (W / 2 - 0.07)]}><boxGeometry args={[L - 0.2, 1.1, 0.02]} /><meshStandardMaterial color="#B9BDB8" roughness={0.6} /></mesh>)}
+    {[-1, 1].map(s => <mesh key={`gl${s}`} position={[0, 2.34, s * (W / 2 - 0.02)]}><boxGeometry args={[L - 0.1, 0.95, 0.03]} /><meshStandardMaterial color="#2C3A40" roughness={0.05} metalness={0.3} transparent opacity={0.28} depthWrite={false} /></mesh>)}
+    {[-1, 1].flatMap(s => Array.from({ length: 9 }, (_, i) => <mesh key={`pl${s}${i}`} position={[-5.9 + i * 1.475, 2.34, s * (W / 2 - 0.03)]}><boxGeometry args={[0.1, 0.97, 0.06]} /><meshStandardMaterial color="#1A1F22" /></mesh>))}
     <mesh position={[0, 2.95, 0]} castShadow><boxGeometry args={[L, 0.28, W]} /><meshStandardMaterial color={GREEN} roughness={0.4} /></mesh>
+    <mesh position={[0, ROOF - 0.01, 0]}><boxGeometry args={[L - 0.2, 0.03, W - 0.14]} /><meshStandardMaterial color="#E4E6E2" roughness={0.7} /></mesh>
     <mesh position={[-1, 3.22, 0]} castShadow><boxGeometry args={[3.6, 0.3, 1.7]} /><meshStandardMaterial color={GREEN} roughness={0.4} /></mesh>
     {/* green swoosh rising along both sides */}
     {[-1, 1].map(s => <mesh key={s} position={[1.6, 1.0, s * (W / 2 + 0.012)]} rotation={[0, 0, 0.09]}><boxGeometry args={[7, 0.32, 0.02]} /><meshStandardMaterial color={GREEN} roughness={0.4} /></mesh>)}
-    {/* black front with lights */}
-    <mesh position={[L / 2 + 0.02, 1.7, 0]}><boxGeometry args={[0.06, 2.6, W - 0.1]} /><meshStandardMaterial color={GLASS} roughness={0.08} metalness={0.5} /></mesh>
+    {/* front: windscreen, dashboard and driver's seat; rear wall */}
+    <mesh position={[L / 2 - 0.01, 1.3, 0]}><boxGeometry args={[0.04, 1.2, W - 0.1]} /><meshStandardMaterial color={GLASS} roughness={0.1} metalness={0.4} /></mesh>
+    <mesh position={[L / 2 + 0.02, 2.3, 0]}><boxGeometry args={[0.03, 1.0, W - 0.1]} /><meshStandardMaterial color="#2C3A40" transparent opacity={0.3} roughness={0.05} depthWrite={false} /></mesh>
+    <mesh position={[L / 2 - 0.4, 1.2, 0]}><boxGeometry args={[0.6, 0.5, W - 0.2]} /><meshStandardMaterial color="#202426" roughness={0.8} /></mesh>
+    <mesh position={[L / 2 - 1.0, 1.15, -0.7]}><boxGeometry args={[0.5, 0.12, 0.5]} /><meshStandardMaterial color="#2A2E30" /></mesh>
+    <mesh position={[L / 2 - 0.8, 1.6, -0.7]} rotation={[0, 0, 1.2]}><torusGeometry args={[0.2, 0.025, 8, 20]} /><meshStandardMaterial color="#111" /></mesh>
+    <mesh position={[L / 2 - 1.5, 1.75, 0]}><boxGeometry args={[0.05, 2.1, W - 0.1]} /><meshStandardMaterial color="#9EA4A6" transparent opacity={0.35} depthWrite={false} /></mesh>
+    <mesh position={[-L / 2 + 0.02, 1.75, 0]}><boxGeometry args={[0.06, 2.1, W - 0.05]} /><meshStandardMaterial color={TEAL} roughness={0.4} /></mesh>
+    <mesh position={[-L / 2 - 0.01, 2.3, 0]}><boxGeometry args={[0.02, 0.7, 1.9]} /><meshStandardMaterial color={GLASS} roughness={0.05} metalness={0.6} /></mesh>
     {[-0.85, 0.85].map(z => <mesh key={z} position={[L / 2 + 0.06, 0.75, z]}><boxGeometry args={[0.04, 0.22, 0.45]} /><meshStandardMaterial color="#F4F4EE" emissive="#EDEAD8" emissiveIntensity={0.6} /></mesh>)}
+    {[-0.95, 0.95].map(z => <mesh key={`t${z}`} position={[-L / 2 - 0.04, 0.85, z]}><boxGeometry args={[0.04, 0.3, 0.3]} /><meshStandardMaterial color="#5A0E0E" emissive="#C0201A" emissiveIntensity={0.5} /></mesh>)}
     <mesh position={[L / 2 + 0.05, 2.85, 0]}><boxGeometry args={[0.04, 0.26, 1.6]} /><meshStandardMaterial color="#1A1A1A" emissive="#E8781E" emissiveIntensity={0.5} /></mesh>
+    {/* seats: teal fabric cushions on grey frames */}
+    {seats.map(([x, z], i) => <group key={`seat${i}`} position={[x, FLOOR, z]}>
+      <mesh position={[0, 0.43, 0]}><boxGeometry args={[0.44, 0.1, 0.4]} /><meshStandardMaterial color="#25586B" roughness={0.9} /></mesh>
+      <mesh position={[-0.2, 0.75, 0]} rotation={[0, 0, -0.08]}><boxGeometry args={[0.08, 0.6, 0.4]} /><meshStandardMaterial color="#25586B" roughness={0.9} /></mesh>
+      <mesh position={[0, 0.2, 0]}><boxGeometry args={[0.06, 0.4, 0.06]} /><meshStandardMaterial color="#8A8F93" metalness={0.6} /></mesh>
+      <mesh position={[-0.2, 1.08, 0]}><boxGeometry args={[0.06, 0.06, 0.38]} /><meshStandardMaterial color="#C9C24A" metalness={0.3} /></mesh>
+    </group>)}
+    {/* yellow grab poles and ceiling rails */}
+    {[-4.2, -2.3, -0.4, 1.5, 3.3].flatMap(x => [-0.36, 0.36].map(z => <mesh key={`p${x}${z}`} position={[x, (FLOOR + ROOF) / 2, z]}><cylinderGeometry args={[0.022, 0.022, ROOF - FLOOR, 8]} /><meshStandardMaterial color="#E2C21E" metalness={0.4} roughness={0.35} /></mesh>))}
+    {[-0.36, 0.36].map(z => <mesh key={`r${z}`} position={[-0.5, 2.48, z]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.02, 0.02, 9.6, 8]} /><meshStandardMaterial color="#C8CCCE" metalness={0.7} roughness={0.3} /></mesh>)}
+    {/* ceiling light strips + a warm cabin light */}
+    {[-0.55, 0.55].map(z => <mesh key={`l${z}`} position={[-0.5, ROOF - 0.04, z]}><boxGeometry args={[9.5, 0.03, 0.14]} /><meshStandardMaterial color="#FFFFFF" emissive="#F4F1E6" emissiveIntensity={1} /></mesh>)}
+    <pointLight position={[0, 2.4, 0]} intensity={5} distance={9} decay={1.4} color="#FFF4E0" />
     {/* mirrors on arms */}
     {[-1, 1].map(s => <group key={s} position={[L / 2 + 0.35, 2.4, s * (W / 2 + 0.1)]}>
       <mesh><boxGeometry args={[0.12, 0.5, 0.18]} /><meshStandardMaterial color="#111" /></mesh>
@@ -79,7 +110,7 @@ function BusStop({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) {
  * waits, then (every cycle) leaves to the east — a living street in front of Al-Qaisariya.
  */
 /** The ride timeline (seconds): board down the street, ride to the souk, step off at the gate. */
-export const BUS_RIDE = { board: { x: 20 }, boardWait: 5, boardIn: 8.5, depart: 9.5, arrive: 16.5, alight: 17, end: 20.5 };
+export const BUS_RIDE = { board: { x: 20 }, boardWait: 5, boardIn: 8.5, depart: 9.5, arrive: 18, alight: 18.5, end: 22 };
 const STOP_X = 2, ROAD_Z = 25;
 /** Bus x along the street at ride time t (it heads west, from the far east end of the street). */
 export function busRideX(t: number) {
@@ -133,12 +164,23 @@ export function CityBusRoute({ z = ROAD_Z, stopX = STOP_X, from = 90, to = -90 }
   return <group>
     {/* heading west: the door side faces the souk */}
     <group ref={bus} rotation={[0, Math.PI, 0]}><Bus /><Doors open={open} />
-      {/* Saud riding, seen through the windows */}
-      <group ref={rider} position={[2.6, 0.55, -0.6]} rotation={[0, Math.PI / 2, 0]} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={false} /></group>
+      {/* Saud riding, standing by a grab pole (seen from inside the cabin and through the windows) */}
+      <group ref={rider} position={[-0.75, 0.72, 0.2]} rotation={[0, -Math.PI / 2 + 0.6, 0]} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={false} /></group>
     </group>
     <group ref={walker} visible={false}><ToySaud3D costume={costumeForLevel('market')} walking={walking} /></group>
     <BusStop x={stopX - 8.5} z={z - 3.2} />
     {/* the stop down the street where Saud boards */}
     <BusStop x={BUS_RIDE.board.x - 6} z={z - 3.2} />
   </group>;
+}
+
+/** Camera for the bus ride at time t: alongside the bus outside, and inside the cabin while Saud rides. */
+export function busCameraPose(t: number, z = ROAD_Z): { position: [number, number, number]; target: [number, number, number]; inside: boolean } {
+  const R = BUS_RIDE, x = busRideX(t);
+  if (t >= R.boardIn + 0.2 && t < R.alight - 0.1) {
+    // bus heads west (rotated π): local (lx, ly, lz) → world (x − lx, ly, z − lz)
+    return { position: [x + 2.9, 1.78, z + 0.15], target: [x - 1.6, 1.35, z - 0.75], inside: true };
+  }
+  const bx = Math.min(Math.max(x, -2), 20);
+  return { position: [bx + 1.5, 3.6, 14.2], target: [bx - 3.2, 1.4, 24.6], inside: false };
 }

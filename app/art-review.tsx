@@ -4,7 +4,7 @@ import { RenderedLook } from '@/components/rendering/RenderedLook';
 import React, { useEffect, useRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { BUS_ARRIVAL, busRideX } from '@/components/adventure-3d/CityBus';
+import { BUS_ARRIVAL, busCameraPose } from '@/components/adventure-3d/CityBus';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Canvas } from '@/components/oasis-3d/runtime';
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
@@ -116,7 +116,7 @@ function OasisCapture({ finish, cam, showActors, upgrade, player, reviewAction, 
 }
 
 export default function ArtReview() {
-  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; cast?: string; sky?: string; closeup?: string; action?: string; side?: string; costume?: string; busAt?: string }>();
+  const params = useLocalSearchParams<{ preview?: string; look?: string; view?: string; stage?: string; capture?: string; style?: string; cast?: string; sky?: string; closeup?: string; action?: string; side?: string; costume?: string; busAt?: string; cam?: string }>();
   // freeze the market bus arrival at a moment (seconds) for review captures
   if (params.busAt !== undefined) BUS_ARRIVAL.t = Number(params.busAt);
   const [, setSkyPref] = usePrefs();
@@ -138,7 +138,8 @@ export default function ArtReview() {
   const spawn = stage === 'oasis' ? PLAYER_START : WORLD_STARTS[stage];
   const dir = { x: Math.sin(spawn.yaw), z: Math.cos(spawn.yaw) };
   const extra = isOasisExtra(view) ? OASIS_EXTRA[view] : null;
-  const cam: Cam = extra ?? (view === 'bus' ? (() => { const bx = Math.min(Math.max(busRideX(Number(params.busAt ?? 0)), -2), 20); return { position: [bx + 1.5, 3.6, 14.2] as [number, number, number], target: [bx - 3.2, 1.4, 24.6] as [number, number, number], fov: 54 }; })() : view === 'start'
+  const camQ = params.cam ? params.cam.split(',').map(Number) : null;
+  const cam: Cam = camQ && camQ.length >= 6 ? { position: [camQ[0], camQ[1], camQ[2]], target: [camQ[3], camQ[4], camQ[5]], fov: camQ[6] || 60 } : extra ?? (view === 'bus' ? (() => { const bp = busCameraPose(Number(params.busAt ?? 0)); return { position: bp.position, target: bp.target, fov: bp.inside ? 72 : 54 }; })() : view === 'start'
     ? { position: [spawn.x - dir.x * 5.6, 3.3, spawn.z - dir.z * 5.6], target: [spawn.x + dir.x * 6, 1.7, spawn.z + dir.z * 6], fov: 56 }
     : ART_REVIEW_CAMERAS[stage][view as 'overview' | 'detail' | 'map']);
   const top = (Platform.OS === 'web' ? 67 : insets.top) + 8;

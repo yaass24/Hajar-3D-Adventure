@@ -525,6 +525,38 @@ function shopDoorLeaf(k: Kit, pos: V3, ry: number, w: number, h: number) {
 const SOUK_ALLEYS: { side: -1 | 1; z: number }[] = [{ side: -1, z: -10 }, { side: 1, z: -4 }, { side: 1, z: 10.6 }, { side: -1, z: 2 }];
 const ALLEY_GOODS = ['#7D3B32', '#2E4A5A', '#C8B48E', '#3E5B3C', '#8A6A3F', '#B98A3E', '#6A2E3A', '#4F6B5A', '#D9C7A0'];
 
+/** A real little shop room behind each arched opening of a side alley: floor, walls, ceiling,
+ *  shelves full of goods, a counter and a lamp — so the shops are inside the alley, stocked and lit. */
+function alleyShopRoom(k: Kit, sx: number, zf: number, w: number, kind: number, seed: number) {
+  const D = 2.4, Wd = 2.6, zc = zf + w * D / 2, zb = zf + w * (D - 0.05);
+  k.box(Wd, 0.04, D, '#9C8466', [sx, 0.02, zc]);
+  k.box(Wd, 3.2, 0.1, '#E2D6BF', [sx, 1.6, zb]);
+  [-1, 1].forEach(e => k.box(0.1, 3.2, D, '#DCCFB6', [sx + e * Wd / 2, 1.6, zc]));
+  k.box(Wd, 0.08, D, '#5A3E26', [sx, 3.2, zc]);
+  for (let b = -1; b <= 1; b++) k.box(Wd, 0.1, 0.1, '#3E2A18', [sx, 3.12, zc + b * 0.7]);
+  // shelves on the back wall
+  const zs = zf + w * (D - 0.3);
+  [0.75, 1.35, 1.95, 2.55].forEach(y => k.box(Wd - 0.2, 0.05, 0.45, '#7B5130', [sx, y, zs]));
+  [-1, 1].forEach(e => k.box(0.06, 2.6, 0.45, '#6A4528', [sx + e * (Wd / 2 - 0.13), 1.6, zs]));
+  const pal = ALLEY_GOODS;
+  [0.75, 1.35, 1.95, 2.55].forEach((y, row) => {
+    for (let j = 0; j < 6; j++) {
+      const gx = sx - 0.95 + j * 0.38, c = pal[(j + row * 2 + seed) % 9];
+      if (kind === 0) k.box(0.3, 0.2, 0.38, c, [gx, y + 0.13, zs]); // folded cloth & shemaghs
+      else if (kind === 1) { k.cyl(0.12, 0.13, 0.26, ['#7A4A2A', '#B5782E', '#C9A24A', '#8E3B2A'][(j + row) % 4], [gx, y + 0.16, zs], [0, 0, 0], 10); k.cyl(0.13, 0.13, 0.03, '#D9C9A2', [gx, y + 0.3, zs], [0, 0, 0], 10); } // spice & date jars
+      else if (kind === 2) { k.add(latheGeometry([[0.001, 0], [0.09, 0], [0.11, 0.06], [0.08, 0.17], [0.05, 0.23], [0.035, 0.27], [0.001, 0.27]], 9), j % 2 ? '#B8913F' : '#C9A55A', [gx, y + 0.03, zs]); } // brass dallahs
+      else if (kind === 3) { k.cyl(0.05, 0.06, 0.2, ['#6B2E4A', '#2F5E7A', '#8C6A2E', '#3E6B4E', '#A0402E'][(j + row) % 5], [gx, y + 0.13, zs], [0, 0, 0], 8); k.sphere(0.04, '#C9A55A', [gx, y + 0.26, zs], [1, 1, 1], 6); } // oud & perfume bottles
+      else k.cyl(0.16, 0.12, 0.18, '#A27B4C', [gx, y + 0.12, zs], [0, 0, 0], 10); // palm-frond baskets
+    }
+  });
+  // floor goods and a counter by the door
+  if (kind === 1 || kind === 4) for (let j = 0; j < 3; j++) { k.cyl(0.24, 0.28, 0.5, ['#C9A86A', '#B78F50', '#D6BD8A'][j], [sx - 0.7 + j * 0.7, 0.27, zf + w * 0.75], [0, 0, 0], 10); k.sphere(0.22, ['#7A3E1E', '#B5782E', '#5E3A1E'][j], [sx - 0.7 + j * 0.7, 0.52, zf + w * 0.75], [1, 0.45, 1], 8); }
+  else { k.box(1.5, 0.85, 0.5, '#6E4A2E', [sx - 0.3, 0.43, zf + w * 0.7]); k.box(1.6, 0.05, 0.56, '#8C5E35', [sx - 0.3, 0.88, zf + w * 0.7]); }
+  if (kind === 0) for (let gI = 0; gI < 4; gI++) k.box(0.05, 1.0, 0.4, pal[(gI * 2 + seed) % 9], [sx + (gI % 2 ? 1 : -1) * (Wd / 2 - 0.1), 2.1, zf + w * (0.6 + Math.floor(gI / 2) * 0.55)]); // bishts & thobes on the side walls
+  if (kind === 2) for (let j = 0; j < 3; j++) k.add(latheGeometry([[0.001, 0], [0.12, 0], [0.15, 0.08], [0.11, 0.24], [0.06, 0.32], [0.001, 0.33]], 10), '#B8913F', [sx - 0.7 + j * 0.4, 0.9, zf + w * 0.7]);
+  if (kind === 3) k.box(0.5, 0.25, 0.3, '#3B2A1E', [sx + 0.2, 1.0, zf + w * 0.7]); // incense burner box
+}
+
 function SoukAlleys() {
   const g = useMerged(k => {
     const len = 13, wd = 2.8, H = 4.6, plaster = '#EEE8DC', ochre = '#E4DACA';
@@ -538,19 +570,10 @@ function SoukAlleys() {
         k.add(archWallGeometry(len, H, 0.3, openings), ochre, [cx, 0, z + w * (wd / 2 + 0.15)], [0, w > 0 ? Math.PI : 0, 0]);
         openings.forEach((o, i) => {
           const sx = cx + (w > 0 ? -o.x : o.x);
-          const sz = z + w * (wd / 2 + 1.1);
-          k.box(2.1, 3, 1.6, '#8A6E50', [sx, 1.5, sz]); // lit shop interior
+          const kind = (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 5;
+          alleyShopRoom(k, sx, z + w * (wd / 2 + 0.3), w, kind, ai + i);
           [-1, 1].forEach(e => shopDoorLeaf(k, [sx + e * 1.38, 0, z + w * (wd / 2 - 0.02)], w > 0 ? Math.PI : 0, 0.5, 2.8));
-          // garments hung on the shop front, as in the souk's clothing alleys
-          if ((ai + i) % 2 === 0) for (let gI = 0; gI < 4; gI++) k.box(0.42, 0.95, 0.05, ALLEY_GOODS[(gI * 2 + i + ai) % 9], [sx - 0.75 + gI * 0.5, 2.1, z + w * (wd / 2 - 0.02)]);
-          // goods: stacked bolts of cloth, sacks, brass, baskets
-          const kind = (ai * 7 + i * 3 + (w > 0 ? 1 : 0)) % 4;
-          if (kind === 0) for (let j = 0; j < 8; j++) k.box(0.5, 0.16, 0.9, ALLEY_GOODS[(j + i) % 9], [sx - 0.6 + (j % 3) * 0.6, 0.3 + Math.floor(j / 3) * 0.17, sz - w * 0.1]);
-          else if (kind === 1) for (let j = 0; j < 4; j++) k.cyl(0.24, 0.28, 0.55, ['#C9A86A', '#B78F50', '#D6BD8A', '#A88452'][j], [sx - 0.75 + j * 0.5, 0.28, sz - w * 0.25], [0, 0, 0], 10);
-          else if (kind === 2) for (let j = 0; j < 5; j++) k.sphere(0.16, '#B8913F', [sx - 0.7 + j * 0.35, 1.05, sz - w * 0.55], [1, 0.8, 1], 8);
-          else for (let j = 0; j < 3; j++) k.cyl(0.32, 0.22, 0.3, '#A27B4C', [sx - 0.6 + j * 0.6, 0.15, sz - w * 0.3], [0, 0, 0], 12);
-          k.box(1.4, 0.32, 0.05, ['#2F5E3E', '#7E2431', '#2F4F6B', '#8C6A2E'][(ai + i) % 4], [sx, 3.35, z + w * (wd / 2 + 0.32)]); // painted shop sign
-          k.box(0.9, 0.06, 0.6, '#7A5A3A', [sx, 0.9, z + w * (wd / 2 + 0.55)]); // display bench
+          k.box(1.4, 0.32, 0.05, ['#2F5E3E', '#7E2431', '#2F4F6B', '#8C6A2E'][(ai + i) % 4], [sx, 3.35, z + w * (wd / 2 - 0.04)]); // painted shop sign
         });
       });
       // flat timber ceiling: dark beams close together, as in the souk's alleys
@@ -589,6 +612,8 @@ function SoukAlleys() {
       // round ceiling lights between the beams and the glow of the wall lanterns
       for (let t = 1.5; t < 13; t += 2.2) k.cyl(0.14, 0.14, 0.05, '#FFF1CF', [side * 12.05 + side * t, 4.5, z], [0, 0, 0], 12);
       [-1, 1].forEach(w => { for (let t = 2.8; t < 13; t += 3.2) k.box(0.2, 0.28, 0.2, '#FFC978', [side * 12.05 + side * t, 2.78, z + w * 0.95]); });
+      // a warm bulb in every shop room
+      [-1, 1].forEach(w => { for (let i = 0; i < 4; i++) { const ox = -13 / 2 + 1.7 + i * 3.2, sx = side * 12.05 + side * 13 / 2 + (w > 0 ? -ox : ox); k.sphere(0.1, '#FFE2A8', [sx, 2.95, z + w * (1.4 + 0.3 + 1.2)], [1, 1, 1], 8); } });
     });
   }, []);
   return <group>
@@ -1199,7 +1224,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     {stage === 'harah' ? <RealFinish><HarahPreview actors={false} lights={false} gates={process} /><StageGreenery stage="harah" /></RealFinish> : null}
     {stage === 'farms' ? <RealFinish><FarmsPreview actors={false} lights={false} /><StageGreenery stage="farms" /></RealFinish> : null}
     {stage === 'asfar' ? <AsfarLake /> : null}
-    {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} clear={[{ x0: -8, x1: 26, z0: 14, z1: 22 }]} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
+    {stage === 'market' ? <><CityContext site={{ x0: -27, x1: 27, z0: -21, z1: 21.5 }} seed={11} shops={false} noCars={[{ x0: -95, x1: 95, z0: 23, z1: 27 }]} clear={[{ x0: -8, x1: 26, z0: 14, z1: 22 }]} reserve={[{ x0: 38, x1: 85, z0: -24, z1: 24 }]} />
       <IbrahimPalaceNeighbour x={57} z={0} rot={-Math.PI / 2} />
       {/* Al-Ahsa city bus pulls up at the stop in front of the souk gate */}
       <CityBusRoute z={25} stopX={2} /></> : null}
