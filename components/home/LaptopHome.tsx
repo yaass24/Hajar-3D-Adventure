@@ -29,7 +29,6 @@ export function LaptopHome(p: HomeProps) {
     ['duo-button', 'المغامرة الثنائية', () => p.go('/duo'), 'users'],
     ['characters-button', 'الشخصيات', () => p.go('/characters'), 'user'],
     ['map-button', 'خريطة المراحل', () => p.go('/map'), 'map'],
-    ['encyclopedia-button', 'الموسوعة', () => p.go('/encyclopedia'), 'book-open'],
     ['howto-button', 'طريقة اللعب', p.onHowTo, 'help-circle'],
   ];
   return <View testID="home-wide" style={{ flex: 1, backgroundColor: C.ground, overflow: 'hidden' }}>

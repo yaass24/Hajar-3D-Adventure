@@ -175,10 +175,15 @@ export const STAGE_LANDMARK: Record<string, EncyLandmark | undefined> = {
 export const entriesFor = (landmark: EncyLandmark, level?: 1 | 2) =>
   ENCYCLOPEDIA.filter(e => e.landmark === landmark && (level === undefined || e.level === level));
 
-/** Next optional fact Nakhool can tell at this landmark, or the first essential one not yet known. */
-export function nextFact(landmark: EncyLandmark, known: readonly string[]): EncyEntry | undefined {
-  const pool = entriesFor(landmark);
-  return pool.find(e => e.level === 2 && !known.includes(e.id)) ?? pool.find(e => !known.includes(e.id));
+/** Everything a stage teaches, in reading order: the essentials first, then the rest. */
+export function lessonsFor(stageKey: string): EncyEntry[] {
+  const landmark = STAGE_LANDMARK[stageKey];
+  return landmark ? [...entriesFor(landmark, 1), ...entriesFor(landmark, 2)] : [];
+}
+
+/** How many of a stage's lessons must be read by now: spread over the tasks, all of them once the tasks are done. */
+export function lessonsDue(lessons: number, done: number, tasks: number): number {
+  return done >= tasks ? lessons : Math.min(lessons, Math.ceil(lessons * (done + 1) / (tasks + 1)));
 }
 
 const IDS = new Set(ENCYCLOPEDIA.map(e => e.id));

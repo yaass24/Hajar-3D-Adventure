@@ -9,7 +9,7 @@ import { readPad } from './gamepadMap';
 export const PAD = { playing: false, used: false };
 
 const FOCUS_CLASS = 'hajar-pad-focus';
-const PREFERRED = ['pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue', 'continue-button', 'map-continue'];
+const PREFERRED = ['lesson-next', 'lessons-close', 'pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue', 'continue-button', 'map-continue'];
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 function visible(el: HTMLElement) {

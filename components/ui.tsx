@@ -172,10 +172,9 @@ export function goBackOr(path: string) {
   else router.replace(path as never);
 }
 
-type MenuPath = '/map' | '/geography' | '/encyclopedia' | '/passport' | '/achievements' | '/story';
+type MenuPath = '/map' | '/geography' | '/passport' | '/achievements' | '/story';
 const MENU: { path: MenuPath; label: string; icon: keyof typeof Feather.glyphMap; id: string }[] = [
-  { path: '/map', label: 'الرحلة', icon: 'map', id: 'menu-map' },
-  { path: '/encyclopedia', label: 'الموسوعة', icon: 'book', id: 'map-encyclopedia' },
+  { path: '/map', label: 'الخريطة', icon: 'map', id: 'menu-map' },
   { path: '/passport', label: 'الجواز', icon: 'bookmark', id: 'map-passport' },
   { path: '/achievements', label: 'الأختام', icon: 'award', id: 'map-achievements' },
   { path: '/geography', label: 'الأحساء', icon: 'map-pin', id: 'open-geography' },
@@ -190,14 +189,14 @@ function openMenu(path: MenuPath, active: string) {
 }
 
 /** Wide screens carry the sections in the header; phones get them as a bar under the thumb. */
-function useMenuInHeader() {
+export function useWide() {
   return useWindowDimensions().width >= 900;
 }
 
 /** One header for every menu screen: back, title, sections on wide screens, then the screen's own controls. */
 export function TopBar({ title, right, onBack, section }: { title: string; right?: ReactNode; onBack?: () => void; section?: MenuPath }) {
   const { top } = useEdges();
-  const tabs = useMenuInHeader() && !!section;
+  const tabs = useWide() && !!section;
   return (
     <View style={[s.topBar, { paddingTop: top + 8 }]}>
       <IconBtn icon="arrow-right" label="رجوع" testID="back-button" onPress={onBack ?? (() => goBackOr('/map'))} />
@@ -217,7 +216,7 @@ export function TopBar({ title, right, onBack, section }: { title: string; right
 /** The phone version of the header sections. Draws nothing on wide screens. */
 export function MenuBar({ section }: { section: MenuPath }) {
   const { bottom } = useEdges();
-  if (useMenuInHeader()) return null;
+  if (useWide()) return null;
   return <View style={[s.menuBar, { paddingBottom: bottom + 4 }]} testID="menu-bar">
     {MENU.map(m => {
       const on = m.path === section;

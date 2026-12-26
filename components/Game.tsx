@@ -1,5 +1,5 @@
-import { NakhoolFacts } from '@/components/NakhoolFacts';
-import { entriesFor, STAGE_LANDMARK } from '@/constants/encyclopedia';
+import { LessonsButton } from '@/components/StageLessons';
+import { lessonsFor } from '@/constants/encyclopedia';
 import { playSfx } from '@/constants/sound';
 import { StageStamp } from '@/components/StageStamp';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
@@ -227,7 +227,9 @@ function PauseSettings() {
 }
 
 /** In-stage heads-up display. */
-export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraModeChange, cameraButtonTestID }: {
+export function HUD({ lessons = false, stage, objective, counter, onPause, cameraMode, onCameraModeChange, cameraButtonTestID }: {
+  /** The stage opens its lessons itself, in order; without it they are all listed from the start. */
+  lessons?: boolean;
   stage: StageInfo;
   objective: string;
   counter?: string;
@@ -258,7 +260,7 @@ export function HUD({ stage, objective, counter, onPause, cameraMode, onCameraMo
           </Pressable>
           {cameraMode && onCameraModeChange ? <CameraModeButton mode={cameraMode} onChange={onCameraModeChange} testID={cameraButtonTestID} /> : null}
         </View>
-        <NakhoolFacts stageKey={stage.key} compact={compact} />
+        <LessonsButton stageKey={stage.key} compact={compact} free={!lessons} />
       </View>
     </View>
   );
@@ -372,29 +374,26 @@ export function SceneComplete({ stage, title, fact, nameFact, awarded, reward, o
 
 /** What the stage teaches: a short list before playing, and the learning summary (with sources) after it. */
 export function LearnList({ stageKey, mode }: { stageKey: string; mode: 'intro' | 'summary' }) {
-  const landmark = STAGE_LANDMARK[stageKey];
-  if (!landmark) return null;
-  const essentials = entriesFor(landmark, 1), extras = entriesFor(landmark, 2);
-  if (!essentials.length) return null;
+  const lessons = lessonsFor(stageKey);
+  if (!lessons.length) return null;
   if (mode === 'intro') return <View style={st.learnBox} testID="stage-learn-goals">
     <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
       <Feather name="book-open" size={16} color={C.white} />
       <T weight="black" style={{ color: C.white, fontSize: 15 }}>بتتعلم في هذه المحطة</T>
     </View>
-    {essentials.map(e => <T key={e.id} style={{ fontSize: 14, lineHeight: 23 }}>{`• ${e.title}`}</T>)}
-    <T style={{ fontSize: 12.5, color: C.soft }}>{`واسأل نخول «هل تعلم؟» أثناء اللعب عن ${extras.length.toLocaleString('ar-SA')} معلومات إضافية.`}</T>
+    {lessons.filter(e => e.level === 1).map(e => <T key={e.id} style={{ fontSize: 14, lineHeight: 23 }}>{`• ${e.title}`}</T>)}
+    <T style={{ fontSize: 12.5, color: C.soft }}>تطلع لك تعليمات قصيرة بالترتيب قبل المهام، اقرأها عشان تكمل.</T>
   </View>;
   return <Card>
     <View style={{ flexDirection: 'row-reverse', gap: 6, alignItems: 'center' }}>
       <Feather name="check-circle" size={16} color={C.white} />
       <T weight="black" style={{ color: C.white, fontSize: 16 }}>ملخص ما تعلّمته</T>
     </View>
-    {essentials.map(e => <View key={e.id} style={{ gap: 2, paddingVertical: 4 }}>
+    {lessons.map(e => <View key={e.id} style={{ gap: 2, paddingVertical: 4 }}>
       <T weight="bold" style={{ fontSize: 14.5, color: C.white }}>{e.title}</T>
       <T style={{ fontSize: 14, lineHeight: 23 }}>{e.short}</T>
       <T style={{ fontSize: 11.5, color: C.soft }}>{`المصدر: ${e.source.name}`}</T>
     </View>)}
-    <GameButton testID="summary-open-ency" label="افتح موسوعة هجر" icon="book" variant="cream" small onPress={() => router.push('/encyclopedia' as never)} />
   </Card>;
 }
 

@@ -114,6 +114,12 @@ const STAMPS: Record<StampKey, { title: string; sub: string; caption: string; ar
   },
 };
 
+/** The landmark drawing of a stamp on its own, for the journey map. */
+export function StageArt({ stage, scale = 1 }: { stage: string; scale?: number }) {
+  const st = STAMPS[stage as StampKey];
+  return st ? <View style={{ width: 64 * scale, height: 44 * scale, alignItems: 'center', justifyContent: 'center' }}><View style={{ transform: [{ scale }] }}>{st.art}</View></View> : null;
+}
+
 export function StageStamp({ stage, done = true, size = 128, caption = true }: { stage: string; done?: boolean; size?: number; caption?: boolean }) {
   const st = STAMPS[stage as StampKey];
   if (!st) return null;
