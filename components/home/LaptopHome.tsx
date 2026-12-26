@@ -55,11 +55,11 @@ export function LaptopHome(p: HomeProps) {
   </View>;
 }
 
-/** A game-menu row: plain text with an icon; hover/focus lights it with the yellow bar. */
+/** A game-menu button: dark panel with an icon; hover/focus lights it yellow. */
 function MenuItem({ label, icon, onPress, testID }: { label: string; icon?: FeatherName; onPress: () => void; testID: string }) {
   const [hot, setHot] = React.useState(false);
   return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
-    style={({ pressed }) => ({ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16, borderRightWidth: 4, borderRightColor: hot || pressed ? C.yellow : 'transparent', backgroundColor: hot || pressed ? shade(0.72) : 'transparent' })}>
+    style={({ pressed }) => ({ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, minHeight: 50, paddingHorizontal: 16, borderWidth: 1, borderColor: hot || pressed ? C.yellow : C.line, borderRightWidth: 4, borderRightColor: hot || pressed ? C.yellow : C.line, backgroundColor: hot || pressed ? C.raised : shade(0.78) })}>
     {icon ? <Feather name={icon} size={19} color={hot ? C.yellow : C.white} /> : null}
     <X w="semi" style={{ fontSize: 19, lineHeight: 30, color: hot ? C.yellow : C.white }}>{label}</X>
   </Pressable>;
