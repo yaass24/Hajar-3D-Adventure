@@ -1,0 +1,7 @@
+app/art-review.tsx(168,40): error TS7053: Element implicitly has an 'any' type because expression of type 'StageKey' can't be used to index type 'Record<WorldKey, { x: number; z: number; yaw: number; }>'.
+  Property 'oasis' does not exist on type 'Record<WorldKey, { x: number; z: number; yaw: number; }>'.
+app/art-review.tsx(168,66): error TS7053: Element implicitly has an 'any' type because expression of type 'StageKey' can't be used to index type 'Record<WorldKey, { x: number; z: number; yaw: number; }>'.
+  Property 'oasis' does not exist on type 'Record<WorldKey, { x: number; z: number; yaw: number; }>'.
+components/characters/Chibi3D.tsx(516,7): error TS2739: Type '{ grandfather: "grandfather"; elder: "elder"; nokhatha: "nokhatha"; farmer: "elder"; friend: "friend"; girl: "girl"; mother: "mother"; host: "elder"; craftsman: "elder"; }' is missing the following properties from type 'Record<NpcKind, "saud" | "grandfather" | "elder" | "mother" | "nokhatha" | "friend" | "girl" | "nakhool">': merchant, tailor, worker
+components/rendering/RenderedLook.tsx(46,54): error TS2339: Property 'userData' does not exist on type 'Fog'.
+components/rendering/RenderedLook.tsx(48,17): error TS2339: Property 'userData' does not exist on type 'Fog'.
