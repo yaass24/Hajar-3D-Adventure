@@ -281,7 +281,7 @@ function FactoryTask(p: Props) {
     const dates = adv.dates;
     const labels = ['تمر سليم', 'تمر متضرر', 'تمر سليم', 'تمر سليم', 'حجر صغير', 'تمر سليم', 'ورقة جافة', 'تمر سليم'];
     return <View style={s.gap}>
-      <View style={s.carry}><Feather name="shopping-bag" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{dates > 0 ? `هذا تمرك من الواحة: ${dates.toLocaleString('ar-SA')} عذوق في مرحلة التمر · جودة الحصاد ${adv.rawScore.toLocaleString('ar-SA')}/١٠٠` : 'ما جمعت تمر من الواحة بعد، فنشتغل على تمر تجريبي من المصنع.'}</T></View>
+      <View style={s.carry}><Feather name="shopping-bag" size={18} color={C.yellow} /><T style={[s.text, { flex: 1 }]}>{dates > 0 ? `هذا تمرك من الواحة: ${dates.toLocaleString('ar-SA')} عذوق في مرحلة التمر · جودة الحصاد ${adv.rawScore.toLocaleString('ar-SA')}/١٠٠` : 'ما جمعت تمر من الواحة بعد، فنشتغل على تمر تجريبي من المصنع.'}</T></View>
       <T style={s.text}>أزل التمر المتضرر والشوائب فقط، ثم شغّل الغسيل.</T>
       <View style={s.grid}>{labels.map((label, i) => <Pressable key={i} disabled={removed.includes(i)} testID={`factory-sort-${i}`} style={[s.sortItem, removed.includes(i) && { opacity: 0.3 }]} onPress={() => [1, 4, 6].includes(i) ? change('removed', [...removed, i]) : fail('هذه تمرة سليمة؛ اتركها على السير.')}><T style={{ fontSize: 12 }}>{removed.includes(i) ? 'أُزيل' : label}</T></Pressable>)}</View>
       {[1, 4, 6].every(i => removed.includes(i)) ? <Pump testID="factory-wash-hold" label="شغّل الغسيل" value={progress} onChange={n => change('progress', n)} onComplete={() => solve(node.id, { step: 0, progress: 0 })} /> : null}
@@ -299,7 +299,7 @@ function FactoryTask(p: Props) {
   const market = readWorldProgress('market', state).values;
   const bought = market.container === 'glass';
   return <View style={s.gap}>
-    <View style={s.carry}><Feather name="package" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{bought ? `زجاجتك وغطاؤها وملصقك من سوق القيصرية${typeof market.budgetLeft === 'number' ? ` (بقي من ميزانيتك ${market.budgetLeft.toLocaleString('ar-SA')} ريال)` : ''}.` : 'ما اشتريت مواد التغليف من السوق بعد، فنستخدم زجاجة المصنع.'}</T></View>
+    <View style={s.carry}><Feather name="package" size={18} color={C.yellow} /><T style={[s.text, { flex: 1 }]}>{bought ? `زجاجتك وغطاؤها وملصقك من سوق القيصرية${typeof market.budgetLeft === 'number' ? ` (بقي من ميزانيتك ${market.budgetLeft.toLocaleString('ar-SA')} ريال)` : ''}.` : 'ما اشتريت مواد التغليف من السوق بعد، فنستخدم زجاجة المصنع.'}</T></View>
     <T style={s.text}>افحص العلامات الثلاث، عبّئ الزجاجة ثم أغلقها. هذا فحص بصري مبسط.</T>
     {['لون كهرماني داكن متجانس', 'لا شوائب مرئية في العينة', 'قوام كثيف ينساب ببطء'].map((c, i) => <Choice key={c} testID={`factory-check-${i}`} label={c} selected={checks.includes(i)} onPress={() => change('checks', [...new Set([...checks, i])])} />)}
     {checks.length === 3 && fill < 1 ? <Pump testID="factory-fill-hold" label="تعبئة الزجاجة" value={fill} onChange={n => change('fill', n)} /> : null}
@@ -483,7 +483,7 @@ function UqairBalance({ data, change, solve, fail }: Pick<Props, 'data' | 'chang
       <Path d={`M40 70 L200 70 L182 92 L58 92 Z`} fill="#8C5E35" transform={`rotate(${Math.max(-14, Math.min(14, tilt / 4))} 120 80)`} />
       <Line x1={120} y1={18} x2={120} y2={70} stroke="#5A3D25" strokeWidth={3} transform={`rotate(${Math.max(-14, Math.min(14, tilt / 4))} 120 80)`} />
     </Svg>
-    <T weight="bold" style={[s.text, { textAlign: 'center', color: Math.abs(tilt) <= 10 ? P.palmDeep : P.terracottaDeep }]}>{tilt === 0 ? 'متوازنة تمامًا' : `تميل ${tilt > 0 ? 'لليمين' : 'لليسار'} ${Math.abs(tilt).toLocaleString('ar-SA')} كجم`}</T>
+    <T weight="bold" style={[s.text, { textAlign: 'center', color: Math.abs(tilt) <= 10 ? C.good : C.bad }]}>{tilt === 0 ? 'متوازنة تمامًا' : `تميل ${tilt > 0 ? 'لليمين' : 'لليسار'} ${Math.abs(tilt).toLocaleString('ar-SA')} كجم`}</T>
     {UQAIR_CRATES.map((c, i) => <View key={c.id} style={s.sortGroup}>
       <T weight="semi" style={s.text}>{`صندوق دبس ${(i + 1).toLocaleString('ar-SA')} · ${c.kg.toLocaleString('ar-SA')} كجم`}</T>
       <View style={s.row}>{[['L', 'يسار'], ['M', 'الوسط'], ['R', 'يمين']].map(([k, l]) => <Choice key={k} testID={`uqair-place-${i}-${k}`} label={l} selected={at(i) === k} onPress={() => set(i, k)} />)}</View>
@@ -632,7 +632,7 @@ function AsfarBinoculars({ solve, fail }: Pick<Props, 'solve' | 'fail'>) {
   </View>;
   const q = ASFAR_INFO.quiz[step];
   return <View style={s.gap}>
-    <View style={s.carry}><Feather name="image" size={18} color={P.palmDeep} /><T style={[s.text, { flex: 1 }]}>{`صار عندك ألبوم فيه ${album.length.toLocaleString('ar-SA')} صور، وبيُعرض في جناح المعرض.`}</T></View>
+    <View style={s.carry}><Feather name="image" size={18} color={C.yellow} /><T style={[s.text, { flex: 1 }]}>{`صار عندك ألبوم فيه ${album.length.toLocaleString('ar-SA')} صور، وبيُعرض في جناح المعرض.`}</T></View>
     <T weight="bold" style={s.text}>{`سؤال ${(step + 1).toLocaleString('ar-SA')} من ${ASFAR_INFO.quiz.length.toLocaleString('ar-SA')}: ${q.q}`}</T>
     {q.options.map((o, i) => <Choice key={o} testID={`asfar-quiz-${step}-${i}`} label={o} onPress={() => {
       if (i !== q.correct) { fail('مو هذي. ارجع للوحات اللي قريتها وجرّب مرة ثانية.'); return; }
