@@ -54,7 +54,7 @@ export interface GraphicsProfile {
 
 export const GRAPHICS_PROFILES: Record<GraphicsTier, GraphicsProfile> = {
   low: {
-    tier: 'low', dpr: [0.75, 1], shadowMapSize: 512, softShadows: false, environmentLighting: false,
+    tier: 'low', dpr: [0.75, 1], shadowMapSize: 512, softShadows: false, environmentLighting: true, // without the sky light the scene washed out pale on phones
     groundCover: 0, frondLeaflets: 7, frondCount: 12, wind: false, animateWater: false,
     antialias: false, anisotropy: 1, textureSize: 128,
   },
