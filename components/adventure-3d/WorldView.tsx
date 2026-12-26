@@ -44,6 +44,8 @@ export interface WorldViewProps extends EnvironmentsProps {
   onReady: () => void;
   onFailure: () => void;
   onRetry: () => void;
+  /** Duo mode: the partner and shared puzzle props, drawn inside the scene. */
+  extra?: React.ReactNode;
 }
 class Boundary extends Component<{ children: React.ReactNode; retry: () => void; failed: () => void }, { error: boolean }> {
   state = { error: false };
@@ -75,6 +77,7 @@ export function WorldView(props: WorldViewProps) {
           <RenderedLook smoothOnly />
           <SkyMood />
           <WorldScene {...props} />
+          {props.extra}
         </Canvas>
       </View>
     </Boundary>

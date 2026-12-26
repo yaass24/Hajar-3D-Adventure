@@ -4,8 +4,8 @@
  */
 import { DurableObject } from 'cloudflare:workers';
 import {
-  applyOasisAction, ClientMsg, CODE_ALPHABET, CODE_LENGTH, emptyOasisDuo, isRoomCode, OasisDuoState, parseClientMsg,
-  PlayerView, RoomView, ServerMsg, Slot,
+  applyOasisAction, applyQarahAction, qarahWallFor, ClientMsg, CODE_ALPHABET, CODE_LENGTH, DUO_START, DuoStage, emptyOasisDuo, isRoomCode, newQarahDuo,
+  OasisDuoState, parseClientMsg, PlayerView, QarahDuoState, RoomView, ServerMsg, Slot,
 } from '../shared/duo';
 
 interface Env {
@@ -52,10 +52,9 @@ export default {
 };
 
 interface Seat { token: string; name: string; ready: boolean; x: number; z: number; yaw: number; moving: boolean; lastPos: number }
-interface Stored { code: string; created: number; touched: number; phase: 'lobby' | 'play'; seats: Partial<Record<Slot, Seat>>; oasis: OasisDuoState }
+interface Stored { code: string; created: number; touched: number; phase: 'lobby' | 'play'; stage?: DuoStage; seats: Partial<Record<Slot, Seat>>; oasis: OasisDuoState; qarah?: QarahDuoState }
 interface Attachment { slot?: Slot; window: number; count: number }
 
-const START: Record<Slot, { x: number; z: number; yaw: number }> = { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } };
 const MAX_SPEED = 7.5; // m/s, generous for running + latency
 const MSG_PER_SEC = 30;
 const IDLE_CLEANUP_MS = 2 * 60 * 60 * 1000;
@@ -76,15 +75,25 @@ export class HajarRoom extends DurableObject {
   private connected(slot: Slot) {
     return this.ctx.getWebSockets().some(ws => ws.readyState === 1 && (ws.deserializeAttachment() as Attachment | null)?.slot === slot);
   }
-  private view(): RoomView {
+  private view(forSlot?: Slot): RoomView {
     const r = this.room!;
     const players: PlayerView[] = (['p1', 'p2'] as Slot[]).flatMap(slot => {
       const s = r.seats[slot];
       return s ? [{ slot, name: s.name, ready: s.ready, connected: this.connected(slot), x: s.x, z: s.z, yaw: s.yaw, moving: s.moving }] : [];
     });
-    return { code: r.code, phase: r.phase, stage: 'oasis', players, oasis: r.oasis };
+    const q = r.qarah ?? newQarahDuo();
+    // distributed information: each player gets only their own wall; the full code stays on the server until the end
+    return { code: r.code, phase: r.phase, stage: r.stage ?? 'oasis', players, oasis: r.oasis, qarah: { ...q, code: q.done ? q.code : [] },
+      qarahWall: forSlot ? qarahWallFor(q, forSlot) : null };
   }
   private send(ws: WebSocket, msg: ServerMsg) { try { ws.send(JSON.stringify(msg)); } catch { /* socket closing */ } }
+  /** Room state is sent per player, because each player sees different clues. */
+  private broadcastRoom(except?: WebSocket) {
+    for (const ws of this.ctx.getWebSockets()) if (ws !== except) {
+      const slot = (ws.deserializeAttachment() as Attachment | null)?.slot;
+      try { ws.send(JSON.stringify({ t: 'room', room: this.view(slot) } satisfies ServerMsg)); } catch { /* closing */ }
+    }
+  }
   private broadcast(msg: ServerMsg, except?: WebSocket) {
     const data = JSON.stringify(msg);
     for (const ws of this.ctx.getWebSockets()) if (ws !== except) { try { ws.send(data); } catch { /* closing */ } }
@@ -95,7 +104,7 @@ export class HajarRoom extends DurableObject {
     if (url.pathname === '/init') {
       if (await this.load()) return new Response('taken', { status: 409 });
       const code = url.searchParams.get('code') ?? '';
-      this.room = { code, created: Date.now(), touched: Date.now(), phase: 'lobby', seats: {}, oasis: emptyOasisDuo() };
+      this.room = { code, created: Date.now(), touched: Date.now(), phase: 'lobby', stage: 'oasis', seats: {}, oasis: emptyOasisDuo(), qarah: newQarahDuo() };
       await this.save();
       return new Response('ok');
     }
@@ -139,7 +148,7 @@ export class HajarRoom extends DurableObject {
       if (!slot) { this.send(ws, { t: 'error', text: 'الغرفة ممتلئة.', code: 'full' }); ws.close(4001, 'full'); return; }
       const tokenBytes = new Uint8Array(18); crypto.getRandomValues(tokenBytes);
       const token = [...tokenBytes].map(b => b.toString(16).padStart(2, '0')).join('');
-      r.seats[slot] = { token, name: msg.name.slice(0, 24), ready: false, ...START[slot], moving: false, lastPos: Date.now() };
+      r.seats[slot] = { token, name: msg.name.slice(0, 24), ready: false, ...DUO_START[r.stage ?? 'oasis'][slot], moving: false, lastPos: Date.now() };
     }
     // a newer connection for the same seat replaces the older one
     for (const other of this.ctx.getWebSockets()) {
@@ -147,8 +156,8 @@ export class HajarRoom extends DurableObject {
     }
     att.slot = slot; ws.serializeAttachment(att);
     await this.save();
-    this.send(ws, { t: 'welcome', you: slot, token: r.seats[slot]!.token, room: this.view() });
-    this.broadcast({ t: 'room', room: this.view() }, ws);
+    this.send(ws, { t: 'welcome', you: slot, token: r.seats[slot]!.token, room: this.view(slot) });
+    this.broadcastRoom(ws);
   }
 
   private async handle(ws: WebSocket, slot: Slot, msg: ClientMsg, now: number) {
@@ -156,18 +165,24 @@ export class HajarRoom extends DurableObject {
     switch (msg.t) {
       case 'ready':
         if (r.phase !== 'lobby') return;
-        seat.ready = msg.ready; await this.save(); this.broadcast({ t: 'room', room: this.view() }); return;
+        seat.ready = msg.ready; await this.save(); this.broadcastRoom(); return;
       case 'start':
         if (r.phase !== 'lobby') return;
         if (!r.seats.p1?.ready || !r.seats.p2?.ready) { this.send(ws, { t: 'error', text: 'لازم اللاعبين الاثنين يكونون جاهزين.' }); return; }
         r.phase = 'play';
-        for (const s of ['p1', 'p2'] as Slot[]) Object.assign(r.seats[s]!, START[s], { moving: false, lastPos: now });
-        await this.save(); this.broadcast({ t: 'room', room: this.view() }); return;
+        for (const s of ['p1', 'p2'] as Slot[]) Object.assign(r.seats[s]!, DUO_START[r.stage ?? 'oasis'][s], { moving: false, lastPos: now });
+        await this.save(); this.broadcastRoom(); return;
       case 'lobby':
         r.phase = 'lobby';
         if (r.oasis.done) r.oasis = emptyOasisDuo(); // replay a finished stage
+        if (r.qarah?.done) r.qarah = newQarahDuo();
         for (const s of ['p1', 'p2'] as Slot[]) if (r.seats[s]) r.seats[s]!.ready = false;
-        await this.save(); this.broadcast({ t: 'room', room: this.view() }); return;
+        await this.save(); this.broadcastRoom(); return;
+      case 'stage':
+        if (r.phase !== 'lobby') return;
+        r.stage = msg.stage;
+        for (const s of ['p1', 'p2'] as Slot[]) if (r.seats[s]) r.seats[s]!.ready = false;
+        await this.save(); this.broadcastRoom(); return;
       case 'pos': {
         if (r.phase !== 'play') return;
         // server-side move validation: no teleporting faster than a run allows
@@ -182,12 +197,13 @@ export class HajarRoom extends DurableObject {
       }
       case 'act': {
         if (r.phase !== 'play') return;
-        const res = applyOasisAction(r.oasis, slot, seat, msg.a, now);
+        let res: { error?: string; event?: string };
+        if ((r.stage ?? 'oasis') === 'qarah') { const q = applyQarahAction(r.qarah ?? newQarahDuo(), slot, seat, msg.a, now); res = q; if (!q.error) r.qarah = q.state; }
+        else { const o = applyOasisAction(r.oasis, slot, seat, msg.a, now); res = o; if (!o.error) r.oasis = o.state; }
         if (res.error) { this.send(ws, { t: 'error', text: res.error }); return; }
-        r.oasis = res.state;
         await this.save();
         if (res.event) this.broadcast({ t: 'event', text: res.event, by: slot });
-        this.broadcast({ t: 'room', room: this.view() });
+        this.broadcastRoom();
         return;
       }
     }
@@ -195,7 +211,7 @@ export class HajarRoom extends DurableObject {
 
   async webSocketClose(ws: WebSocket) {
     try { ws.close(1000, 'bye'); } catch { /* */ }
-    if (await this.load()) this.broadcast({ t: 'room', room: this.view() }, ws);
+    if (await this.load()) this.broadcastRoom(ws);
   }
   async webSocketError(ws: WebSocket) { await this.webSocketClose(ws); }
 

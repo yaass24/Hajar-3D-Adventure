@@ -51,7 +51,17 @@ export const emptyOasisDuo = (): OasisDuoState => ({ picked: [], crate: [], bins
 export type DuoAction =
   | { kind: 'pick'; bunch: string }
   | { kind: 'sort'; bunch: string; bin: Bin }
-  | { kind: 'lift' };
+  | { kind: 'lift' }
+  | { kind: 'lever' }
+  | { kind: 'press' }
+  | { kind: 'code'; symbols: number[] };
+export type DuoStage = 'oasis' | 'qarah';
+export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }];
+/** Where each player starts in each duo stage. */
+export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; yaw: number }>> = {
+  oasis: { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } },
+  qarah: { p1: { x: -1.0, z: 11, yaw: Math.PI }, p2: { x: 1.0, z: 11, yaw: Math.PI } },
+};
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 export const REACH = { palm: 3.2, table: 2.6, handle: 1.4 };
@@ -84,6 +94,7 @@ export function applyOasisAction(s: OasisDuoState, who: Slot, at: { x: number; z
     if (BIN_FOR[b.stage] !== a.bin) return { state: { ...s, mistakes: s.mistakes + 1 }, event: 'فرز غلط. راجع دليل مراحل النضج.' };
     return { state: { ...s, crate: s.crate.filter(x => x !== a.bunch), bins: { ...s.bins, [a.bin]: [...s.bins[a.bin], a.bunch] } }, event: 'انفرز صح.' };
   }
+  if (a.kind !== 'lift') return { state: s, error: 'غير متاح هنا.' };
   // lift: both players at their cart handle, pressing within LIFT_WINDOW_MS of each other
   if (s.bins.tamr.length < DUO_TARGET) return { state: s, error: `نحتاج ${DUO_TARGET} عذوق تمر مفروزة أولًا.` };
   if (dist(at, DUO_HANDLES[who]) > REACH.handle) return { state: s, error: 'قف عند مقبضك من العربة.' };
@@ -91,6 +102,70 @@ export function applyOasisAction(s: OasisDuoState, who: Slot, at: { x: number; z
   const other = lift[who === 'p1' ? 'p2' : 'p1'];
   if (other !== undefined && now - other <= LIFT_WINDOW_MS) return { state: { ...s, lift, done: true }, event: 'رفعتوا العربة معًا! وصل التمر للمخزن.' };
   return { state: { ...s, lift }, event: 'رفعت مقبضك… شريكك لازم يرفع معك في نفس اللحظة.' };
+}
+
+
+/* ---------------- Level 2 duo: Jabal Al-Qarah ---------------- */
+
+/** Rock symbols carved in the two caves (names only; the art is drawn in the game). */
+export const QARAH_SYMBOLS = ['نخلة', 'شمس', 'موجة', 'جمل', 'نجمة', 'قوس'] as const;
+/** p1 works the west cave, p2 the east slot; levers open the OTHER player's wall; two stones by the gnomon must be pressed together. */
+export const QARAH_SPOTS = {
+  lever: { p1: { x: -7.4, z: 5.0 }, p2: { x: 6.9, z: -2.0 } } as Record<Slot, { x: number; z: number }>,
+  stone: { p1: { x: -6.3, z: -12.0 }, p2: { x: -3.7, z: -12.0 } } as Record<Slot, { x: number; z: number }>,
+  panel: { p1: { x: -1.0, z: 7.5 }, p2: { x: 1.0, z: 7.5 } } as Record<Slot, { x: number; z: number }>,
+};
+export interface QarahDuoState {
+  /** the 4-symbol code (indexes into QARAH_SYMBOLS); p1's wall shows symbols 3–4, p2's wall shows 1–2 */
+  code: number[];
+  levers: Partial<Record<Slot, boolean>>;
+  press: Partial<Record<Slot, number>>;
+  chamber: boolean;
+  entered: Partial<Record<Slot, number[]>>;
+  mistakes: number;
+  done: boolean;
+}
+export function newQarahDuo(rand: () => number = Math.random): QarahDuoState {
+  const pool = [0, 1, 2, 3, 4, 5].sort(() => rand() - 0.5);
+  return { code: pool.slice(0, 4), levers: {}, press: {}, chamber: false, entered: {}, mistakes: 0, done: false };
+}
+/** What a player can read on their own cave wall: only after the partner has pulled the lever that lights it. */
+export function qarahWallFor(s: QarahDuoState, who: Slot): number[] | null {
+  const other: Slot = who === 'p1' ? 'p2' : 'p1';
+  if (!s.levers[other]) return null;
+  return who === 'p1' ? s.code.slice(2, 4) : s.code.slice(0, 2);
+}
+/** p1 enters symbols 1–2 (which only p2 can see), p2 enters 3–4 (which only p1 can see): they must tell each other. */
+export const qarahHalf = (who: Slot) => (who === 'p1' ? [0, 2] : [2, 4]) as const;
+
+export function applyQarahAction(s: QarahDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction, now: number):
+  { state: QarahDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind === 'lever') {
+    if (dist(at, QARAH_SPOTS.lever[who]) > 1.8) return { state: s, error: 'روح لعتلتك داخل كهفك.' };
+    if (s.levers[who]) return { state: s, error: 'العتلة مسحوبة.' };
+    return { state: { ...s, levers: { ...s.levers, [who]: true } }, event: who === 'p1' ? 'انسحبت عتلة الكهف الغربي: انفتح الضوء على جدار الشق الشرقي.' : 'انسحبت عتلة الشق الشرقي: انفتح الضوء على جدار الكهف الغربي.' };
+  }
+  if (a.kind === 'press') {
+    if (!s.levers.p1 || !s.levers.p2) return { state: s, error: 'افتحوا الجدارين بالعتلتين أولًا.' };
+    if (dist(at, QARAH_SPOTS.stone[who]) > 1.4) return { state: s, error: 'قف على حجرك عند المزولة.' };
+    const press = { ...s.press, [who]: now }, other = press[who === 'p1' ? 'p2' : 'p1'];
+    if (other !== undefined && now - other <= LIFT_WINDOW_MS) return { state: { ...s, press, chamber: true }, event: 'ضغطتوا الحجرين معًا: انفتحت لوحة الرموز عند الكتاب.' };
+    return { state: { ...s, press }, event: 'ضغطت حجرك… لازم شريكك يضغط في نفس اللحظة.' };
+  }
+  if (a.kind === 'code') {
+    if (!s.chamber) return { state: s, error: 'افتحوا لوحة الرموز بالحجرين أولًا.' };
+    if (dist(at, QARAH_SPOTS.panel[who]) > 1.6) return { state: s, error: 'قف عند لوحتك قرب الكتاب.' };
+    const [a0, a1] = qarahHalf(who);
+    const want = s.code.slice(a0, a1);
+    if (a.symbols.length !== 2 || a.symbols.some((v, i) => v !== want[i])) {
+      return { state: { ...s, mistakes: s.mistakes + 1, entered: { ...s.entered, [who]: undefined } }, event: 'الرموز غلط. اسأل شريكك عن اللي على جداره بالترتيب.' };
+    }
+    const entered = { ...s.entered, [who]: a.symbols };
+    const done = !!entered.p1 && !!entered.p2;
+    return { state: { ...s, entered, done }, event: done ? 'انفتح الممر! حلّيتوا لغز نقوش القارة معًا.' : 'نصفك صحيح. بانتظار شريكك.' };
+  }
+  return { state: s, error: 'غير متاح هنا.' };
 }
 
 /* ---------------- Messages ---------------- */
@@ -101,9 +176,12 @@ export type ClientMsg =
   | { t: 'start' }
   | { t: 'pos'; x: number; z: number; yaw: number; moving: boolean }
   | { t: 'act'; a: DuoAction }
-  | { t: 'lobby' };
+  | { t: 'lobby' }
+  | { t: 'stage'; stage: DuoStage };
 
-export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: 'oasis'; players: PlayerView[]; oasis: OasisDuoState }
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState;
+  /** only the symbols on YOUR wall (the server never sends the full code before the end) */
+  qarahWall?: number[] | null }
 export type ServerMsg =
   | { t: 'welcome'; you: Slot; token: string; room: RoomView }
   | { t: 'room'; room: RoomView }
@@ -126,6 +204,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };
+    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' ? { t: 'stage', stage: o.stage } : null;
     case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
     case 'act': {
       const a = o.a as Record<string, unknown> | undefined;
@@ -133,6 +212,9 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (a.kind === 'pick' && str(a.bunch, 8)) return { t: 'act', a: { kind: 'pick', bunch: a.bunch as string } };
       if (a.kind === 'sort' && str(a.bunch, 8) && (a.bin === 'tamr' || a.bin === 'fresh' || a.bin === 'reject')) return { t: 'act', a: { kind: 'sort', bunch: a.bunch as string, bin: a.bin } };
       if (a.kind === 'lift') return { t: 'act', a: { kind: 'lift' } };
+      if (a.kind === 'lever') return { t: 'act', a: { kind: 'lever' } };
+      if (a.kind === 'press') return { t: 'act', a: { kind: 'press' } };
+      if (a.kind === 'code' && Array.isArray(a.symbols) && a.symbols.length === 2 && a.symbols.every(v => Number.isInteger(v) && v >= 0 && v < 6)) return { t: 'act', a: { kind: 'code', symbols: a.symbols as number[] } };
       return null;
     }
     default: return null;

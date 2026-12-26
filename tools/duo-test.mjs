@@ -107,6 +107,42 @@ async function protocol() {
   a.ws.close(); b2.ws.close();
 }
 
+async function qarah() {
+  const code = await createRoom();
+  const a = client(code, 'أ'); await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب'); await b.ready; await b.until(x => x.you);
+  a.send({ t: 'stage', stage: 'qarah' });
+  check('qarah: stage can be chosen in the lobby', await b.until(x => x.room.stage === 'qarah'));
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
+  await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
+  check('qarah: the code is never sent to clients', a.room.qarah.code.length === 0 && b.room.qarah.code.length === 0);
+  check('qarah: walls are dark before the levers', a.room.qarahWall === null && b.room.qarahWall === null);
+  let pa = { x: -1.0, z: 11 }, pb = { x: 1.0, z: 11 };
+  a.send({ t: 'act', a: { kind: 'press' } }); await sleep(150);
+  check('qarah: stones locked until both levers', a.errors.some(e => /العتلتين/.test(e.text)));
+  await walk(a, pa, { x: -7.4, z: 5.0 }); pa = { x: -7.4, z: 5.0 };
+  a.send({ t: 'act', a: { kind: 'lever' } });
+  await b.until(x => x.room.qarah.levers.p1);
+  check('qarah: p1 lever lights p2 wall only', Array.isArray(b.room.qarahWall) && b.room.qarahWall.length === 2 && a.room.qarahWall === null);
+  await walk(b, pb, { x: 6.9, z: -2.0 }); pb = { x: 6.9, z: -2.0 };
+  b.send({ t: 'act', a: { kind: 'lever' } });
+  await a.until(x => Array.isArray(x.room.qarahWall));
+  const wallA = a.room.qarahWall, wallB = b.room.qarahWall;
+  check('qarah: each wall shows a different half', wallA.length === 2 && wallB.length === 2 && wallA.join() !== wallB.join());
+  await walk(a, pa, { x: -6.3, z: -12.0 }); pa = { x: -6.3, z: -12.0 };
+  await walk(b, pb, { x: -3.7, z: -12.0 }); pb = { x: -3.7, z: -12.0 };
+  a.send({ t: 'act', a: { kind: 'press' } }); await sleep(150); b.send({ t: 'act', a: { kind: 'press' } });
+  check('qarah: pressing the stones together opens the panel', await a.until(x => x.room.qarah.chamber));
+  await walk(a, pa, { x: -1.0, z: 7.5 }); await walk(b, pb, { x: 1.0, z: 7.5 });
+  // p1 must enter what is on p2's wall (symbols 1-2), and the reverse
+  a.send({ t: 'act', a: { kind: 'code', symbols: wallA } }); await sleep(200);
+  check('qarah: entering your own wall is wrong (must ask the partner)', a.room.qarah.mistakes === 1 && !a.room.qarah.entered.p1);
+  a.send({ t: 'act', a: { kind: 'code', symbols: wallB } }); b.send({ t: 'act', a: { kind: 'code', symbols: wallA } });
+  check('qarah: crossed clues complete the stage', await a.until(x => x.room.qarah.done) && a.room.qarah.code.length === 4);
+  a.ws.close(); b.ws.close();
+}
+
 async function browsers() {
   const puppeteer = (await import('puppeteer')).default;
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -152,6 +188,7 @@ async function browsers() {
 }
 
 try { await protocol(); } catch (e) { check('protocol test crashed', false, String(e)); }
+try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e)); }
 try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter(r => !r.ok).length;
