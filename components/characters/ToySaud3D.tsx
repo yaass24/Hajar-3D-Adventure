@@ -84,7 +84,8 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
     ].map(([x, y]) => new THREE.Vector2(x, y)), 40, closed ? Math.PI * 0.16 : Math.PI * 0.2, closed ? Math.PI * 1.68 : Math.PI * 1.6);
     const bw = abaya ? 0.265 : 0.222;
     const bisht = new THREE.LatheGeometry([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]].map(([x, y]) => new THREE.Vector2(x, y)), 40, Math.PI * 0.22, Math.PI * 1.56);
-    return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 6, 14), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6) };
+    return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 6, 14), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6),
+      wrap: new THREE.LatheGeometry([[0.07, 1.4], [0.085, 1.34], [0.12, 1.29], [0.18, 1.24], [0.235, 1.19], [0.245, 1.14]].map(([x, y]) => new THREE.Vector2(x, y)), 40) };
   }, [abaya, dress]);
   const m = useMemo(() => {
     const std = (color: string, roughness = 0.75, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
@@ -146,7 +147,12 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
           {[1.555, 1.535].map(y => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.agal}><torusGeometry args={[0.112, 0.012, 10, 40]} /></mesh>)}
 
         </> : null}
-        {look.head === 'hijab' ? <mesh geometry={geo.hijab} material={m.hijab} castShadow /> : null}
+        {look.head === 'hijab' ? <>
+          {/* round wrapped hijab: snug over the crown, an oval opening for the face, then wrapped under the chin over the neck and shoulders */}
+          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 36, 24, 0, Math.PI * 2, 0, 0.62]} /></mesh>
+          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 36, 24, Math.PI / 2 + 0.7, Math.PI * 2 - 1.4, 0.6, Math.PI - 0.6]} /></mesh>
+          <mesh geometry={geo.wrap} material={m.hijab} castShadow />
+        </> : null}
         {look.head === 'turban' ? <>
           <mesh position={[0, 1.55, 0]} scale={[1, 0.6, 1]} material={m.white}><torusGeometry args={[0.095, 0.045, 12, 30]} /></mesh>
           <mesh position={[0, 1.57, 0]} material={m.red}><sphereGeometry args={[0.095, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
