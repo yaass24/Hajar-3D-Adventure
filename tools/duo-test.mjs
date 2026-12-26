@@ -279,6 +279,8 @@ async function browsers() {
   await B.click('[data-testid="hero-girl"]'); await sleep(300); await B.click('[data-testid="outfit-abayaGold"]'); await sleep(2500);
   await B.screenshot({ path: `${out}/characters.png` });
   await B.click('[data-testid="hero-save"]'); await sleep(500);
+  await A.goto(`${base}/cast`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(9000);
+  await A.screenshot({ path: `${out}/cast.png` });
   await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
   await A.type('[data-testid="duo-name"]', 'ياسمين');
   await A.click('[data-testid="duo-create"]');

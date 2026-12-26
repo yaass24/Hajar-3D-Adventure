@@ -28,25 +28,41 @@ const SAUD = (costume: string): ToyLook => ({
   bisht: costume === 'formal' ? '#1E1A16' : undefined,
 });
 
+/**
+ * The approved cast. Every person in the game is one of these looks, all in Hasawi dress:
+ *   سعود and سارة (the explorers, chosen on the characters screen), نخول (the date mascot, Chibi3D),
+ *   الجد (grandfather, journey guide), المرشد (guide at heritage sites), المزارع (farmer),
+ *   العامل (factory / craft worker), النوخذة (ship captain at Uqair), الأم (mother).
+ * Older role names map onto these so nothing in a stage changes.
+ */
+const GRANDFATHER: ToyLook = { robe: '#F2EFE8', bisht: '#6E4A2A', head: 'ghutra', beard: '#EDEBE6', cane: true, skin: '#B98762' };
+const GUIDE: ToyLook = { robe: '#F2EFE8', bisht: '#B38B5D', head: 'shemagh', beard: '#2A1F18', skin: '#B07A52' };
+const FARMER: ToyLook = { robe: '#F2EFE8', lower: '#2F4E8C', head: 'shemagh', beard: '#2A1F18', skin: '#A9754E' };
+const WORKER: ToyLook = { robe: '#F2EFE8', head: 'ghutra', beard: '#1E1712', apron: '#7A5233', skin: '#B88560' };
+const NOKHATHA: ToyLook = { robe: '#F2EFE8', lower: '#2F4E8C', head: 'turban', beard: '#1E1712', sash: '#3B6FB6', skin: '#A9754E' };
+const MOTHER: ToyLook = { robe: '#141313', head: 'hijab', bisht: '#0E0D0C' };
+const SARA: ToyLook = { robe: '#141313', head: 'hijab', scale: 0.9, bisht: '#0E0D0C' };
 const NPC_LOOKS: Record<NpcKind, ToyLook> = {
-  grandfather: { robe: '#F2EFE8', bisht: '#8B5A2B', head: 'ghutra', beard: '#EDEBE6', cane: true, skin: '#B98762' },
-  elder: { robe: '#F2EFE8', bisht: '#2F5D9E', head: 'ghutra', beard: '#D9D6CF', skin: '#B98762' },
-  nokhatha: { robe: '#F2EFE8', lower: '#2F4E8C', head: 'turban', beard: '#1E1712', sash: '#3B6FB6', skin: '#A9754E' },
-  farmer: { robe: '#F2EFE8', lower: '#2F4E8C', head: 'shemagh', beard: '#2A1F18', skin: '#B07A52' },
-  friend: { robe: '#F2EFE8', head: 'hair', hair: '#1E1712' },
-  girl: { robe: '#C9302A', head: 'braids', hair: '#1E1712', scale: 0.82 },
-  mother: { robe: '#141313', head: 'hijab' },
-  host: { robe: '#F2EFE8', head: 'ghutra', beard: '#1E1712' },
-  craftsman: { robe: '#F2EFE8', head: 'shemagh', beard: '#2A1F18', apron: '#7A5233' },
-  tailor: { robe: '#F2EFE8', head: 'ghutra', beard: '#9A938A', sash: '#E2BE52', skin: '#BE8A62' },
-  merchant: { robe: '#F2EFE8', bisht: '#9C7A52', head: 'shemagh', beard: '#1E1712', skin: '#B07A52' },
-  worker: { robe: '#4F79AE', head: 'hair', hair: '#1E1712', apron: '#F2EFE8' },
+  grandfather: GRANDFATHER, elder: GUIDE, host: GUIDE, merchant: GUIDE, tailor: WORKER,
+  nokhatha: NOKHATHA, farmer: FARMER, craftsman: WORKER, worker: WORKER,
+  friend: { robe: '#F2EFE8', head: 'ghutra' }, girl: SARA, mother: MOTHER,
 };
+
+/** The approved cast, in lineup order, for the cast screen. Nakhool is drawn separately (Chibi3D). */
+export const APPROVED_CAST: { key: string; name: string; role: string; look: ToyLook }[] = [
+  { key: 'grandfather', name: 'الجد', role: 'يرافقك في الرحلة', look: GRANDFATHER },
+  { key: 'saud', name: 'سعود', role: 'المستكشف', look: { robe: '#F2EFE8', head: 'ghutra' } },
+  { key: 'sara', name: 'سارة', role: 'المستكشفة', look: SARA },
+  { key: 'guide', name: 'المرشد', role: 'في المواقع التاريخية', look: GUIDE },
+  { key: 'farmer', name: 'المزارع', role: 'في الواحة والمزارع', look: FARMER },
+  { key: 'worker', name: 'العامل', role: 'في المصنع والحِرف', look: WORKER },
+  { key: 'nokhatha', name: 'النوخذة', role: 'في ميناء العقير', look: NOKHATHA },
+];
 
 /** The chosen explorer's look: Saud follows the stage costume unless an outfit was chosen; the girl keeps her embroidered dress. */
 export function heroLookFor(choice: HeroChoice, costume: string): ToyLook {
   // the explorer wears an abaya and shayla (the mother's established look), slightly smaller than the adults
-  if (choice.hero === 'girl') return { robe: '#141313', head: 'hijab', scale: 0.9, bisht: choice.outfit === 'abayaGold' ? '#3A2A1C' : '#0E0D0C' }; // bisht-cut abaya: open cloak with gold zari edges
+  if (choice.hero === 'girl') return { ...SARA, bisht: choice.outfit === 'abayaGold' ? '#3A2A1C' : '#0E0D0C' }; // bisht-cut abaya: open cloak with gold zari edges
   if (choice.outfit === 'stage') return SAUD(costume);
   if (choice.outfit === 'bisht') return { robe: '#F2EFE8', head: 'ghutra', bisht: '#1E1A16' };
   if (choice.outfit === 'shemagh') return { robe: '#F2EFE8', head: 'shemagh' };
@@ -83,7 +99,7 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
       [0, 0.06], [flare, 0.06], [flare - 0.01, 0.3], [0.19, 0.62], [0.182, 0.86], [0.205, 1.02], [0.225, 1.15], [0.215, 1.24], [0.17, 1.3], [0.07, 1.34], [0, 1.34],
     ], 72), 72);
     const hood = (top: number, closed: boolean) => new THREE.LatheGeometry(soft([
-      [0, top], [0.07, top - 0.005], [0.11, top - 0.03], [0.125, top - 0.08], [0.13, top - 0.14], [0.15, top - 0.22], [0.2, top - 0.3], [0.205, top - 0.31],
+      [0, top], [0.07, top - 0.005], [0.11, top - 0.03], [0.125, top - 0.08], [0.132, top - 0.14], [0.152, top - 0.22], [0.19, top - 0.3], [0.212, top - 0.36], [0.218, top - 0.4],
     ], 72), 72, closed ? Math.PI * 0.16 : Math.PI * 0.2, closed ? Math.PI * 1.68 : Math.PI * 1.6);
     const bw = abaya ? 0.265 : 0.222;
     const bisht = new THREE.LatheGeometry(soft([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]], 72), 72, Math.PI * 0.22, Math.PI * 1.56);
@@ -135,7 +151,10 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
         {[-1, 1].map(side => <mesh key={side} position={[side * 0.19, 1.22, 0]} scale={[1, 0.8, 0.9]} material={bisht ? m.bisht : m.robe} castShadow><sphereGeometry args={[0.07, 32, 24]} /></mesh>)}
       </> : null}
       <group ref={head}>
-        <mesh position={[0, 1.47, 0.005]} scale={[0.1, 0.125, 0.11]} material={m.skin} castShadow><sphereGeometry args={[1, 64, 48]} /></mesh>
+        <mesh position={[0, 1.47, 0.005]} scale={[0.097, 0.122, 0.108]} material={m.skin} castShadow><sphereGeometry args={[1, 64, 48]} /></mesh>
+        {/* jaw and cheeks: the face narrows to the chin instead of being a plain egg */}
+        <mesh position={[0, 1.425, 0.02]} scale={[0.08, 0.07, 0.088]} material={m.skin}><sphereGeometry args={[1, 48, 32]} /></mesh>
+        {[-1, 1].map(side => <mesh key={`ck${side}`} position={[side * 0.05, 1.45, 0.07]} scale={[0.032, 0.03, 0.03]} material={m.skin}><sphereGeometry args={[1, 24, 16]} /></mesh>)}
         {[-1, 1].map(side => <group key={side} position={[side * 0.036, 1.488, 0.094]}>
           <mesh scale={[1.25, 0.8, 0.6]} material={m.eyeW}><sphereGeometry args={[0.016, 14, 10]} /></mesh>
           <mesh position={[0, 0, 0.007]} material={m.eye}><sphereGeometry args={[0.009, 12, 10]} /></mesh>

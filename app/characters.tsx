@@ -69,6 +69,11 @@ export default function Characters() {
           <T weight="semi" style={{ fontSize: 14, color: C.white, flex: 1, textAlign: 'right' }}>{o.name}</T>
         </Pressable>)}</View>
         <T style={s.small}>اختيارك يظهر في كل المراحل، وفي المغامرة الثنائية يشوفه شريكك.</T>
+        <Pressable testID="open-cast" accessibilityRole="button" onPress={() => router.push('/cast' as never)} style={[s.option, s.optionRow]}>
+          <Feather name="users" size={18} color={C.yellow} />
+          <T weight="semi" style={{ fontSize: 15, color: C.white, flex: 1, textAlign: 'right' }}>طاقم هجر: كل الشخصيات المعتمدة</T>
+          <Feather name="chevron-left" size={18} color={C.soft} />
+        </Pressable>
       </ScrollView>
     </View>
     <View style={[s.footer, { paddingBottom: bottom + 12 }]}>
