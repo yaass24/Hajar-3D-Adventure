@@ -134,7 +134,10 @@ async function browsers() {
   // walk B forward with the keyboard so A sees the partner move
   await sleep(6000);
   await B.bringToFront(); await B.mouse.click(550, 400); await sleep(300);
-  await B.keyboard.down('ArrowUp'); await sleep(3000); await B.keyboard.up('ArrowUp'); await sleep(1000);
+  await B.keyboard.down('ArrowUp'); await sleep(3000); await B.keyboard.up('ArrowUp'); await sleep(500);
+  // headless software rendering runs at a few frames a second, so also step B's character directly (the network path is the same)
+  for (let i = 0; i < 6; i++) { await B.evaluate(() => { window.__hajarDuoPlay.engine.z -= 0.4; }); await sleep(200); }
+  await sleep(800);
   const bSelf = await B.evaluate(() => ({ s: window.__hajarDuo.status, play: window.__hajarDuoPlay }));
   console.log('B state', JSON.stringify(bSelf));
   const seen = await A.evaluate(() => window.__hajarDuo.poses.p2);
