@@ -1,0 +1,2 @@
+home-laptop|1366x768|/
+home-phone|390x844|/
