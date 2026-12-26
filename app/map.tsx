@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { STAGES, StageInfo } from '@/constants/content';
 import { GameButton, IconBtn, MenuBar, PointsPill, T, TopBar, tap, useEdges } from '@/components/ui';
 import { InventoryModal } from '@/components/Game';
+import Svg, { Path } from 'react-native-svg';
 
 import { useGame } from '@/context/GameContext';
 
@@ -36,11 +37,6 @@ export default function MapScreen() {
   });
   const ys = STAGES.map((_, i) => (wideMap ? 30 + Math.floor(i / cols) * rowH : 24 + i * ROW) + imgH / 2);
   const totalH = ys[n - 1] + imgH / 2 + (wideMap ? 130 : 70);
-  // Each landmark's drawing stands beside its card on phones, and under it on wide screens.
-  const artScale = wideMap ? 1.7 : Math.min(1.6, (W - cardW - 40) / 64);
-  const artAt = (i: number) => wideMap
-    ? { left: xs[i] - cardW / 2 + 4, top: ys[i] + imgH / 2 + 38 }
-    : { left: i % 2 === 0 ? (W - cardW - 14) / 2 - 32 * artScale : W - (W - cardW - 14) / 2 - 32 * artScale, top: ys[i] - 22 * artScale };
   // The road from the oasis to the given stop. The part already travelled is drawn over it in yellow.
   const route = (last: number) => {
   let d = `M ${xs[0]} ${ys[0]}`;
@@ -79,7 +75,13 @@ export default function MapScreen() {
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" onPress={() => setInv(true)} /></View>} />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, height: totalH }}>
-          {/* plain ground: the stage pictures carry the map, no drawn background */}
+          {/* a simple path linking the stages; the travelled part is yellow */}
+          <Svg width={W} height={totalH} style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Path d={route(n - 1)} stroke="#8F7748" strokeWidth={26} fill="none" strokeLinecap="round" />
+            <Path d={route(n - 1)} stroke="#D9BC86" strokeWidth={20} fill="none" strokeLinecap="round" />
+            {currentIndex > 0 && <Path d={route(currentIndex)} stroke={C.yellow} strokeWidth={8} fill="none" strokeLinecap="round" />}
+            {currentIndex < 0 && <Path d={route(n - 1)} stroke={C.yellow} strokeWidth={8} fill="none" strokeLinecap="round" />}
+          </Svg>
           {STAGES.map((st, i) => {
             const locked = !isUnlocked(st.id);
             const done = isCompleted(st.id);
