@@ -32,17 +32,18 @@ export default function Characters() {
     onPanResponderMove: (_, g) => { angle.current += (g.dx - last.current) * 0.012; last.current = g.dx; },
   })).current;
   const changed = choice.hero !== saved.hero || choice.outfit !== saved.outfit;
-  const preview = <View style={[s.stage, wide ? { flex: 1 } : { height: 380 }]} {...pan.panHandlers} testID="hero-preview">
-    <Canvas shadows camera={{ position: [0, 1.05, 3.1], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.85, 0)}>
+  const preview = <View style={[s.stage, wide ? { flex: 1 } : { height: 340 }]} {...pan.panHandlers} testID="hero-preview">
+    <Canvas shadows camera={{ position: [0, 0.95, 2.55], fov: 34 }} onCreated={({ camera }) => camera.lookAt(0, 0.82, 0)}>
       <color attach="background" args={[C.panel]} />
       <hemisphereLight args={['#FFF3DB', '#3B5244', 1.6]} />
       <directionalLight position={[2, 4, 3]} intensity={2.2} castShadow />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><circleGeometry args={[0.9, 48]} /><meshStandardMaterial color={C.raised} /></mesh>
       <Turntable choice={choice} angle={angle} auto={auto} />
     </Canvas>
+    <T style={s.hint}>اسحب للّف ٣٦٠°</T>
     <View style={s.turnRow}>
       <Pressable accessibilityRole="button" accessibilityLabel="لف لليمين" onPress={() => { setAuto(false); angle.current -= Math.PI / 4; }} style={s.turn}><Feather name="rotate-cw" size={20} color={C.white} /></Pressable>
-      <T style={s.small}>اسحب للّف ٣٦٠°</T>
+      <View style={{ flex: 1 }} />
       <Pressable accessibilityRole="button" accessibilityLabel="لف لليسار" onPress={() => { setAuto(false); angle.current += Math.PI / 4; }} style={s.turn}><Feather name="rotate-ccw" size={20} color={C.white} /></Pressable>
     </View>
   </View>;
@@ -53,7 +54,7 @@ export default function Characters() {
     </View>
     <View style={[{ flex: 1 }, wide && { flexDirection: 'row-reverse' }]}>
       {preview}
-      <ScrollView style={wide ? { width: 380 } : undefined} contentContainerStyle={[s.side, { paddingBottom: bottom + 18 }]}>
+      <ScrollView style={wide ? { width: 380 } : undefined} contentContainerStyle={[s.side, { paddingBottom: 18 }]}>
         <T weight="black" style={s.h2}>المستكشف</T>
         <View style={s.row}>{HEROES.map(h => <Pressable key={h.key} testID={`hero-${h.key}`} accessibilityRole="button" accessibilityState={{ selected: choice.hero === h.key }}
           onPress={() => { tap(); setChoice({ hero: h.key, outfit: OUTFITS[h.key][0].key }); }}
@@ -62,14 +63,16 @@ export default function Characters() {
           <T style={s.small}>{h.note}</T>
         </Pressable>)}</View>
         <T weight="black" style={s.h2}>اللبس الحساوي</T>
-        <View style={{ gap: 8 }}>{OUTFITS[choice.hero].map(o => <Pressable key={o.key} testID={`outfit-${o.key}`} accessibilityRole="button" accessibilityState={{ selected: choice.outfit === o.key }}
-          onPress={() => { tap(); setChoice({ ...choice, outfit: o.key }); }} style={[s.option, s.optionRow, choice.outfit === o.key && s.selected]}>
+        <View style={s.grid}>{OUTFITS[choice.hero].map(o => <Pressable key={o.key} testID={`outfit-${o.key}`} accessibilityRole="button" accessibilityState={{ selected: choice.outfit === o.key }}
+          onPress={() => { tap(); setChoice({ ...choice, outfit: o.key }); }} style={[s.option, s.optionRow, s.cell, choice.outfit === o.key && s.selected]}>
           <Feather name={choice.outfit === o.key ? 'check-circle' : 'circle'} size={18} color={choice.outfit === o.key ? C.yellow : C.soft} />
-          <T weight="semi" style={{ fontSize: 15, color: C.white, flex: 1 }}>{o.name}</T>
+          <T weight="semi" style={{ fontSize: 14, color: C.white, flex: 1, textAlign: 'right' }}>{o.name}</T>
         </Pressable>)}</View>
         <T style={s.small}>اختيارك يظهر في كل المراحل، وفي المغامرة الثنائية يشوفه شريكك.</T>
-        <GameButton testID="hero-save" label={changed ? 'احفظ الشخصية' : 'محفوظة'} icon="check" disabled={!changed} onPress={() => { setHero(choice); tap('success'); }} />
       </ScrollView>
+    </View>
+    <View style={[s.footer, { paddingBottom: bottom + 12 }]}>
+      <GameButton testID="hero-save" label={changed ? 'احفظ الشخصية' : 'محفوظة'} icon="check" disabled={!changed} onPress={() => { setHero(choice); tap('success'); }} />
     </View>
   </View>;
 }
@@ -84,6 +87,10 @@ const s = StyleSheet.create({
   turnRow: { position: 'absolute', bottom: 10, left: 10, right: 10, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between' },
   turn: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.raised, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: C.line },
   side: { padding: 16, gap: 12 },
+  footer: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.ground },
+  hint: { position: 'absolute', top: 10, left: 0, right: 0, textAlign: 'center', fontSize: 13, color: C.soft },
+  grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 },
+  cell: { flexBasis: '47%', flexGrow: 1 },
   row: { flexDirection: 'row-reverse', gap: 10 },
   option: { flex: 1, padding: 12, borderRadius: 8, backgroundColor: C.panel, borderWidth: 1.5, borderColor: C.line, gap: 2, minHeight: 48 },
   optionRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, flex: undefined },

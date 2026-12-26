@@ -85,7 +85,7 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
     const bw = abaya ? 0.265 : 0.222;
     const bisht = new THREE.LatheGeometry([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]].map(([x, y]) => new THREE.Vector2(x, y)), 40, Math.PI * 0.22, Math.PI * 1.56);
     return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 6, 14), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6),
-      wrap: new THREE.LatheGeometry([[0.07, 1.4], [0.085, 1.34], [0.12, 1.29], [0.18, 1.24], [0.235, 1.19], [0.245, 1.14]].map(([x, y]) => new THREE.Vector2(x, y)), 40) };
+      wrap: new THREE.LatheGeometry([[0.07, 1.4], [0.082, 1.34], [0.11, 1.3], [0.16, 1.268], [0.2, 1.24], [0.222, 1.2], [0.226, 1.17]].map(([x, y]) => new THREE.Vector2(x, y)), 40) };
   }, [abaya, dress]);
   const m = useMemo(() => {
     const std = (color: string, roughness = 0.75, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
