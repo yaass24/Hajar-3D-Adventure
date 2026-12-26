@@ -70,22 +70,25 @@ export function ToyNpc3D({ kind, walking = false, action }: { kind: NpcKind; wal
  * Realistic proportions (about 7 heads tall, a 1.55–1.7 m adult): one smooth lathe for the thobe,
  * abaya or dress, natural-size head, arms reaching mid-thigh. Same looks as the toy cast.
  */
+/** Resample a lathe profile along a smooth curve, so cloth and bodies read as soft folds instead of flat bands. */
+const soft = (pts: number[][], n = 64) => new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x, y))).getSpacedPoints(n);
+
 export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking: React.RefObject<boolean> | boolean; action?: ToyAction }) {
   const body = useRef<THREE.Group>(null), armL = useRef<THREE.Group>(null), armR = useRef<THREE.Group>(null), head = useRef<THREE.Group>(null);
   const phase = useRef(0), blend = useRef(0), t = useRef(Math.random() * 10);
   const abaya = look.head === 'hijab', dress = look.head === 'braids';
   const geo = useMemo(() => {
     const flare = abaya ? 0.25 : dress ? 0.27 : 0.215;
-    const robe = new THREE.LatheGeometry([
+    const robe = new THREE.LatheGeometry(soft([
       [0, 0.06], [flare, 0.06], [flare - 0.01, 0.3], [0.19, 0.62], [0.182, 0.86], [0.205, 1.02], [0.225, 1.15], [0.215, 1.24], [0.17, 1.3], [0.07, 1.34], [0, 1.34],
-    ].map(([x, y]) => new THREE.Vector2(x, y)), 40);
-    const hood = (top: number, closed: boolean) => new THREE.LatheGeometry([
+    ], 72), 72);
+    const hood = (top: number, closed: boolean) => new THREE.LatheGeometry(soft([
       [0, top], [0.07, top - 0.005], [0.11, top - 0.03], [0.125, top - 0.08], [0.13, top - 0.14], [0.15, top - 0.22], [0.2, top - 0.3], [0.205, top - 0.31],
-    ].map(([x, y]) => new THREE.Vector2(x, y)), 40, closed ? Math.PI * 0.16 : Math.PI * 0.2, closed ? Math.PI * 1.68 : Math.PI * 1.6);
+    ], 72), 72, closed ? Math.PI * 0.16 : Math.PI * 0.2, closed ? Math.PI * 1.68 : Math.PI * 1.6);
     const bw = abaya ? 0.265 : 0.222;
-    const bisht = new THREE.LatheGeometry([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]].map(([x, y]) => new THREE.Vector2(x, y)), 40, Math.PI * 0.22, Math.PI * 1.56);
-    return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 6, 14), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6),
-      wrap: new THREE.LatheGeometry([[0.07, 1.4], [0.082, 1.34], [0.11, 1.3], [0.16, 1.268], [0.2, 1.24], [0.222, 1.2], [0.226, 1.17]].map(([x, y]) => new THREE.Vector2(x, y)), 40) };
+    const bisht = new THREE.LatheGeometry(soft([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]], 72), 72, Math.PI * 0.22, Math.PI * 1.56);
+    return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 12, 28), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6),
+      wrap: new THREE.LatheGeometry(soft([[0.07, 1.4], [0.082, 1.34], [0.11, 1.3], [0.16, 1.268], [0.2, 1.24], [0.222, 1.2], [0.226, 1.17]], 72), 72) };
   }, [abaya, dress]);
   const m = useMemo(() => {
     const std = (color: string, roughness = 0.75, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...extra });
@@ -129,10 +132,10 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
         <mesh position={[0, 1.18, 0.218]} rotation={[-0.12, 0, 0]} material={m.seam}><boxGeometry args={[0.03, 0.26, 0.006]} /></mesh>
         {[1.26, 1.19, 1.12].map(y => <mesh key={y} position={[0, y, 0.224]} material={m.seam}><sphereGeometry args={[0.006, 8, 6]} /></mesh>)}
         {/* shoulders */}
-        {[-1, 1].map(side => <mesh key={side} position={[side * 0.19, 1.22, 0]} scale={[1, 0.8, 0.9]} material={bisht ? m.bisht : m.robe} castShadow><sphereGeometry args={[0.07, 16, 12]} /></mesh>)}
+        {[-1, 1].map(side => <mesh key={side} position={[side * 0.19, 1.22, 0]} scale={[1, 0.8, 0.9]} material={bisht ? m.bisht : m.robe} castShadow><sphereGeometry args={[0.07, 32, 24]} /></mesh>)}
       </> : null}
       <group ref={head}>
-        <mesh position={[0, 1.47, 0.005]} scale={[0.1, 0.125, 0.11]} material={m.skin} castShadow><sphereGeometry args={[1, 32, 24]} /></mesh>
+        <mesh position={[0, 1.47, 0.005]} scale={[0.1, 0.125, 0.11]} material={m.skin} castShadow><sphereGeometry args={[1, 64, 48]} /></mesh>
         {[-1, 1].map(side => <group key={side} position={[side * 0.036, 1.488, 0.094]}>
           <mesh scale={[1.25, 0.8, 0.6]} material={m.eyeW}><sphereGeometry args={[0.016, 14, 10]} /></mesh>
           <mesh position={[0, 0, 0.007]} material={m.eye}><sphereGeometry args={[0.009, 12, 10]} /></mesh>
@@ -145,14 +148,14 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
         {look.head === 'ghutra' || look.head === 'shemagh' ? <>
           <mesh geometry={geo.ghutra} material={look.head === 'shemagh' ? m.red : m.white} castShadow />
           {/* the cloth covers the whole crown; only the face shows under the agal */}
-          <mesh position={[0, 1.47, 0.005]} scale={[0.114, 0.14, 0.124]} material={look.head === 'shemagh' ? m.red : m.white} castShadow><sphereGeometry args={[1, 36, 20, 0, Math.PI * 2, 0, 0.95]} /></mesh>
+          <mesh position={[0, 1.47, 0.005]} scale={[0.114, 0.14, 0.124]} material={look.head === 'shemagh' ? m.red : m.white} castShadow><sphereGeometry args={[1, 72, 40, 0, Math.PI * 2, 0, 0.95]} /></mesh>
           {[1.555, 1.535].map(y => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.agal}><torusGeometry args={[0.112, 0.012, 10, 40]} /></mesh>)}
 
         </> : null}
         {look.head === 'hijab' ? <>
           {/* round wrapped hijab: snug over the crown, an oval opening for the face, then wrapped under the chin over the neck and shoulders */}
-          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 36, 24, 0, Math.PI * 2, 0, 0.62]} /></mesh>
-          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 36, 24, Math.PI / 2 + 0.7, Math.PI * 2 - 1.4, 0.6, Math.PI - 0.6]} /></mesh>
+          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 72, 40, 0, Math.PI * 2, 0, 0.62]} /></mesh>
+          <mesh position={[0, 1.47, 0.005]} scale={[0.116, 0.142, 0.126]} material={m.hijab} castShadow><sphereGeometry args={[1, 72, 40, Math.PI / 2 + 0.7, Math.PI * 2 - 1.4, 0.6, Math.PI - 0.6]} /></mesh>
           <mesh geometry={geo.wrap} material={m.hijab} castShadow />
         </> : null}
         {look.head === 'turban' ? <>
@@ -160,7 +163,7 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
           <mesh position={[0, 1.57, 0]} material={m.red}><sphereGeometry args={[0.095, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
         </> : null}
         {look.head === 'hair' || look.head === 'braids' ? <>
-          <mesh position={[0, 1.5, -0.01]} scale={[0.106, 0.11, 0.112]} material={m.hair}><sphereGeometry args={[1, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.55]} /></mesh>
+          <mesh position={[0, 1.5, -0.01]} scale={[0.106, 0.11, 0.112]} material={m.hair}><sphereGeometry args={[1, 56, 32, 0, Math.PI * 2, 0, Math.PI * 0.55]} /></mesh>
           {look.head === 'braids' ? [-1, 1].map(side => <mesh key={side} position={[side * 0.085, 1.36, -0.04]} material={m.hair}><capsuleGeometry args={[0.022, 0.16, 6, 10]} /></mesh>) : null}
         </> : null}
       </group>
