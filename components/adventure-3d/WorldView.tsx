@@ -68,7 +68,7 @@ export function WorldView(props: WorldViewProps) {
   return <View style={StyleSheet.absoluteFill} testID={`world-3d-${props.stage}`}>
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-        <Canvas dpr={graphics.dpr} shadows gl={{ antialias }} frameloop={props.active || props.animateSailing || props.intro ? 'always' : 'demand'}
+        <Canvas dpr={graphics.dpr} shadows gl={{ antialias }} frameloop={props.active || props.animateSailing || props.intro || props.busRide ? 'always' : 'demand'}
           camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: 110 }}
           onCreated={props.onReady}>
           {/* Phase 1 renderer foundation only: explicit tone mapping, shadow filtering, texture filtering,

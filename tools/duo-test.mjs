@@ -230,6 +230,23 @@ async function browsers() {
   await browser.close();
 }
 
+/** Colour check: the oasis on a phone and on a laptop at each graphics tier. */
+async function tiers() {
+  const puppeteer = (await import('puppeteer')).default;
+  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const url = `${base}/art-review?stage=oasis&look=proposed&view=start&capture=1`;
+  for (const [name, phone, tier] of [['tier-phone-auto', true, 'auto'], ['tier-phone-high', true, 'high'], ['tier-laptop-medium', false, 'medium'], ['tier-laptop-low', false, 'low']]) {
+    const ctx = await browser.createBrowserContext(); const pg = await ctx.newPage();
+    if (phone) await pg.emulate({ viewport: { width: 390, height: 844, deviceScaleFactor: 1, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+    else await pg.setViewport({ width: 900, height: 600 });
+    await pg.evaluateOnNewDocument(t => { localStorage.setItem('hajar.prefs.v1', JSON.stringify({ graphics: t })); }, tier);
+    await pg.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(14000);
+    await pg.screenshot({ path: `${out}/${name}.png` }); await ctx.close();
+  }
+  await browser.close();
+}
+
+try { await tiers(); } catch (e) { check('tier shots crashed', false, String(e)); }
 try { await protocol(); } catch (e) { check('protocol test crashed', false, String(e)); }
 try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e)); }
 try { await palace(); } catch (e) { check('palace test crashed', false, String(e)); }
