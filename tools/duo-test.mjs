@@ -172,6 +172,41 @@ async function palace() {
   a.ws.close(); b.ws.close();
 }
 
+async function market() {
+  const code = await createRoom();
+  const a = client(code, 'أ'); await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب'); await b.ready; await b.until(x => x.you);
+  a.send({ t: 'stage', stage: 'market' }); await b.until(x => x.room.stage === 'market');
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
+  await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
+  let pa = { x: -2.5, z: 11 }, pb = { x: 0.5, z: 11 };
+  const go = async (c, from, to) => { await walk(c, from, { x: from.x, z: to.z > from.z ? from.z : to.z }); await walk(c, { x: from.x, z: to.z }, to); return to; };
+  b.send({ t: 'act', a: { kind: 'buy', item: 'cap', shop: 'dates' } }); await sleep(150);
+  check('market: you can only buy from your own shops', b.errors.some(e => /شريكك/.test(e.text)));
+  pa = await go(a, pa, { x: -16.95, z: -9.35 });
+  a.send({ t: 'act', a: { kind: 'buy', item: 'glass', shop: 'syrup' } });
+  await b.until(x => x.room.market.pending);
+  a.send({ t: 'act', a: { kind: 'approve' } }); await sleep(150);
+  check('market: the big purchase needs the partner, not yourself', a.errors.some(e => /شريكك/.test(e.text)));
+  b.send({ t: 'act', a: { kind: 'reject' } }); await a.until(x => !x.room.market.pending);
+  pb = await go(b, pb, { x: 20.15, z: -3.35 });
+  b.send({ t: 'act', a: { kind: 'buy', item: 'glass', shop: 'packaging' } }); await a.until(x => x.room.market.pending);
+  a.send({ t: 'act', a: { kind: 'approve' } });
+  check('market: approved bottle bought at the cheaper shop', await a.until(x => x.room.market.bought.glass?.price === 9));
+  pa = await go(a, pa, { x: -16.95, z: 1.35 });
+  a.send({ t: 'act', a: { kind: 'buy', item: 'label', shop: 'dates' } }); await sleep(150);
+  check('market: budget refuses the expensive label', a.room.market.mistakes === 1 && !a.room.market.bought.label);
+  a.send({ t: 'act', a: { kind: 'buy', item: 'cap', shop: 'dates' } }); await a.until(x => x.room.market.bought.cap);
+  pb = await go(b, pb, { x: 16.95, z: 9.95 });
+  b.send({ t: 'act', a: { kind: 'buy', item: 'label', shop: 'paste' } }); await a.until(x => x.room.market.bought.label);
+  a.send({ t: 'act', a: { kind: 'motif', motif: 0 } }); b.send({ t: 'act', a: { kind: 'motif', motif: 1 } }); await sleep(200);
+  check('market: different label choices do not finish', !a.room.market.done);
+  b.send({ t: 'act', a: { kind: 'motif', motif: 0 } });
+  check('market: agreed label completes the stage within budget', await a.until(x => x.room.market.done) && a.room.market.spent <= 20, String(a.room.market.spent));
+  a.ws.close(); b.ws.close();
+}
+
 async function browsers() {
   const puppeteer = (await import('puppeteer')).default;
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -250,6 +285,7 @@ try { await tiers(); } catch (e) { check('tier shots crashed', false, String(e))
 try { await protocol(); } catch (e) { check('protocol test crashed', false, String(e)); }
 try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e)); }
 try { await palace(); } catch (e) { check('palace test crashed', false, String(e)); }
+try { await market(); } catch (e) { check('market test crashed', false, String(e)); }
 try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter(r => !r.ok).length;

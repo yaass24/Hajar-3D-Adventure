@@ -55,14 +55,19 @@ export type DuoAction =
   | { kind: 'lever' }
   | { kind: 'press' }
   | { kind: 'code'; symbols: number[] }
-  | { kind: 'mark'; place: string };
-export type DuoStage = 'oasis' | 'qarah' | 'palace';
-export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }];
+  | { kind: 'mark'; place: string }
+  | { kind: 'buy'; item: MarketItem; shop: string }
+  | { kind: 'approve' }
+  | { kind: 'reject' }
+  | { kind: 'motif'; motif: number };
+export type DuoStage = 'oasis' | 'qarah' | 'palace' | 'market';
+export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }, { key: 'market', name: 'المرحلة ٤: سوق القيصرية — هوية المنتج' }];
 /** Where each player starts in each duo stage. */
 export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; yaw: number }>> = {
   oasis: { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } },
   qarah: { p1: { x: -1.0, z: 11, yaw: Math.PI }, p2: { x: 1.0, z: 11, yaw: Math.PI } },
   palace: { p1: { x: -1.0, z: 9, yaw: Math.PI }, p2: { x: 1.0, z: 9, yaw: Math.PI } },
+  market: { p1: { x: -2.5, z: 11, yaw: Math.PI }, p2: { x: 0.5, z: 11, yaw: Math.PI } },
 };
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -200,6 +205,64 @@ export function applyPalaceAction(s: PalaceDuoState, who: Slot, at: { x: number;
   return { state: { ...s, step, done: step === 3 }, event: step === 3 ? 'أكملتوا جولة القصر بالترتيب الصحيح!' : `ختمتوا ${P.name}. ${P.fact}` };
 }
 
+/* ---------------- Level 4 duo: Al-Qaisariya souq ---------------- */
+
+export type MarketItem = 'glass' | 'cap' | 'label';
+export const MARKET_ITEMS: Record<MarketItem, string> = { glass: 'زجاجة', cap: 'غطاء محكم', label: 'ملصق بالاسم والمكونات' };
+/** Shops each player may buy from (alley shops), with their own prices: neither sees the other's offers. */
+export const MARKET_SHOPS: { id: string; slot: Slot; name: string; x: number; z: number; offers: Partial<Record<MarketItem, number>> }[] = [
+  { id: 'syrup', slot: 'p1', name: 'دكان الدبس', x: -16.95, z: -9.35, offers: { glass: 13 } },
+  { id: 'dates', slot: 'p1', name: 'دكان التمور', x: -16.95, z: 1.35, offers: { cap: 4, label: 8 } },
+  { id: 'packaging', slot: 'p2', name: 'دكان التغليف', x: 20.15, z: -3.35, offers: { glass: 9, cap: 6 } },
+  { id: 'paste', slot: 'p2', name: 'دكان العجوة', x: 16.95, z: 9.95, offers: { label: 5 } },
+];
+export const MARKET_BUDGET = 20;
+export const MARKET_MOTIFS = ['نقش القارة', 'قوس القصر', 'نخلة الواحة'] as const;
+export interface MarketDuoState {
+  spent: number;
+  bought: Partial<Record<MarketItem, { by: Slot; shop: string; price: number }>>;
+  pending?: { by: Slot; item: MarketItem; shop: string; price: number };
+  motif: Partial<Record<Slot, number>>;
+  mistakes: number;
+  done: boolean;
+}
+export const newMarketDuo = (): MarketDuoState => ({ spent: 0, bought: {}, motif: {}, mistakes: 0, done: false });
+const marketDone = (s: MarketDuoState) => !!(s.bought.glass && s.bought.cap && s.bought.label) && s.motif.p1 !== undefined && s.motif.p1 === s.motif.p2;
+
+export function applyMarketAction(s: MarketDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction):
+  { state: MarketDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind === 'buy') {
+    const shop = MARKET_SHOPS.find(x => x.id === a.shop);
+    const price = shop?.offers[a.item];
+    if (!shop || price === undefined) return { state: s, error: 'هذا الدكان ما يبيع هالشي.' };
+    if (shop.slot !== who) return { state: s, error: 'هذا دكان شريكك: هو اللي يشتري منه.' };
+    if (dist(at, shop) > 2.6) return { state: s, error: `ادخل ${shop.name} أولًا.` };
+    if (s.bought[a.item]) return { state: s, error: 'اشتريتوا هالقطعة.' };
+    if (s.pending) return { state: s, error: 'فيه شراء ينتظر موافقة شريكك.' };
+    if (s.spent + price > MARKET_BUDGET) return { state: { ...s, mistakes: s.mistakes + 1 }, event: `ما تكفي الميزانية (${MARKET_BUDGET} ريال). اسأل شريكك عن أسعار دكاكينه.` };
+    // the bottle is the big purchase: both players must agree on it
+    if (a.item === 'glass') return { state: { ...s, pending: { by: who, item: a.item, shop: shop.id, price } }, event: `طلب شراء ${MARKET_ITEMS.glass} بـ${price} ريال: شريكك لازم يوافق.` };
+    return { state: { ...s, spent: s.spent + price, bought: { ...s.bought, [a.item]: { by: who, shop: shop.id, price } } }, event: `اشتريت ${MARKET_ITEMS[a.item]} بـ${price} ريال.` };
+  }
+  if (a.kind === 'approve' || a.kind === 'reject') {
+    const p = s.pending;
+    if (!p) return { state: s, error: 'ما فيه طلب ينتظر.' };
+    if (p.by === who) return { state: s, error: 'الموافقة من شريكك، مو منك.' };
+    if (a.kind === 'reject') return { state: { ...s, pending: undefined }, event: 'رفض شريكك الشراء. دوّروا عرض أرخص.' };
+    if (s.spent + p.price > MARKET_BUDGET) return { state: { ...s, pending: undefined }, error: 'ما تكفي الميزانية.' };
+    return { state: { ...s, pending: undefined, spent: s.spent + p.price, bought: { ...s.bought, [p.item]: { by: p.by, shop: p.shop, price: p.price } } }, event: `وافق شريكك: اشتريتوا ${MARKET_ITEMS[p.item]} بـ${p.price} ريال.` };
+  }
+  if (a.kind === 'motif') {
+    const motif = { ...s.motif, [who]: a.motif };
+    const next = { ...s, motif };
+    const done = marketDone(next);
+    const other = motif[who === 'p1' ? 'p2' : 'p1'];
+    return { state: { ...next, done }, event: done ? 'هوية المنتج جاهزة: المواد مشتراة والنقش متفق عليه!' : other === undefined ? 'اخترت نقشك. بانتظار شريكك.' : other !== a.motif ? 'اخترتوا نقشين مختلفين: اتفقوا على واحد.' : 'اتفقتوا على النقش. كمّلوا شراء المواد.' };
+  }
+  return { state: s, error: 'غير متاح هنا.' };
+}
+
 /* ---------------- Messages ---------------- */
 
 export type ClientMsg =
@@ -211,7 +274,7 @@ export type ClientMsg =
   | { t: 'lobby' }
   | { t: 'stage'; stage: DuoStage };
 
-export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState;
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState; market: MarketDuoState;
   /** your own whisper from the guide */
   palaceClue?: string;
   /** only the symbols on YOUR wall (the server never sends the full code before the end) */
@@ -239,7 +302,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };
-    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' ? { t: 'stage', stage: o.stage } : null;
+    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' || o.stage === 'market' ? { t: 'stage', stage: o.stage } : null;
     case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
     case 'act': {
       const a = o.a as Record<string, unknown> | undefined;
@@ -247,6 +310,10 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (a.kind === 'pick' && str(a.bunch, 8)) return { t: 'act', a: { kind: 'pick', bunch: a.bunch as string } };
       if (a.kind === 'sort' && str(a.bunch, 8) && (a.bin === 'tamr' || a.bin === 'fresh' || a.bin === 'reject')) return { t: 'act', a: { kind: 'sort', bunch: a.bunch as string, bin: a.bin } };
       if (a.kind === 'lift') return { t: 'act', a: { kind: 'lift' } };
+      if (a.kind === 'buy' && (a.item === 'glass' || a.item === 'cap' || a.item === 'label') && str(a.shop, 12)) return { t: 'act', a: { kind: 'buy', item: a.item, shop: a.shop as string } };
+      if (a.kind === 'approve') return { t: 'act', a: { kind: 'approve' } };
+      if (a.kind === 'reject') return { t: 'act', a: { kind: 'reject' } };
+      if (a.kind === 'motif' && Number.isInteger(a.motif) && (a.motif as number) >= 0 && (a.motif as number) < 3) return { t: 'act', a: { kind: 'motif', motif: a.motif as number } };
       if (a.kind === 'mark' && str(a.place, 12)) return { t: 'act', a: { kind: 'mark', place: a.place as string } };
       if (a.kind === 'lever') return { t: 'act', a: { kind: 'lever' } };
       if (a.kind === 'press') return { t: 'act', a: { kind: 'press' } };
