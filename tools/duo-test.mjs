@@ -181,7 +181,7 @@ async function market() {
   await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
   await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
   let pa = { x: -2.5, z: 11 }, pb = { x: 0.5, z: 11 };
-  const go = async (c, from, to) => { await walk(c, from, { x: from.x, z: to.z > from.z ? from.z : to.z }); await walk(c, { x: from.x, z: to.z }, to); return to; };
+  const go = async (c, from, to) => { await walk(c, from, to); return to; };
   b.send({ t: 'act', a: { kind: 'buy', item: 'cap', shop: 'dates' } }); await sleep(150);
   check('market: you can only buy from your own shops', b.errors.some(e => /شريكك/.test(e.text)));
   pa = await go(a, pa, { x: -16.95, z: -9.35 });
