@@ -17,6 +17,8 @@ import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
 import { palette as P } from '@/constants/colors';
 import { LIGHT_SUCCESS } from '@/constants/qarahLight';
+import { UqairFishing } from './UqairFishing';
+import { UQAIR_FISH_SPOT } from './UqairLandmarks';
 import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
 
 export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
@@ -35,6 +37,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const live = useRef(data); live.current = data;
   const [phase, setPhase] = useState<'intro' | 'bus' | 'play' | 'done'>(() => done ? 'done' : world === 'uqair' && data.done.length > 0 ? 'play' : 'intro');
   const phaseRef = useRef(phase); phaseRef.current = phase;
+  const [fishing, setFishing] = useState(false);
   const [panel, setPanel] = useState<string | null>(null);
   useEffect(() => {
     if (world !== 'qarah' || panel !== 'light' || !data.done.includes('light')) return;
@@ -266,7 +269,8 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   if (phase === 'intro') return <View style={{ flex: 1 }}>
     <View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>
     <SceneIntro live stage={stage} done={done} onStart={() => {
-      if (done) reset();
+      // Al-Qaisariya always opens with the bus ride, on a first visit and on a replay.
+      if (done) { reset(); if (world === 'market') { phaseRef.current = 'bus'; setPhase('bus'); } }
       else if (world === 'market') { phaseRef.current = 'bus'; setPhase('bus'); }
       else { phaseRef.current = 'play'; setPhase('play'); }
     }} />
@@ -310,9 +314,12 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         </View>
       <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
         {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
+        {world === 'uqair' && active && Math.hypot(heartbeat.x - UQAIR_FISH_SPOT.x, heartbeat.z - UQAIR_FISH_SPOT.z) < 2.4 ? <GameButton small label="صيد السمك" icon="anchor" variant="cream" testID="uqair-fishing" onPress={() => { input.current = { x: 0, y: 0 }; setFishing(true); }} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
     </View>
+    {world === 'uqair' ? <UqairFishing visible={fishing} onClose={() => setFishing(false)} caught={Array.isArray(data.values.fish) ? data.values.fish as string[] : []}
+      onCatch={id => { const had = Array.isArray(live.current.values.fish) ? live.current.values.fish as string[] : []; if (!had.includes(id)) { change('fish', [...had, id]); write(); } }} /> : null}
     <Modal visible={!!node && !paused} transparent animationType="slide" onRequestClose={() => setPanel(null)}>
       <View style={s.modalBack}>
         <View style={[s.sheet, { paddingBottom: bottom + 12 }]}>

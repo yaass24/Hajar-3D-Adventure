@@ -5,7 +5,7 @@ import { useFrame } from '@/components/oasis-3d/runtime';
 import { makeTexture } from '@/components/oasis-3d/materials';
 import { palette as P } from '@/constants/colors';
 import { RealFinish } from '@/components/rendering/RealFinish';
-import { CustomsAdmin, CustomsArcades, Fardah, FortTurret, UqairNature } from './UqairLandmarks';
+import { CustomsAdmin, CustomsArcades, Fardah, FishingSpot, FortTurret, UqairNature } from './UqairLandmarks';
 import { UQAIR_INDIA_ISLAND, UQAIR_MERCHANT_BOAT, UQAIR_RETURN_VOYAGE_SECONDS, uqairDeliveryProgress, uqairVoyageOffset } from '@/constants/adventure3dLayout';
 
 const hullShape = new THREE.Shape();
@@ -770,6 +770,7 @@ export function UqairEnvironment({ completed, process, nearbyId, sailing = false
     <CustomsArcades x={17.2} z={4.2} rot={-Math.PI / 2} />
     <CustomsAdmin x={18.5} z={15} rot={-Math.PI / 2} />
     <Fardah x={11.7} z={-9.6} rot={Math.PI} />
+    <FishingSpot />
     <StoneCourtyard />
     <Sea />
     <PortCloud x={-5.5} z={-12} scale={1.25} />

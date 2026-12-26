@@ -511,6 +511,16 @@ function PalaceWorld({ completed, captureFocus = false }: { completed: string[];
 
 const SHOPS = [10.6, 7, 2, -4, -10, -14.6];
 
+/** A traditional souk shop door leaf (صكّة): planked teak with iron straps and nail studs, folded open against the wall. */
+function shopDoorLeaf(k: Kit, pos: V3, ry: number, w: number, h: number) {
+  k.at(pos, ry, () => {
+    k.box(w, h, 0.06, '#8A5A32', [0, h / 2, 0]);
+    for (let p = 1; p < 4; p++) k.box(0.02, h - 0.1, 0.065, '#6E4526', [-w / 2 + p * w / 4, h / 2, 0]);
+    [0.35, h / 2, h - 0.35].forEach(y => k.box(w - 0.04, 0.07, 0.075, '#2D2A27', [0, y, 0]));
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) k.box(0.035, 0.035, 0.085, '#C9A86A', [-w / 2 + (c + 0.5) * w / 3, 0.6 + r * (h - 1.2) / 5, 0]);
+  });
+}
+
 /** Side alleys of Al-Qaisariya branching from the main nave: covered, vaulted, lined with small shops. */
 const SOUK_ALLEYS: { side: -1 | 1; z: number }[] = [{ side: -1, z: -10 }, { side: 1, z: -4 }, { side: 1, z: 10.6 }, { side: -1, z: 2 }];
 const ALLEY_GOODS = ['#7D3B32', '#2E4A5A', '#C8B48E', '#3E5B3C', '#8A6A3F', '#B98A3E', '#6A2E3A', '#4F6B5A', '#D9C7A0'];
@@ -530,6 +540,7 @@ function SoukAlleys() {
           const sx = cx + (w > 0 ? -o.x : o.x);
           const sz = z + w * (wd / 2 + 1.1);
           k.box(2.1, 3, 1.6, '#8A6E50', [sx, 1.5, sz]); // lit shop interior
+          [-1, 1].forEach(e => shopDoorLeaf(k, [sx + e * 1.38, 0, z + w * (wd / 2 - 0.02)], w > 0 ? Math.PI : 0, 0.5, 2.8));
           // garments hung on the shop front, as in the souk's clothing alleys
           if ((ai + i) % 2 === 0) for (let gI = 0; gI < 4; gI++) k.box(0.42, 0.95, 0.05, ALLEY_GOODS[(gI * 2 + i + ai) % 9], [sx - 0.75 + gI * 0.5, 2.1, z + w * (wd / 2 - 0.02)]);
           // goods: stacked bolts of cloth, sacks, brass, baskets
@@ -604,6 +615,7 @@ function MarketWorld({ completed }: { completed: string[] }) {
         });
       }
       SHOPS.forEach((z, i) => {
+        [-1, 1].forEach(e => shopDoorLeaf(k, [s * 9.62, 0, z + e * 2.0], s < 0 ? Math.PI / 2 : -Math.PI / 2, 1.15, 3.0));
         k.box(2.0, 0.08, 2.8, '#7A5A3A', [s * 10.9, 0.04, z]);
         k.box(1.2, 0.95, 2.4, wood, [s * 8.75, 0.47, z]); k.box(1.3, 0.06, 2.5, '#8C5E35', [s * 8.75, 0.97, z]);
         [0.9, 1.7, 2.5].forEach(y => k.box(0.45, 0.05, 2.5, '#7B5130', [s * 11.55, y, z]));

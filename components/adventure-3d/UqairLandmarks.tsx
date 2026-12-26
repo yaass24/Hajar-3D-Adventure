@@ -116,3 +116,15 @@ export function UqairNature() {
     <RealRocks placements={rocks} />
   </group>;
 }
+
+/** Fishing spot on the shore by the jetty: a rod resting on a stand, a bucket and a low stool. */
+export const UQAIR_FISH_SPOT = { x: 7.4, z: -0.6 };
+export function FishingSpot() {
+  const { x, z } = UQAIR_FISH_SPOT;
+  return <group position={[x, 0, z]}>
+    <mesh position={[0.5, 0.45, -0.3]} rotation={[0.9, 0.5, 0]}><cylinderGeometry args={[0.015, 0.025, 2.6, 6]} /><meshStandardMaterial color="#3B2A1E" /></mesh>
+    <mesh position={[0.4, 0.25, 0]}><cylinderGeometry args={[0.03, 0.03, 0.5, 6]} /><meshStandardMaterial color="#5E513F" /></mesh>
+    <mesh position={[-0.4, 0.2, 0.2]} castShadow><cylinderGeometry args={[0.2, 0.16, 0.4, 14, 1, true]} /><meshStandardMaterial color="#2F6B8A" side={2} /></mesh>
+    <mesh position={[-0.1, 0.18, 0.6]} castShadow><boxGeometry args={[0.4, 0.36, 0.4]} /><meshStandardMaterial color="#8A6240" /></mesh>
+  </group>;
+}
