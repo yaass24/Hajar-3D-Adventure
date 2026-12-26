@@ -7,7 +7,8 @@ import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
 import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey } from '@/constants/adventure3dLayout';
-import { findPath, moveActor, Position3D, Collider3D } from '@/constants/worldPhysics';
+import { findPath, moveActor, Position3D, Collider3D, setExtraWalk } from '@/constants/worldPhysics';
+import { SOUK_ALLEY_WALK } from '@/constants/adventure3dLayout';
 import { costumeForLevel } from '@/constants/playerCostumes';
 import { KEY_REVERSE_FACTOR, MoveInput, driveInput, SteerState, easeVelocity, steerBasis } from '@/constants/input';
 import { useGraphics } from '@/hooks/useGraphics';
@@ -90,6 +91,8 @@ function WorldScene(props: WorldViewProps) {
   const cameraInitialized = useRef(false);
   const introClock = useRef(0);
   const busDoneSent = useRef(false);
+  // Al-Qaisariya's side alleys are walkable beyond the nave's bounds.
+  useEffect(() => { setExtraWalk(stage === 'market' ? SOUK_ALLEY_WALK : []); return () => setExtraWalk([]); }, [stage]);
   const steer = useRef<SteerState>({ basis: null, vx: 0, vz: 0 });
   const firstPerson = useRef<FirstPersonView>({ yaw: 0, y: 0, ready: false });
   const cameraCheck = useRef(0), obstructionDistance = useRef(Infinity);
@@ -258,7 +261,7 @@ function WorldScene(props: WorldViewProps) {
     const elevatedPlayer = { ...p, y: playerY };
     // "Reduce camera motion" skips the circling intro: the camera starts behind Saud instead.
     const circling = !!props.intro && !getPrefs().reduceMotion;
-    if (circling || (stage === 'market' && props.busRide)) introClock.current += dt; else introClock.current = 0;
+    if (circling || (stage === 'market' && props.busRide)) introClock.current += dt; else { introClock.current = 0; busDoneSent.current = false; }
     if (stage === 'market' && props.busRide && introClock.current >= BUS_ARRIVAL_DONE && !busDoneSent.current) { busDoneSent.current = true; props.onBusDone?.(); }
     // Al-Qaisariya: the stage opens with Saud arriving on the city bus at the stop by the souk gate.
     const busIntro = stage === 'market' && !!props.busRide;

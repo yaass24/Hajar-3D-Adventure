@@ -617,6 +617,7 @@ function MarketWorld({ completed }: { completed: string[] }) {
       SHOPS.forEach((z, i) => {
         [-1, 1].forEach(e => shopDoorLeaf(k, [s * 9.62, 0, z + e * 2.0], s < 0 ? Math.PI / 2 : -Math.PI / 2, 1.15, 3.0));
         k.box(2.0, 0.08, 2.8, '#7A5A3A', [s * 10.9, 0.04, z]);
+        if (SOUK_ALLEYS.some(a => a.side === s && a.z === z)) return; // an open passage into a side alley
         k.box(1.2, 0.95, 2.4, wood, [s * 8.75, 0.47, z]); k.box(1.3, 0.06, 2.5, '#8C5E35', [s * 8.75, 0.97, z]);
         [0.9, 1.7, 2.5].forEach(y => k.box(0.45, 0.05, 2.5, '#7B5130', [s * 11.55, y, z]));
         addSign(k, [s * 9.6, 4.25, z], 2.2, s < 0 ? Math.PI / 2 : -Math.PI / 2);

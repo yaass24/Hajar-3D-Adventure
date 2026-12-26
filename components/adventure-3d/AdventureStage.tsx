@@ -255,7 +255,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     setMessage(text); showNotice(text);
   };
   if (!isUnlocked(id)) return <LockedStage stage={stage} />;
-  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} intro={phase === 'intro'} busRide={phase === 'bus'} onBusDone={() => { if (phaseRef.current === 'bus') { phaseRef.current = 'play'; setPhase('play'); } }} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
+  const worldView = <WorldView key={`${world}-${attempt}`} stage={world} engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} intro={phase === 'intro'} busRide={phase === 'bus'} onBusDone={() => { if (phaseRef.current === 'bus') { engine.current = { ...engine.current, x: -1.5, z: 18.6, yaw: Math.PI }; phaseRef.current = 'play'; setPhase('play'); } }} sailing={sailing} animateSailing={animateSailing} onVoyageArrive={onVoyageArrive}
         completed={data.done} selected={selected}
         nearbyId={nearby?.id ?? null}
          process={world === 'harah' ? (data.done.includes('water') ? 7 : Number(data.values.gates ?? 0) || 0) : Math.min(1, Math.max(0, Number(world === 'factory' && next === 'fill' ? data.values.fill ?? 0 : world === 'uqair' && Array.isArray(data.values.loaded) ? Math.max(0, data.values.loaded.length - (Array.isArray(data.values.unloaded) ? data.values.unloaded.length : 0)) / 3 : data.values.progress ?? 0)))}
@@ -314,6 +314,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         </View>
       <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
         {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
+        {world === 'market' && active && heartbeat.z > 16.5 ? <GameButton small label="اركب الحافلة" icon="truck" variant="cream" testID="market-bus" onPress={() => { input.current = { x: 0, y: 0 }; phaseRef.current = 'bus'; setPhase('bus'); }} /> : null}
         {world === 'uqair' && active && Math.hypot(heartbeat.x - UQAIR_FISH_SPOT.x, heartbeat.z - UQAIR_FISH_SPOT.z) < 2.4 ? <GameButton small label="صيد السمك" icon="anchor" variant="cream" testID="uqair-fishing" onPress={() => { input.current = { x: 0, y: 0 }; setFishing(true); }} /> : null}
         {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>

@@ -26,6 +26,9 @@ export interface WorldNode { id: string; name: string; kind: string; x: number; 
 export interface WorldCollider { x: number; z: number; rx: number; rz: number }
 
 export const WORLD_BOUNDS = { minX: -12, maxX: 12, minZ: -19, maxZ: 19 };
+/** Al-Qaisariya's side alleys (must match the souk scene): which side of the nave and at what z. */
+export const SOUK_ALLEY_DOORS: { side: -1 | 1; z: number }[] = [{ side: -1, z: -10 }, { side: 1, z: -4 }, { side: 1, z: 10.6 }, { side: -1, z: 2 }];
+export const SOUK_ALLEY_WALK = SOUK_ALLEY_DOORS.map(a => a.side > 0 ? { x0: 7, x1: 25, z0: a.z - 1.25, z1: a.z + 1.25 } : { x0: -25, x1: -7, z0: a.z - 1.25, z1: a.z + 1.25 });
 export const OUTDOOR_GATE_Z = { market: 13.2, factory: 12.5, exhibition: 13.2 } as const;
 /** The factory's street gate (sign beam on turquoise pillars) stands in front of the hall. */
 export const FACTORY_GATE_PORTAL_Z = OUTDOOR_GATE_Z.factory + 2.6;
@@ -164,7 +167,19 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
   market: [
     // Al-Amiriya School beside the gate
     { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },
-    ...sym(9.4, -3, 1.3, 16),
+    // Stall counters along both sides of the nave, open where a side alley branches off.
+    ...[-1, 1].flatMap(side => {
+      const gaps = SOUK_ALLEY_DOORS.filter(a => a.side === side).map(a => a.z).sort((p, q) => p - q);
+      const out: { x: number; z: number; rx: number; rz: number }[] = [];
+      let from = -19;
+      [...gaps, 13].forEach(gz => { const to = gz === 13 ? 13 : gz - 1.25; if (to > from) out.push({ x: side * 9.4, z: (from + to) / 2, rx: 1.3, rz: (to - from) / 2 }); from = gz + 1.25; });
+      return out;
+    }),
+    // Side alleys: walls on both sides, an end wall, and the shopfront benches.
+    ...SOUK_ALLEY_DOORS.flatMap(a => [
+      { x: a.side * 18.5, z: a.z - 1.55, rx: 6.6, rz: 0.3 }, { x: a.side * 18.5, z: a.z + 1.55, rx: 6.6, rz: 0.3 },
+      { x: a.side * 25.2, z: a.z, rx: 0.3, rz: 1.6 },
+    ]),
     ...[9.6, 4.6, -1.4, -7, -12.6].flatMap(z => sym(4.2, z, 0.3, 0.3)),
     { x: 0, z: -17.4, rx: 1.7, rz: 0.45 },
     // Stone facade piers: keep the central 4.25m entrance fully open.
@@ -271,6 +286,7 @@ export function worldSurfaceHeight(stage: WorldKey, x: number, z: number): numbe
 
 /** Simple reachability helper: true when (x,z) is inside bounds and outside every padded collider. */
 export function isWalkable(stage: WorldKey, x: number, z: number, margin = COLLIDER_MARGIN): boolean {
-  if (x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ) return false;
+  const alley = stage === 'market' && SOUK_ALLEY_WALK.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+  if (!alley && (x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ)) return false;
   return !WORLD_COLLIDERS[stage].some(c => Math.abs(x - c.x) < c.rx + margin && Math.abs(z - c.z) < c.rz + margin);
 }

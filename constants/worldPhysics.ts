@@ -11,8 +11,12 @@ export function validPosition(value: unknown, fallback: Position3D): Position3D 
     yaw: finite(v.yaw, fallback.yaw),
   };
 }
+/** Extra walkable areas beyond the stage bounds (e.g. Al-Qaisariya's side alleys). Set by the world view. */
+let EXTRA_WALK: { x0: number; x1: number; z0: number; z1: number }[] = [];
+export function setExtraWalk(zones: { x0: number; x1: number; z0: number; z1: number }[]) { EXTRA_WALK = zones; }
+const inExtra = (x: number, z: number) => EXTRA_WALK.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
 export function blocked(x: number, z: number, colliders: readonly Collider3D[], radius = 0.36) {
-  return x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ ||
+  return ((x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ) && !inExtra(x, z)) ||
     colliders.some(c => Math.abs(x - c.x) < c.rx + radius && Math.abs(z - c.z) < c.rz + radius);
 }
 /** Substeps prevent tunnelling. Axis sliding avoids sticking along walls. */
