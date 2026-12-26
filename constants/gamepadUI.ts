@@ -9,7 +9,7 @@ import { readPad } from './gamepadMap';
 export const PAD = { playing: false, used: false };
 
 const FOCUS_CLASS = 'hajar-pad-focus';
-const PREFERRED = ['pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue'];
+const PREFERRED = ['pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue', 'continue-button'];
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 function visible(el: HTMLElement) {
@@ -42,6 +42,14 @@ function mark(el: HTMLElement | null) {
   try { el.focus({ preventScroll: true }); } catch { /* ignore */ }
   el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }
+
+/** Put the controller focus on one button by its testID (the title screen uses this for L1 / R1 and its first focus). */
+export function focusPadOn(testID: string) {
+  const el = typeof document === 'undefined' ? null : document.querySelector<HTMLElement>(`[data-testid="${testID}"]`);
+  if (el && visible(el)) mark(el);
+}
+/** True while a dialog is open, so screen shortcuts stay quiet behind it. */
+export function padDialogOpen() { return scope() !== document; }
 
 function pickDefault(list: HTMLElement[]) {
   for (const id of PREFERRED) { const el = list.find(e => e.dataset.testid === id); if (el) return el; }

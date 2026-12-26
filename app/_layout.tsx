@@ -12,6 +12,7 @@ import {
   IBMPlexSansArabic_700Bold,
   useFonts,
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
+import { Changa_400Regular, Changa_600SemiBold, Changa_800ExtraBold } from '@expo-google-fonts/changa';
 import { Stack } from 'expo-router';
 import Head from 'expo-router/head';
 import * as SplashScreen from 'expo-splash-screen';
@@ -65,6 +66,9 @@ export default function RootLayout() {
     IBMPlexSansArabic_500Medium,
     IBMPlexSansArabic_600SemiBold,
     IBMPlexSansArabic_700Bold,
+    Changa_400Regular,
+    Changa_600SemiBold,
+    Changa_800ExtraBold,
   });
 
   useEffect(() => {

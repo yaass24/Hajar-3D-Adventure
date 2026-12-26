@@ -1,8 +1,8 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { usePrefs } from '@/constants/prefs';
 import { GRAPHICS_LABELS, GRAPHICS_SETTINGS, GraphicsSetting } from '@/constants/graphicsQuality';
-import { SKY_LABELS, SKY_MODES, SkyMode } from '@/constants/prefs';
+import { SCREEN_MODE_LABELS, SCREEN_MODES, ScreenModeSetting, SKY_LABELS, SKY_MODES, SkyMode } from '@/constants/prefs';
 import { palette as P } from '@/constants/colors';
 import { GameButton, T, useEdges } from '@/components/ui';
 
@@ -35,6 +35,23 @@ function SkyRow({ value, onChange }: { value: SkyMode; onChange: (v: SkyMode) =>
         </Pressable>;
       })}
     </View>
+  </View>;
+}
+
+function ScreenModeRow({ value, onChange }: { value: ScreenModeSetting; onChange: (v: ScreenModeSetting) => void }) {
+  return <View style={s.block}>
+    <T weight="semi" style={s.label}>وضع الشاشة على اللابتوب</T>
+    <View style={s.segments} accessibilityRole="radiogroup" accessibilityLabel="وضع الشاشة على اللابتوب">
+      {SCREEN_MODES.map(option => {
+        const on = option === value;
+        return <Pressable key={option} testID={`setting-screen-${option}`} onPress={() => onChange(option)}
+          accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`وضع الشاشة: ${SCREEN_MODE_LABELS[option]}`}
+          style={({ pressed }) => [s.segment, on && s.segmentOn, { opacity: pressed ? 0.75 : 1 }]}>
+          <T weight={on ? 'black' : 'regular'} style={[s.segmentText, on && s.segmentTextOn]}>{on ? '✓ ' : ''}{SCREEN_MODE_LABELS[option]}</T>
+        </Pressable>;
+      })}
+    </View>
+    <T style={s.hint}>التلقائي يحوّل الشاشة الرئيسية لوضع البلايستيشن إذا شبكت اليد وضغطت أي زر.</T>
   </View>;
 }
 
@@ -72,6 +89,7 @@ export function SettingsSheet({ visible, onClose, onNewAdventure }: { visible: b
       <Row testID="setting-reduce-motion" label="تقليل حركة الكاميرا" value={prefs.reduceMotion} onChange={v => update({ reduceMotion: v })} />
       <GraphicsRow value={prefs.graphics} onChange={v => update({ graphics: v })} />
       <SkyRow value={prefs.sky} onChange={v => update({ sky: v })} />
+      {Platform.OS === 'web' ? <ScreenModeRow value={prefs.screenMode} onChange={v => update({ screenMode: v })} /> : null}
       <View style={s.resetCard}>
         <T weight="black" style={{ fontSize: 15, color: P.ink, textAlign: 'right' }}>مغامرة جديدة</T>
         <T style={{ fontSize: 13, lineHeight: 22, color: P.inkSoft, textAlign: 'right' }}>تمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة.</T>
