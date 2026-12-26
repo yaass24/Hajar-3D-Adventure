@@ -136,7 +136,7 @@ export function qarahWallFor(s: QarahDuoState, who: Slot): number[] | null {
   return who === 'p1' ? s.code.slice(2, 4) : s.code.slice(0, 2);
 }
 /** p1 enters symbols 1–2 (which only p2 can see), p2 enters 3–4 (which only p1 can see): they must tell each other. */
-export const qarahHalf = (who: Slot) => (who === 'p1' ? [0, 2] : [2, 4]) as const;
+export const qarahHalf = (who: Slot): readonly [number, number] => (who === 'p1' ? [0, 2] : [2, 4]);
 
 export function applyQarahAction(s: QarahDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction, now: number):
   { state: QarahDuoState; event?: string; error?: string } {
