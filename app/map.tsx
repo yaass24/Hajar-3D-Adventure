@@ -5,8 +5,6 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { STAGES, StageInfo } from '@/constants/content';
 import { GameButton, IconBtn, MenuBar, PointsPill, T, TopBar, tap, useEdges } from '@/components/ui';
-import { MapGround } from '@/components/MapGround';
-import { StageArt } from '@/components/StageStamp';
 import { InventoryModal } from '@/components/Game';
 
 import { useGame } from '@/context/GameContext';
@@ -81,9 +79,7 @@ export default function MapScreen() {
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" onPress={() => setInv(true)} /></View>} />
       <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, height: totalH }}>
-          <MapGround width={W} height={totalH} road={route(n - 1)} travelled={route(currentIndex < 0 ? n - 1 : currentIndex)}
-            clear={{ at: STAGES.map((_, i) => { const a = artAt(i); return { x: a.left + 32 * artScale, y: a.top + 22 * artScale }; }), r: 42 * artScale }} />
-          {STAGES.map((st, i) => <View key={st.key} pointerEvents="none" style={[s.art, artAt(i), !isUnlocked(st.id) && { opacity: 0.55 }]}><StageArt stage={st.key} scale={artScale} /></View>)}
+          {/* plain ground: the stage pictures carry the map, no drawn background */}
           {STAGES.map((st, i) => {
             const locked = !isUnlocked(st.id);
             const done = isCompleted(st.id);
