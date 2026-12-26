@@ -407,7 +407,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
   const o = m as Record<string, unknown>;
   switch (o.t) {
     case 'hello': return str(o.name, 24) && (o.token === undefined || str(o.token, 64)) ? { t: 'hello', name: (o.name as string).trim() || 'لاعب', token: o.token as string | undefined,
-      hero: o.hero === 'girl' ? 'girl' : 'saud', outfit: typeof o.outfit === 'string' && /^(stage|ghutra|shemagh|bisht|red|green)$/.test(o.outfit) ? o.outfit : undefined } : null;
+      hero: o.hero === 'girl' ? 'girl' : 'saud', outfit: typeof o.outfit === 'string' && /^(stage|ghutra|shemagh|bisht|abaya|abayaGold)$/.test(o.outfit) ? o.outfit : undefined } : null;
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };

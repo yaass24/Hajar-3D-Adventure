@@ -6,12 +6,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * explorer (assets/images/characters/girl.png) — in Hasawi clothing already used in the game.
  */
 export type HeroKey = 'saud' | 'girl';
-export type OutfitKey = 'stage' | 'ghutra' | 'shemagh' | 'bisht' | 'red' | 'green';
+export type OutfitKey = 'stage' | 'ghutra' | 'shemagh' | 'bisht' | 'abaya' | 'abayaGold';
 export interface HeroChoice { hero: HeroKey; outfit: OutfitKey }
 
 export const HEROES: { key: HeroKey; name: string; note: string }[] = [
   { key: 'saud', name: 'سعود', note: 'المستكشف الأساسي' },
-  { key: 'girl', name: 'المستكشفة', note: 'بثوبها المطرّز' },
+  { key: 'girl', name: 'المستكشفة', note: 'بالعباية والشيلة' },
 ];
 export const OUTFITS: Record<HeroKey, { key: OutfitKey; name: string }[]> = {
   saud: [
@@ -21,8 +21,8 @@ export const OUTFITS: Record<HeroKey, { key: OutfitKey; name: string }[]> = {
     { key: 'bisht', name: 'ثوب وبشت' },
   ],
   girl: [
-    { key: 'red', name: 'الثوب المطرّز الأحمر (الأصلي)' },
-    { key: 'green', name: 'الثوب المطرّز الأخضر' },
+    { key: 'abaya', name: 'عباية سوداء وشيلة' },
+    { key: 'abayaGold', name: 'عباية بتطريز ذهبي وشيلة' },
   ],
 };
 export const DEFAULT_HERO: HeroChoice = { hero: 'saud', outfit: 'stage' };

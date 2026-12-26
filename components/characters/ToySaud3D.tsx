@@ -45,7 +45,8 @@ const NPC_LOOKS: Record<NpcKind, ToyLook> = {
 
 /** The chosen explorer's look: Saud follows the stage costume unless an outfit was chosen; the girl keeps her embroidered dress. */
 export function heroLookFor(choice: HeroChoice, costume: string): ToyLook {
-  if (choice.hero === 'girl') return { ...NPC_LOOKS.girl, robe: choice.outfit === 'green' ? '#2F6B45' : NPC_LOOKS.girl.robe };
+  // the explorer wears an abaya and shayla (the mother's established look), slightly smaller than the adults
+  if (choice.hero === 'girl') return { robe: '#141313', head: 'hijab', scale: 0.9, ...(choice.outfit === 'abayaGold' ? { sash: '#D9B24A' } : {}) };
   if (choice.outfit === 'stage') return SAUD(costume);
   if (choice.outfit === 'bisht') return { robe: '#F2EFE8', head: 'ghutra', bisht: '#1E1A16' };
   if (choice.outfit === 'shemagh') return { robe: '#F2EFE8', head: 'shemagh' };

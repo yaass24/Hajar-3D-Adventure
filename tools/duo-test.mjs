@@ -276,7 +276,7 @@ async function browsers() {
   await A.setViewport({ width: 1100, height: 720 });
   // B picks the girl explorer in the green dress before joining
   await B.goto(`${base}/characters`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(8000);
-  await B.click('[data-testid="hero-girl"]'); await sleep(300); await B.click('[data-testid="outfit-green"]'); await sleep(2500);
+  await B.click('[data-testid="hero-girl"]'); await sleep(300); await B.click('[data-testid="outfit-abayaGold"]'); await sleep(2500);
   await B.screenshot({ path: `${out}/characters.png` });
   await B.click('[data-testid="hero-save"]'); await sleep(500);
   await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });

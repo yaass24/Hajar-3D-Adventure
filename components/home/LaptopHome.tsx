@@ -34,11 +34,11 @@ export function LaptopHome(p: HomeProps) {
   return <View testID="home-wide" style={{ flex: 1, backgroundColor: C.ground, overflow: 'hidden' }}>
     <Image testID="welcome-intro-art" source={LANDSCAPE} resizeMode="cover" accessibilityLabel={ART_LABEL} style={{ position: 'absolute', left: 0, top: 0, width, height }} />
     <LinearGradient pointerEvents="none" start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} colors={[shade(0.95), shade(0.82), shade(0)]} locations={[0, 0.28, 0.5]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-    <View style={{ position: 'absolute', top: 18, left: 18, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+    <View style={{ position: 'absolute', top: 18, left: 18, flexDirection: 'row', alignItems: 'center', gap: 10, zIndex: 5 }}>
       <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={p.onSettings} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: shade(0.7), borderWidth: 1, borderColor: C.line }}><Feather name="sliders" size={21} color={C.white} /></Pressable>
       {width >= 1000 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
     </View>
-    <View style={{ flex: 1, justifyContent: 'center', paddingRight: side, alignItems: 'flex-end' }}>
+    <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'center', paddingRight: side, alignItems: 'flex-end' }}>
       <X w="black" testID="home-title" accessibilityRole="header" style={{ fontSize: Math.min(180, height * 0.22), lineHeight: Math.min(215, height * 0.26) }}>هجر</X>
       <X style={{ fontSize: 19, lineHeight: 31, maxWidth: 380, marginBottom: 22 }}>ساعد سعود ونخول يجهّزون دبس الأحساء ويوصلونه لمعرض التمور.</X>
       <View style={{ width: Math.min(400, width * 0.34), gap: 8 }}>
