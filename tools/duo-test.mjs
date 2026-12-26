@@ -189,7 +189,7 @@ async function browsers() {
   await A.screenshot({ path: `${out}/home-stages.png` });
   await A.setViewport({ width: 1100, height: 720 });
   // B picks the girl explorer in the green dress before joining
-  await B.goto(`${base}/characters`, { waitUntil: 'networkidle0' }); await sleep(3000);
+  await B.goto(`${base}/characters`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(8000);
   await B.click('[data-testid="hero-girl"]'); await sleep(300); await B.click('[data-testid="outfit-green"]'); await sleep(2500);
   await B.screenshot({ path: `${out}/characters.png` });
   await B.click('[data-testid="hero-save"]'); await sleep(500);
@@ -199,7 +199,7 @@ async function browsers() {
   const sa = await waitFor(A, s => s.room && s.you);
   check('browser A created a room', !!sa, sa?.room?.code);
   await A.screenshot({ path: `${out}/lobby-a.png` });
-  await B.goto(`${base}/duo?room=${sa.room.code}`, { waitUntil: 'networkidle0' });
+  await B.goto(`${base}/duo?room=${sa.room.code}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   const sb = await waitFor(B, s => s.you === 'p2');
   check('browser B joined from the invite link', !!sb);
   await waitFor(A, s => s.room.players.length === 2);
