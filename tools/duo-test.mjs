@@ -1,0 +1,152 @@
+// Two-player tests against a running worker (wrangler dev). Usage: node tools/duo-test.mjs http://127.0.0.1:8787 out-dir
+// 1) protocol: two real WebSocket clients play the whole oasis duo stage, checking the server's rules
+// 2) browsers: two puppeteer pages create/join a room by invite link, ready up, start, and see each other
+import fs from 'node:fs';
+const base = process.argv[2] ?? 'http://127.0.0.1:8787';
+const out = process.argv[3] ?? 'duo-out';
+fs.mkdirSync(out, { recursive: true });
+const results = [];
+const check = (name, ok, extra = '') => { results.push({ name, ok: !!ok, extra }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name} ${extra}`); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function createRoom() {
+  const r = await fetch(`${base}/api/rooms`, { method: 'POST' });
+  return (await r.json()).code;
+}
+function client(code, name, token) {
+  const ws = new WebSocket(`${base.replace('http', 'ws')}/api/rooms/${code}/ws`);
+  const c = { ws, msgs: [], room: null, you: null, token: null, errors: [], events: [], closed: null };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data); c.msgs.push(m);
+    if (m.t === 'welcome') { c.you = m.you; c.token = m.token; c.room = m.room; }
+    if (m.t === 'room') c.room = m.room;
+    if (m.t === 'error') c.errors.push(m);
+    if (m.t === 'event') c.events.push(m.text);
+  };
+  ws.onclose = e => { c.closed = e.code; };
+  c.ready = new Promise(res => { ws.onopen = () => { ws.send(JSON.stringify({ t: 'hello', name, token })); res(); }; });
+  c.send = m => ws.send(JSON.stringify(m));
+  c.until = async (fn, ms = 4000) => { const t = Date.now(); while (Date.now() - t < ms) { if (fn(c)) return true; await sleep(30); } return false; };
+  return c;
+}
+async function walk(c, from, to) {
+  const d = Math.hypot(to.x - from.x, to.z - from.z), steps = Math.max(1, Math.ceil(d / 0.45));
+  for (let i = 1; i <= steps; i++) {
+    c.send({ t: 'pos', x: from.x + (to.x - from.x) * i / steps, z: from.z + (to.z - from.z) * i / steps, yaw: 0, moving: i < steps });
+    await sleep(110);
+  }
+}
+
+async function protocol() {
+  const code = await createRoom();
+  check('room code is 6 safe characters', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
+  const a = client(code, 'أ'), b = client(code, 'ب');
+  await a.ready; await b.ready;
+  await a.until(x => x.you) && await b.until(x => x.you);
+  check('players get seats p1 and p2', a.you === 'p1' && b.you === 'p2');
+  const c3 = client(code, 'ثالث'); await c3.ready;
+  await c3.until(x => x.closed !== null || x.errors.length);
+  check('a third player cannot enter a full room', c3.errors.some(e => e.code === 'full'));
+  b.send({ t: 'start' }); await sleep(200);
+  check('cannot start before both are ready', a.room.phase === 'lobby');
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready));
+  a.send({ t: 'start' });
+  check('stage starts when both are ready', await a.until(x => x.room.phase === 'play') && await b.until(x => x.room.phase === 'play'));
+  // garbage is rejected
+  a.ws.send('{"t":"act","a":{"kind":"pick","bunch":123}}');
+  check('malformed messages are rejected', await a.until(x => x.errors.some(e => e.code === 'bad')));
+  // teleport is clamped
+  a.send({ t: 'pos', x: -10.2, z: -20.4, yaw: 0, moving: false });
+  await sleep(150);
+  const seen = b.msgs.filter(m => m.t === 'pos' && m.slot === 'p1').at(-1);
+  check('server refuses teleporting (speed clamp)', seen && Math.hypot(seen.x - -10.2, seen.z - -20.4) > 5, seen ? `${seen.x.toFixed(1)},${seen.z.toFixed(1)}` : 'no pos');
+  const posA = () => { const m = a.msgs.filter(m => m.t === 'pos' && m.slot === 'p1').at(-1); return m ? { x: m.x, z: m.z } : a.room.players.find(p => p.slot === 'p1'); };
+  let here = seen ? { x: seen.x, z: seen.z } : { x: -1.4, z: 6.2 };
+  // roles
+  b.send({ t: 'act', a: { kind: 'pick', bunch: 'b1' } }); await sleep(150);
+  check('only the harvester can pick', b.errors.some(e => /الحاصد/.test(e.text)));
+  a.send({ t: 'act', a: { kind: 'pick', bunch: 'b13' } }); await sleep(150);
+  check('must stand by the palm to pick', a.errors.some(e => /اقترب/.test(e.text)));
+  // harvest: tamr bunches by palm order, sorter sorts at the table
+  const TAMR = [['b1', { x: -3.0, z: 3.4 }], ['b3', { x: -6.6, z: 1.6 }], ['b5', { x: -4.0, z: -2.6 }], ['b6', { x: -8.0, z: -5.0 }], ['b8', { x: -4.4, z: -9.2 }], ['b10', { x: -8.6, z: -12.0 }]];
+  await walk(b, { x: 0.2, z: 6.2 }, { x: 1.2, z: 5.0 });
+  // one deliberate wrong pick (khalal) to test waste + sorting into reject
+  await walk(a, here, TAMR[0][1]); here = TAMR[0][1];
+  a.send({ t: 'act', a: { kind: 'pick', bunch: 'b2' } });
+  await a.until(x => x.room.oasis.crate.includes('b2'));
+  check('an unripe pick is wasted (mistake counted)', a.room.oasis.mistakes === 1);
+  b.send({ t: 'act', a: { kind: 'sort', bunch: 'b2', bin: 'tamr' } }); await sleep(150);
+  check('wrong bin is a mistake and the bunch stays', b.room.oasis.mistakes === 2 && b.room.oasis.crate.includes('b2'));
+  b.send({ t: 'act', a: { kind: 'sort', bunch: 'b2', bin: 'reject' } });
+  await b.until(x => x.room.oasis.bins.reject.includes('b2'));
+  for (const [id, spot] of TAMR) {
+    await walk(a, here, spot); here = spot;
+    a.send({ t: 'act', a: { kind: 'pick', bunch: id } });
+    await b.until(x => x.room.oasis.crate.includes(id));
+    b.send({ t: 'act', a: { kind: 'sort', bunch: id, bin: 'tamr' } });
+    await b.until(x => x.room.oasis.bins.tamr.includes(id));
+  }
+  check('six tamr bunches sorted', b.room.oasis.bins.tamr.length === 6, String(b.room.oasis.bins.tamr.length));
+  // reconnection: drop the sorter and come back with the token
+  const tok = b.token; b.ws.close(); await sleep(300);
+  check('partner sees the disconnect', a.room.players.find(p => p.slot === 'p2')?.connected === false);
+  const b2 = client(code, 'ب', tok); await b2.ready; await b2.until(x => x.you);
+  check('reconnect keeps the same seat and progress', b2.you === 'p2' && b2.room.oasis.bins.tamr.length === 6 && b2.room.phase === 'play');
+  // lift together
+  await walk(a, here, { x: -2.3, z: 7.6 });
+  await walk(b2, { x: 1.2, z: 5.0 }, { x: -0.5, z: 7.6 });
+  a.send({ t: 'act', a: { kind: 'lift' } }); await sleep(2000);
+  b2.send({ t: 'act', a: { kind: 'lift' } }); await sleep(200);
+  check('lifting 2 s apart does not count', !b2.room.oasis.done);
+  a.send({ t: 'act', a: { kind: 'lift' } }); await sleep(200); b2.send({ t: 'act', a: { kind: 'lift' } });
+  check('lifting together completes the stage', await a.until(x => x.room.oasis.done));
+  a.send({ t: 'lobby' });
+  check('back to the lobby resets the stage for a replay', await a.until(x => x.room.phase === 'lobby' && !x.room.oasis.done));
+  a.ws.close(); b2.ws.close();
+}
+
+async function browsers() {
+  const puppeteer = (await import('puppeteer')).default;
+  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctxA = await browser.createBrowserContext(), ctxB = await browser.createBrowserContext();
+  const A = await ctxA.newPage(), B = await ctxB.newPage();
+  for (const p of [A, B]) await p.setViewport({ width: 1100, height: 720 });
+  const state = p => p.evaluate(() => window.__hajarDuo ?? null);
+  const waitFor = async (p, fn, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { const s = await state(p); if (s && fn(s)) return s; await sleep(250); } return null; };
+  await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
+  await A.type('[data-testid="duo-name"]', 'ياسمين');
+  await A.click('[data-testid="duo-create"]');
+  const sa = await waitFor(A, s => s.room && s.you);
+  check('browser A created a room', !!sa, sa?.room?.code);
+  await A.screenshot({ path: `${out}/lobby-a.png` });
+  await B.goto(`${base}/duo?room=${sa.room.code}`, { waitUntil: 'networkidle0' });
+  const sb = await waitFor(B, s => s.you === 'p2');
+  check('browser B joined from the invite link', !!sb);
+  await waitFor(A, s => s.room.players.length === 2);
+  for (const p of [A, B]) await p.click('[data-testid="duo-ready"]');
+  await waitFor(A, s => s.room.players.every(x => x.ready));
+  await A.screenshot({ path: `${out}/lobby-ready.png` });
+  await A.click('[data-testid="duo-start"]');
+  const pa = await waitFor(A, s => s.room.phase === 'play'), pb = await waitFor(B, s => s.room.phase === 'play');
+  check('both browsers entered the stage', !!pa && !!pb);
+  // walk B forward with the keyboard so A sees the partner move
+  await sleep(6000);
+  await B.bringToFront(); await B.keyboard.down('ArrowUp'); await sleep(1500); await B.keyboard.up('ArrowUp'); await sleep(800);
+  const seen = await A.evaluate(() => window.__hajarDuo.poses.p2);
+  check('A sees B move in real time', seen && Math.hypot(seen.x - 0.2, seen.z - 6.2) > 0.5, seen ? `${seen.x.toFixed(2)},${seen.z.toFixed(2)}` : 'none');
+  await A.screenshot({ path: `${out}/play-a.png` });
+  await B.screenshot({ path: `${out}/play-b.png` });
+  // reload B: same seat, back in the stage
+  await B.reload({ waitUntil: 'networkidle0' });
+  const rb = await waitFor(B, s => s.you === 'p2' && s.room?.phase === 'play');
+  check('reloading keeps the seat (reconnect)', !!rb);
+  await browser.close();
+}
+
+try { await protocol(); } catch (e) { check('protocol test crashed', false, String(e)); }
+try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
+fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
+const failed = results.filter(r => !r.ok).length;
+console.log(`${results.length - failed}/${results.length} passed`);
+process.exit(0);

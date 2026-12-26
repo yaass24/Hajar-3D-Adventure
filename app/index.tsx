@@ -127,6 +127,7 @@ export default function Home() {
                 <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: 52, borderRadius: 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: 48, borderRadius: 26, paddingHorizontal: 10 }} onPress={() => (hasSave ? setConfirm(true) : freshStart())} />
                 <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: 52, borderRadius: 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: 48, borderRadius: 26, paddingHorizontal: 10 }} onPress={() => router.push('/how-to')} />
               </View>
+              <GameButton testID="duo-button" label="المغامرة الثنائية" icon="users" variant="cream" small outlined style={{ minHeight: 52, borderRadius: 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: 48, borderRadius: 26, paddingHorizontal: 10 }} onPress={() => router.push('/duo' as never)} />
             </View>
             <Pressable testID="credits-button" accessibilityRole="button" accessibilityLabel="عن اللعبة" onPress={() => setCreditsOpen(true)}
               style={({ pressed }) => [styles.creditsLink, { marginTop: 18, opacity: pressed ? 0.65 : 1 }]}>
@@ -189,6 +190,7 @@ export default function Home() {
                   <GameButton testID="start-button" label="مغامرة جديدة" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => hasSave ? setConfirm(true) : freshStart()} />
                   <GameButton testID="howto-button" label="طريقة اللعب" icon="info" variant="cream" small outlined style={{ flex: 1, minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => router.push('/how-to')} />
                 </View>
+                <GameButton testID="duo-button" label="المغامرة الثنائية" icon="users" variant="cream" small outlined style={{ minHeight: compact ? 44 : 50, borderRadius: compact ? 24 : 28, backgroundColor: P.oasisGreen }} contentStyle={{ minHeight: compact ? 40 : 46, borderRadius: compact ? 22 : 26, paddingHorizontal: compact ? 5 : 8 }} onPress={() => router.push('/duo' as never)} />
               </View>
             </View>
             <Pressable

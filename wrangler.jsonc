@@ -1,13 +1,22 @@
 {
-  // Publishes the built web game (dist) as static files on Cloudflare.
+  // Publishes the built web game (dist) and the duo rooms (worker/index.ts) on Cloudflare.
   "name": "hajar-3d-adventure",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-06-01",
   // Public link on workers.dev (the game is a public website).
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    // only the duo API reaches the worker; every other path is served straight from the static files
+    "run_worker_first": ["/api/*"]
+  },
+  // One Durable Object per private two-player room: the authority for its players and puzzle state.
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "HajarRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HajarRoom"] }]
 }

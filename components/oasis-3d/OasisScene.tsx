@@ -64,9 +64,11 @@ export interface OasisSceneProps {
   rendered?: boolean;
   /** Architectural-walkthrough look: the detailed pilot models with clear, saturated daylight. */
   viz?: boolean;
+  /** Duo mode: the partner's character and shared props (sorting table, cart), drawn inside the scene. */
+  extra?: React.ReactNode;
 }
 
-export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = false, reviewAction, reviewCostume, rendered = false, viz = true }: OasisSceneProps) {
+export function OasisScene({ engine, input, orbit, active, picked, limes, harvest, onPosition, onFarmLabel, onFarmerPosition, finish = 'proposed', fixedCamera, cameraMode = 'follow', showActors = true, intro = false, upgrade = false, reviewAction, reviewCostume, rendered = false, viz = true, extra }: OasisSceneProps) {
   const introClock = useRef(0);
   const pr = finish === 'proposed';
   const graphics = useGraphics();
@@ -293,6 +295,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     {viz ? <><GrassField tufts={vegetation.tufts} /><Shrubs items={vegetation.shrubs} /></> : <GroundCover profile={graphics} />}
     {pilotLandmarks}
     {pilotActors}
+    {extra}
   </>;
   return <>
     {rendered ? <RenderedLook /> : null}
@@ -318,6 +321,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
     {DECORATIVE_PALMS.map((p, i) => <group key={`shade-${i}`} position={[p.x, 0, p.z]}><Palm3D height={p.height} seed={i * 0.8} sway lush /></group>)}
     {landmarks}
     {actors}
+    {extra}
   </>;
 }
 

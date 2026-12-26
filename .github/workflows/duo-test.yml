@@ -1,0 +1,39 @@
+name: Duo (two-player) tests
+
+on:
+  push:
+    branches: [hajar-2.0-development, duo-work]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  duo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Typecheck (report only)
+        run: mkdir -p duo-out && (npx tsc --noEmit -p tsconfig.json > duo-out/typecheck.txt 2>&1 || true)
+      - run: EXPO_BASE_URL='' npx expo export --platform web --output-dir dist
+      - run: npm install --no-save --legacy-peer-deps puppeteer@24 wrangler@4
+      - name: Start the worker locally (static game + duo rooms)
+        run: |
+          (npx wrangler dev --port 8787 --ip 127.0.0.1 > duo-out/wrangler.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/ > /dev/null && break; sleep 2; done
+      - run: node tools/duo-test.mjs http://127.0.0.1:8787 duo-out
+      - name: Publish results to the duo-results branch
+        if: always()
+        run: |
+          sha=$(git rev-parse --short HEAD)
+          cd duo-out
+          git init -q -b duo-results
+          git config user.name "duo-bot"
+          git config user.email "duo-bot@users.noreply.github.com"
+          echo "$sha" > SOURCE
+          git add -A && git commit -qm "Duo results for $sha"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" duo-results

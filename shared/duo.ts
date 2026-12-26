@@ -1,0 +1,140 @@
+/**
+ * HAJAR duo (two-player online) — shared protocol and the server-authoritative rules.
+ * Imported by the Cloudflare worker (worker/room.ts) and by the client. No browser or RN imports here.
+ */
+
+export type Slot = 'p1' | 'p2';
+export type DateStage = 'kimri' | 'khalal' | 'rutab' | 'tamr' | 'damaged';
+
+/** Room codes avoid look-alike characters (0/O, 1/I/L). */
+export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const CODE_LENGTH = 6;
+export const isRoomCode = (c: unknown): c is string => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every(ch => CODE_ALPHABET.includes(ch));
+
+export interface PlayerView { slot: Slot; name: string; ready: boolean; connected: boolean; x: number; z: number; yaw: number; moving: boolean }
+
+/* ---------------- Level 1 duo: the oasis harvest ---------------- */
+
+/** Harvest palms and bunches — the same positions and stages as constants/oasisWorld.ts (checked in CI). */
+export const DUO_PALMS: { id: string; x: number; z: number }[] = [
+  { id: 'p1', x: -3.6, z: 2.2 }, { id: 'p2', x: -7.4, z: 0.4 }, { id: 'p3', x: -4.4, z: -3.8 }, { id: 'p4', x: -8.8, z: -6.2 },
+  { id: 'p5', x: -4.8, z: -10.4 }, { id: 'p6', x: -9.4, z: -13.2 }, { id: 'p7', x: -5.2, z: -17.0 }, { id: 'p8', x: -10.2, z: -20.4 },
+];
+export const DUO_BUNCHES: { id: string; palm: string; stage: DateStage }[] = [
+  { id: 'b1', palm: 'p1', stage: 'tamr' }, { id: 'b2', palm: 'p1', stage: 'khalal' }, { id: 'b3', palm: 'p2', stage: 'tamr' },
+  { id: 'b4', palm: 'p3', stage: 'damaged' }, { id: 'b5', palm: 'p3', stage: 'tamr' }, { id: 'b6', palm: 'p4', stage: 'tamr' },
+  { id: 'b7', palm: 'p4', stage: 'rutab' }, { id: 'b8', palm: 'p5', stage: 'tamr' }, { id: 'b9', palm: 'p6', stage: 'damaged' },
+  { id: 'b10', palm: 'p6', stage: 'tamr' }, { id: 'b11', palm: 'p7', stage: 'tamr' }, { id: 'b12', palm: 'p7', stage: 'kimri' },
+  { id: 'b13', palm: 'p8', stage: 'tamr' }, { id: 'b14', palm: 'p8', stage: 'damaged' }, { id: 'b15', palm: 'p2', stage: 'rutab' },
+  { id: 'b16', palm: 'p5', stage: 'khalal' }, { id: 'b17', palm: 'p6', stage: 'kimri' }, { id: 'b18', palm: 'p8', stage: 'rutab' },
+];
+/** The sorting table by the grove entrance, and the two handles of the cart that both players must lift together. */
+export const DUO_TABLE = { x: 1.2, z: 4.2 };
+export const DUO_CART = { x: -1.4, z: 7.6 };
+export const DUO_HANDLES: Record<Slot, { x: number; z: number }> = { p1: { x: -2.3, z: 7.6 }, p2: { x: -0.5, z: 7.6 } };
+export const DUO_TARGET = 6;
+export type Bin = 'tamr' | 'fresh' | 'reject';
+/** Which bin each stage belongs in: tamr stores (factory), rutab is sold fresh, the rest are set aside. */
+export const BIN_FOR: Record<DateStage, Bin> = { tamr: 'tamr', rutab: 'fresh', khalal: 'reject', kimri: 'reject', damaged: 'reject' };
+export const BIN_NAMES: Record<Bin, string> = { tamr: 'صندوق التمر (للمصنع)', fresh: 'سلة الرطب (يُباع طازجًا)', reject: 'جانبًا (ما يصلح الحين)' };
+
+export interface OasisDuoState {
+  picked: string[];
+  crate: string[];
+  bins: Record<Bin, string[]>;
+  mistakes: number;
+  lift: Partial<Record<Slot, number>>;
+  done: boolean;
+}
+export const emptyOasisDuo = (): OasisDuoState => ({ picked: [], crate: [], bins: { tamr: [], fresh: [], reject: [] }, mistakes: 0, lift: {}, done: false });
+
+export type DuoAction =
+  | { kind: 'pick'; bunch: string }
+  | { kind: 'sort'; bunch: string; bin: Bin }
+  | { kind: 'lift' };
+
+const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+export const REACH = { palm: 3.2, table: 2.6, handle: 1.4 };
+export const LIFT_WINDOW_MS = 1500;
+
+/**
+ * Server rules for the oasis. Roles: p1 harvests (only p1 can pick, only by a palm), p2 sorts (only p2, only at the table).
+ * The harvester never sees stage names — the sorter has the ripening guide — so they must talk.
+ * Returns the new state and a message for the players, or an error (state unchanged).
+ */
+export function applyOasisAction(s: OasisDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction, now: number):
+  { state: OasisDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind === 'pick') {
+    if (who !== 'p1') return { state: s, error: 'القطف مهمة الحاصد (اللاعب الأول).' };
+    const b = DUO_BUNCHES.find(x => x.id === a.bunch);
+    if (!b || s.picked.includes(b.id)) return { state: s, error: 'هذا العذق غير متاح.' };
+    const palm = DUO_PALMS.find(p => p.id === b.palm)!;
+    if (dist(at, palm) > REACH.palm) return { state: s, error: 'اقترب من النخلة أولًا.' };
+    if (s.crate.length >= 4) return { state: s, error: 'الصندوق ممتلئ: انتظر شريكك يفرز.' };
+    const wasted = b.stage !== 'tamr' && b.stage !== 'rutab';
+    return { state: { ...s, picked: [...s.picked, b.id], crate: [...s.crate, b.id], mistakes: s.mistakes + (wasted ? 1 : 0) },
+      event: wasted ? 'انقطف عذق ما نضج: ضاع من المحصول.' : 'عذق جديد في صندوق الفرز.' };
+  }
+  if (a.kind === 'sort') {
+    if (who !== 'p2') return { state: s, error: 'الفرز مهمة الفارز (اللاعب الثاني).' };
+    if (dist(at, DUO_TABLE) > REACH.table) return { state: s, error: 'ارجع لطاولة الفرز.' };
+    if (!s.crate.includes(a.bunch) || !(a.bin in s.bins)) return { state: s, error: 'هذا العذق مو في الصندوق.' };
+    const b = DUO_BUNCHES.find(x => x.id === a.bunch)!;
+    if (BIN_FOR[b.stage] !== a.bin) return { state: { ...s, mistakes: s.mistakes + 1 }, event: 'فرز غلط. راجع دليل مراحل النضج.' };
+    return { state: { ...s, crate: s.crate.filter(x => x !== a.bunch), bins: { ...s.bins, [a.bin]: [...s.bins[a.bin], a.bunch] } }, event: 'انفرز صح.' };
+  }
+  // lift: both players at their cart handle, pressing within LIFT_WINDOW_MS of each other
+  if (s.bins.tamr.length < DUO_TARGET) return { state: s, error: `نحتاج ${DUO_TARGET} عذوق تمر مفروزة أولًا.` };
+  if (dist(at, DUO_HANDLES[who]) > REACH.handle) return { state: s, error: 'قف عند مقبضك من العربة.' };
+  const lift = { ...s.lift, [who]: now };
+  const other = lift[who === 'p1' ? 'p2' : 'p1'];
+  if (other !== undefined && now - other <= LIFT_WINDOW_MS) return { state: { ...s, lift, done: true }, event: 'رفعتوا العربة معًا! وصل التمر للمخزن.' };
+  return { state: { ...s, lift }, event: 'رفعت مقبضك… شريكك لازم يرفع معك في نفس اللحظة.' };
+}
+
+/* ---------------- Messages ---------------- */
+
+export type ClientMsg =
+  | { t: 'hello'; token?: string; name: string }
+  | { t: 'ready'; ready: boolean }
+  | { t: 'start' }
+  | { t: 'pos'; x: number; z: number; yaw: number; moving: boolean }
+  | { t: 'act'; a: DuoAction }
+  | { t: 'lobby' };
+
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: 'oasis'; players: PlayerView[]; oasis: OasisDuoState }
+export type ServerMsg =
+  | { t: 'welcome'; you: Slot; token: string; room: RoomView }
+  | { t: 'room'; room: RoomView }
+  | { t: 'pos'; slot: Slot; x: number; z: number; yaw: number; moving: boolean }
+  | { t: 'event'; text: string; by: Slot }
+  | { t: 'error'; text: string; code?: 'full' | 'bad' | 'rate' };
+
+const num = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const str = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
+
+/** Validates an incoming message; anything malformed or out of range is rejected. */
+export function parseClientMsg(raw: string): ClientMsg | null {
+  if (raw.length > 512) return null;
+  let m: unknown;
+  try { m = JSON.parse(raw); } catch { return null; }
+  if (!m || typeof m !== 'object') return null;
+  const o = m as Record<string, unknown>;
+  switch (o.t) {
+    case 'hello': return str(o.name, 24) && (o.token === undefined || str(o.token, 64)) ? { t: 'hello', name: (o.name as string).trim() || 'لاعب', token: o.token as string | undefined } : null;
+    case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
+    case 'start': return { t: 'start' };
+    case 'lobby': return { t: 'lobby' };
+    case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
+    case 'act': {
+      const a = o.a as Record<string, unknown> | undefined;
+      if (!a || typeof a !== 'object') return null;
+      if (a.kind === 'pick' && str(a.bunch, 8)) return { t: 'act', a: { kind: 'pick', bunch: a.bunch as string } };
+      if (a.kind === 'sort' && str(a.bunch, 8) && (a.bin === 'tamr' || a.bin === 'fresh' || a.bin === 'reject')) return { t: 'act', a: { kind: 'sort', bunch: a.bunch as string, bin: a.bin } };
+      if (a.kind === 'lift') return { t: 'act', a: { kind: 'lift' } };
+      return null;
+    }
+    default: return null;
+  }
+}
