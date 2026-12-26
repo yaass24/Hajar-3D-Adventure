@@ -40,10 +40,11 @@ async function walk(c, from, to) {
 async function protocol() {
   const code = await createRoom();
   check('room code is 6 safe characters', /^[A-HJ-NP-Z2-9]{6}$/.test(code), code);
-  const a = client(code, 'أ'), b = client(code, 'ب');
-  await a.ready; await b.ready;
-  await a.until(x => x.you) && await b.until(x => x.you);
-  check('players get seats p1 and p2', a.you === 'p1' && b.you === 'p2');
+  const a = client(code, 'أ');
+  await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب');
+  await b.ready; await b.until(x => x.you);
+  check('players get seats p1 and p2', a.you === 'p1' && b.you === 'p2', `${a.you} ${b.you}`);
   const c3 = client(code, 'ثالث'); await c3.ready;
   await c3.until(x => x.closed !== null || x.errors.length);
   check('a third player cannot enter a full room', c3.errors.some(e => e.code === 'full'));
@@ -132,7 +133,10 @@ async function browsers() {
   check('both browsers entered the stage', !!pa && !!pb);
   // walk B forward with the keyboard so A sees the partner move
   await sleep(6000);
-  await B.bringToFront(); await B.keyboard.down('ArrowUp'); await sleep(1500); await B.keyboard.up('ArrowUp'); await sleep(800);
+  await B.bringToFront(); await B.mouse.click(550, 400); await sleep(300);
+  await B.keyboard.down('ArrowUp'); await sleep(3000); await B.keyboard.up('ArrowUp'); await sleep(1000);
+  const bSelf = await B.evaluate(() => window.__hajarDuo);
+  console.log('B state', JSON.stringify({ status: bSelf.status, you: bSelf.you }));
   const seen = await A.evaluate(() => window.__hajarDuo.poses.p2);
   check('A sees B move in real time', seen && Math.hypot(seen.x - 0.2, seen.z - 6.2) > 0.5, seen ? `${seen.x.toFixed(2)},${seen.z.toFixed(2)}` : 'none');
   await A.screenshot({ path: `${out}/play-a.png` });
