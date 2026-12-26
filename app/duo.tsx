@@ -145,6 +145,7 @@ function DuoOasis({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
     return () => clearInterval(id);
   }, []);
   const active = ready && !panel && duo.status === 'online';
+  if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarDuoPlay: unknown }).__hajarDuoPlay = { active, ready, panel: !!panel, engine: engine.current, input: input.current };
   const nearPalm = you === 'p1' ? DUO_PALMS.map(p => ({ p, d: Math.hypot(p.x - pos.x, p.z - pos.z) })).filter(x => x.d < REACH.palm && DUO_BUNCHES.some(b => b.palm === x.p.id && !o.picked.includes(b.id))).sort((a, b) => a.d - b.d)[0]?.p : undefined;
   const nearTable = you === 'p2' && Math.hypot(DUO_TABLE.x - pos.x, DUO_TABLE.z - pos.z) < REACH.table;
   const nearHandle = o.bins.tamr.length >= DUO_TARGET && Math.hypot(DUO_HANDLES[you].x - pos.x, DUO_HANDLES[you].z - pos.z) < REACH.handle;

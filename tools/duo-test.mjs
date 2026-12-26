@@ -135,8 +135,8 @@ async function browsers() {
   await sleep(6000);
   await B.bringToFront(); await B.mouse.click(550, 400); await sleep(300);
   await B.keyboard.down('ArrowUp'); await sleep(3000); await B.keyboard.up('ArrowUp'); await sleep(1000);
-  const bSelf = await B.evaluate(() => window.__hajarDuo);
-  console.log('B state', JSON.stringify({ status: bSelf.status, you: bSelf.you }));
+  const bSelf = await B.evaluate(() => ({ s: window.__hajarDuo.status, play: window.__hajarDuoPlay }));
+  console.log('B state', JSON.stringify(bSelf));
   const seen = await A.evaluate(() => window.__hajarDuo.poses.p2);
   check('A sees B move in real time', seen && Math.hypot(seen.x - 0.2, seen.z - 6.2) > 0.5, seen ? `${seen.x.toFixed(2)},${seen.z.toFixed(2)}` : 'none');
   await A.screenshot({ path: `${out}/play-a.png` });
