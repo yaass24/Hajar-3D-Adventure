@@ -12,7 +12,7 @@ import {
   TextStyle,
   View,
   ViewStyle,
-} from 'react-native';
+  useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -23,13 +23,14 @@ import { palette as P } from '@/constants/colors';
 import { LandmarkIcon, Mood } from '@/components/Art';
 import { STAGES } from '@/constants/content';
 import { useGame } from '@/context/GameContext';
+import { C, shade, X } from '@/components/home/kit';
 
 export const F = {
-  regular: 'IBMPlexSansArabic_400Regular',
-  medium: 'IBMPlexSansArabic_500Medium',
-  semi: 'IBMPlexSansArabic_600SemiBold',
-  bold: 'IBMPlexSansArabic_700Bold',
-  black: 'IBMPlexSansArabic_700Bold',
+  regular: 'Changa_400Regular',
+  medium: 'Changa_400Regular',
+  semi: 'Changa_600SemiBold',
+  bold: 'Changa_600SemiBold',
+  black: 'Changa_800ExtraBold',
 };
 
 export function useEdges() {
@@ -81,12 +82,22 @@ export function GameNotice({ text, offset = 116 }: { text: string; offset?: numb
       accessibilityLiveRegion="polite"
       style={[s.notice, { bottom: bottom + offset }]}
     >
-      <T weight="medium" numberOfLines={2} style={{ color: P.cream, fontSize: 15, lineHeight: 23, textAlign: 'center' }}>{text}</T>
+      <T weight="medium" numberOfLines={2} style={{ color: C.white, fontSize: 15, lineHeight: 23, textAlign: 'center' }}>{text}</T>
     </View>
   );
 }
 
-type Variant = 'primary' | 'accent' | 'ghost' | 'cream' | 'replay' | 'oasis';
+type Variant = 'primary' | 'accent' | 'ghost' | 'cream' | 'replay' | 'oasis' | 'action';
+/** The main in-stage action: yellow when something is in reach, a quiet dark strip when nothing is. */
+function ActionButton({ label, onPress, icon, disabled, testID, style }: { label: string; onPress: () => void; icon?: keyof typeof Feather.glyphMap; disabled?: boolean; testID?: string; style?: StyleProp<ViewStyle> }) {
+  const fg = disabled ? C.soft : C.ink;
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => { tap(); onPress(); }}
+    style={({ pressed }) => [s.action, { backgroundColor: disabled ? shade(0.86) : C.yellow, opacity: pressed ? 0.85 : 1 }, style]}>
+    <X w={disabled ? 'semi' : 'black'} numberOfLines={2} style={{ color: fg, fontSize: disabled ? 16 : 20, lineHeight: disabled ? 25 : 30, textAlign: 'center', flexShrink: 1 }}>{label}</X>
+    {icon && !disabled ? <Feather name={icon} size={20} color={fg} /> : null}
+  </Pressable>;
+}
+
 export function GameButton({
   label,
   onPress,
@@ -97,7 +108,6 @@ export function GameButton({
   style,
   contentStyle,
   small,
-  outlined = false,
 }: {
   label: string;
   onPress: () => void;
@@ -108,14 +118,11 @@ export function GameButton({
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
   small?: boolean;
-  outlined?: boolean;
 }) {
-  const bg = { primary: P.palm, accent: P.terracotta, ghost: 'transparent', cream: P.cream, replay: P.heritageCream, oasis: P.oasisGreen }[variant];
-  const replayButton = variant === 'replay';
-  const buttonBg = replayButton ? P.heritageCream : bg;
-  const fg = replayButton ? P.oasisGreen : variant === 'primary' || variant === 'accent' || variant === 'oasis' ? P.cream : P.palmDeep;
-  const base = replayButton ? P.oasisGreen : { primary: P.palmDeep, accent: P.terracottaDeep, ghost: 'transparent', cream: P.cream, replay: P.oasisGreen, oasis: P.palmDeep }[variant];
-  const insetOutline = outlined && variant === 'cream';
+  if (variant === 'action') return <ActionButton {...{ label, onPress, icon, disabled, testID, style }} />;
+  const main = variant === 'primary' || variant === 'oasis';
+  const danger = variant === 'accent';
+  const fg = main ? C.ink : C.white;
   return (
     <Pressable
       testID={testID}
@@ -127,27 +134,23 @@ export function GameButton({
         onPress();
       }}
       style={({ pressed }) => [
-        s.btnWrap,
-        { backgroundColor: replayButton ? P.oasisGreen : insetOutline ? P.palm : base, opacity: disabled ? 0.45 : 1 },
-        replayButton && { minHeight: small ? 58 : 64, borderWidth: 2, borderColor: P.oasisGreen, borderRadius: 32, overflow: 'hidden' },
-        (variant === 'ghost' || variant === 'cream') && !insetOutline && { borderWidth: 1.5, borderColor: P.palm },
-        insetOutline && { padding: 1.5, minHeight: small ? 55 : 61, overflow: 'hidden' },
+        s.btn,
+        small && s.btnSmall,
+        { backgroundColor: main ? C.yellow : danger ? '#B23A24' : pressed ? C.line : C.raised, opacity: disabled ? 0.45 : pressed ? 0.85 : 1 },
+        variant === 'ghost' && { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: C.line },
+        contentStyle,
         style,
       ]}
     >
-      {({ pressed }) => (
-        <View style={[s.btn, small && s.btnSmall, insetOutline && { borderRadius: 30.5 }, replayButton && { borderRadius: 30 }, { backgroundColor: buttonBg, transform: [{ translateY: pressed || replayButton || variant === 'ghost' || variant === 'cream' ? 0 : -3 }] }, contentStyle]}>
-          <T weight="semi" style={[s.btnText, small && { fontSize: 16 }, { color: fg }]} numberOfLines={2}>
-            {label}
-          </T>
-          {icon ? <Feather name={icon} size={small ? 18 : 22} color={fg} /> : null}
-        </View>
-      )}
+      <T weight={main ? 'black' : 'semi'} style={[s.btnText, small && { fontSize: 16, lineHeight: 25 }, { color: fg }]} numberOfLines={2}>
+        {label}
+      </T>
+      {icon ? <Feather name={icon} size={small ? 18 : 21} color={fg} style={icon === 'play' ? { transform: [{ scaleX: -1 }] } : undefined} /> : null}
     </Pressable>
   );
 }
 
-export function IconBtn({ icon, onPress, testID, label, color = P.date }: { icon: keyof typeof Feather.glyphMap; onPress: () => void; testID?: string; label: string; color?: string }) {
+export function IconBtn({ icon, onPress, testID, label, color = C.white }: { icon: keyof typeof Feather.glyphMap; onPress: () => void; testID?: string; label: string; color?: string }) {
   return (
     <Pressable testID={testID} accessibilityLabel={label} onPress={onPress} hitSlop={10} style={({ pressed }) => [s.iconBtn, pressed && { transform: [{ scale: 0.92 }] }]}>
       <Feather name={icon} size={24} color={color} />
@@ -169,41 +172,69 @@ export function goBackOr(path: string) {
   else router.replace(path as never);
 }
 
-export function TopBar({ title, right, progress, step, color, onBack }: { title: string; right?: ReactNode; progress?: number; step?: string; color?: string; onBack?: () => void }) {
+type MenuPath = '/map' | '/geography' | '/encyclopedia' | '/passport' | '/achievements' | '/story';
+const MENU: { path: MenuPath; label: string; icon: keyof typeof Feather.glyphMap; id: string }[] = [
+  { path: '/map', label: 'الرحلة', icon: 'map', id: 'menu-map' },
+  { path: '/encyclopedia', label: 'الموسوعة', icon: 'book', id: 'map-encyclopedia' },
+  { path: '/passport', label: 'الجواز', icon: 'bookmark', id: 'map-passport' },
+  { path: '/achievements', label: 'الأختام', icon: 'award', id: 'map-achievements' },
+  { path: '/geography', label: 'الأحساء', icon: 'map-pin', id: 'open-geography' },
+];
+
+function openMenu(path: MenuPath, active: string) {
+  tap();
+  if (path === active) return;
+  if (path === '/map') goToMap();
+  else if (active === '/map') router.push(path as never);
+  else router.replace(path as never);
+}
+
+/** Wide screens carry the sections in the header; phones get them as a bar under the thumb. */
+function useMenuInHeader() {
+  return useWindowDimensions().width >= 900;
+}
+
+/** One header for every menu screen: back, title, sections on wide screens, then the screen's own controls. */
+export function TopBar({ title, right, onBack, section }: { title: string; right?: ReactNode; onBack?: () => void; section?: MenuPath }) {
   const { top } = useEdges();
-  const idx = STAGES.findIndex((x) => x.name === title);
-  const icon = idx === 0 ? 'palm' : idx === 1 ? 'mountain' : idx === 2 ? 'fort' : idx === 3 ? 'arch' : title.includes('خريطة') || title.includes('رحلة') ? 'palm' : null;
-  const prog = progress ?? (idx >= 0 ? (idx + 1) / STAGES.length : undefined);
-  const stepLabel = step ?? (idx >= 0 ? `${(idx + 1).toLocaleString('ar-SA')}/${STAGES.length.toLocaleString('ar-SA')}` : undefined);
+  const tabs = useMenuInHeader() && !!section;
   return (
-    <View>
-      <View style={[s.topBar, { paddingTop: top + 6 }, color ? { backgroundColor: color } : null]}>
-        <IconBtn icon="arrow-right" label="رجوع" testID="back-button" color={P.cream} onPress={onBack ?? (() => goBackOr('/map'))} />
-        <View style={s.titleRow}>
-          <T weight="black" style={s.topTitle} numberOfLines={1}>{title}</T>
-          {icon ? <LandmarkIcon kind={icon} size={24} /> : null}
-        </View>
-        <View style={{ minWidth: 48, alignItems: 'flex-start' }}>{right}</View>
-      </View>
-      {prog !== undefined ? (
-        <View style={s.progWrap}>
-          <View style={s.progCard}>
-            {stepLabel ? <T weight="bold" style={{ fontSize: 13, color: P.palmDeep }}>{stepLabel}</T> : null}
-            <View style={s.progTrack}>
-              <View style={[s.progFill, { width: `${Math.max(0, Math.min(1, prog)) * 100}%` }]} />
-            </View>
-          </View>
-        </View>
-      ) : <View style={{ height: 10 }} />}
+    <View style={[s.topBar, { paddingTop: top + 8 }]}>
+      <IconBtn icon="arrow-right" label="رجوع" testID="back-button" onPress={onBack ?? (() => goBackOr('/map'))} />
+      <T weight="black" style={[s.topTitle, !tabs && { flex: 1 }]} numberOfLines={1}>{title}</T>
+      {tabs ? <View style={s.topTabs}>{MENU.map(m => {
+        const on = m.path === section;
+        return <Pressable key={m.path} testID={m.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={m.label} onPress={() => openMenu(m.path, section)}
+          style={({ pressed }) => [s.topTab, on && { borderColor: C.yellow }, pressed && { opacity: 0.7 }]}>
+          <T weight="semi" style={{ fontSize: 17, lineHeight: 28, color: on ? C.white : C.soft }}>{m.label}</T>
+        </Pressable>;
+      })}</View> : null}
+      <View style={{ minWidth: 48, alignItems: 'flex-start' }}>{right}</View>
     </View>
   );
+}
+
+/** The phone version of the header sections. Draws nothing on wide screens. */
+export function MenuBar({ section }: { section: MenuPath }) {
+  const { bottom } = useEdges();
+  if (useMenuInHeader()) return null;
+  return <View style={[s.menuBar, { paddingBottom: bottom + 4 }]} testID="menu-bar">
+    {MENU.map(m => {
+      const on = m.path === section;
+      return <Pressable key={m.path} testID={m.id} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={m.label} onPress={() => openMenu(m.path, section)}
+        style={({ pressed }) => [s.menuItem, on && { borderColor: C.yellow }, pressed && { opacity: 0.7 }]}>
+        <Feather name={m.icon} size={20} color={on ? C.yellow : C.white} />
+        <T weight="semi" numberOfLines={1} style={{ fontSize: 12, lineHeight: 19, color: on ? C.yellow : C.white }}>{m.label}</T>
+      </Pressable>;
+    })}
+  </View>;
 }
 
 export function PointsPill({ points }: { points: number }) {
   return (
     <View style={s.pill} testID="points-pill">
-      <Feather name="star" size={16} color={P.gold} />
-      <T weight="bold" style={{ color: P.cream, fontSize: 15 }}>
+      <Feather name="star" size={16} color={C.yellow} />
+      <T weight="bold" style={{ color: C.white, fontSize: 15 }}>
         {points.toLocaleString('ar-SA')}
       </T>
     </View>
@@ -220,7 +251,6 @@ export function Bubble({ text, mood = 'happy', size = 86 }: { text: string; mood
     <View style={s.bubbleRow}>
       {/* No Nakhool picture in the UI: he appears only in 3D inside the stages. */}
       <Animated.View style={[s.bubble, { opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }]}>
-        <View style={s.bubbleTail} />
         <T weight="semi" style={s.bubbleText}>
           {text}
         </T>
@@ -240,19 +270,19 @@ export function StageIntro({ name, intro, goal, onStart, completed }: { name: st
     <View style={[s.introWrap, { paddingBottom: bottom + 20 }]}>
       <View style={{ alignItems: 'flex-start' }}>
         <Pressable testID="skip-intro" onPress={onStart} style={s.skip} hitSlop={8}>
-          <T weight="bold" style={{ color: P.date, fontSize: 15 }}>تخطَّ</T>
-          <Feather name="chevrons-left" size={18} color={P.date} />
+          <T weight="bold" style={{ color: C.white, fontSize: 15 }}>تخطَّ</T>
+          <Feather name="chevrons-left" size={18} color={C.white} />
         </Pressable>
       </View>
       <Bubble text={intro} size={120} />
       <Card style={{ marginTop: 18 }}>
         <View style={s.goalHead}>
-          <Feather name="flag" size={20} color={P.terracotta} />
-          <T weight="black" style={{ fontSize: 18, color: P.terracotta }}>هدف المحطة</T>
+          <Feather name="flag" size={20} color={C.yellow} />
+          <T weight="black" style={{ fontSize: 18, color: C.yellow }}>هدف المحطة</T>
         </View>
         <T weight="semi" style={{ fontSize: 17, lineHeight: 30 }}>{goal}</T>
         {completed ? (
-          <T style={{ marginTop: 8, color: P.inkSoft, fontSize: 14 }}>أكملت هذه المحطة من قبل. يمكنك اللعب مجددًا للمتعة، والنقاط محفوظة لك مرة واحدة.</T>
+          <T style={{ marginTop: 8, color: C.soft, fontSize: 14 }}>أكملت هذه المحطة من قبل. يمكنك اللعب مجددًا للمتعة، والنقاط محفوظة لك مرة واحدة.</T>
         ) : null}
       </Card>
       <View style={{ flex: 1 }} />
@@ -279,18 +309,18 @@ export function CompletionPanel({
   return (
     <View style={s.complete} testID="stage-complete">
       <Bubble text={title} mood="cheer" size={110} />
-      <Card style={{ marginTop: 14, backgroundColor: P.palm, borderColor: P.palmDeep }}>
+      <Card style={{ marginTop: 14, backgroundColor: C.raised }}>
         <View style={s.goalHead}>
-          <Feather name="award" size={22} color={P.gold} />
-          <T weight="black" style={{ fontSize: 20, color: P.cream }}>{awarded ? '+١٠٠ نقطة' : 'النقاط محفوظة مسبقًا'}</T>
+          <Feather name="award" size={22} color={C.yellow} />
+          <T weight="black" style={{ fontSize: 20, color: C.white }}>{awarded ? '+١٠٠ نقطة' : 'النقاط محفوظة مسبقًا'}</T>
         </View>
-        <T style={{ color: P.sand, fontSize: 15 }}>{awarded ? 'اكتملت المحطة وفُتحت المحطة التالية على الخريطة.' : 'أعدت اللعب بنجاح! النقاط تُمنح مرة واحدة لكل محطة.'}</T>
+        <T style={{ color: C.white, fontSize: 15 }}>{awarded ? 'اكتملت المحطة وفُتحت المحطة التالية على الخريطة.' : 'أعدت اللعب بنجاح! النقاط تُمنح مرة واحدة لكل محطة.'}</T>
       </Card>
       {fact ? (
         <Card style={{ marginTop: 12 }}>
           <View style={s.goalHead}>
-            <Feather name="book-open" size={20} color={P.terracotta} />
-            <T weight="black" style={{ fontSize: 17, color: P.terracotta }}>هل تعلم؟</T>
+            <Feather name="book-open" size={20} color={C.yellow} />
+            <T weight="black" style={{ fontSize: 17, color: C.yellow }}>هل تعلم؟</T>
           </View>
           <T weight="semi" style={{ fontSize: 16, lineHeight: 28 }}>{fact}</T>
         </Card>
@@ -308,9 +338,9 @@ export function ConfirmModal({ visible, title, message, confirmLabel, onConfirm,
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <View style={s.modalBack}>
         <View style={s.modal} testID="confirm-modal">
-          <Feather name="help-circle" size={40} color={P.gold} />
+          <Feather name="help-circle" size={40} color={C.yellow} />
           <T weight="black" style={{ fontSize: 21, textAlign: 'center' }}>{title}</T>
-          <T style={{ fontSize: 16, textAlign: 'center', color: P.inkSoft, lineHeight: 26 }}>{message}</T>
+          <T style={{ fontSize: 16, textAlign: 'center', color: C.soft, lineHeight: 26 }}>{message}</T>
           <View style={{ alignSelf: 'stretch', gap: 12, marginTop: 8 }}>
             <GameButton testID="confirm-yes" label={confirmLabel} variant="accent" onPress={onConfirm} small />
             <GameButton testID="confirm-no" label="إلغاء" variant="cream" onPress={onCancel} small />
@@ -326,10 +356,10 @@ export function SaveErrorBanner() {
   if (!saveError) return null;
   return (
     <View style={s.saveErr}>
-      <Feather name="alert-triangle" size={18} color={P.cream} />
-      <T weight="semi" style={{ color: P.cream, flex: 1, fontSize: 14 }}>تعذّر حفظ التقدّم على الجهاز.</T>
+      <Feather name="alert-triangle" size={18} color={C.white} />
+      <T weight="semi" style={{ color: C.white, flex: 1, fontSize: 14 }}>تعذّر حفظ التقدّم على الجهاز.</T>
       <Pressable testID="retry-save" onPress={retrySave} style={s.saveBtn}>
-        <T weight="bold" style={{ color: P.error, fontSize: 14 }}>أعد المحاولة</T>
+        <T weight="bold" style={{ color: C.bad, fontSize: 14 }}>أعد المحاولة</T>
       </Pressable>
     </View>
   );
@@ -340,16 +370,16 @@ export function GameGate({ children }: { children: ReactNode }) {
   if (status === 'loading')
     return (
       <View style={s.center}>
-        <ActivityIndicator color={P.palm} style={{ marginTop: 16 }} />
+        <ActivityIndicator color={C.white} style={{ marginTop: 16 }} />
         <T weight="bold" style={{ marginTop: 8, fontSize: 17 }}>نجهّز الواحة...</T>
       </View>
     );
   if (status === 'error')
     return (
       <View style={[s.center, { padding: 28 }]}>
-        <Feather name="alert-circle" size={44} color={P.gold} />
+        <Feather name="alert-circle" size={44} color={C.yellow} />
         <T weight="black" style={{ fontSize: 20, marginTop: 12, textAlign: 'center' }}>تعذّر تحميل تقدّمك المحفوظ</T>
-        <T style={{ fontSize: 15, color: P.inkSoft, textAlign: 'center', marginVertical: 10 }}>لم نستطع قراءة بيانات اللعبة من الجهاز. حاول مرة أخرى.</T>
+        <T style={{ fontSize: 15, color: C.soft, textAlign: 'center', marginVertical: 10 }}>لم نستطع قراءة بيانات اللعبة من الجهاز. حاول مرة أخرى.</T>
         <GameButton testID="retry-load" label="أعد المحاولة" icon="refresh-cw" onPress={reload} />
       </View>
     );
@@ -362,33 +392,31 @@ export function GameGate({ children }: { children: ReactNode }) {
 }
 
 export const s = StyleSheet.create({
-  text: { color: P.ink, textAlign: 'right', writingDirection: 'rtl' },
-  btnWrap: { borderRadius: 32, minHeight: 58 },
-  btn: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 32, minHeight: 58, paddingHorizontal: 22, paddingVertical: 10 },
-  btnSmall: { minHeight: 52 },
-  btnText: { fontSize: 19, textAlign: 'center' },
+  text: { color: C.white, textAlign: 'right', writingDirection: 'rtl' },
+  btn: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 8, minHeight: 58, paddingHorizontal: 20, paddingVertical: 8 },
+  btnSmall: { minHeight: 48 },
+  btnText: { fontSize: 20, lineHeight: 31, textAlign: 'center', flexShrink: 1 },
   iconBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  topBar: { flexDirection: 'row-reverse', alignItems: 'center', paddingHorizontal: 10, paddingBottom: 12, gap: 6, backgroundColor: P.palm, borderBottomLeftRadius: 26, borderBottomRightRadius: 26 },
-  titleRow: { flex: 1, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  progWrap: { paddingHorizontal: 16, marginTop: 10, marginBottom: 6 },
-  progCard: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: P.cream, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, borderWidth: 1, borderColor: P.dune },
-  progTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: P.sandDeep, overflow: 'hidden', flexDirection: 'row-reverse' },
-  progFill: { height: '100%', backgroundColor: P.palm, borderRadius: 4 },
-  topTitle: { fontSize: 21, textAlign: 'center', color: P.cream },
-  pill: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,250,241,0.16)', borderWidth: 1, borderColor: 'rgba(255,250,241,0.35)', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 20 },
+  topBar: { flexDirection: 'row-reverse', alignItems: 'center', paddingHorizontal: 12, paddingBottom: 8, gap: 8, backgroundColor: C.deep },
+  topTitle: { fontSize: 22, lineHeight: 34 },
+  topTabs: { flex: 1, flexDirection: 'row-reverse', gap: 4, paddingHorizontal: 20 },
+  topTab: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 14, borderBottomWidth: 3, borderColor: 'transparent' },
+  menuBar: { flexDirection: 'row-reverse', backgroundColor: C.deep, paddingHorizontal: 6 },
+  menuItem: { flex: 1, minHeight: 54, alignItems: 'center', justifyContent: 'center', gap: 1, borderTopWidth: 3, borderColor: 'transparent' },
+  pill: { flexDirection: 'row-reverse', alignItems: 'center', gap: 6, paddingHorizontal: 8, minHeight: 44 },
   bubbleRow: { flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 6 },
-  bubble: { flex: 1, backgroundColor: P.cream, borderRadius: 20, padding: 14, borderWidth: 1, borderColor: P.dune, marginBottom: 20 },
-  bubbleTail: { position: 'absolute', right: -9, bottom: 18, width: 16, height: 16, backgroundColor: P.cream, borderRightWidth: 1, borderBottomWidth: 1, borderColor: P.dune, transform: [{ rotate: '-45deg' }] },
+  bubble: { flex: 1, backgroundColor: C.panel, borderRadius: 8, padding: 14 },
   bubbleText: { fontSize: 16, lineHeight: 27 },
-  card: { backgroundColor: P.cream, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: P.dune, gap: 6, shadowColor: P.shadow, shadowOpacity: 0.06, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+  card: { backgroundColor: C.panel, borderRadius: 8, padding: 16, gap: 6, },
   introWrap: { flex: 1, paddingHorizontal: 20, paddingTop: 4 },
-  skip: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: P.sandDeep, borderRadius: 20 },
+  skip: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4, paddingHorizontal: 14, paddingVertical: 10, backgroundColor: C.raised, borderRadius: 8 },
   goalHead: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
   complete: { paddingHorizontal: 20, paddingTop: 8 },
-  modalBack: { flex: 1, backgroundColor: P.overlay, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  modal: { backgroundColor: P.cream, borderRadius: 28, padding: 22, alignItems: 'center', gap: 8, width: '100%', maxWidth: 380, borderWidth: 1, borderColor: P.dune },
-  saveErr: { position: 'absolute', left: 12, right: 12, bottom: 40, backgroundColor: P.error, borderRadius: 16, padding: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-  saveBtn: { backgroundColor: P.cream, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: P.sand },
-  notice: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 16, borderWidth: 1, borderColor: P.gold, backgroundColor: P.palmDeep, zIndex: 20, elevation: 8 },
+  modalBack: { flex: 1, backgroundColor: shade(0.78), alignItems: 'center', justifyContent: 'center', padding: 24 },
+  modal: { backgroundColor: C.panel, borderRadius: 8, padding: 22, alignItems: 'center', gap: 8, width: '100%', maxWidth: 380 },
+  saveErr: { position: 'absolute', left: 12, right: 12, bottom: 40, backgroundColor: P.error, borderRadius: 8, padding: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
+  saveBtn: { backgroundColor: C.panel, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: C.ground },
+  action: { minHeight: 60, borderRadius: 8, paddingHorizontal: 18, paddingVertical: 8, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 10 },
+  notice: { position: 'absolute', left: 16, right: 16, alignSelf: 'center', maxWidth: 460, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8, backgroundColor: C.ground, zIndex: 20, },
 });

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: title screen per device
+- New title screen with one identity and four layouts: laptop website (header, stages, characters, footer), PlayStation mode, iPad and phone.
+- PlayStation mode turns on by itself when a controller is connected to a laptop; players can also pick لابتوب / بلايستيشن on the screen or in Settings.
+- In PlayStation mode: □ new journey, △ how to play, L1 / R1 tabs, Options settings.
+- Every other screen now shares that identity: one header with sections (a bottom bar on phones), new journey map, encyclopedia, passport, stamps, how-to, story, stage start / play / pause / finish, mission panels, settings and dialogs.
+- In-stage HUD takes two small corners instead of a full-width bar; the action button turns yellow when something is in reach.
+- On the journey map, ✕ starts the next stage.
+- New app icon in the game's yellow and palm-green theme.
+
 ## Unreleased — `feature/hajar-visual-upgrade` (not deployed)
 
 Version number intentionally not changed: README says "الإصدار 2", `package.json` says `1.1.0`;

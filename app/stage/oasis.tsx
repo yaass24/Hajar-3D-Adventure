@@ -1,9 +1,9 @@
+import { C } from '@/components/home/kit';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
-import { palette as P } from '@/constants/colors';
 import { OASIS_FACT, STAGES } from '@/constants/content';
 import { NAME_DIALOGUE, OasisDiscovery, OASIS_DISCOVERY_LABELS, OASIS_DISCOVERY_POINTS } from '@/constants/adventure';
 import {
@@ -149,7 +149,7 @@ export default function Oasis() {
       onRetry={() => { setReady(false); setRound(n => n + 1); }} />
     <LinearGradient pointerEvents="none" colors={['rgba(23,49,30,0.65)', 'rgba(23,49,30,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 200 }} />
     {false && farmLabel.visible && phase === 'play' ? <View pointerEvents="none" testID="oasis-lime-farm-label" style={[s.farmLabel, { left: Math.max(8, Math.min(width - 192, farmLabel.x - 92)), top: Math.max(150, farmLabel.y - 35) }]}>
-      <T weight="bold" style={{ color: P.cream, fontSize: 13, textAlign: 'center' }}>{LIME_FARM_LABEL.text}</T>
+      <T weight="bold" style={{ color: C.white, fontSize: 13, textAlign: 'center' }}>{LIME_FARM_LABEL.text}</T>
     </View> : null}
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} cameraButtonTestID="oasis-camera-mode-button" counter={`${data.picked.length.toLocaleString('ar-SA')}/٦`}
       objective={phase === 'intro' ? 'مهمتك: اجمع ٦ عذوق خلاص ناضجة.' : 'اقترب من النخيل، ثم اقطف العذوق الناضجة.'}
@@ -165,7 +165,7 @@ export default function Oasis() {
     </View> : <>
       {panel ? <View style={[s.card, s.interaction]} testID={`oasis-panel-${panel.kind}`}>
         <View style={s.row}><T weight="black" style={[s.title, { flex: 1 }]}>{LABELS[panel.kind]}</T>
-          <Pressable testID="oasis-close-panel" accessibilityRole="button" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable></View>
+          <Pressable testID="oasis-close-panel" accessibilityRole="button" accessibilityLabel="إغلاق الحوار" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={C.white} /></Pressable></View>
         <ScrollView style={{ maxHeight: 310 }} contentContainerStyle={{ gap: 10, paddingBottom: 6 }}>
           {panel.kind === 'palm' ? <>
             <T weight="black" style={s.title}>أي عذق وصل مرحلة التمر؟</T>
@@ -182,7 +182,7 @@ export default function Oasis() {
             {palmBunches(panel.id, data.picked).map(b => <Pressable key={b.id} testID={`oasis-bunch-${b.id}`} accessibilityRole="button" accessibilityLabel={`اقطف: ${STAGE_INFO[b.stage].look}`} onPress={() => pickBunch(b.id)} style={s.bunch}>
               <View style={[s.fruitSwatch, { backgroundColor: STAGE_INFO[b.stage].color }]} />
               <T style={[s.body, { flex: 1 }]}>{data.rejected.includes(b.id) ? `${STAGE_INFO[b.stage].name}: ${STAGE_INFO[b.stage].look}` : STAGE_INFO[b.stage].look}</T>
-              <Feather name={data.rejected.includes(b.id) ? 'alert-circle' : 'download'} size={21} color={P.palm} />
+              <Feather name={data.rejected.includes(b.id) ? 'alert-circle' : 'download'} size={21} color={C.white} />
             </Pressable>)}
             {data.picked.length >= HARVEST_TARGET ? <T style={s.small}>سلتك ممتلئة؛ اترك باقي التمر على النخلة.</T> : null}
           </> : panel.kind === 'farmer' ? <>
@@ -219,12 +219,12 @@ export default function Oasis() {
         </ScrollView>
       </View> : null}
       <View style={[s.statusStrip, compact && s.statusStripCompact]} testID="oasis-progress-strip">
-        <T weight="semi" numberOfLines={2} style={{ color: P.cream, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>
+        <T weight="semi" numberOfLines={2} style={{ color: C.white, fontSize: 13, lineHeight: 20, textAlign: 'center' }}>
           {`التمر ${data.picked.length.toLocaleString('ar-SA')}/٦ · الجودة ${harvestQuality(data.picked.length, data.mistakes).toLocaleString('ar-SA')}/١٠٠`}
         </T>
       </View>
       {false ? <View style={s.lakeHint} testID="lake-guidance">
-        <T weight="medium" style={{ color: P.palmDeep, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
+        <T weight="medium" style={{ color: C.white, fontSize: 14, lineHeight: 21, textAlign: 'center' }}>{OASIS_LINES.lakeGuide}</T>
       </View> : null}
       <GameNotice text={notice} offset={174} />
       <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, wideScreen && !compact && { minHeight: 132 }, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
@@ -232,8 +232,8 @@ export default function Oasis() {
           {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
         <View style={[{ flex: 1, gap: 7 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
-          <GameButton testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
-          {data.picked.length >= HARVEST_TARGET ? <GameButton testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
+          <GameButton variant="action" testID="oasis-interact" label={nearby ? LABELS[nearby.kind] : 'اقترب من عنصر للتفاعل'} onPress={interact} disabled={!nearby || !active} icon="mouse-pointer" />
+          {data.picked.length >= HARVEST_TARGET ? <GameButton variant="action" testID="oasis-finish" label="احفظ التمر وأنهِ المرحلة" onPress={finish} disabled={!!panel || paused} /> : null}
         </View>
       </View>
     </>}
@@ -241,26 +241,26 @@ export default function Oasis() {
   </View>;
 }
 const s = StyleSheet.create({
-  farmLabel: { position: 'absolute', backgroundColor: P.palmDeep, borderWidth: 1, borderColor: P.gold, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, maxWidth: 184 },
-  root: { flex: 1, backgroundColor: P.sand },
-  card: { backgroundColor: P.cream, marginHorizontal: 12, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: P.dune, gap: 10 },
+  farmLabel: { position: 'absolute', backgroundColor: C.raised, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, maxWidth: 184 },
+  root: { flex: 1, backgroundColor: C.ground },
+  card: { backgroundColor: C.panel, marginHorizontal: 12, borderRadius: 8, padding: 16, borderWidth: 1, borderColor: C.line, gap: 10 },
   interaction: { marginBottom: 6 },
   title: { fontSize: 19, lineHeight: 30 }, body: { fontSize: 14, lineHeight: 24 },
-  small: { fontSize: 12, lineHeight: 20, color: P.inkSoft },
+  small: { fontSize: 12, lineHeight: 20, color: C.soft },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   statusStripCompact: { alignSelf: 'center', maxWidth: 420, paddingVertical: 3 },
-  statusStrip: { alignSelf: 'center', backgroundColor: P.palmDeep, borderColor: P.gold, borderWidth: 1, borderRadius: 999, paddingHorizontal: 22, paddingVertical: 7, maxWidth: 420 },
-  lakeHint: { backgroundColor: P.cream, borderColor: P.dune, borderWidth: 1, borderRadius: 12, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
+  statusStrip: { alignSelf: 'center', backgroundColor: 'rgba(8,22,14,0.86)', borderRadius: 8, paddingHorizontal: 22, paddingVertical: 7, maxWidth: 420 },
+  lakeHint: { backgroundColor: C.panel, borderColor: C.line, borderWidth: 1, borderRadius: 8, marginHorizontal: 18, marginTop: 5, paddingHorizontal: 12, paddingVertical: 6 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
   actionsCompact: { flex: 0, width: 300 },
   actionsWide: { position: 'absolute', right: 16, width: 380 },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingTop: 8 },
-  bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, backgroundColor: P.sand },
-  fruitSwatch: { width: 22, height: 32, borderRadius: 10 },
-  guide: { backgroundColor: '#F6EFDF', borderRadius: 12, padding: 8, gap: 6 },
+  bunch: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, padding: 10, borderRadius: 8, backgroundColor: C.ground },
+  fruitSwatch: { width: 22, height: 32, borderRadius: 8 },
+  guide: { backgroundColor: C.panel, borderRadius: 8, padding: 8, gap: 6 },
   guideRow: { flexDirection: 'row-reverse', gap: 4 },
   guideCell: { flex: 1, alignItems: 'center', gap: 2 },
   guideDot: { width: 16, height: 22, borderRadius: 8 },
   guideName: { fontSize: 11, textAlign: 'center' },
-  guideNote: { fontSize: 9.5, lineHeight: 14, textAlign: 'center', color: '#6B5A45' },
+  guideNote: { fontSize: 9.5, lineHeight: 14, textAlign: 'center', color: C.soft },
 });

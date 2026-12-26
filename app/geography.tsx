@@ -1,8 +1,8 @@
+import { C } from '@/components/home/kit';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Card, GameButton, T, TopBar, useEdges } from '@/components/ui';
-import { palette as P } from '@/constants/colors';
+import { Card, GameButton, MenuBar, T, TopBar, useEdges } from '@/components/ui';
 import { DESTINATIONS, distanceMeters, formatDistance } from '@/constants/geography';
 import GeographicMap from '@/components/geographic-map/GeographicMap';
 import { MapViewState } from '@/components/geographic-map/document';
@@ -41,9 +41,9 @@ export default function Geography() {
   const open = (url: string) => { setLinkError(false); Linking.openURL(url).catch(() => setLinkError(true)); };
   const failed = ['error', 'offline', 'reconnected'].includes(mapStatus);
   const poor = player && (player.accuracy === null || player.accuracy > 100);
-  return <View style={{ flex: 1, backgroundColor: P.sand }}>
-    <TopBar title="خريطة الأحساء الحقيقية" />
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottom + 20, gap: 12 }}>
+  return <View style={{ flex: 1, backgroundColor: C.ground }}>
+    <TopBar title="خريطة الأحساء" section="/geography" />
+    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: bottom + 20, gap: 12, width: '100%', maxWidth: 900, alignSelf: 'center' }}>
       <T style={styles.note}>خريطة جغرافية تفاعلية منفصلة عن خريطة المغامرة. اسحب للتنقل، واستخدم + و− للتقريب. لا يلزم زيارة المعالم لفتح المراحل.</T>
       <View style={styles.map} testID="geographic-map">
         <GeographicMap key={attempt} value={{ player, selected, center, command }} onEvent={event} />
@@ -59,14 +59,14 @@ export default function Geography() {
       {blocked && Platform.OS !== 'web' ? <GameButton label="فتح إعدادات الإذن" variant="cream" small onPress={() => { Linking.openSettings().catch(() => setLinkError(true)); }} /> : null}
       {player ? <>
         <T style={styles.note}>{`آخر قراءة: ${new Date(player.timestamp).toLocaleTimeString('ar-SA')} · الدقة: ${player.accuracy === null ? 'غير معروفة' : `نحو ${Math.round(player.accuracy).toLocaleString('ar-SA')} م`}`}</T>
-        {poor ? <T style={{ color: P.terracottaDeep, lineHeight: 24 }}>دقة الموقع منخفضة أو غير معروفة. موقعك والمسافة تقديريان؛ حدّث القراءة في مكان مكشوف.</T> : null}
+        {poor ? <T style={{ color: C.yellow, lineHeight: 24 }}>دقة الموقع منخفضة أو غير معروفة. موقعك والمسافة تقديريان؛ حدّث القراءة في مكان مكشوف.</T> : null}
         <GameButton testID="recenter-player" label="تمركز على آخر موقع" variant="cream" icon="crosshair" small onPress={() => recenter('player')} />
       </> : null}
       <GameButton testID="show-all-landmarks" label="عرض كل المعالم" icon="maximize" variant="cream" small onPress={() => recenter('overview')} />
       <T weight="black" style={{ fontSize: 20 }}>اختر وجهتك</T>
       <View style={styles.choices}>
         {DESTINATIONS.map((p, i) => <Pressable key={p.id} testID={`destination-${p.id}`} accessibilityRole="button" accessibilityState={{ selected: selected === p.id }}
-          onPress={() => { setSelected(p.id); recenter('destination'); }} style={[styles.choice, selected === p.id && { borderColor: P.palm, backgroundColor: P.cream }]}>
+          onPress={() => { setSelected(p.id); recenter('destination'); }} style={[styles.choice, selected === p.id && { borderColor: C.yellow, backgroundColor: C.panel }]}>
           <T weight="bold">{`${(i + 1).toLocaleString('ar-SA')} · ${p.name}`}</T>
         </Pressable>)}
       </View>
@@ -74,7 +74,7 @@ export default function Geography() {
         <T weight="black" style={{ fontSize: 19 }} testID="destination-name">{destination.pointName}</T>
         <T style={styles.note}>{destination.description}</T>
         <T style={styles.coordinate}>{`${destination.latitude.toFixed(6)} N, ${destination.longitude.toFixed(6)} E`}</T>
-        <T weight="bold" testID="destination-distance" style={{ color: P.palmDeep, lineHeight: 27 }}>{player ? `المسافة المباشرة التقريبية: ${formatDistance(distanceMeters(player, destination))}` : 'اسمح بالموقع لحساب المسافة المباشرة إلى هذه النقطة.'}</T>
+        <T weight="bold" testID="destination-distance" style={{ color: C.white, lineHeight: 27 }}>{player ? `المسافة المباشرة التقريبية: ${formatDistance(distanceMeters(player, destination))}` : 'اسمح بالموقع لحساب المسافة المباشرة إلى هذه النقطة.'}</T>
         <T style={styles.note}>هذه مسافة بين نقطتين على سطح الأرض، وليست طول طريق أو وقت وصول. لا يوفر التطبيق ملاحة منعطفًا بمنعطف.</T>
         <GameButton testID="center-destination" label="تمركز على الوجهة" small icon="map-pin" onPress={() => recenter('destination')} />
         <GameButton label="مصدر الإحداثيات" small variant="ghost" icon="external-link" onPress={() => open(destination.source)} />
@@ -86,15 +86,16 @@ export default function Geography() {
       <T style={styles.note}>حديقة عين نجم نقطة زيارة مختارة وليست تمثيلًا كاملًا للواحة. توثيق كونها متنزهًا: سعوديبيديا، محافظة الأحساء، فقرة عيون المحافظة.</T>
       <GameButton label="عن عيون الأحساء" variant="ghost" small onPress={() => open('https://saudipedia.com/محافظة-الأحساء')} />
       <T style={styles.note}>معرض التمور نهاية خيالية داخل اللعبة فقط، وليس وجهة جغرافية.</T>
-      {linkError ? <T style={{ color: P.error }}>تعذر فتح الرابط أو الإعدادات. حاول مجددًا من جهازك.</T> : null}
+      {linkError ? <T style={{ color: C.bad }}>تعذر فتح الرابط أو الإعدادات. حاول مجددًا من جهازك.</T> : null}
       <GameButton testID="geography-back-to-game" label="العودة للمغامرة دون موقع" icon="arrow-right" variant="cream" onPress={() => router.canGoBack() ? router.back() : router.replace('/map')} />
     </ScrollView>
+    <MenuBar section="/geography" />
   </View>;
 }
 const styles = StyleSheet.create({
-  map: { height: 340, borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: P.dune, backgroundColor: P.sandDeep },
-  note: { fontSize: 14, lineHeight: 25, color: P.inkSoft },
-  coordinate: { fontSize: 13, textAlign: 'left', writingDirection: 'ltr', color: P.inkSoft },
+  map: { height: 340, borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: C.line, backgroundColor: C.raised },
+  note: { fontSize: 14, lineHeight: 25, color: C.soft },
+  coordinate: { fontSize: 13, textAlign: 'left', writingDirection: 'ltr', color: C.soft },
   choices: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8 },
-  choice: { paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1.5, borderColor: P.dune, borderRadius: 18 },
+  choice: { paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1.5, borderColor: C.line, borderRadius: 8 },
 });

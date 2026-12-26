@@ -1,3 +1,4 @@
+import { C } from '@/components/home/kit';
 import { router } from 'expo-router';
 import { UQAIR_INFO } from '@/constants/uqairInfo';
 import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
@@ -38,7 +39,7 @@ export function MissionTasks(p: Props) {
 }
 function Choice({ label, onPress, selected, testID, mark }: { label: string; onPress: () => void; selected?: boolean; testID: string; mark?: keyof typeof Feather.glyphMap }) {
   return <Pressable testID={testID} accessibilityRole="button" accessibilityState={{ selected: !!selected }} onPress={onPress} style={[s.choice, selected && s.selected]}>
-    <Feather name={mark ?? (selected ? 'check-circle' : 'circle')} color={selected ? P.palm : P.inkSoft} size={20} />
+    <Feather name={mark ?? (selected ? 'check-circle' : 'circle')} color={selected ? C.white : C.soft} size={20} />
     <T weight="semi" style={[s.text, { flex: 1 }]}>{label}</T>
   </Pressable>;
 }
@@ -266,7 +267,7 @@ function Pump({ value, onChange, onComplete, label, testID }: { value: number; o
     const next = Math.min(1, cb.current.value + 0.12);
     onChange(next); if (next >= 1) onComplete?.();
   }} style={[s.pump, held && s.selected]}>
-    <Feather name="activity" size={24} color={P.palm} /><T weight="bold" style={s.text}>{`${label} · ${Math.round(value * 100).toLocaleString('ar-SA')}٪`}</T>
+    <Feather name="activity" size={24} color={C.white} /><T weight="bold" style={s.text}>{`${label} · ${Math.round(value * 100).toLocaleString('ar-SA')}٪`}</T>
     <View style={s.track}><View style={[s.fill, { width: `${value * 100}%` }]} /></View>
   </Pressable>;
 }
@@ -406,7 +407,7 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
       <T style={s.text}>صنّف الصناديق من سجل الشحنة. المكتمل فحصه يُحفظ في الخان، والجاهز للشحن يذهب للفرضة؛ ضع الصندوق المتبقي عند الجمارك. لا تكرر الوجهة.</T>
       {boxes.map((box, i) => <View key={box.label} style={s.sortGroup}>
         <View style={s.cargoCard}>
-          <View style={s.crateIcon}><Feather name="package" size={20} color={P.terracottaDeep} /><CargoSymbol kind={box.symbol} size={34} /></View>
+          <View style={s.crateIcon}><Feather name="package" size={20} color={C.yellow} /><CargoSymbol kind={box.symbol} size={34} /></View>
           <View style={{ flex: 1 }}><T weight="semi" style={s.cargoTitle}>{box.label}</T><T style={s.cargoHint}>{box.hint}</T></View>
         </View>
         <View style={s.row}>{destinations.map(destination => <Choice key={destination.id} testID={`uqair-sort-${i}-${destination.id}`} label={destination.label} selected={assigned[i] === destination.id} onPress={() => {
@@ -414,7 +415,7 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
           next[i] = destination.id;
           change('sortAssignments', next);
         }} />)}</View>
-        {assigned[i] ? <T accessibilityRole="status" style={[s.sortFeedback, { color: assigned[i] === UQAIR_SORT_MATCHES[i] ? P.palmDeep : P.terracottaDeep }]}>{assigned[i] === UQAIR_SORT_MATCHES[i] ? 'ممتاز! اخترت الوجهة الصحيحة.' : 'جرّب اختيار وجهة أخرى.'}</T> : null}
+        {assigned[i] ? <T accessibilityRole="status" style={[s.sortFeedback, { color: assigned[i] === UQAIR_SORT_MATCHES[i] ? C.white : C.yellow }]}>{assigned[i] === UQAIR_SORT_MATCHES[i] ? 'ممتاز! اخترت الوجهة الصحيحة.' : 'جرّب اختيار وجهة أخرى.'}</T> : null}
       </View>)}
       <GameButton label="تحقق من الفرز" testID="uqair-sort-check" onPress={() => uqairCargoSorted(assigned)
         ? solve(node.id, { sortAssignments: assigned })
@@ -546,7 +547,7 @@ function JawathaTask({ node, data, change, solve, fail }: Props) {
       return <Choice key={i} testID={`jawatha-event-${i}`} label={at >= 0 ? `${(at + 1).toLocaleString('ar-SA')}. ${JAWATHA_INFO.timeline[i]}` : JAWATHA_INFO.timeline[i]}
         selected={at >= 0} onPress={() => pick(i)} />;
     })}
-    <T style={[s.text, { fontSize: 13, color: P.inkSoft }]}>{`رتّبت ${picked.length.toLocaleString('ar-SA')} من ${JAWATHA_INFO.timeline.length.toLocaleString('ar-SA')}`}</T>
+    <T style={[s.text, { fontSize: 13, color: C.soft }]}>{`رتّبت ${picked.length.toLocaleString('ar-SA')} من ${JAWATHA_INFO.timeline.length.toLocaleString('ar-SA')}`}</T>
   </View>;
 }
 
@@ -593,7 +594,7 @@ function FarmPicking({ kind, data, change, solve, fail }: { kind: 'roses' | 'lem
                 ? <><Path d="M23 9c9 0 14 6 14 14s-6 14-14 14S9 31 9 23 14 9 23 9Z" fill={got ? '#B9D78F' : '#6FAE35'} /><Path d="M23 9l3-4" stroke="#5E8A3A" strokeWidth={2} /><Path d="M17 17c2-2 4-3 6-3" stroke="#C9E6A2" strokeWidth={2} fill="none" /></>
                 : <><Path d="M23 12c7 0 11 5 11 11s-5 11-11 11-11-5-11-11 4-11 11-11Z" fill="#B59A4A" /><Path d="M16 20c3 2 9 2 12-1M17 27c3 1 8 1 11-1" stroke="#8D7536" strokeWidth={1.4} fill="none" /></>)}
           </Svg>
-          {got ? <View style={s.pickTick}><Feather name="check" size={12} color={P.cream} /></View> : null}
+          {got ? <View style={s.pickTick}><Feather name="check" size={12} color={C.white} /></View> : null}
         </Pressable>;
       })}
     </View>
@@ -700,8 +701,8 @@ function HarahGates({ data, change, solve, fail }: Pick<Props, 'data' | 'change'
           label={`${on ? 'سكّر' : 'افتح'} ${HARAH_INFO.groves[i]}${watered.includes(i) ? ' ✓' : ''}`} onPress={() => toggle(i)} />;
       })}
     </View>
-    <T style={[s.text, { fontSize: 13, color: P.inkSoft }]}>{allWatered ? 'ارتوت المجموعات الثلاث. سكّر البوابة المفتوحة لتحفظ ماء العين.' : `ارتوى ${watered.length.toLocaleString('ar-SA')} من ٣`}</T>
-    <T style={[s.text, { fontSize: 12, color: P.inkSoft }]}>{HARAH_INFO.note}</T>
+    <T style={[s.text, { fontSize: 13, color: C.soft }]}>{allWatered ? 'ارتوت المجموعات الثلاث. سكّر البوابة المفتوحة لتحفظ ماء العين.' : `ارتوى ${watered.length.toLocaleString('ar-SA')} من ٣`}</T>
+    <T style={[s.text, { fontSize: 12, color: C.soft }]}>{HARAH_INFO.note}</T>
   </View>;
 }
 
@@ -711,7 +712,7 @@ function DialogueSequence({ lines, finalLabel, onComplete, testPrefix }: { lines
   const last = index === lines.length - 1;
   return <View style={s.dialogue}>
     <View style={s.speaker}>
-      <Feather name="user" size={18} color={P.palmDeep} />
+      <Feather name="user" size={18} color={C.white} />
       <T weight="semi" style={s.speakerName}>{line.speaker}</T>
       <T weight="medium" style={s.dialogueCount}>{`${(index + 1).toLocaleString('ar-SA')} / ${lines.length.toLocaleString('ar-SA')}`}</T>
     </View>
@@ -727,42 +728,42 @@ function DialogueSequence({ lines, finalLabel, onComplete, testPrefix }: { lines
   </View>;
 }
 const s = StyleSheet.create({
-  pickCell: { width: 64, height: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3EBDD', borderWidth: 1.5, borderColor: '#D9C7A2' },
-  pickCellDone: { backgroundColor: '#E4EDD8', borderColor: P.palm },
-  pickTick: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
+  pickCell: { width: 64, height: 64, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: C.panel, borderWidth: 1.5, borderColor: C.line },
+  pickCellDone: { backgroundColor: C.panel, borderColor: C.yellow },
+  pickTick: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: C.deep, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 },
-  note: { fontFamily: F.medium, fontSize: 12, lineHeight: 19, color: '#6B5A45' },
-  carry: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, backgroundColor: '#EEF3E6', borderRadius: 12, padding: 10 },
-  thermo: { alignSelf: 'center', width: 26, height: 120, borderRadius: 13, borderWidth: 2, borderColor: '#5A4A37', justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: '#FFF8EC' },
+  note: { fontFamily: F.medium, fontSize: 12, lineHeight: 19, color: C.soft },
+  carry: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8, backgroundColor: C.raised, borderRadius: 8, padding: 10 },
+  thermo: { alignSelf: 'center', width: 26, height: 120, borderRadius: 8, borderWidth: 2, borderColor: C.soft, justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: C.panel },
   thermoFill: { width: '100%' }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
-  dialogue: { gap: 12, padding: 12, backgroundColor: P.sand, borderRadius: 18, borderWidth: 1, borderColor: P.dune },
+  dialogue: { gap: 12, padding: 12, backgroundColor: C.ground, borderRadius: 8, borderWidth: 1, borderColor: C.line },
   speaker: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-  speakerName: { color: P.palmDeep, fontSize: 16 },
-  dialogueCount: { marginStart: 'auto', color: P.inkSoft, fontSize: 13 },
-  dialogueBubble: { backgroundColor: P.cream, borderRadius: 14, borderWidth: 1, borderColor: P.dune, paddingHorizontal: 14, paddingVertical: 12, minHeight: 64, justifyContent: 'center' },
+  speakerName: { color: C.white, fontSize: 16 },
+  dialogueCount: { marginStart: 'auto', color: C.soft, fontSize: 13 },
+  dialogueBubble: { backgroundColor: C.panel, borderRadius: 8, borderWidth: 1, borderColor: C.line, paddingHorizontal: 14, paddingVertical: 12, minHeight: 64, justifyContent: 'center' },
   dialogueText: { fontSize: 17, lineHeight: 28, textAlign: 'right' },
   sortFeedback: { fontFamily: F.medium, fontSize: 14, lineHeight: 21, textAlign: 'right' },
-  choice: { padding: 12, minHeight: 48, minWidth: 86, borderWidth: 1, borderColor: P.dune, borderRadius: 14, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: P.cream },
-  sortGroup: { gap: 8, padding: 10, borderWidth: 1, borderColor: P.dune, borderRadius: 15, backgroundColor: '#F8F0DF' },
+  choice: { padding: 12, minHeight: 48, minWidth: 86, borderWidth: 1, borderColor: C.line, borderRadius: 8, flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: C.panel },
+  sortGroup: { gap: 8, padding: 10, borderWidth: 1, borderColor: C.line, borderRadius: 8, backgroundColor: C.panel },
   cargoCard: { minHeight: 48, flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   crateIcon: { flexDirection: 'row-reverse', alignItems: 'center', gap: 4 },
-  cargoTitle: { color: P.ink, fontSize: 15, lineHeight: 22 },
-  cargoHint: { color: P.inkSoft, fontSize: 13, lineHeight: 19 },
-  symbolChoice: { minWidth: 74, minHeight: 54, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderColor: P.dune, borderRadius: 12, backgroundColor: P.cream, alignItems: 'center', justifyContent: 'center', gap: 1 },
-  symbolLabel: { fontSize: 12, lineHeight: 18, color: P.ink },
-  selectedSymbol: { borderColor: P.palm, backgroundColor: P.sandDeep },
-  selected: { borderColor: P.palm, backgroundColor: P.sandDeep }, blocked: { opacity: 0.38, backgroundColor: P.date },
+  cargoTitle: { color: C.white, fontSize: 15, lineHeight: 22 },
+  cargoHint: { color: C.soft, fontSize: 13, lineHeight: 19 },
+  symbolChoice: { minWidth: 74, minHeight: 54, paddingHorizontal: 8, paddingVertical: 5, borderWidth: 1, borderColor: C.line, borderRadius: 8, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center', gap: 1 },
+  symbolLabel: { fontSize: 12, lineHeight: 18, color: C.white },
+  selectedSymbol: { borderColor: C.yellow, backgroundColor: C.raised },
+  selected: { borderColor: C.yellow, backgroundColor: C.raised }, blocked: { opacity: 0.38, backgroundColor: C.line },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, maxWidth: 300, alignSelf: 'center' },
-  tile: { width: 82, height: 64, backgroundColor: P.sand, borderRadius: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: P.dune },
-  stone: { backgroundColor: P.sandDeep, padding: 14, gap: 10, alignItems: 'center', borderRadius: 12 },
-  shadowTrack: { height: 60, marginHorizontal: 20, backgroundColor: P.sand, borderRadius: 12 },
-  target: { position: 'absolute', top: 9, height: 42, width: 20, borderWidth: 2, borderColor: P.gold },
-  shadowDot: { position: 'absolute', top: 16, height: 28, width: 14, backgroundColor: P.date, borderRadius: 8 },
-  sortItem: { padding: 12, backgroundColor: P.sand, borderRadius: 10, width: '46%', minHeight: 44 },
-  pump: { padding: 15, borderWidth: 2, borderColor: P.palm, borderRadius: 16, gap: 8, alignItems: 'center', backgroundColor: P.cream },
-  track: { width: '100%', height: 8, borderRadius: 8, backgroundColor: P.dune, overflow: 'hidden' },
-  fill: { backgroundColor: P.palm, height: '100%' },
-  gauge: { height: 38, backgroundColor: P.sandDeep, borderRadius: 8, marginHorizontal: 10 },
+  tile: { width: 82, height: 64, backgroundColor: C.ground, borderRadius: 8, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.line },
+  stone: { backgroundColor: C.raised, padding: 14, gap: 10, alignItems: 'center', borderRadius: 8 },
+  shadowTrack: { height: 60, marginHorizontal: 20, backgroundColor: C.ground, borderRadius: 8 },
+  target: { position: 'absolute', top: 9, height: 42, width: 20, borderWidth: 2, borderColor: C.line },
+  shadowDot: { position: 'absolute', top: 16, height: 28, width: 14, backgroundColor: C.white, borderRadius: 8 },
+  sortItem: { padding: 12, backgroundColor: C.ground, borderRadius: 8, width: '46%', minHeight: 44 },
+  pump: { padding: 15, borderWidth: 2, borderColor: C.yellow, borderRadius: 8, gap: 8, alignItems: 'center', backgroundColor: C.panel },
+  track: { width: '100%', height: 8, borderRadius: 8, backgroundColor: C.raised, overflow: 'hidden' },
+  fill: { backgroundColor: C.yellow, height: '100%' },
+  gauge: { height: 38, backgroundColor: C.raised, borderRadius: 8, marginHorizontal: 10 },
   greenZone: { position: 'absolute', top: 0, bottom: 0, left: '58%', width: '16%', backgroundColor: P.success },
-  needle: { position: 'absolute', top: -4, bottom: -4, width: 4, backgroundColor: P.date },
+  needle: { position: 'absolute', top: -4, bottom: -4, width: 4, backgroundColor: C.white },
 });

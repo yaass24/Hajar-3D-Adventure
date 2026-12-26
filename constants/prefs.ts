@@ -13,12 +13,17 @@ export type Prefs = {
   reduceMotion: boolean;
   /** Time of day and weather for the 3D scenes. */
   sky: SkyMode;
+  /** Title-screen layout on laptops: 'auto' switches to the PlayStation layout while a controller is connected. */
+  screenMode: ScreenModeSetting;
 };
+export type ScreenModeSetting = 'auto' | 'laptop' | 'playstation';
+export const SCREEN_MODES: ScreenModeSetting[] = ['auto', 'laptop', 'playstation'];
+export const SCREEN_MODE_LABELS: Record<ScreenModeSetting, string> = { auto: 'تلقائي', laptop: 'لابتوب', playstation: 'بلايستيشن' };
 export type SkyMode = 'day' | 'sunrise' | 'sunset' | 'rain';
 export const SKY_MODES: SkyMode[] = ['sunrise', 'day', 'sunset', 'rain'];
 export const SKY_LABELS: Record<SkyMode, string> = { sunrise: 'شروق', day: 'نهار', sunset: 'غروب', rain: 'مطر' };
 const KEY = 'hajar.prefs.v1';
-const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true, graphics: 'auto', reduceMotion: false, sky: 'day' };
+const DEFAULTS: Prefs = { sfx: true, music: true, vibration: true, graphics: 'auto', reduceMotion: false, sky: 'day', screenMode: 'auto' };
 
 /** Keep only well-formed values from storage, so a damaged entry falls back to defaults field by field. */
 function sanitize(raw: unknown): Prefs {
@@ -31,6 +36,7 @@ function sanitize(raw: unknown): Prefs {
     reduceMotion: bool('reduceMotion'),
     graphics: isGraphicsSetting(r.graphics) ? r.graphics : DEFAULTS.graphics,
     sky: SKY_MODES.includes(r.sky as SkyMode) ? r.sky as SkyMode : DEFAULTS.sky,
+    screenMode: SCREEN_MODES.includes(r.screenMode as ScreenModeSetting) ? r.screenMode as ScreenModeSetting : DEFAULTS.screenMode,
   };
 }
 let current: Prefs = DEFAULTS;

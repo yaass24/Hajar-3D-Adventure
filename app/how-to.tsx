@@ -1,8 +1,10 @@
+import { C } from '@/components/home/kit';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { palette as P } from '@/constants/colors';
 import { Bubble, Card, GameButton, goBackOr, T, TopBar, useEdges } from '@/components/ui';
+
+import { useWideScreen } from '@/components/Game';
 
 const STEPS: { icon: keyof typeof Feather.glyphMap; title: string; text: string }[] = [
   { icon: 'map', title: 'رحلة من ١٠ محطات', text: 'الواحة ← جبل القارة ← قصر إبراهيم الأثري ← سوق القيصرية ← مسجد جواثا ← عين الحارة ← مزارع الأحساء ← المصنع ← ميناء العقير ← معرض التمور. كل محطة تكملها تفتح اللي بعدها.' },
@@ -17,22 +19,23 @@ const STEPS: { icon: keyof typeof Feather.glyphMap; title: string; text: string 
 
 export default function HowTo() {
   const { bottom } = useEdges();
+  const wide = useWideScreen();
   return (
-    <View style={{ flex: 1, backgroundColor: P.sand }}>
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TopBar title="طريقة اللعب" />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: bottom + 24, gap: 12 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: bottom + 24, gap: 12, width: '100%', maxWidth: 1140, alignSelf: 'center' }}>
         <Bubble text="أنا نخول! برافقك في رحلة هجر. هذي قواعد المغامرة باختصار." />
-        {STEPS.map((st, i) => (
-          <Card key={i} style={styles.row}>
+        <View style={wide ? styles.grid : { gap: 10 }}>{STEPS.map((st, i) => (
+          <Card key={i} style={[styles.row, wide && { width: '49.4%' }]}>
             <View style={styles.icon}>
-              <Feather name={st.icon} size={24} color={P.cream} />
+              <Feather name={st.icon} size={26} color={C.yellow} />
             </View>
             <View style={{ flex: 1 }}>
               <T weight="black" style={{ fontSize: 17 }}>{st.title}</T>
-              <T style={{ fontSize: 15, color: P.inkSoft, lineHeight: 25 }}>{st.text}</T>
+              <T style={{ fontSize: 15, color: C.soft, lineHeight: 25 }}>{st.text}</T>
             </View>
           </Card>
-        ))}
+        ))}</View>
         <GameButton testID="howto-done" label="فهمت، هيا بنا" icon="check" onPress={() => goBackOr('/')} style={{ marginTop: 8 }} />
       </ScrollView>
     </View>
@@ -40,6 +43,7 @@ export default function HowTo() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 14 },
-  icon: { width: 50, height: 50, borderRadius: 16, backgroundColor: P.terracotta, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row-reverse', alignItems: 'flex-start', gap: 14 },
+  icon: { width: 36, alignItems: 'center' },
+  grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
 });

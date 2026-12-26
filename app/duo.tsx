@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
-import { palette as P } from '@/constants/colors';
+import { C } from '@/components/home/kit';
 import { STAGES } from '@/constants/content';
 import { STAGE_GUIDE, STAGE_INFO } from '@/constants/oasisWorld';
 import { useGame } from '@/context/GameContext';
@@ -52,7 +52,7 @@ function Entry({ name, setName, onCreate, onJoin, busy }: { name: string; setNam
   const valid = isRoomCode(join.toUpperCase());
   return <ScrollView style={s.page} contentContainerStyle={[s.pageInner, { paddingTop: top + 18, paddingBottom: bottom + 24 }]}>
     <View style={s.headRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} hitSlop={10}><Feather name="arrow-right" size={24} color={P.palmDeep} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} hitSlop={10}><Feather name="arrow-right" size={24} color={C.white} /></Pressable>
       <T weight="black" style={s.h1}>المغامرة الثنائية</T>
     </View>
     <T style={s.body}>لاعبان حقيقيان في غرفة خاصة على الإنترنت. كل لاعب له دور ومعلومات مختلفة، وما تنحل المهمة إلا بالتعاون.</T>
@@ -68,7 +68,7 @@ function Entry({ name, setName, onCreate, onJoin, busy }: { name: string; setNam
     <View style={s.card}>
       <T weight="black" style={s.h2}>الانضمام إلى غرفة</T>
       <TextInput testID="duo-code" value={join} onChangeText={t => setJoin(t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))} placeholder="كود الغرفة" autoCapitalize="characters" style={[s.input, s.codeInput]} />
-      <GameButton testID="duo-join" label="الانضمام إلى غرفة" icon="log-in" disabled={!valid} onPress={() => onJoin(join.toUpperCase())} />
+      <GameButton testID="duo-join" variant="cream" label="الانضمام إلى غرفة" icon="log-in" disabled={!valid} onPress={() => onJoin(join.toUpperCase())} />
     </View>
   </ScrollView>;
 }
@@ -82,7 +82,7 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
   const allReady = both && duo.room!.players.every(p => p.ready && p.connected);
   return <ScrollView style={s.page} contentContainerStyle={[s.pageInner, { paddingTop: top + 18, paddingBottom: bottom + 24 }]} testID="duo-lobby">
     <View style={s.headRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel="مغادرة الغرفة" onPress={onLeave} hitSlop={10}><Feather name="arrow-right" size={24} color={P.palmDeep} /></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="مغادرة الغرفة" onPress={onLeave} hitSlop={10}><Feather name="arrow-right" size={24} color={C.white} /></Pressable>
       <T weight="black" style={s.h1}>غرفة المغامرة الثنائية</T>
     </View>
     <View style={[s.card, { alignItems: 'center' }]}>
@@ -102,17 +102,17 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
           <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
           <T style={s.small}>{p ? `${p.name}${p.connected ? '' : ' · غير متصل'}` : 'بانتظار لاعب…'}</T>
         </View>
-        <T weight="bold" style={{ color: p?.ready ? '#2F8A4E' : P.inkSoft }}>{p ? (p.ready ? 'جاهز' : 'غير جاهز') : ''}</T>
+        <T weight="bold" style={{ color: p?.ready ? C.good : C.soft }}>{p ? (p.ready ? 'جاهز' : 'غير جاهز') : ''}</T>
       </View>;
     })}
     <View style={s.card}>
       <T weight="black" style={s.h2}>اختيار المرحلة</T>
-      <View style={{ gap: 8 }}>{DUO_STAGES.map(st => <GameButton key={st.key} testID={`duo-stage-${st.key}`} small variant={duo.room?.stage === st.key ? undefined : 'cream'} icon={duo.room?.stage === st.key ? 'check' : 'map'} label={st.name} onPress={() => duo.send({ t: 'stage', stage: st.key })} />)}</View>
+      <View style={{ gap: 8 }}>{DUO_STAGES.map(st => <GameButton key={st.key} testID={`duo-stage-${st.key}`} small variant="cream" icon={duo.room?.stage === st.key ? 'check' : 'map'} label={st.name} onPress={() => duo.send({ t: 'stage', stage: st.key })} />)}</View>
       <T style={s.small}>{duo.room?.stage === 'qarah'
         ? 'كل لاعب في كهف. عتلتك تضيء جدار شريكك، فكل واحد يقرأ رموز الثاني. بعدها تضغطون حجري المزولة معًا، وعند الكتاب كل واحد يدخل الرموز اللي شافها شريكه.'
         : 'الحاصد يقطف من النخيل ولا يعرف أسماء مراحل النضج. الفارز عند الطاولة معه دليل النضج ويفرز. تفاهموا: كل عذق ما نضج يضيع. وفي النهاية ترفعون العربة معًا في نفس اللحظة.'}</T>
     </View>
-    {me ? <GameButton testID="duo-ready" label={me.ready ? 'غير جاهز' : 'جاهز'} icon={me.ready ? 'x' : 'check'} variant={me.ready ? 'cream' : undefined} onPress={() => { duo.send({ t: 'ready', ready: !me.ready }); tap('success'); }} /> : null}
+    {me ? <GameButton testID="duo-ready" label={me.ready ? 'غير جاهز' : 'جاهز'} icon={me.ready ? 'x' : 'check'} variant="cream" onPress={() => { duo.send({ t: 'ready', ready: !me.ready }); tap('success'); }} /> : null}
     <GameButton testID="duo-start" label="بدء المغامرة" icon="play" disabled={!allReady} onPress={() => duo.send({ t: 'start' })} />
     {!both ? <T style={[s.small, { textAlign: 'center' }]}>أرسل الرابط لصديقك. المغامرة تبدأ لما يكون اللاعبان جاهزين.</T> : null}
   </ScrollView>;
@@ -197,13 +197,13 @@ function DuoOasis({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
       <View style={[s.dot, { backgroundColor: SLOT_COLOR[partner] }]} /><T style={s.barText}>{`${partnerSeat?.name ?? 'شريكك'}${partnerSeat?.connected ? '' : ' · غير متصل'}`}</T>
       <T style={[s.barText, { opacity: 0.8 }]}>{`· ${STATUS_TEXT[duo.status]} · الأخطاء ${o.mistakes.toLocaleString('ar-SA')}`}</T>
     </View>
-    {!partnerSeat?.connected ? <View style={s.warn}><T weight="bold" style={{ color: P.cream, textAlign: 'center' }}>شريكك انقطع. التقدم محفوظ في الغرفة، وبيرجع لنفس النقطة.</T></View> : null}
+    {!partnerSeat?.connected ? <View style={s.warn}><T weight="bold" style={{ color: C.white, textAlign: 'center' }}>شريكك انقطع. التقدم محفوظ في الغرفة، وبيرجع لنفس النقطة.</T></View> : null}
     <View style={{ flex: 1 }} pointerEvents="none" />
-    {hint ? <View style={s.hint}><T style={{ fontSize: 13, lineHeight: 20, color: P.palmDeep, textAlign: 'center' }}>{hint}</T></View> : null}
+    {hint ? <View style={s.hint}><T style={{ fontSize: 13, lineHeight: 20, color: C.white, textAlign: 'center' }}>{hint}</T></View> : null}
     {panel ? <View style={[s.card, s.panel]} testID={`duo-panel-${panel.kind}`}>
       <View style={s.headRow}>
         <T weight="black" style={[s.h2, { flex: 1 }]}>{panel.kind === 'palm' ? 'أي عذق تقطف؟' : 'طاولة الفرز'}</T>
-        <Pressable testID="duo-close" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={22} color={P.date} /></Pressable>
+        <Pressable testID="duo-close" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={22} color={C.soft} /></Pressable>
       </View>
       <ScrollView style={{ maxHeight: 300 }} contentContainerStyle={{ gap: 8 }}>
         {panel.kind === 'palm' ? <>
@@ -211,11 +211,11 @@ function DuoOasis({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
           {DUO_BUNCHES.filter(b => b.palm === panel.id && !o.picked.includes(b.id)).map(b => <Pressable key={b.id} testID={`duo-pick-${b.id}`} style={s.row} onPress={() => { duo.send({ t: 'act', a: { kind: 'pick', bunch: b.id } }); setPanel(null); }}>
             <View style={[s.swatch, { backgroundColor: STAGE_INFO[b.stage].color }]} />
             <T style={[s.body, { flex: 1 }]}>{STAGE_INFO[b.stage].look}</T>
-            <Feather name="scissors" size={18} color={P.palm} />
+            <Feather name="scissors" size={18} color={C.yellow} />
           </Pressable>)}
         </> : <>
           <View style={s.guideRow}>{STAGE_GUIDE.map(g => <View key={g.name} style={{ flex: 1, alignItems: 'center' }}>
-            <View style={[s.swatch, { backgroundColor: g.color, width: 16, height: 22 }]} /><T weight="bold" style={{ fontSize: 11 }}>{g.name}</T><T style={{ fontSize: 9.5, textAlign: 'center' }}>{g.note}</T>
+            <View style={[s.swatch, { backgroundColor: g.color, width: 16, height: 22 }]} /><T weight="bold" style={{ fontSize: 11, color: C.white }}>{g.name}</T><T style={{ fontSize: 9.5, textAlign: 'center', color: C.soft }}>{g.note}</T>
           </View>)}</View>
           {o.crate.length === 0 ? <T style={s.small}>الصندوق فاضي. وجّه الحاصد.</T> : null}
           {o.crate.map(id => { const b = DUO_BUNCHES.find(x => x.id === id)!; return <View key={id} style={[s.card, { padding: 8, gap: 6 }]}>
@@ -311,7 +311,7 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
       <View style={[s.dot, { backgroundColor: SLOT_COLOR[partner] }]} /><T style={s.barText}>{`${partnerSeat?.name ?? 'شريكك'}${partnerSeat?.connected ? '' : ' · غير متصل'}`}</T>
       <T style={[s.barText, { opacity: 0.8 }]}>{`· ${STATUS_TEXT[duo.status]} · الأخطاء ${q.mistakes.toLocaleString('ar-SA')}`}</T>
     </View>
-    {!partnerSeat?.connected ? <View style={s.warn}><T weight="bold" style={{ color: P.cream, textAlign: 'center' }}>شريكك انقطع. التقدم محفوظ في الغرفة.</T></View> : null}
+    {!partnerSeat?.connected ? <View style={s.warn}><T weight="bold" style={{ color: C.white, textAlign: 'center' }}>شريكك انقطع. التقدم محفوظ في الغرفة.</T></View> : null}
     <View style={{ flex: 1 }} pointerEvents="none" />
     {atWall && wall ? <View style={[s.card, s.panel]} testID="duo-wall">
       <T weight="bold" style={s.body}>{`النقوش على جدارك (${you === 'p1' ? 'الرمز ٣ و٤' : 'الرمز ١ و٢'}): قلها لشريكك بالترتيب`}</T>
@@ -319,7 +319,7 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
     </View> : null}
     {panelOpen ? <View style={[s.card, s.panel]} testID="duo-code-panel">
       <View style={s.headRow}><T weight="black" style={[s.h2, { flex: 1 }]}>{`لوحة الرموز: ${you === 'p1' ? 'الرمز ١ و٢' : 'الرمز ٣ و٤'}`}</T>
-        <Pressable onPress={() => setPanelOpen(false)} hitSlop={10}><Feather name="x" size={22} color={P.date} /></Pressable></View>
+        <Pressable onPress={() => setPanelOpen(false)} hitSlop={10}><Feather name="x" size={22} color={C.soft} /></Pressable></View>
       <T style={s.small}>هذي الرموز على جدار شريكك، مو جدارك. اسأله واختر بالترتيب.</T>
       <View style={[s.row, { justifyContent: 'center', minHeight: 34 }]}>{entry.map((i, k) => <SymbolChip key={k} i={i} small />)}</View>
       <View style={[s.row, { flexWrap: 'wrap', justifyContent: 'center' }]}>{QARAH_SYMBOLS.map((_, i) => <Pressable key={i} testID={`duo-sym-${i}`} onPress={() => {
@@ -339,29 +339,29 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, backgroundColor: P.sand },
-  pageInner: { padding: 18, gap: 14, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  page: { flex: 1, backgroundColor: C.ground },
+  pageInner: { padding: 18, gap: 14, maxWidth: 680, width: '100%', alignSelf: 'center' },
   headRow: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
-  h1: { fontSize: 24, color: P.palmDeep, flex: 1, textAlign: 'right' },
-  h2: { fontSize: 17, color: P.palmDeep, textAlign: 'right' },
-  body: { fontSize: 15, lineHeight: 24, textAlign: 'right' },
-  small: { fontSize: 13, lineHeight: 20, color: P.inkSoft, textAlign: 'right' },
-  label: { fontSize: 14, textAlign: 'right' },
-  card: { backgroundColor: P.cream, borderRadius: 16, padding: 14, gap: 10, borderWidth: 1, borderColor: P.dune },
-  input: { borderWidth: 1, borderColor: P.dune, borderRadius: 12, padding: 12, fontSize: 16, backgroundColor: '#FFF', fontFamily: F.medium },
+  h1: { fontSize: 26, color: C.white, flex: 1, textAlign: 'right', fontFamily: 'Changa_800ExtraBold' },
+  h2: { fontSize: 18, color: C.white, textAlign: 'right', fontFamily: 'Changa_800ExtraBold' },
+  body: { fontSize: 15, lineHeight: 24, textAlign: 'right', color: C.white },
+  small: { fontSize: 13, lineHeight: 20, color: C.soft, textAlign: 'right' },
+  label: { fontSize: 14, textAlign: 'right', color: C.white },
+  card: { backgroundColor: C.panel, borderRadius: 8, padding: 14, gap: 10, borderWidth: 1, borderColor: C.line },
+  input: { borderWidth: 1.5, borderColor: C.line, borderRadius: 8, padding: 12, fontSize: 16, backgroundColor: C.deep, color: C.white, fontFamily: F.medium },
   codeInput: { textAlign: 'center', letterSpacing: 6, fontSize: 22 },
-  code: { fontSize: 38, letterSpacing: 8, color: P.palmDeep },
-  player: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: P.cream, borderRadius: 14, padding: 12, borderWidth: 2 },
+  code: { fontSize: 40, letterSpacing: 8, color: C.yellow, fontFamily: 'Changa_800ExtraBold' },
+  player: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10, backgroundColor: C.panel, borderRadius: 8, padding: 12, borderWidth: 1.5 },
   dot: { width: 14, height: 14, borderRadius: 7 },
-  root: { flex: 1, backgroundColor: P.sand },
-  duoBar: { position: 'absolute', top: 118, alignSelf: 'center', flexDirection: 'row-reverse', alignItems: 'center', gap: 6, backgroundColor: 'rgba(23,49,30,0.78)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '94%', flexWrap: 'wrap', justifyContent: 'center' },
-  barText: { color: P.cream, fontSize: 12.5 },
-  warn: { position: 'absolute', top: 160, alignSelf: 'center', backgroundColor: '#A8432F', borderRadius: 12, padding: 10, maxWidth: '90%' },
-  hint: { marginHorizontal: 16, marginBottom: 8, backgroundColor: '#FFF6DF', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: P.gold },
+  root: { flex: 1, backgroundColor: C.ground },
+  duoBar: { position: 'absolute', top: 118, alignSelf: 'center', flexDirection: 'row-reverse', alignItems: 'center', gap: 6, backgroundColor: 'rgba(8,22,14,0.86)', borderRadius: 8, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '94%', flexWrap: 'wrap', justifyContent: 'center' },
+  barText: { color: C.white, fontSize: 12.5 },
+  warn: { position: 'absolute', top: 160, alignSelf: 'center', backgroundColor: '#B23A24', borderRadius: 8, padding: 10, maxWidth: '90%' },
+  hint: { marginHorizontal: 16, marginBottom: 8, backgroundColor: C.panel, borderRadius: 8, padding: 10, borderWidth: 1, borderColor: C.yellow },
   panel: { marginHorizontal: 12, marginBottom: 8 },
   row: { flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   swatch: { width: 22, height: 32, borderRadius: 10 },
-  guideRow: { flexDirection: 'row-reverse', gap: 4, backgroundColor: '#F6EFDF', borderRadius: 12, padding: 6 },
+  guideRow: { flexDirection: 'row-reverse', gap: 4, backgroundColor: C.deep, borderRadius: 8, padding: 6 },
   controls: { flexDirection: 'row', alignItems: 'flex-end', gap: 12, paddingHorizontal: 12 },
-  chip: { borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7 },
+  chip: { borderRadius: 6, paddingHorizontal: 12, paddingVertical: 7 },
 });
