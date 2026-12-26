@@ -1,16 +1,16 @@
+import { C } from '@/components/home/kit';
 import React from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { usePrefs } from '@/constants/prefs';
 import { GRAPHICS_LABELS, GRAPHICS_SETTINGS, GraphicsSetting } from '@/constants/graphicsQuality';
 import { SCREEN_MODE_LABELS, SCREEN_MODES, ScreenModeSetting, SKY_LABELS, SKY_MODES, SkyMode } from '@/constants/prefs';
-import { palette as P } from '@/constants/colors';
 import { GameButton, T, useEdges } from '@/components/ui';
 
 function Row({ label, value, onChange, testID }: { label: string; value: boolean; onChange: (v: boolean) => void; testID: string }) {
   return <View style={s.row}>
     <T weight="semi" style={s.label}>{label}</T>
     <Switch testID={testID} value={value} onValueChange={onChange}
-      trackColor={{ false: '#B3AA9A', true: P.oasisGreen }} thumbColor={P.cream} {...({ activeThumbColor: P.cream } as object)} />
+      trackColor={{ false: C.line, true: C.yellow }} thumbColor={C.white} {...({ activeThumbColor: C.white } as object)} />
   </View>;
 }
 
@@ -91,10 +91,10 @@ export function SettingsSheet({ visible, onClose, onNewAdventure }: { visible: b
       <SkyRow value={prefs.sky} onChange={v => update({ sky: v })} />
       {Platform.OS === 'web' ? <ScreenModeRow value={prefs.screenMode} onChange={v => update({ screenMode: v })} /> : null}
       <View style={s.resetCard}>
-        <T weight="black" style={{ fontSize: 15, color: P.ink, textAlign: 'right' }}>مغامرة جديدة</T>
-        <T style={{ fontSize: 13, lineHeight: 22, color: P.inkSoft, textAlign: 'right' }}>تمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة.</T>
+        <T weight="black" style={{ fontSize: 15, color: C.white, textAlign: 'right' }}>مغامرة جديدة</T>
+        <T style={{ fontSize: 13, lineHeight: 22, color: C.soft, textAlign: 'right' }}>تمسح تقدّمك ونقاطك ومنتجك المحفوظ، وتبدأ الرحلة من الواحة.</T>
         <Pressable testID="settings-new-adventure" onPress={onNewAdventure} style={({ pressed }) => [s.resetBtn, { opacity: pressed ? 0.7 : 1 }]} accessibilityRole="button">
-          <T weight="bold" style={{ color: P.terracottaDeep, fontSize: 15 }}>ابدأ من جديد</T>
+          <T weight="bold" style={{ color: C.yellow, fontSize: 15 }}>ابدأ من جديد</T>
         </Pressable>
       </View>
       <GameButton testID="settings-done" label="تم" onPress={onClose} />
@@ -105,18 +105,18 @@ export function SettingsSheet({ visible, onClose, onNewAdventure }: { visible: b
 
 const s = StyleSheet.create({
   backdrop: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(16,16,16,0.35)' },
-  sheet: { position: 'absolute', maxHeight: '92%', left: 0, right: 0, bottom: 0, alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: P.cream, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, gap: 4 },
-  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: '#E2D4BC', marginBottom: 6 },
-  title: { fontSize: 22, color: P.oasisGreen, textAlign: 'right', marginBottom: 4 },
-  row: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#EADFCC' },
-  label: { fontSize: 16, color: P.ink, textAlign: 'right' },
-  block: { paddingVertical: 12, gap: 8, borderBottomWidth: 1, borderColor: '#EADFCC' },
+  sheet: { position: 'absolute', maxHeight: '92%', left: 0, right: 0, bottom: 0, alignSelf: 'center', width: '100%', maxWidth: 520, backgroundColor: C.panel, borderTopLeftRadius: 10, borderTopRightRadius: 10, paddingHorizontal: 18, paddingTop: 10, gap: 4 },
+  handle: { alignSelf: 'center', width: 44, height: 5, borderRadius: 3, backgroundColor: C.raised, marginBottom: 6 },
+  title: { fontSize: 22, color: C.white, textAlign: 'right', marginBottom: 4 },
+  row: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.line },
+  label: { fontSize: 16, color: C.white, textAlign: 'right' },
+  block: { paddingVertical: 12, gap: 8, borderBottomWidth: 1, borderColor: C.line },
   segments: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 6 },
-  segment: { minHeight: 44, minWidth: 58, flexGrow: 1, paddingHorizontal: 10, borderRadius: 14, borderWidth: 1.5, borderColor: '#DCCDB3', backgroundColor: '#FBF6EC', alignItems: 'center', justifyContent: 'center' },
-  segmentOn: { borderColor: P.oasisGreen, backgroundColor: '#E5EEDC' },
-  segmentText: { fontSize: 14, color: P.inkSoft },
-  segmentTextOn: { color: P.oasisGreen },
-  hint: { fontSize: 12.5, lineHeight: 20, color: P.inkSoft, textAlign: 'right' },
-  resetCard: { backgroundColor: '#F3EBDD', borderRadius: 18, padding: 14, gap: 6, marginTop: 14, marginBottom: 12 },
-  resetBtn: { borderWidth: 1.5, borderColor: P.terracotta, borderRadius: 26, paddingVertical: 11, alignItems: 'center', marginTop: 4 },
+  segment: { minHeight: 44, minWidth: 58, flexGrow: 1, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' },
+  segmentOn: { borderColor: C.yellow, backgroundColor: C.panel },
+  segmentText: { fontSize: 14, color: C.soft },
+  segmentTextOn: { color: C.white },
+  hint: { fontSize: 12.5, lineHeight: 20, color: C.soft, textAlign: 'right' },
+  resetCard: { backgroundColor: C.panel, borderRadius: 8, padding: 14, gap: 6, marginTop: 14, marginBottom: 12 },
+  resetBtn: { borderWidth: 1.5, borderColor: C.yellow, borderRadius: 8, paddingVertical: 11, alignItems: 'center', marginTop: 4 },
 });

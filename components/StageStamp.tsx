@@ -119,13 +119,13 @@ export function StageStamp({ stage, done = true, size = 128, caption = true }: {
   if (!st) return null;
   const scale = size / 128;
   return <View style={{ alignItems: 'center', gap: 6, width: Math.max(size + 16, 140) }} testID={`stamp-${stage}`}>
-    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: done ? P.terracotta : '#BDB2A0', borderStyle: done ? 'solid' : 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: done ? '#FFF6E6' : '#F1EBE0', transform: [{ rotate: done ? '-4deg' : '0deg' }] }}>
+    <View style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: done ? P.terracotta : '#3B5244', borderStyle: done ? 'solid' : 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: done ? '#FFF6E6' : 'transparent', transform: [{ rotate: done ? '-4deg' : '0deg' }] }}>
       {done ? <>
         <View style={{ transform: [{ scale }] }}>{st.art}</View>
         <T weight="black" style={{ color: P.terracottaDeep, fontSize: 12 * scale, lineHeight: 18 * scale, textAlign: 'center' }}>{st.title}</T>
         <T weight="semi" style={{ color: P.terracottaDeep, fontSize: 10 * scale, lineHeight: 15 * scale, textAlign: 'center' }}>{st.sub}</T>
-      </> : <Feather name="lock" size={26 * scale} color="#A79C8A" />}
+      </> : <Feather name="lock" size={26 * scale} color="#D5DDD7" />}
     </View>
-    {caption ? <T weight="black" style={{ color: done ? P.palmDeep : P.inkSoft, textAlign: 'center', fontSize: 14 }}>{st.caption}</T> : null}
+    {caption ? <T weight="black" style={{ color: done ? '#FFFFFF' : '#D5DDD7', textAlign: 'center', fontSize: 14 }}>{st.caption}</T> : null}
   </View>;
 }

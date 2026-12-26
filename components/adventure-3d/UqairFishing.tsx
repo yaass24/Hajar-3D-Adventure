@@ -1,9 +1,9 @@
+import { C } from '@/components/home/kit';
 import React, { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Feather } from '@expo/vector-icons';
 import { GameButton, T } from '@/components/ui';
-import { palette as P } from '@/constants/colors';
 
 /**
  * Fishing off Uqair beach. The species are those a local angler names for Uqair beach in Al-Yaum
@@ -63,21 +63,21 @@ export function UqairFishing({ visible, onClose, caught, onCatch }: { visible: b
       <View style={s.sheet}>
         <View style={s.head}>
           <T weight="black" style={{ fontSize: 19, flex: 1 }}>صيد السمك في العقير</T>
-          <Pressable accessibilityRole="button" accessibilityLabel="إغلاق" onPress={onClose} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="إغلاق" onPress={onClose} hitSlop={10}><Feather name="x" size={24} color={C.white} /></Pressable>
         </View>
-        <T style={{ fontSize: 13, color: P.inkSoft }}>{`اصطدت ${caught.length.toLocaleString('ar-SA')} من ${UQAIR_FISH.length.toLocaleString('ar-SA')} أنواع من أسماك شاطئ العقير`}</T>
+        <T style={{ fontSize: 13, color: C.soft }}>{`اصطدت ${caught.length.toLocaleString('ar-SA')} من ${UQAIR_FISH.length.toLocaleString('ar-SA')} أنواع من أسماك شاطئ العقير`}</T>
         <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 10 }}>
           <View style={s.water}>
             {step === 'ready' ? <T weight="bold" style={s.waterText}>ارمِ السنارة في البحر</T> : null}
             {step === 'waiting' ? <T weight="bold" style={s.waterText}>انتظر… راقب العوّامة</T> : null}
-            {step === 'bite' ? <T weight="black" style={[s.waterText, { color: '#FFE07A', fontSize: 24 }]}>السمكة علقت! اسحب الحين</T> : null}
+            {step === 'bite' ? <T weight="black" style={[s.waterText, { color: C.white, fontSize: 24 }]}>السمكة علقت! اسحب الحين</T> : null}
             {step === 'missed' ? <T weight="bold" style={s.waterText}>هربت السمكة. جرّب مرة ثانية</T> : null}
             {step === 'caught' && fish ? <View style={{ alignItems: 'center', gap: 6 }}><FishArt fish={fish} size={150} /><T weight="black" style={[s.waterText, { fontSize: 22 }]}>{`صدت ${fish.name}!`}</T></View> : null}
             <View style={[s.float, step === 'bite' && { transform: [{ translateY: 10 }], backgroundColor: '#E2533B' }]} />
           </View>
           {step === 'caught' && fish ? <View style={s.card}>
             <T style={{ fontSize: 14.5, lineHeight: 24 }}>{fish.fact}</T>
-            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(fish.source.url)}><T style={{ fontSize: 12, color: P.palm, textDecorationLine: 'underline' }}>{`المصدر: ${fish.source.name}`}</T></Pressable>
+            <Pressable accessibilityRole="link" onPress={() => Linking.openURL(fish.source.url)}><T style={{ fontSize: 12, color: C.white, textDecorationLine: 'underline' }}>{`المصدر: ${fish.source.name}`}</T></Pressable>
           </View> : null}
           {step === 'bite' ? <GameButton label="اسحب!" icon="arrow-up" testID="fish-pull" onPress={pull} /> :
             step === 'waiting' ? <GameButton label="اسحب" icon="arrow-up" variant="cream" testID="fish-pull-early" onPress={pull} /> :
@@ -96,12 +96,12 @@ export function UqairFishing({ visible, onClose, caught, onCatch }: { visible: b
 
 const s = StyleSheet.create({
   back: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: P.cream, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 18, maxHeight: '88%', gap: 4 },
+  sheet: { backgroundColor: C.panel, borderTopLeftRadius: 10, borderTopRightRadius: 10, padding: 18, maxHeight: '88%', gap: 4 },
   head: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
-  water: { height: 190, borderRadius: 18, backgroundColor: '#2F7E92', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  waterText: { color: '#FFFAF1', fontSize: 18, textAlign: 'center' },
-  float: { position: 'absolute', bottom: 22, width: 16, height: 16, borderRadius: 8, backgroundColor: '#F2E8D5', borderWidth: 2, borderColor: '#3B2A1E' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 14, gap: 6 },
+  water: { height: 190, borderRadius: 8, backgroundColor: '#2F7E92', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  waterText: { color: C.white, fontSize: 18, textAlign: 'center' },
+  float: { position: 'absolute', bottom: 22, width: 16, height: 16, borderRadius: 8, backgroundColor: C.panel, borderWidth: 2, borderColor: '#3B2A1E' },
+  card: { backgroundColor: C.panel, borderRadius: 8, padding: 14, gap: 6 },
   grid: { flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  tile: { width: 96, alignItems: 'center', gap: 2, backgroundColor: '#FFFFFF', borderRadius: 14, paddingVertical: 8 },
+  tile: { width: 96, alignItems: 'center', gap: 2, backgroundColor: C.panel, borderRadius: 8, paddingVertical: 8 },
 });

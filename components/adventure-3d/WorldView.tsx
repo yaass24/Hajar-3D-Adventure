@@ -1,3 +1,4 @@
+import { C } from '@/components/home/kit';
 import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
@@ -382,7 +383,7 @@ function QuestMarker({ x, z, active }: { x: number; z: number; active: boolean }
   const root = useRef<THREE.Group>(null);
   useFrame(({ clock }) => { if (root.current) root.current.position.y = 2.7 + Math.sin(clock.elapsedTime * 2) * 0.12; });
   return <group ref={root} position={[x, 2.7, z]}>
-    <mesh rotation={[0, 0, Math.PI / 4]}><octahedronGeometry args={[active ? 0.22 : 0.13]} /><meshBasicMaterial color={active ? '#E4B755' : '#D6C89E'} /></mesh>
+    <mesh rotation={[0, 0, Math.PI / 4]}><octahedronGeometry args={[active ? 0.22 : 0.13]} /><meshBasicMaterial color={active ? C.soft : C.white} /></mesh>
   </group>;
 }
-const s = StyleSheet.create({ error: { flex: 1, backgroundColor: '#F3E6CC', alignItems: 'center', justifyContent: 'center', padding: 30, gap: 20 } });
+const s = StyleSheet.create({ error: { flex: 1, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center', padding: 30, gap: 20 } });

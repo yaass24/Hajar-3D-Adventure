@@ -6,7 +6,7 @@ import { StageInfo } from '@/constants/content';
 import { ScreenModeSetting } from '@/constants/prefs';
 
 /** Title-screen palette: palm-shade green, khalal-date yellow, white. */
-export const C = { ground: '#0E1F16', deep: '#08160E', yellow: '#F2C230', ink: '#14110A', white: '#FFFFFF', soft: '#D5DDD7', line: '#3B5244', off: '#2A3D32' };
+export const C = { ground: '#0E1F16', deep: '#08160E', yellow: '#F2C230', ink: '#14110A', white: '#FFFFFF', soft: '#D5DDD7', line: '#3B5244', off: '#2A3D32', panel: '#16291F', raised: '#20382B', bad: '#FF9B87', good: '#A9D96C' };
 export const shade = (a: number) => `rgba(8,22,14,${a})`;
 const FONT = { regular: 'Changa_400Regular', semi: 'Changa_600SemiBold', black: 'Changa_800ExtraBold' };
 export const ar = (n: number) => n.toLocaleString('ar-SA');

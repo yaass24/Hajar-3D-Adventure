@@ -21,7 +21,7 @@ export function ConsoleHome(p: HomeProps) {
     { id: 'ps-tab-journey', label: 'الرحلة', go: () => p.go('/map') },
     { id: 'ps-tab-encyclopedia', label: 'الموسوعة', go: () => p.go('/encyclopedia') },
     { id: 'ps-tab-passport', label: 'الجواز', go: () => p.go('/passport') },
-    { id: 'ps-tab-achievements', label: 'الإنجازات', go: () => p.go('/achievements') },
+    { id: 'ps-tab-achievements', label: 'الأختام', go: () => p.go('/achievements') },
     { id: 'settings-button', label: 'الإعدادات', go: p.onSettings },
   ];
 

@@ -1,3 +1,4 @@
+import { C } from '@/components/home/kit';
 import React, { Component, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Canvas } from './runtime';
@@ -44,4 +45,4 @@ export function OasisView(props: OasisSceneProps & { onRetry: () => void; onRead
     </RenderBoundary>
   </View>;
 }
-const s = StyleSheet.create({ error: { flex: 1, justifyContent: 'center', padding: 24, gap: 20, backgroundColor: '#F3E6CC' } });
+const s = StyleSheet.create({ error: { flex: 1, justifyContent: 'center', padding: 24, gap: 20, backgroundColor: C.panel } });

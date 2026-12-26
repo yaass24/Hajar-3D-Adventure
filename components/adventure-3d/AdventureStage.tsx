@@ -1,3 +1,4 @@
+import { C, shade } from '@/components/home/kit';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -15,7 +16,6 @@ import { GameButton, GameNotice, T, tap, useEdges, useTransientNotice } from '@/
 import { WorldHeartbeat, WorldView } from './WorldView';
 import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
-import { palette as P } from '@/constants/colors';
 import { UqairFishing } from './UqairFishing';
 import { UQAIR_FISH_SPOT } from './UqairLandmarks';
 import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
@@ -277,11 +277,11 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   if (phase === 'bus') return <View style={{ flex: 1 }}>
     <View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>
     <View style={{ position: 'absolute', top: 18, left: 0, right: 0, alignItems: 'center' }} pointerEvents="none">
-      <T weight="bold" style={{ fontSize: 17, color: '#FAF7F0', backgroundColor: 'rgba(27,51,40,0.82)', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 999, overflow: 'hidden' }}>سعود يركب حافلة الأحساء إلى سوق القيصرية</T>
+      <T weight="bold" style={{ fontSize: 17, color: C.white, backgroundColor: shade(0.86), paddingHorizontal: 18, paddingVertical: 8, borderRadius: 8, overflow: 'hidden' }}>سعود يركب حافلة الأحساء إلى سوق القيصرية</T>
     </View>
     <Pressable testID="skip-bus" accessibilityRole="button" accessibilityLabel="تخطي الرحلة" onPress={() => { phaseRef.current = 'play'; setPhase('play'); }}
-      style={{ position: 'absolute', bottom: 24, left: 24, minHeight: 44, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 999, backgroundColor: 'rgba(250,247,240,0.92)' }}>
-      <T weight="bold" style={{ fontSize: 15, color: '#2E4A3A' }}>تخطي ←</T>
+      style={{ position: 'absolute', bottom: 24, left: 24, minHeight: 44, paddingHorizontal: 18, justifyContent: 'center', borderRadius: 8, backgroundColor: shade(0.86) }}>
+      <T weight="bold" style={{ fontSize: 15, color: C.white }}>تخطي ←</T>
     </Pressable>
   </View>;
   if (phase === 'done') return <SceneComplete live={<View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>} stage={stage} title={world === 'exhibition' ? 'رحلة هجر اكتملت' : world === 'uqair' ? 'أحسنت! اكتملت رحلة ميناء العقير.' : `أكملت ${stage.name}!`} awarded={awarded}
@@ -295,15 +295,15 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       const entrance = sign.id === 'exhibition-entrance';
       const finished = !entrance && data.done.includes(sign.id);
       return <View key={sign.id} pointerEvents="none" style={[s.worldSign, entrance && s.exhibitionWorldSign, finished && s.worldSignDone, { left: sign.left, top: sign.top, width: sign.w }]}>
-        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: entrance ? P.dateDark : P.cream, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{finished ? `✓ ${sign.name}` : sign.name}</T>
+        <T weight="bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ color: entrance ? C.white : C.white, fontSize: entrance ? 14 : 12, textAlign: 'center', writingDirection: 'rtl' }}>{finished ? `✓ ${sign.name}` : sign.name}</T>
       </View>;
     })}
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode}
       objective={allDone ? 'اكتملت مهام المكان. احفظ إنجازك وانتقل.' : world === 'uqair' ? uqairObjective(data, nearby?.id) : world === 'palace' && next !== 'guide' ? 'امشِ خلف الجد، وانتظره عند القرينة قبل التفاعل.' : WORLD_NODES[world].find(n => n.id === next)?.name ?? stage.goal}
       counter={world === 'uqair' ? uqairCounter(data, panel) : `${data.done.length.toLocaleString('ar-SA')}/${MISSION_IDS[world].length.toLocaleString('ar-SA')}`} onPause={() => setPaused(true)} />
     <View style={{ flex: 1 }} pointerEvents="box-none">
-      {heartbeat.label.visible && ready && !(heartbeat.signs ?? []).some(sg => sg.id === selected) ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
-      {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
+      {heartbeat.label.visible && ready && !(heartbeat.signs ?? []).some(sg => sg.id === selected) ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: C.white }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
+      {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={C.white} size="large" /><T weight="bold" style={{ color: C.white, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />
       <View style={[s.controls, (compact || wideScreen) && s.controlsCompact, wideScreen && !compact && { minHeight: 132 }, { paddingBottom: compact ? Math.max(6, bottom) : bottom + 8, paddingLeft: 12 + insetLeft, paddingRight: 12 + insetRight }]}>
@@ -311,10 +311,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
           {showJoystick ? <Joystick disabled={!active} size={compact ? 84 : 96} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
         </View>
       <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
-        {(nearby || world !== 'uqair') ? <GameButton small label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
+        {(nearby || world !== 'uqair') ? <GameButton variant="action" label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
         {world === 'market' && active && heartbeat.z > 16.5 ? <GameButton small label="اركب الحافلة" icon="truck" variant="cream" testID="market-bus" onPress={() => { input.current = { x: 0, y: 0 }; phaseRef.current = 'bus'; setPhase('bus'); }} /> : null}
         {world === 'uqair' && active && Math.hypot(heartbeat.x - UQAIR_FISH_SPOT.x, heartbeat.z - UQAIR_FISH_SPOT.z) < 2.4 ? <GameButton small label="صيد السمك" icon="anchor" variant="cream" testID="uqair-fishing" onPress={() => { input.current = { x: 0, y: 0 }; setFishing(true); }} /> : null}
-        {allDone ? <GameButton small label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
+        {allDone ? <GameButton variant="action" label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={paused || !ready || failed} /> : null}
       </View>
     </View>
     {world === 'uqair' ? <UqairFishing visible={fishing} onClose={() => setFishing(false)} caught={Array.isArray(data.values.fish) ? data.values.fish as string[] : []}
@@ -323,10 +323,10 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       <View style={s.modalBack}>
         <View style={[s.sheet, { paddingBottom: bottom + 12 }]}>
           <View style={s.panelHeader}><T weight="black" style={{ fontSize: 19, flex: 1 }}>{node?.name}</T>
-            <Pressable accessibilityRole="button" accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={P.date} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="العودة إلى المشهد" testID="world-close-task" onPress={() => setPanel(null)} hitSlop={10}><Feather name="x" size={24} color={C.white} /></Pressable>
           </View>
-          <T style={{ fontSize: 11, color: P.inkSoft }}>نشاط تعليمي ضمن مشهد خيالي مستلهم من الأحساء</T>
-          {message ? <T testID="task-feedback" weight="medium" style={{ fontSize: 14, lineHeight: 22, color: P.terracottaDeep }}>{message}</T> : null}
+          <T style={{ fontSize: 11, color: C.soft }}>نشاط تعليمي ضمن مشهد خيالي مستلهم من الأحساء</T>
+          {message ? <T testID="task-feedback" weight="medium" style={{ fontSize: 14, lineHeight: 22, color: C.yellow }}>{message}</T> : null}
           <ScrollView contentContainerStyle={{ gap: 12, paddingVertical: 12 }}>
             {node && !paused ? <MissionTasks stage={world} node={node} data={data} change={change} solve={solve} fail={fail} announce={showNotice} availableMotifs={availableMotifs} /> : null}
           </ScrollView>
@@ -392,19 +392,19 @@ function AchievementShare({ score }: { score: number }) {
   return <View style={{ gap: 10 }}><GameButton testID="share-achievement" label="شارك إنجازك" icon="share-2" onPress={share} />{feedback ? <T>{feedback}</T> : null}</View>;
 }
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: P.palmDeep },
+  root: { flex: 1, backgroundColor: C.raised },
   worldSignDone: { opacity: 0.72, borderColor: 'rgba(184,138,69,0.5)' },
-  worldSign: { position: 'absolute', maxWidth: 170, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: P.palmDeep, borderRadius: 9, borderWidth: 1, borderColor: P.gold },
+  worldSign: { position: 'absolute', maxWidth: 170, paddingHorizontal: 10, paddingVertical: 5, backgroundColor: C.raised, borderRadius: 8, borderWidth: 1, borderColor: C.line },
   exhibitionWorldSign: { width: 250, maxWidth: '90%', paddingHorizontal: 4, paddingVertical: 0, backgroundColor: 'transparent', borderWidth: 0, borderRadius: 0 },
-  marker: { position: 'absolute', maxWidth: 160, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14, backgroundColor: P.palmDeep },
+  marker: { position: 'absolute', maxWidth: 160, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, backgroundColor: C.raised },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 22, backgroundColor: 'rgba(42,64,25,0.88)', maxWidth: 300 },
+  loadingCard: { alignItems: 'center', gap: 8, paddingHorizontal: 24, paddingVertical: 18, borderRadius: 8, backgroundColor: shade(0.86), maxWidth: 300 },
   controlsCompact: { backgroundColor: 'transparent', paddingTop: 4, justifyContent: 'space-between' },
   actionsCompact: { flex: 0, width: 300 },
   actionsWide: { position: 'absolute', right: 16, width: 380 },
-  controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center', backgroundColor: P.sand },
-  modalBack: { flex: 1, backgroundColor: 'rgba(32,27,18,0.3)', justifyContent: 'flex-end' },
-  sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: P.cream, padding: 18, borderTopLeftRadius: 26, borderTopRightRadius: 26, gap: 5 },
+  controls: { flexDirection: 'row', gap: 12, paddingHorizontal: 12, paddingTop: 8, alignItems: 'center' },
+  modalBack: { flex: 1, backgroundColor: shade(0.4), justifyContent: 'flex-end' },
+  sheet: { maxHeight: '68%', minHeight: 250, backgroundColor: C.panel, padding: 18, borderTopLeftRadius: 10, borderTopRightRadius: 10, gap: 5 },
   panelHeader: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12 },
 });
 

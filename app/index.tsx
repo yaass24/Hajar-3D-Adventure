@@ -1,8 +1,8 @@
+import { C, shade } from '@/components/home/kit';
 import { SettingsSheet } from '@/components/settings';
 import React, { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { palette as P } from '@/constants/colors';
 import { ConfirmModal, GameButton, T, tap, useEdges } from '@/components/ui';
 import { useGame } from '@/context/GameContext';
 import { STAGES } from '@/constants/content';
@@ -108,13 +108,13 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0E1F16' },
-  creditsOverlay: { flex: 1, backgroundColor: P.overlay, paddingHorizontal: 24, justifyContent: 'center' },
+  creditsOverlay: { flex: 1, backgroundColor: shade(0.78), paddingHorizontal: 24, justifyContent: 'center' },
   creditsScroll: { flexGrow: 0, width: '100%', maxWidth: 420, alignSelf: 'center' },
   creditsScrollContent: { flexGrow: 1, justifyContent: 'center' },
-  creditsCard: { backgroundColor: P.cream, borderRadius: 24, borderWidth: 1, borderColor: P.dune, paddingHorizontal: 22, paddingVertical: 20, gap: 11 },
-  creditsTitle: { fontSize: 22, lineHeight: 32, color: P.dateDark, textAlign: 'center' },
-  creditsTagline: { fontSize: 17, lineHeight: 26, color: P.oasisGreen, textAlign: 'center' },
-  creditsDescription: { fontSize: 15, lineHeight: 25, color: P.dateDark, textAlign: 'center', writingDirection: 'rtl' },
-  creditsCreator: { fontSize: 12, lineHeight: 18, color: P.date, textAlign: 'center', writingDirection: 'ltr', marginTop: 2 },
-  copyright: { fontSize: 11, lineHeight: 18, color: P.inkSoft, textAlign: 'center', writingDirection: 'ltr', marginBottom: 2 },
+  creditsCard: { backgroundColor: C.panel, borderRadius: 8, borderWidth: 1, borderColor: C.line, paddingHorizontal: 22, paddingVertical: 20, gap: 11 },
+  creditsTitle: { fontSize: 22, lineHeight: 32, color: C.white, textAlign: 'center' },
+  creditsTagline: { fontSize: 17, lineHeight: 26, color: C.white, textAlign: 'center' },
+  creditsDescription: { fontSize: 15, lineHeight: 25, color: C.white, textAlign: 'center', writingDirection: 'rtl' },
+  creditsCreator: { fontSize: 12, lineHeight: 18, color: C.white, textAlign: 'center', writingDirection: 'ltr', marginTop: 2 },
+  copyright: { fontSize: 11, lineHeight: 18, color: C.soft, textAlign: 'center', writingDirection: 'ltr', marginBottom: 2 },
 });

@@ -1,9 +1,9 @@
+import { C } from '@/components/home/kit';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useGame } from '@/context/GameContext';
 import { finalScore, PACKAGING_STYLES } from '@/constants/adventure';
 import { T } from '@/components/ui';
-import { palette as P } from '@/constants/colors';
 import { STAGES } from '@/constants/content';
 
 export function AchievementCard() {
@@ -17,7 +17,7 @@ export function AchievementCard() {
   </View>;
 }
 const s = StyleSheet.create({
-  card: { backgroundColor: P.palmDeep, padding: 20, borderRadius: 22, gap: 10 },
-  title: { fontSize: 23, color: P.cream, textAlign: 'center' },
-  text: { color: P.cream, fontSize: 14, lineHeight: 25, textAlign: 'center' },
+  card: { backgroundColor: C.raised, padding: 20, borderRadius: 8, gap: 10 },
+  title: { fontSize: 23, color: C.white, textAlign: 'center' },
+  text: { color: C.white, fontSize: 14, lineHeight: 25, textAlign: 'center' },
 });

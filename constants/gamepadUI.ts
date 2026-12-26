@@ -9,7 +9,7 @@ import { readPad } from './gamepadMap';
 export const PAD = { playing: false, used: false };
 
 const FOCUS_CLASS = 'hajar-pad-focus';
-const PREFERRED = ['pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue', 'continue-button'];
+const PREFERRED = ['pause-resume', 'start-stage', 'complete-continue', 'confirm-yes', 'retry-load', 'home-start', 'home-continue', 'continue-button', 'map-continue'];
 type Dir = 'up' | 'down' | 'left' | 'right';
 
 function visible(el: HTMLElement) {
@@ -104,7 +104,7 @@ export function installGamepadUI() {
   if (installed || typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.getGamepads) return;
   installed = true;
   const style = document.createElement('style');
-  style.textContent = `.${FOCUS_CLASS}{outline:3px solid #B88A45 !important;outline-offset:3px;box-shadow:0 0 0 6px rgba(184,138,69,.28) !important;border-radius:14px}`;
+  style.textContent = `.${FOCUS_CLASS}{outline:3px solid #F2C230 !important;outline-offset:3px;box-shadow:0 0 0 6px rgba(8,22,14,.8) !important;border-radius:8px}`;
   document.head.appendChild(style);
   const prev: Record<number, boolean> = {};
   let held: Dir | null = null, nextRepeat = 0;
