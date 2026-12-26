@@ -3,6 +3,7 @@ import { Image, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
+type FeatherName = React.ComponentProps<typeof Feather>['name'];
 import { ar, ART_LABEL, Btn, C, HomeProps, LANDSCAPE, ModeSwitch, shade, X } from './kit';
 
 const LOGO = require('@/assets/images/web-icons/icon-512.png');
@@ -16,48 +17,52 @@ function Link({ label, onPress, testID, size = 18 }: { label: string; onPress: (
   </Pressable>;
 }
 
-/** The laptop title screen: one screen like a game, not a scrolling website — header and the play menu over the oasis. */
+/**
+ * The laptop title screen, like a game's: no website header or nav bar. The oasis fills the screen,
+ * the title and a vertical game menu sit on the right; settings and the controller switch are small corner icons.
+ */
 export function LaptopHome(p: HomeProps) {
   const { width, height } = useWindowDimensions();
-  const pad = Math.min(84, width * 0.055);
-  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const at = useRef<Record<string, number>>({});
-  const jump = (k: string) => scroll.current?.scrollTo({ y: at.current[k] ?? 0, animated: true });
-  const inner = Math.min(width, 1500) - pad * 2, col = (inner - 30) / 4;
-  const side = (width - inner) / 2;
-  const h2 = { fontSize: 42, lineHeight: 62 };
-  const cta = p.hasSave ? 'كمّل اللعب' : 'العب الآن';
-  const heroH = height - 76;
+  const side = Math.max(36, width * 0.06);
+  const cta = p.hasSave ? 'كمّل اللعب' : 'ابدأ اللعب';
+  const menu: [string, string, () => void, FeatherName?][] = [
+    ['duo-button', 'المغامرة الثنائية', () => p.go('/duo'), 'users'],
+    ['characters-button', 'الشخصيات', () => p.go('/characters'), 'user'],
+    ['map-button', 'خريطة المراحل', () => p.go('/map'), 'map'],
+    ['encyclopedia-button', 'الموسوعة', () => p.go('/encyclopedia'), 'book-open'],
+    ['howto-button', 'طريقة اللعب', p.onHowTo, 'help-circle'],
+  ];
   return <View testID="home-wide" style={{ flex: 1, backgroundColor: C.ground, overflow: 'hidden' }}>
-    <View style={{ backgroundColor: C.ground, flexDirection: 'row-reverse', alignItems: 'center', gap: 28, height: 76, paddingHorizontal: side }}>
-      <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12 }}>
-        <Image source={LOGO} style={{ width: 50, height: 50, borderRadius: 11 }} accessibilityLabel="أيقونة هجر" /><X w="black" style={{ fontSize: 36, lineHeight: 56 }}>هجر</X>
-      </View>
-      <View style={{ flexDirection: 'row-reverse', gap: 26, flex: 1 }}>
-        <Link label="المراحل" onPress={() => p.go('/map')} /><Link label="الشخصيات" onPress={() => p.go('/characters')} /><Link label="الموسوعة" onPress={() => p.go('/encyclopedia')} /><Link label="الجواز" onPress={() => p.go('/passport')} />
-      </View>
-      {width >= 1060 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
-      <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={p.onSettings} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Feather name="sliders" size={22} color={C.white} /></Pressable>
+    <Image testID="welcome-intro-art" source={LANDSCAPE} resizeMode="cover" accessibilityLabel={ART_LABEL} style={{ position: 'absolute', left: 0, top: 0, width, height }} />
+    <LinearGradient pointerEvents="none" start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} colors={[shade(0.95), shade(0.82), shade(0)]} locations={[0, 0.28, 0.5]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+    <View style={{ position: 'absolute', top: 18, left: 18, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={p.onSettings} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: shade(0.7), borderWidth: 1, borderColor: C.line }}><Feather name="sliders" size={21} color={C.white} /></Pressable>
+      {width >= 1000 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
     </View>
-
-    <View style={{ height: heroH, justifyContent: 'center', paddingHorizontal: side, overflow: 'hidden' }}>
-      <Image testID="welcome-intro-art" source={LANDSCAPE} resizeMode="cover" accessibilityLabel={ART_LABEL} style={{ position: 'absolute', left: 0, top: 0, width, height: heroH }} />
-      <LinearGradient pointerEvents="none" start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} colors={[shade(0.94), shade(0.8), shade(0)]} locations={[0, 0.24, 0.46]} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-      <X w="black" testID="home-title" accessibilityRole="header" style={{ fontSize: Math.min(210, width * 0.16), lineHeight: Math.min(250, width * 0.19) }}>هجر</X>
-      <X style={{ fontSize: 23, lineHeight: 38, maxWidth: 400, alignSelf: 'flex-end' }}>ساعد سعود ونخول يجهّزون دبس الأحساء ويوصلونه لمعرض التمور.</X>
-      <View style={{ flexDirection: 'row-reverse', gap: 12, marginTop: 24 }}>
-        <Btn testID="continue-button" label={cta} icon="play" primary size={24} onPress={p.onContinue} style={{ minHeight: 62, paddingHorizontal: 34 }} />
-        <Btn testID="duo-button" label="المغامرة الثنائية" icon="users" onPress={() => p.go('/duo')} style={{ minHeight: 62 }} />
-        <Btn testID="howto-button" label="طريقة اللعب" onPress={p.onHowTo} style={{ minHeight: 62 }} />
-      </View>
-      <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 20, marginTop: 8 }}>
-        {p.hasSave ? <X style={{ fontSize: 17, lineHeight: 28 }}>وقفت عند {p.stages[p.current].info.name}</X> : <X style={{ fontSize: 17, lineHeight: 28 }}>تشتغل من المتصفح بدون تحميل</X>}
-        {p.hasSave ? <Link testID="start-button" label="رحلة جديدة" onPress={p.onNew} size={17} /> : null}
-        <Link testID="credits-button" label="عن اللعبة" onPress={p.onCredits} size={17} />
+    <View style={{ flex: 1, justifyContent: 'center', paddingRight: side, alignItems: 'flex-end' }}>
+      <X w="black" testID="home-title" accessibilityRole="header" style={{ fontSize: Math.min(180, height * 0.22), lineHeight: Math.min(215, height * 0.26) }}>هجر</X>
+      <X style={{ fontSize: 19, lineHeight: 31, maxWidth: 380, marginBottom: 22 }}>ساعد سعود ونخول يجهّزون دبس الأحساء ويوصلونه لمعرض التمور.</X>
+      <View style={{ width: Math.min(400, width * 0.34), gap: 8 }}>
+        <Btn testID="continue-button" label={cta} icon="play" primary size={24} onPress={p.onContinue} style={{ minHeight: 64 }} />
+        {p.hasSave ? <X style={{ fontSize: 14, lineHeight: 22, color: C.soft, marginBottom: 4 }}>{`وقفت عند ${p.stages[p.current].info.name}`}</X> : null}
+        {menu.map(([id, label, on, icon]) => <MenuItem key={id} testID={id} label={label} icon={icon} onPress={on} />)}
+        <View style={{ flexDirection: 'row-reverse', gap: 8, marginTop: 6 }}>
+          {p.hasSave ? <Btn testID="start-button" label="رحلة جديدة" icon="refresh-cw" size={16} onPress={p.onNew} style={{ flex: 1, minHeight: 46 }} /> : null}
+          <Btn testID="credits-button" label="عن اللعبة" icon="info" size={16} onPress={p.onCredits} style={{ flex: 1, minHeight: 46 }} />
+        </View>
       </View>
     </View>
-
   </View>;
+}
+
+/** A game-menu row: plain text with an icon; hover/focus lights it with the yellow bar. */
+function MenuItem({ label, icon, onPress, testID }: { label: string; icon?: FeatherName; onPress: () => void; testID: string }) {
+  const [hot, setHot] = React.useState(false);
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onHoverIn={() => setHot(true)} onHoverOut={() => setHot(false)} onFocus={() => setHot(true)} onBlur={() => setHot(false)}
+    style={({ pressed }) => ({ flexDirection: 'row-reverse', alignItems: 'center', gap: 12, minHeight: 48, paddingHorizontal: 16, borderRightWidth: 4, borderRightColor: hot || pressed ? C.yellow : 'transparent', backgroundColor: hot || pressed ? shade(0.72) : 'transparent' })}>
+    {icon ? <Feather name={icon} size={19} color={hot ? C.yellow : C.white} /> : null}
+    <X w="semi" style={{ fontSize: 19, lineHeight: 30, color: hot ? C.yellow : C.white }}>{label}</X>
+  </Pressable>;
 }
 
 function PadIcon() {
