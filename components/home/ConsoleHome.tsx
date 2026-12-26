@@ -1,3 +1,4 @@
+import { onSikka } from '@/constants/platform';
 import React, { useEffect, useRef, useState } from 'react';
 import { Image, Pressable, useWindowDimensions, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -120,7 +121,7 @@ export function ConsoleHome(p: HomeProps) {
         </Pressable>)}
         <Pressable testID="credits-button" accessibilityRole="button" accessibilityLabel="عن اللعبة" onPress={p.onCredits} style={{ minHeight: 44, justifyContent: 'center' }}><X style={{ fontSize: f(28), lineHeight: f(28) * 1.5 }}>عن اللعبة</X></Pressable>
       </View>
-      <X testID="welcome-copyright" style={{ fontSize: f(24), color: C.soft, writingDirection: 'ltr' }}>© 2026 Yasmin Almomen</X>
+      {onSikka() ? null : <X testID="welcome-copyright" style={{ fontSize: f(24), color: C.soft, writingDirection: 'ltr' }}>© 2026 Yasmin Almomen</X>}
     </View>
   </View>;
 }
