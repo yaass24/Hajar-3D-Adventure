@@ -144,6 +144,8 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
         {look.beard ? <mesh position={[0, 1.39, 0.06]} scale={[0.085, 0.06, 0.07]} material={m.beard}><sphereGeometry args={[1, 20, 14]} /></mesh> : null}
         {look.head === 'ghutra' || look.head === 'shemagh' ? <>
           <mesh geometry={geo.ghutra} material={look.head === 'shemagh' ? m.red : m.white} castShadow />
+          {/* the cloth covers the whole crown; only the face shows under the agal */}
+          <mesh position={[0, 1.47, 0.005]} scale={[0.114, 0.14, 0.124]} material={look.head === 'shemagh' ? m.red : m.white} castShadow><sphereGeometry args={[1, 36, 20, 0, Math.PI * 2, 0, 0.95]} /></mesh>
           {[1.555, 1.535].map(y => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.agal}><torusGeometry args={[0.112, 0.012, 10, 40]} /></mesh>)}
 
         </> : null}
