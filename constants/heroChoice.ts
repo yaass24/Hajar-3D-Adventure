@@ -21,8 +21,8 @@ export const OUTFITS: Record<HeroKey, { key: OutfitKey; name: string }[]> = {
     { key: 'bisht', name: 'ثوب وبشت' },
   ],
   girl: [
-    { key: 'abaya', name: 'عباية سوداء وشيلة' },
-    { key: 'abayaGold', name: 'عباية بتطريز ذهبي وشيلة' },
+    { key: 'abaya', name: 'عباية بشت سوداء' },
+    { key: 'abayaGold', name: 'عباية بشت بنية' },
   ],
 };
 export const DEFAULT_HERO: HeroChoice = { hero: 'saud', outfit: 'stage' };

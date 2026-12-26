@@ -46,7 +46,7 @@ const NPC_LOOKS: Record<NpcKind, ToyLook> = {
 /** The chosen explorer's look: Saud follows the stage costume unless an outfit was chosen; the girl keeps her embroidered dress. */
 export function heroLookFor(choice: HeroChoice, costume: string): ToyLook {
   // the explorer wears an abaya and shayla (the mother's established look), slightly smaller than the adults
-  if (choice.hero === 'girl') return { robe: '#141313', head: 'hijab', scale: 0.9, ...(choice.outfit === 'abayaGold' ? { sash: '#D9B24A' } : {}) };
+  if (choice.hero === 'girl') return { robe: '#141313', head: 'hijab', scale: 0.9, bisht: choice.outfit === 'abayaGold' ? '#3A2A1C' : '#0E0D0C' }; // bisht-cut abaya: open cloak with gold zari edges
   if (choice.outfit === 'stage') return SAUD(costume);
   if (choice.outfit === 'bisht') return { robe: '#F2EFE8', head: 'ghutra', bisht: '#1E1A16' };
   if (choice.outfit === 'shemagh') return { robe: '#F2EFE8', head: 'shemagh' };
@@ -82,7 +82,8 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
     const hood = (top: number, closed: boolean) => new THREE.LatheGeometry([
       [0, top], [0.07, top - 0.005], [0.11, top - 0.03], [0.125, top - 0.08], [0.13, top - 0.14], [0.15, top - 0.22], [0.2, top - 0.3], [0.205, top - 0.31],
     ].map(([x, y]) => new THREE.Vector2(x, y)), 40, closed ? Math.PI * 0.16 : Math.PI * 0.2, closed ? Math.PI * 1.68 : Math.PI * 1.6);
-    const bisht = new THREE.LatheGeometry([[0.222, 0.1], [0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]].map(([x, y]) => new THREE.Vector2(x, y)), 40, Math.PI * 0.22, Math.PI * 1.56);
+    const bw = abaya ? 0.265 : 0.222;
+    const bisht = new THREE.LatheGeometry([[bw, 0.08], [bw - 0.02, 0.4], [abaya ? 0.215 : 0.222, 0.6], [0.21, 1.0], [0.228, 1.2], [0.2, 1.28]].map(([x, y]) => new THREE.Vector2(x, y)), 40, Math.PI * 0.22, Math.PI * 1.56);
     return { robe, ghutra: hood(1.6, false), hijab: hood(1.61, true), bisht, arm: new THREE.CapsuleGeometry(0.05, 0.44, 6, 14), tail: new THREE.PlaneGeometry(0.075, 0.34, 1, 6) };
   }, [abaya, dress]);
   const m = useMemo(() => {
@@ -118,7 +119,7 @@ export function RealPerson3D({ look, walking, action }: { look: ToyLook; walking
       {look.sash ? <mesh position={[0, 0.95, 0]} rotation={[0, 0, 0.55]} material={m.sash}><torusGeometry args={[0.2, 0.022, 8, 32]} /></mesh> : null}
       {bisht ? <>
         <mesh geometry={geo.bisht} material={m.bisht} castShadow />
-        {[-1, 1].map(side => <mesh key={side} position={[Math.sin(side * Math.PI * 0.22) * 0.225, 0.7, Math.cos(Math.PI * 0.22) * 0.225]} material={m.gold}><boxGeometry args={[0.022, 1.1, 0.012]} /></mesh>)}
+        {[-1, 1].map(side => <mesh key={side} position={[Math.sin(side * Math.PI * 0.22) * (abaya ? 0.235 : 0.225), abaya ? 0.68 : 0.7, Math.cos(Math.PI * 0.22) * (abaya ? 0.235 : 0.225)]} rotation={[abaya ? -0.05 : 0, 0, 0]} material={m.gold}><boxGeometry args={[abaya ? 0.03 : 0.022, abaya ? 1.2 : 1.1, 0.012]} /></mesh>)}
       </> : null}
       <mesh position={[0, 1.36, 0]} material={m.skin}><cylinderGeometry args={[0.045, 0.05, 0.08, 20]} /></mesh>
       {man ? <>
