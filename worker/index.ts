@@ -51,7 +51,7 @@ export default {
   },
 };
 
-interface Seat { token: string; name: string; ready: boolean; x: number; z: number; yaw: number; moving: boolean; lastPos: number }
+interface Seat { token: string; name: string; hero?: string; outfit?: string; ready: boolean; x: number; z: number; yaw: number; moving: boolean; lastPos: number }
 interface Stored { code: string; created: number; touched: number; phase: 'lobby' | 'play'; stage?: DuoStage; seats: Partial<Record<Slot, Seat>>; oasis: OasisDuoState; qarah?: QarahDuoState; palace?: PalaceDuoState }
 interface Attachment { slot?: Slot; window: number; count: number }
 
@@ -79,7 +79,7 @@ export class HajarRoom extends DurableObject {
     const r = this.room!;
     const players: PlayerView[] = (['p1', 'p2'] as Slot[]).flatMap(slot => {
       const s = r.seats[slot];
-      return s ? [{ slot, name: s.name, ready: s.ready, connected: this.connected(slot), x: s.x, z: s.z, yaw: s.yaw, moving: s.moving }] : [];
+      return s ? [{ slot, name: s.name, ready: s.ready, connected: this.connected(slot), x: s.x, z: s.z, yaw: s.yaw, moving: s.moving, hero: s.hero ?? 'saud', outfit: s.outfit ?? 'stage' }] : [];
     });
     const q = r.qarah ?? newQarahDuo();
     // distributed information: each player gets only their own wall; the full code stays on the server until the end
@@ -152,6 +152,8 @@ export class HajarRoom extends DurableObject {
       const token = [...tokenBytes].map(b => b.toString(16).padStart(2, '0')).join('');
       r.seats[slot] = { token, name: msg.name.slice(0, 24), ready: false, ...DUO_START[r.stage ?? 'oasis'][slot], moving: false, lastPos: Date.now() };
     }
+    // each player's own explorer and outfit, visible to the partner
+    r.seats[slot]!.hero = msg.hero ?? 'saud'; r.seats[slot]!.outfit = msg.outfit;
     // a newer connection for the same seat replaces the older one
     for (const other of this.ctx.getWebSockets()) {
       if (other !== ws && (other.deserializeAttachment() as Attachment | null)?.slot === slot) { try { other.close(4002, 'replaced'); } catch { /* */ } }

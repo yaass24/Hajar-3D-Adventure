@@ -4,13 +4,15 @@ import { useFrame } from '@/components/oasis-3d/runtime';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { DUO_CART, DUO_HANDLES, DUO_TABLE, Slot } from '@/shared/duo';
 import { RemotePose } from '@/hooks/useDuoRoom';
+import { HeroChoice, validHero } from '@/constants/heroChoice';
+export const choiceOf = (p?: { hero: string; outfit: string }): HeroChoice => validHero(p?.hero, p?.outfit);
 
 /** Player colours: a ring under the feet and a marker over the head so each player is easy to tell apart. */
 export const SLOT_COLOR: Record<Slot, string> = { p1: '#E0A526', p2: '#2E9BD6' };
 export const SLOT_COSTUME: Record<Slot, string> = { p1: 'farmer', p2: 'explorer' };
 
 /** The partner, smoothly following the positions the server relays. */
-export function DuoPartner({ slot, pose }: { slot: Slot; pose: React.MutableRefObject<Partial<Record<Slot, RemotePose>>> }) {
+export function DuoPartner({ slot, pose, choice }: { slot: Slot; pose: React.MutableRefObject<Partial<Record<Slot, RemotePose>>>; choice?: HeroChoice }) {
   const g = useRef<THREE.Group>(null), walking = useRef(false), marker = useRef<THREE.Mesh>(null);
   useFrame((state, dt) => {
     const p = pose.current[slot], o = g.current;
@@ -23,7 +25,7 @@ export function DuoPartner({ slot, pose }: { slot: Slot; pose: React.MutableRefO
     if (marker.current) marker.current.position.y = 2.15 + Math.sin(state.clock.elapsedTime * 3) * 0.06;
   });
   return <group ref={g} visible={false}>
-    <ToySaud3D costume={SLOT_COSTUME[slot]} walking={walking} />
+    <ToySaud3D costume={SLOT_COSTUME[slot]} walking={walking} choice={choice ?? { hero: 'saud', outfit: 'stage' }} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}><ringGeometry args={[0.42, 0.52, 32]} /><meshBasicMaterial color={SLOT_COLOR[slot]} /></mesh>
     <mesh ref={marker} position={[0, 2.15, 0]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[0.13, 0.26, 4]} /><meshBasicMaterial color={SLOT_COLOR[slot]} /></mesh>
   </group>;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { ClientMsg, RoomView, ServerMsg, Slot } from '@/shared/duo';
+import { getHero } from '@/constants/heroChoice';
 
 export type DuoStatus = 'idle' | 'connecting' | 'online' | 'reconnecting' | 'full' | 'missing' | 'unsupported';
 export interface RemotePose { x: number; z: number; yaw: number; moving: boolean }
@@ -41,7 +42,8 @@ export function useDuoRoom(code: string | null, name: string) {
     let terminal = false;
     sock.onopen = () => {
       retry.current = 0;
-      sock.send(JSON.stringify({ t: 'hello', name: nameRef.current, token: session()?.getItem(tokenKey(code)) ?? undefined } satisfies ClientMsg));
+      const h = getHero();
+      sock.send(JSON.stringify({ t: 'hello', name: nameRef.current, hero: h.hero, outfit: h.outfit, token: session()?.getItem(tokenKey(code)) ?? undefined } satisfies ClientMsg));
     };
     sock.onmessage = e => {
       let m: ServerMsg;

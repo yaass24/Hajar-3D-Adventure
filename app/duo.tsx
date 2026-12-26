@@ -13,7 +13,7 @@ import { MoveInput } from '@/constants/input';
 import { OasisView } from '@/components/oasis-3d/OasisView';
 import { EnginePosition } from '@/components/oasis-3d/OasisScene';
 import { createDuoRoom, DuoStatus, useDuoRoom } from '@/hooks/useDuoRoom';
-import { DuoOasisProps, DuoPartner, DuoSelfRing, SLOT_COLOR } from '@/components/duo/DuoOasisProps';
+import { choiceOf, DuoOasisProps, DuoPartner, DuoSelfRing, SLOT_COLOR } from '@/components/duo/DuoOasisProps';
 import {
   Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
 } from '@/shared/duo';
@@ -115,6 +115,7 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
         ? 'كل لاعب في كهف. عتلتك تضيء جدار شريكك، فكل واحد يقرأ رموز الثاني. بعدها تضغطون حجري المزولة معًا، وعند الكتاب كل واحد يدخل الرموز اللي شافها شريكه.'
         : 'الحاصد يقطف من النخيل ولا يعرف أسماء مراحل النضج. الفارز عند الطاولة معه دليل النضج ويفرز. تفاهموا: كل عذق ما نضج يضيع. وفي النهاية ترفعون العربة معًا في نفس اللحظة.'}</T>
     </View>
+    <GameButton testID="duo-hero" variant="ghost" small icon="user" label="اختر شخصيتك ولبسك" onPress={() => router.push('/characters' as never)} />
     {me ? <GameButton testID="duo-ready" label={me.ready ? 'غير جاهز' : 'جاهز'} icon={me.ready ? 'x' : 'check'} variant="cream" onPress={() => { duo.send({ t: 'ready', ready: !me.ready }); tap('success'); }} /> : null}
     <GameButton testID="duo-start" label="بدء المغامرة" icon="play" disabled={!allReady} onPress={() => duo.send({ t: 'start' })} />
     {!both ? <T style={[s.small, { textAlign: 'center' }]}>أرسل الرابط لصديقك. المغامرة تبدأ لما يكون اللاعبان جاهزين.</T> : null}
@@ -187,9 +188,8 @@ function DuoOasis({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
   return <View style={s.root}>
     <OasisView engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active} picked={o.picked} limes={[]} harvest={null}
       onPosition={setPos} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
-      reviewCostume={you === 'p2' ? 'explorer' : undefined}
       extra={<>
-        <DuoPartner slot={partner} pose={duo.poses} />
+        <DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} />
         <DuoSelfRing slot={you} engine={engine} />
         <DuoOasisProps crate={o.crate.length} bins={{ tamr: o.bins.tamr.length, fresh: o.bins.fresh.length, reject: o.bins.reject.length }} lifted={lifted} />
       </>} />
@@ -306,7 +306,7 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
     <WorldView stage="qarah" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={[]} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
-      extra={<><DuoPartner slot={partner} pose={duo.poses} /><DuoSelfRing slot={you} engine={engine} /><DuoQarahProps q={q} /></>} />
+      extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoQarahProps q={q} /></>} />
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} counter={`${[q.levers.p1 && q.levers.p2, q.chamber, q.done].filter(Boolean).length.toLocaleString('ar-SA')}/٣`}
       objective={`${QARAH_ROLE[you]}: ${task}`} onPause={() => duo.send({ t: 'lobby' })} />
     <View style={s.duoBar} testID="duo-hud">
@@ -388,7 +388,7 @@ function DuoPalace({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnT
     <WorldView stage="palace" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={['guide']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
-      extra={<><DuoPartner slot={partner} pose={duo.poses} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={PALACE_PLACES} stamped={pal.step} /></>} />
+      extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={PALACE_PLACES} stamped={pal.step} /></>} />
     <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} counter={`${pal.step.toLocaleString('ar-SA')}/٣`}
       objective={`المحطة ${(pal.step + 1).toLocaleString('ar-SA')} من ٣: روحوا لها معًا واختموها.`} onPause={() => duo.send({ t: 'lobby' })} />
     <View style={s.duoBar} testID="duo-hud">

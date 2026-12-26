@@ -11,7 +11,7 @@ export const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const CODE_LENGTH = 6;
 export const isRoomCode = (c: unknown): c is string => typeof c === 'string' && c.length === CODE_LENGTH && [...c].every(ch => CODE_ALPHABET.includes(ch));
 
-export interface PlayerView { slot: Slot; name: string; ready: boolean; connected: boolean; x: number; z: number; yaw: number; moving: boolean }
+export interface PlayerView { slot: Slot; name: string; ready: boolean; connected: boolean; x: number; z: number; yaw: number; moving: boolean; hero: string; outfit: string }
 
 /* ---------------- Level 1 duo: the oasis harvest ---------------- */
 
@@ -203,7 +203,7 @@ export function applyPalaceAction(s: PalaceDuoState, who: Slot, at: { x: number;
 /* ---------------- Messages ---------------- */
 
 export type ClientMsg =
-  | { t: 'hello'; token?: string; name: string }
+  | { t: 'hello'; token?: string; name: string; hero?: string; outfit?: string }
   | { t: 'ready'; ready: boolean }
   | { t: 'start' }
   | { t: 'pos'; x: number; z: number; yaw: number; moving: boolean }
@@ -234,7 +234,8 @@ export function parseClientMsg(raw: string): ClientMsg | null {
   if (!m || typeof m !== 'object') return null;
   const o = m as Record<string, unknown>;
   switch (o.t) {
-    case 'hello': return str(o.name, 24) && (o.token === undefined || str(o.token, 64)) ? { t: 'hello', name: (o.name as string).trim() || 'لاعب', token: o.token as string | undefined } : null;
+    case 'hello': return str(o.name, 24) && (o.token === undefined || str(o.token, 64)) ? { t: 'hello', name: (o.name as string).trim() || 'لاعب', token: o.token as string | undefined,
+      hero: o.hero === 'girl' ? 'girl' : 'saud', outfit: typeof o.outfit === 'string' && /^(stage|ghutra|shemagh|bisht|red|green)$/.test(o.outfit) ? o.outfit : undefined } : null;
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };

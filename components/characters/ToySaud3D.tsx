@@ -1,3 +1,4 @@
+import { HeroChoice, useHero } from '@/constants/heroChoice';
 import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -42,10 +43,21 @@ const NPC_LOOKS: Record<NpcKind, ToyLook> = {
   worker: { robe: '#4F79AE', head: 'hair', hair: '#1E1712', apron: '#F2EFE8' },
 };
 
-export function ToySaud3D({ walking, costume = 'farmer', action }: {
-  walking: React.RefObject<boolean> | boolean; costume?: string; action?: ToyAction;
+/** The chosen explorer's look: Saud follows the stage costume unless an outfit was chosen; the girl keeps her embroidered dress. */
+export function heroLookFor(choice: HeroChoice, costume: string): ToyLook {
+  if (choice.hero === 'girl') return { ...NPC_LOOKS.girl, robe: choice.outfit === 'green' ? '#2F6B45' : NPC_LOOKS.girl.robe };
+  if (choice.outfit === 'stage') return SAUD(costume);
+  if (choice.outfit === 'bisht') return { robe: '#F2EFE8', head: 'ghutra', bisht: '#1E1A16' };
+  if (choice.outfit === 'shemagh') return { robe: '#F2EFE8', head: 'shemagh' };
+  return { robe: '#F2EFE8', head: 'ghutra' };
+}
+
+/** The playable explorer. Without `choice` it shows the player's saved choice (the character screen). */
+export function ToySaud3D({ walking, costume = 'farmer', action, choice }: {
+  walking: React.RefObject<boolean> | boolean; costume?: string; action?: ToyAction; choice?: HeroChoice;
 }) {
-  return <RealPerson3D look={SAUD(costume)} walking={walking} action={action} />;
+  const saved = useHero();
+  return <RealPerson3D look={heroLookFor(choice ?? saved, costume)} walking={walking} action={action} />;
 }
 
 export function ToyNpc3D({ kind, walking = false, action }: { kind: NpcKind; walking?: boolean; action?: string }) {

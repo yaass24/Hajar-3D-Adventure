@@ -3,11 +3,12 @@ import { Image, Pressable, ScrollView, useWindowDimensions, View } from 'react-n
 import Svg, { Circle, Path } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
-import { ART_LABEL, Btn, C, HomeProps, LANDSCAPE, ModeSwitch, shade, X } from './kit';
+import { ar, ART_LABEL, Btn, C, HomeProps, LANDSCAPE, ModeSwitch, shade, X } from './kit';
 
 const LOGO = require('@/assets/images/web-icons/icon-512.png');
 // Column spans of the stage gallery on a four-column grid (every row adds up to four).
-const SPANS = [2, 1, 1, 1, 1, 2, 2, 1, 1, 2, 2];
+/** A tidy grid: equal cards in rows of four; the closing pavilion spans two so the last row ends flush. */
+const SPANS = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2];
 
 function Link({ label, onPress, testID, size = 18 }: { label: string; onPress: () => void; testID?: string; size?: number }) {
   return <Pressable testID={testID} accessibilityRole="link" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
@@ -33,7 +34,7 @@ export function LaptopHome(p: HomeProps) {
         <Image source={LOGO} style={{ width: 50, height: 50, borderRadius: 11 }} accessibilityLabel="أيقونة هجر" /><X w="black" style={{ fontSize: 36, lineHeight: 56 }}>هجر</X>
       </View>
       <View style={{ flexDirection: 'row-reverse', gap: 26, flex: 1 }}>
-        <Link label="المراحل" onPress={() => jump('stages')} /><Link label="الشخصيات" onPress={() => jump('cast')} /><Link label="الموسوعة" onPress={() => p.go('/encyclopedia')} /><Link label="الجواز" onPress={() => p.go('/passport')} />
+        <Link label="المراحل" onPress={() => jump('stages')} /><Link label="الشخصيات" onPress={() => p.go('/characters')} /><Link label="الموسوعة" onPress={() => p.go('/encyclopedia')} /><Link label="الجواز" onPress={() => p.go('/passport')} />
       </View>
       {width >= 1060 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
       <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={p.onSettings} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Feather name="sliders" size={22} color={C.white} /></Pressable>
@@ -59,25 +60,18 @@ export function LaptopHome(p: HomeProps) {
       <X w="black" accessibilityRole="header" style={[h2, { marginBottom: 20 }]}>الرحلة من الواحة إلى المعرض</X>
       <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10 }}>
         {p.stages.map((s, i) => { const span = SPANS[i] ?? 1; return <Pressable key={s.info.key} testID={`home-stage-${s.info.key}`} accessibilityRole="button" accessibilityLabel={`${s.info.name}${s.locked ? '، مقفلة' : ''}`} onPress={() => p.onStage(s)}
-          style={({ pressed }) => ({ width: Math.floor(col * span + 10 * (span - 1)), height: span === 4 ? 300 : 236, overflow: 'hidden', opacity: pressed ? 0.85 : 1 })}>
-          <Image source={s.info.mapImage ?? undefined} resizeMode="cover" style={{ width: '100%', height: '100%' }} />
-          <View style={{ position: 'absolute', right: 0, bottom: 0, maxWidth: '100%', backgroundColor: C.ground, paddingHorizontal: 16, paddingVertical: 7 }}>
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}><X w="black" style={{ fontSize: 19, lineHeight: 29 }}>{s.info.name}</X>{s.done || s.locked ? <Feather name={s.done ? 'check' : 'lock'} size={17} color={s.done ? C.yellow : C.soft} /> : null}</View>
-            <X style={{ fontSize: 15, lineHeight: 23 }}>{s.info.short}</X>
+          style={({ pressed }) => ({ width: Math.floor(col * span + 10 * (span - 1)), height: 230, overflow: 'hidden', opacity: pressed ? 0.85 : 1, borderWidth: 1, borderColor: C.line })}>
+          <Image source={s.info.mapImage ?? undefined} resizeMode="cover" style={{ width: '100%', height: 158, opacity: s.locked ? 0.45 : 1 }} />
+          <View style={{ height: 72, backgroundColor: C.panel, paddingHorizontal: 14, justifyContent: 'center', borderTopWidth: 1, borderTopColor: C.line }}>
+            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
+              <X w="black" style={{ fontSize: 17, lineHeight: 26, color: C.yellow }}>{ar(i + 1)}</X>
+              <X w="black" numberOfLines={1} style={{ fontSize: 17, lineHeight: 26, flexShrink: 1 }}>{s.info.name}</X>
+              <View style={{ flex: 1 }} />
+              {s.done || s.locked ? <Feather name={s.done ? 'check' : 'lock'} size={16} color={s.done ? C.yellow : C.soft} /> : null}
+            </View>
+            <X numberOfLines={1} style={{ fontSize: 14, lineHeight: 22, color: C.soft }}>{s.info.short}</X>
           </View>
         </Pressable>; })}
-      </View>
-    </View>
-
-    <View onLayout={e => { at.current.cast = e.nativeEvent.layout.y - 76; }} style={{ backgroundColor: C.yellow, paddingHorizontal: side, flexDirection: 'row-reverse', alignItems: 'center', height: 390, overflow: 'hidden' }}>
-      <View style={{ flex: 1, gap: 12 }}>
-        <X w="black" accessibilityRole="header" style={[h2, { color: C.ink }]}>مين معك في الرحلة؟</X>
-        <X style={{ color: C.ink, fontSize: 20, lineHeight: 34 }}><X w="black" style={{ color: C.ink }}>سعود</X> هو أنت: بشت أسود وعقال، ويمشي وين ما توجّهه.</X>
-        <X style={{ color: C.ink, fontSize: 20, lineHeight: 34 }}><X w="black" style={{ color: C.ink }}>نخول</X> نخلة صغيرة يعرف كل زاوية في الأحساء، ويدلّك لو ضعت الطريق.</X>
-      </View>
-      <View style={{ flex: 1.1, flexDirection: 'row-reverse', justifyContent: 'center', alignItems: 'flex-end', height: 390 }}>
-        <Image source={require('@/assets/images/home/saud.png')} accessibilityLabel="سعود" style={{ width: 207, height: 430, marginBottom: -58 }} />
-        <Image source={require('@/assets/images/home/nakhool.png')} accessibilityLabel="نخول" style={{ width: 199, height: 350, marginBottom: -26 }} />
       </View>
     </View>
 

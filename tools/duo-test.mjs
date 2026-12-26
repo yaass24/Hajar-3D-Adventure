@@ -180,6 +180,17 @@ async function browsers() {
   for (const p of [A, B]) await p.setViewport({ width: 1100, height: 720 });
   const state = p => p.evaluate(() => window.__hajarDuo ?? null);
   const waitFor = async (p, fn, ms = 30000) => { const t = Date.now(); while (Date.now() - t < ms) { const s = await state(p); if (s && fn(s)) return s; await sleep(250); } return null; };
+  await A.setViewport({ width: 1366, height: 768 });
+  await A.goto(`${base}/`, { waitUntil: 'networkidle0' }); await sleep(1500);
+  await A.screenshot({ path: `${out}/home-laptop.png` });
+  await A.evaluate(() => window.scrollTo(0, 760)); await sleep(800);
+  await A.screenshot({ path: `${out}/home-stages.png` });
+  await A.setViewport({ width: 1100, height: 720 });
+  // B picks the girl explorer in the green dress before joining
+  await B.goto(`${base}/characters`, { waitUntil: 'networkidle0' }); await sleep(3000);
+  await B.click('[data-testid="hero-girl"]'); await sleep(300); await B.click('[data-testid="outfit-green"]'); await sleep(2500);
+  await B.screenshot({ path: `${out}/characters.png` });
+  await B.click('[data-testid="hero-save"]'); await sleep(500);
   await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
   await A.type('[data-testid="duo-name"]', 'ياسمين');
   await A.click('[data-testid="duo-create"]');
@@ -196,6 +207,7 @@ async function browsers() {
   await A.click('[data-testid="duo-start"]');
   const pa = await waitFor(A, s => s.room.phase === 'play'), pb = await waitFor(B, s => s.room.phase === 'play');
   check('both browsers entered the stage', !!pa && !!pb);
+  check('A sees B as the girl explorer', pa?.room?.players.find(x => x.slot === 'p2')?.hero === 'girl', pa?.room?.players.find(x => x.slot === 'p2')?.hero);
   // walk B forward with the keyboard so A sees the partner move
   await sleep(6000);
   await B.bringToFront(); await B.mouse.click(550, 400); await sleep(300);
