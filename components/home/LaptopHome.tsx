@@ -16,7 +16,7 @@ function Link({ label, onPress, testID, size = 18 }: { label: string; onPress: (
   </Pressable>;
 }
 
-/** The website layout for a laptop with a mouse: header, hero, stages, characters, devices and footer. */
+/** The laptop title screen: one screen like a game, not a scrolling website — header and the play menu over the oasis. */
 export function LaptopHome(p: HomeProps) {
   const { width, height } = useWindowDimensions();
   const pad = Math.min(84, width * 0.055);
@@ -27,14 +27,14 @@ export function LaptopHome(p: HomeProps) {
   const side = (width - inner) / 2;
   const h2 = { fontSize: 42, lineHeight: 62 };
   const cta = p.hasSave ? 'كمّل اللعب' : 'العب الآن';
-  const heroH = Math.max(560, height - 76);
-  return <ScrollView ref={scroll} testID="home-wide" style={{ flex: 1, backgroundColor: C.ground }} stickyHeaderIndices={[0]}>
+  const heroH = height - 76;
+  return <View testID="home-wide" style={{ flex: 1, backgroundColor: C.ground, overflow: 'hidden' }}>
     <View style={{ backgroundColor: C.ground, flexDirection: 'row-reverse', alignItems: 'center', gap: 28, height: 76, paddingHorizontal: side }}>
       <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 12 }}>
         <Image source={LOGO} style={{ width: 50, height: 50, borderRadius: 11 }} accessibilityLabel="أيقونة هجر" /><X w="black" style={{ fontSize: 36, lineHeight: 56 }}>هجر</X>
       </View>
       <View style={{ flexDirection: 'row-reverse', gap: 26, flex: 1 }}>
-        <Link label="المراحل" onPress={() => jump('stages')} /><Link label="الشخصيات" onPress={() => p.go('/characters')} /><Link label="الموسوعة" onPress={() => p.go('/encyclopedia')} /><Link label="الجواز" onPress={() => p.go('/passport')} />
+        <Link label="المراحل" onPress={() => p.go('/map')} /><Link label="الشخصيات" onPress={() => p.go('/characters')} /><Link label="الموسوعة" onPress={() => p.go('/encyclopedia')} /><Link label="الجواز" onPress={() => p.go('/passport')} />
       </View>
       {width >= 1060 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
       <Pressable testID="settings-button" accessibilityRole="button" accessibilityLabel="الإعدادات" onPress={p.onSettings} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Feather name="sliders" size={22} color={C.white} /></Pressable>
@@ -53,48 +53,11 @@ export function LaptopHome(p: HomeProps) {
       <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 20, marginTop: 8 }}>
         {p.hasSave ? <X style={{ fontSize: 17, lineHeight: 28 }}>وقفت عند {p.stages[p.current].info.name}</X> : <X style={{ fontSize: 17, lineHeight: 28 }}>تشتغل من المتصفح بدون تحميل</X>}
         {p.hasSave ? <Link testID="start-button" label="رحلة جديدة" onPress={p.onNew} size={17} /> : null}
+        <Link testID="credits-button" label="عن اللعبة" onPress={p.onCredits} size={17} />
       </View>
     </View>
 
-    <View onLayout={e => { at.current.stages = e.nativeEvent.layout.y - 76; }} style={{ paddingHorizontal: side, paddingVertical: 60 }}>
-      <X w="black" accessibilityRole="header" style={[h2, { marginBottom: 20 }]}>الرحلة من الواحة إلى المعرض</X>
-      <View style={{ flexDirection: 'row-reverse', flexWrap: 'wrap', gap: 10 }}>
-        {p.stages.map((s, i) => { const span = SPANS[i] ?? 1; return <Pressable key={s.info.key} testID={`home-stage-${s.info.key}`} accessibilityRole="button" accessibilityLabel={`${s.info.name}${s.locked ? '، مقفلة' : ''}`} onPress={() => p.onStage(s)}
-          style={({ pressed }) => ({ width: Math.floor(col * span + 10 * (span - 1)), height: 230, overflow: 'hidden', opacity: pressed ? 0.85 : 1, borderWidth: 1, borderColor: C.line })}>
-          <Image source={s.info.mapImage ?? undefined} resizeMode="cover" style={{ width: '100%', height: 158, opacity: s.locked ? 0.45 : 1 }} />
-          <View style={{ height: 72, backgroundColor: C.panel, paddingHorizontal: 14, justifyContent: 'center', borderTopWidth: 1, borderTopColor: C.line }}>
-            <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
-              <X w="black" style={{ fontSize: 17, lineHeight: 26, color: C.yellow }}>{ar(i + 1)}</X>
-              <X w="black" numberOfLines={1} style={{ fontSize: 17, lineHeight: 26, flexShrink: 1 }}>{s.info.name}</X>
-              <View style={{ flex: 1 }} />
-              {s.done || s.locked ? <Feather name={s.done ? 'check' : 'lock'} size={16} color={s.done ? C.yellow : C.soft} /> : null}
-            </View>
-            <X numberOfLines={1} style={{ fontSize: 14, lineHeight: 22, color: C.soft }}>{s.info.short}</X>
-          </View>
-        </Pressable>; })}
-      </View>
-    </View>
-
-    <View style={{ paddingHorizontal: side, paddingVertical: 54 }}>
-      <X w="black" accessibilityRole="header" style={[h2, { marginBottom: 18 }]}>العبها على جهازك</X>
-      <View style={{ flexDirection: 'row-reverse', gap: 44 }}>
-        {([['monitor', 'لابتوب', 'بالكيبورد والماوس، من المتصفح مباشرة.'], ['tablet', 'آيباد وجوال', 'عصا تحكم على الشاشة، وأزرار كبيرة تحت إبهامك.'], ['zap', 'يد البلايستيشن', 'اشبك اليد واضغط أي زر، والشاشة تتحول لوضع البلايستيشن.']] as const).map(([icon, t, d]) =>
-          <View key={t} style={{ flex: 1, alignItems: 'flex-end', gap: 4 }}>{icon === 'zap' ? <PadIcon /> : <Feather name={icon} size={40} color={C.yellow} />}<X w="black" style={{ fontSize: 24, lineHeight: 38 }}>{t}</X><X style={{ fontSize: 17, lineHeight: 29, color: C.soft }}>{d}</X></View>)}
-      </View>
-    </View>
-
-    <View style={{ backgroundColor: C.deep, paddingHorizontal: side, paddingTop: 40, paddingBottom: 22 }} testID="home-footer">
-      <View style={{ flexDirection: 'row-reverse', justifyContent: 'space-between', gap: 40 }}>
-        <View>
-          <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 18 }}><Image source={LOGO} style={{ width: 104, height: 104, borderRadius: 23 }} accessibilityLabel="" /><X w="black" style={{ fontSize: 84, lineHeight: 112, color: C.yellow }}>هجر</X></View>
-          <X style={{ fontSize: 17, lineHeight: 30, marginTop: 6 }}>من أرض الحضارات «الحسا» إلى العالم</X>
-        </View>
-        {([['اللعبة', [['خريطة الرحلة', () => p.go('/map')], ['القصة', () => p.go('/story')], ['الإنجازات', () => p.go('/achievements')]]], ['الأحساء', [['الموسوعة', () => p.go('/encyclopedia')], ['الخريطة الجغرافية', () => p.go('/geography')], ['معنى الاسم', () => p.go('/about-name')]]], ['المشروع', [['عن اللعبة والتراخيص', p.onCredits]]]] as [string, [string, () => void][]][]).map(([t, links]) =>
-          <View key={t}><X w="black" style={{ fontSize: 18, lineHeight: 30 }}>{t}</X>{links.map(([l, on]) => <Link key={l} label={l} onPress={on} size={17} testID={l.startsWith('عن') ? 'credits-button' : undefined} />)}</View>)}
-      </View>
-      <View style={{ borderTopWidth: 1, borderColor: C.line, marginTop: 24, paddingTop: 14 }}><X testID="welcome-copyright" style={{ fontSize: 15, textAlign: 'left', writingDirection: 'ltr', color: C.soft }}>© 2026 Yasmin Almomen</X></View>
-    </View>
-  </ScrollView>;
+  </View>;
 }
 
 function PadIcon() {
