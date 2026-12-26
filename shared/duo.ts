@@ -54,13 +54,15 @@ export type DuoAction =
   | { kind: 'lift' }
   | { kind: 'lever' }
   | { kind: 'press' }
-  | { kind: 'code'; symbols: number[] };
-export type DuoStage = 'oasis' | 'qarah';
-export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }];
+  | { kind: 'code'; symbols: number[] }
+  | { kind: 'mark'; place: string };
+export type DuoStage = 'oasis' | 'qarah' | 'palace';
+export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }];
 /** Where each player starts in each duo stage. */
 export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; yaw: number }>> = {
   oasis: { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } },
   qarah: { p1: { x: -1.0, z: 11, yaw: Math.PI }, p2: { x: 1.0, z: 11, yaw: Math.PI } },
+  palace: { p1: { x: -1.0, z: 9, yaw: Math.PI }, p2: { x: 1.0, z: 9, yaw: Math.PI } },
 };
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -168,6 +170,36 @@ export function applyQarahAction(s: QarahDuoState, who: Slot, at: { x: number; z
   return { state: s, error: 'غير متاح هنا.' };
 }
 
+/* ---------------- Level 3 duo: Ibrahim Palace ---------------- */
+
+/** The three places of the palace tour and the fact each one teaches (Saudipedia — Ibrahim Palace / Al-Qubba Mosque). */
+export const PALACE_PLACES = [
+  { id: 'courtyard', name: 'الفناء', x: -5, z: 1, fact: 'جدران القصر من الطين المخلوط بالقش، والأسقف من جذوع النخيل وخشب الشندل.' },
+  { id: 'corridor', name: 'الرواق', x: 4, z: -6, fact: 'يضم القصر مبنى الديوان ومسجدًا ذا قبة وحمّامًا تركيًا.' },
+  { id: 'room', name: 'مسجد القبة', x: 0, z: -14, fact: 'استغرق بناء مسجد القبة نحو خمس سنوات، من 974هـ إلى 979هـ (1566–1571م).' },
+] as const;
+export interface PalaceDuoState { route: number[]; step: number; mistakes: number; done: boolean }
+export function newPalaceDuo(rand: () => number = Math.random): PalaceDuoState {
+  return { route: [0, 1, 2].sort(() => rand() - 0.5), step: 0, mistakes: 0, done: false };
+}
+/** The guide tells each player a different half: p1 where the tour starts, p2 where it ends. The middle is worked out together. */
+export function palaceClueFor(s: PalaceDuoState, who: Slot): string {
+  return who === 'p1' ? `المرشد همس لك: «جولتنا تبدأ من ${PALACE_PLACES[s.route[0]].name}».` : `المرشد همس لك: «جولتنا تنتهي عند ${PALACE_PLACES[s.route[2]].name}».`;
+}
+export function applyPalaceAction(s: PalaceDuoState, who: Slot, at: { x: number; z: number }, partner: { x: number; z: number } | undefined, a: DuoAction):
+  { state: PalaceDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind !== 'mark') return { state: s, error: 'غير متاح هنا.' };
+  const place = PALACE_PLACES.findIndex(p => p.id === a.place);
+  if (place < 0) return { state: s, error: 'مكان غير معروف.' };
+  const P = PALACE_PLACES[place];
+  if (dist(at, P) > 2.6) return { state: s, error: `اقترب من ${P.name}.` };
+  if (!partner || dist(partner, P) > 2.6) return { state: s, error: 'الختم يحتاج يدين: شريكك لازم يكون معك عند نفس المكان.' };
+  if (s.route[s.step] !== place) return { state: { ...s, step: 0, mistakes: s.mistakes + 1 }, event: `${P.name} مو المحطة الصحيحة الحين. ارجعوا لأول الجولة وراجعوا همسات المرشد.` };
+  const step = s.step + 1;
+  return { state: { ...s, step, done: step === 3 }, event: step === 3 ? 'أكملتوا جولة القصر بالترتيب الصحيح!' : `ختمتوا ${P.name}. ${P.fact}` };
+}
+
 /* ---------------- Messages ---------------- */
 
 export type ClientMsg =
@@ -179,7 +211,9 @@ export type ClientMsg =
   | { t: 'lobby' }
   | { t: 'stage'; stage: DuoStage };
 
-export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState;
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState;
+  /** your own whisper from the guide */
+  palaceClue?: string;
   /** only the symbols on YOUR wall (the server never sends the full code before the end) */
   qarahWall?: number[] | null }
 export type ServerMsg =
@@ -204,7 +238,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };
-    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' ? { t: 'stage', stage: o.stage } : null;
+    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' ? { t: 'stage', stage: o.stage } : null;
     case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
     case 'act': {
       const a = o.a as Record<string, unknown> | undefined;
@@ -212,6 +246,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (a.kind === 'pick' && str(a.bunch, 8)) return { t: 'act', a: { kind: 'pick', bunch: a.bunch as string } };
       if (a.kind === 'sort' && str(a.bunch, 8) && (a.bin === 'tamr' || a.bin === 'fresh' || a.bin === 'reject')) return { t: 'act', a: { kind: 'sort', bunch: a.bunch as string, bin: a.bin } };
       if (a.kind === 'lift') return { t: 'act', a: { kind: 'lift' } };
+      if (a.kind === 'mark' && str(a.place, 12)) return { t: 'act', a: { kind: 'mark', place: a.place as string } };
       if (a.kind === 'lever') return { t: 'act', a: { kind: 'lever' } };
       if (a.kind === 'press') return { t: 'act', a: { kind: 'press' } };
       if (a.kind === 'code' && Array.isArray(a.symbols) && a.symbols.length === 2 && a.symbols.every(v => Number.isInteger(v) && v >= 0 && v < 6)) return { t: 'act', a: { kind: 'code', symbols: a.symbols as number[] } };

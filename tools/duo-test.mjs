@@ -143,6 +143,35 @@ async function qarah() {
   a.ws.close(); b.ws.close();
 }
 
+async function palace() {
+  const code = await createRoom();
+  const a = client(code, 'أ'); await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب'); await b.ready; await b.until(x => x.you);
+  a.send({ t: 'stage', stage: 'palace' }); await b.until(x => x.room.stage === 'palace');
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
+  await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
+  check('palace: route stays on the server', a.room.palace.route.length === 0);
+  check('palace: each player hears a different whisper', a.room.palaceClue && b.room.palaceClue && a.room.palaceClue !== b.room.palaceClue);
+  const P = { 'الفناء': { x: -5, z: 1 }, 'الرواق': { x: 4, z: -6 }, 'مسجد القبة': { x: 0, z: -14 } };
+  const first = Object.keys(P).find(n => a.room.palaceClue.includes(n)), last = Object.keys(P).find(n => b.room.palaceClue.includes(n));
+  const middle = Object.keys(P).find(n => n !== first && n !== last);
+  const id = { 'الفناء': 'courtyard', 'الرواق': 'corridor', 'مسجد القبة': 'room' };
+  let pa = { x: -1, z: 9 }, pb = { x: 1, z: 9 };
+  await walk(a, pa, P[first]); pa = P[first];
+  a.send({ t: 'act', a: { kind: 'mark', place: id[first] } }); await sleep(150);
+  check('palace: a stamp needs both players present', a.errors.some(e => /يدين/.test(e.text)));
+  await walk(b, pb, P[first]); pb = P[first];
+  a.send({ t: 'act', a: { kind: 'mark', place: id[first] } });
+  await a.until(x => x.room.palace.step === 1);
+  await walk(a, pa, P[last]); await walk(b, pb, P[last]); pa = pb = P[last];
+  a.send({ t: 'act', a: { kind: 'mark', place: id[last] } }); await sleep(200);
+  check('palace: the wrong order sends you back to the start', a.room.palace.step === 0 && a.room.palace.mistakes === 1);
+  for (const n of [first, middle, last]) { await walk(a, pa, P[n]); await walk(b, pb, P[n]); pa = pb = P[n]; b.send({ t: 'act', a: { kind: 'mark', place: id[n] } }); await sleep(250); }
+  check('palace: whispers combined rebuild the route', await a.until(x => x.room.palace.done) && a.room.palace.route.length === 3);
+  a.ws.close(); b.ws.close();
+}
+
 async function browsers() {
   const puppeteer = (await import('puppeteer')).default;
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -189,6 +218,7 @@ async function browsers() {
 
 try { await protocol(); } catch (e) { check('protocol test crashed', false, String(e)); }
 try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e)); }
+try { await palace(); } catch (e) { check('palace test crashed', false, String(e)); }
 try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter(r => !r.ok).length;

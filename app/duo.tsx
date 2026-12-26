@@ -15,14 +15,15 @@ import { EnginePosition } from '@/components/oasis-3d/OasisScene';
 import { createDuoRoom, DuoStatus, useDuoRoom } from '@/hooks/useDuoRoom';
 import { DuoOasisProps, DuoPartner, DuoSelfRing, SLOT_COLOR } from '@/components/duo/DuoOasisProps';
 import {
-  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
+  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
 } from '@/shared/duo';
 import { WorldView } from '@/components/adventure-3d/WorldView';
-import { DuoQarahProps } from '@/components/duo/DuoQarahProps';
+import { DuoPalaceProps, DuoQarahProps } from '@/components/duo/DuoQarahProps';
 
 const SLOT_NAME: Record<Slot, string> = { p1: 'اللاعب الأول', p2: 'اللاعب الثاني' };
 const ROLE: Record<Slot, string> = { p1: 'الحاصد', p2: 'الفارز' };
 const QARAH_ROLE: Record<Slot, string> = { p1: 'مستكشف الكهف الغربي', p2: 'مستكشف الشق الشرقي' };
+const PALACE_ROLE: Record<Slot, string> = { p1: 'يعرف بداية الجولة', p2: 'يعرف نهاية الجولة' };
 const SYMBOL_COLORS = ['#3E6B4E', '#D99A2B', '#2F6F9A', '#A0643A', '#7A4E9A', '#A8432F'];
 const STATUS_TEXT: Record<DuoStatus, string> = {
   idle: '', connecting: 'جارٍ الاتصال…', online: 'متصل', reconnecting: 'انقطع الاتصال، نعيد المحاولة…',
@@ -42,7 +43,7 @@ export default function Duo() {
     setJoining(true);
     try { enter(await createDuoRoom()); } catch (e) { alert(String((e as Error).message)); } finally { setJoining(false); }
   }} onJoin={enter} busy={joining} />;
-  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
+  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'palace' ? <DuoPalace room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
   return <Lobby code={code} duo={duo} onLeave={() => { setCode(null); if (Platform.OS === 'web') router.setParams({ room: '' }); }} />;
 }
 
@@ -99,7 +100,7 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
       return <View key={slot} style={[s.player, { borderColor: SLOT_COLOR[slot] }]} testID={`duo-seat-${slot}`}>
         <View style={[s.dot, { backgroundColor: SLOT_COLOR[slot] }]} />
         <View style={{ flex: 1 }}>
-          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
+          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : duo.room?.stage === 'palace' ? PALACE_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
           <T style={s.small}>{p ? `${p.name}${p.connected ? '' : ' · غير متصل'}` : 'بانتظار لاعب…'}</T>
         </View>
         <T weight="bold" style={{ color: p?.ready ? C.good : C.soft }}>{p ? (p.ready ? 'جاهز' : 'غير جاهز') : ''}</T>
@@ -108,7 +109,9 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
     <View style={s.card}>
       <T weight="black" style={s.h2}>اختيار المرحلة</T>
       <View style={{ gap: 8 }}>{DUO_STAGES.map(st => <GameButton key={st.key} testID={`duo-stage-${st.key}`} small variant="cream" icon={duo.room?.stage === st.key ? 'check' : 'map'} label={st.name} onPress={() => duo.send({ t: 'stage', stage: st.key })} />)}</View>
-      <T style={s.small}>{duo.room?.stage === 'qarah'
+      <T style={s.small}>{duo.room?.stage === 'palace'
+        ? 'المرشد يهمس لكل لاعب بجزء من مسار الجولة: واحد يعرف البداية والثاني يعرف النهاية. تفاهموا على الترتيب، وكل محطة تنختم بس إذا كنتم الاثنين عندها.'
+        : duo.room?.stage === 'qarah'
         ? 'كل لاعب في كهف. عتلتك تضيء جدار شريكك، فكل واحد يقرأ رموز الثاني. بعدها تضغطون حجري المزولة معًا، وعند الكتاب كل واحد يدخل الرموز اللي شافها شريكه.'
         : 'الحاصد يقطف من النخيل ولا يعرف أسماء مراحل النضج. الفارز عند الطاولة معه دليل النضج ويفرز. تفاهموا: كل عذق ما نضج يضيع. وفي النهاية ترفعون العربة معًا في نفس اللحظة.'}</T>
     </View>
@@ -333,6 +336,74 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
       <View style={{ flex: 1 }}>
         <GameButton testID="duo-interact" icon="mouse-pointer" disabled={!active || !(atLever || atStone || atPanel)}
           label={atLever ? 'اسحب العتلة' : atStone ? 'اضغط الحجر' : atPanel ? 'افتح لوحة الرموز' : 'اقترب من الحلقة الملوّنة'} onPress={interact} />
+      </View>
+    </View>
+  </View>;
+}
+
+/** المرحلة ٣ الثنائية: split whispers from the guide, a route rebuilt together, and stamps that need both players present. */
+function DuoPalace({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnType<typeof useDuoRoom> }) {
+  const stage = STAGES[2];
+  const { state, setCameraMode } = useGame();
+  const { bottom } = useEdges();
+  const compact = useCompactLandscape();
+  const partner: Slot = you === 'p1' ? 'p2' : 'p1';
+  const mine = room.players.find(p => p.slot === you)!;
+  const engine = useRef<{ x: number; z: number; yaw: number }>({ x: mine.x, z: mine.z, yaw: mine.yaw });
+  const input = useRef<MoveInput>({ x: 0, y: 0 });
+  const orbit = useRef(0);
+  const [pos, setPos] = useState({ x: mine.x, z: mine.z });
+  const [ready, setReady] = useState(false);
+  const { notice, showNotice } = useTransientNotice();
+  const pal = room.palace;
+  const partnerSeat = room.players.find(p => p.slot === partner);
+  const sent = useRef({ x: mine.x, z: mine.z, yaw: mine.yaw, moving: false });
+  useEffect(() => { if (duo.event) { showNotice(duo.event.text); if (!duo.event.error) tap('success'); } }, [duo.event]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const e = engine.current, last = sent.current, m = Math.hypot(input.current.x, input.current.y) > 0.05;
+      if (Math.hypot(e.x - last.x, e.z - last.z) > 0.03 || Math.abs(e.yaw - last.yaw) > 0.05 || m !== last.moving) {
+        duo.send({ t: 'pos', x: e.x, z: e.z, yaw: e.yaw, moving: m }); sent.current = { x: e.x, z: e.z, yaw: e.yaw, moving: m };
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+  const active = ready && duo.status === 'online';
+  if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarDuoPlay: unknown }).__hajarDuoPlay = { active, ready, engine: engine.current };
+  const here = PALACE_PLACES.find(p => Math.hypot(p.x - pos.x, p.z - pos.z) < 2.6);
+  const interact = () => { if (here) duo.send({ t: 'act', a: { kind: 'mark', place: here.id } }); };
+  const interactRef = useRef(interact); interactRef.current = interact;
+  const { keyboard } = useKeyboardMovement(input, active, () => interactRef.current());
+  const { gamepad } = useGamepadMovement(input, active, () => interactRef.current(), () => {}, () => {});
+  const device = useInputProfile();
+  const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
+  if (pal.done) return <View style={[s.page, s.pageInner, { justifyContent: 'center' }]} testID="duo-complete">
+    <T weight="black" style={[s.h1, { textAlign: 'center' }]}>أكملتوا جولة قصر إبراهيم!</T>
+    <T style={[s.body, { textAlign: 'center' }]}>{`المسار: ${pal.route.map(i => PALACE_PLACES[i].name).join(' ← ')} · الأخطاء: ${pal.mistakes.toLocaleString('ar-SA')}`}</T>
+    {PALACE_PLACES.map(p => <T key={p.id} style={[s.small, { textAlign: 'center' }]}>{`${p.name}: ${p.fact}`}</T>)}
+    <T style={[s.small, { textAlign: 'center' }]}>المصدر: سعوديبيديا — قصر إبراهيم الأثري ومسجد القبة</T>
+    <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
+  </View>;
+  return <View style={s.root}>
+    <WorldView stage="palace" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+      completed={['guide']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
+      onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
+      extra={<><DuoPartner slot={partner} pose={duo.poses} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={PALACE_PLACES} stamped={pal.step} /></>} />
+    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} counter={`${pal.step.toLocaleString('ar-SA')}/٣`}
+      objective={`المحطة ${(pal.step + 1).toLocaleString('ar-SA')} من ٣: روحوا لها معًا واختموها.`} onPause={() => duo.send({ t: 'lobby' })} />
+    <View style={s.duoBar} testID="duo-hud">
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[you] }]} /><T weight="bold" style={s.barText}>{`أنت: ${PALACE_ROLE[you]}`}</T>
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[partner] }]} /><T style={s.barText}>{`${partnerSeat?.name ?? 'شريكك'}${partnerSeat?.connected ? '' : ' · غير متصل'}`}</T>
+      <T style={[s.barText, { opacity: 0.8 }]}>{`· ${STATUS_TEXT[duo.status]} · الأخطاء ${pal.mistakes.toLocaleString('ar-SA')}`}</T>
+    </View>
+    {!partnerSeat?.connected ? <View style={s.warn}><T weight="bold" style={{ color: C.white, textAlign: 'center' }}>شريكك انقطع. التقدم محفوظ في الغرفة.</T></View> : null}
+    <View style={{ flex: 1 }} pointerEvents="none" />
+    <View style={[s.card, s.panel]} testID="duo-clue"><T weight="bold" style={s.body}>{room.palaceClue ?? ''}</T><T style={s.small}>قل همستك لشريكك، واستنتجوا المحطة اللي في الوسط.</T></View>
+    <GameNotice text={notice} offset={174} />
+    <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+      {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
+      <View style={{ flex: 1 }}>
+        <GameButton testID="duo-interact" icon="mouse-pointer" disabled={!active || !here} label={here ? `اختم ${here.name}` : 'اقترب من حلقة محطة'} onPress={interact} />
       </View>
     </View>
   </View>;

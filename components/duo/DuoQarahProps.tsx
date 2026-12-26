@@ -29,3 +29,11 @@ export function DuoQarahProps({ q }: { q: QarahDuoState }) {
     <pointLight position={[9.6, 2.2, -2]} intensity={q.levers.p1 ? 6 : 0} distance={6} color="#FFD58A" />
   </group>;
 }
+
+/** Ibrahim Palace: a ring at each tour place; stamped ones turn green. */
+export function DuoPalaceProps({ places, stamped }: { places: readonly { x: number; z: number }[]; stamped: number }) {
+  return <group>{places.map((p, i) => <group key={i} position={[p.x, 0, p.z]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}><ringGeometry args={[1.9, 2.2, 40]} /><meshBasicMaterial color={i < stamped ? '#3FB36B' : '#F2C230'} transparent opacity={0.8} /></mesh>
+    <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.22, 0.28, 1.0, 12]} /><meshStandardMaterial color="#C9B28A" roughness={0.9} /></mesh>
+  </group>)}</group>;
+}
