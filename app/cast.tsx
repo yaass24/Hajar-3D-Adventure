@@ -15,7 +15,7 @@ export default function Cast() {
   const list = [...APPROVED_CAST.slice(0, 3), { key: 'nakhool', name: 'نخول', role: 'تمرة ترافقك وتساعدك' }, ...APPROVED_CAST.slice(3)];
   const gap = 0.78, n = list.length;
   const x = (i: number) => (n - 1 - i - (n - 1) / 2) * gap; // first on the right (Arabic order)
-  const camZ = width < 700 ? 8.4 : 6.4;
+  const camZ = width < 700 ? 8 : 5;
   return <View style={[s.page, { paddingTop: top }]}>
     <View style={s.head}>
       <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} hitSlop={10}><Feather name="arrow-right" size={24} color={C.white} /></Pressable>
@@ -45,7 +45,7 @@ const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.ground },
   head: { flexDirection: 'row-reverse', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: C.line },
   h1: { fontSize: 24, color: C.white, flex: 1, textAlign: 'right' },
-  stage: { height: 340, margin: 14, borderRadius: 8, borderWidth: 1, borderColor: C.line, overflow: 'hidden', backgroundColor: C.panel },
+  stage: { height: 400, margin: 14, borderRadius: 8, borderWidth: 1, borderColor: C.line, overflow: 'hidden', backgroundColor: C.panel },
   list: { paddingHorizontal: 16, gap: 8 },
   row: { flexDirection: 'row-reverse', alignItems: 'baseline', gap: 10, padding: 12, borderRadius: 8, backgroundColor: C.panel, borderWidth: 1, borderColor: C.line },
   name: { fontSize: 17, color: C.white },
