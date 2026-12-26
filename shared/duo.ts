@@ -59,15 +59,18 @@ export type DuoAction =
   | { kind: 'buy'; item: MarketItem; shop: string }
   | { kind: 'approve' }
   | { kind: 'reject' }
-  | { kind: 'motif'; motif: number };
-export type DuoStage = 'oasis' | 'qarah' | 'palace' | 'market';
-export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }, { key: 'market', name: 'المرحلة ٤: سوق القيصرية — هوية المنتج' }];
+  | { kind: 'motif'; motif: number }
+  | { kind: 'place'; card: number; slot: number }
+  | { kind: 'answer'; choice: number };
+export type DuoStage = 'oasis' | 'qarah' | 'palace' | 'market' | 'jawatha';
+export const DUO_STAGES: { key: DuoStage; name: string }[] = [{ key: 'oasis', name: 'المرحلة ١: واحة الأحساء — حصاد التمور' }, { key: 'qarah', name: 'المرحلة ٢: جبل القارة — نقوش الصخر' }, { key: 'palace', name: 'المرحلة ٣: قصر إبراهيم — اتبع المرشد' }, { key: 'market', name: 'المرحلة ٤: سوق القيصرية — هوية المنتج' }, { key: 'jawatha', name: 'المرحلة ٥: مسجد جواثا — ثاني جمعة في الإسلام' }];
 /** Where each player starts in each duo stage. */
 export const DUO_START: Record<DuoStage, Record<Slot, { x: number; z: number; yaw: number }>> = {
   oasis: { p1: { x: -1.4, z: 6.2, yaw: Math.PI }, p2: { x: 0.2, z: 6.2, yaw: Math.PI } },
   qarah: { p1: { x: -1.0, z: 11, yaw: Math.PI }, p2: { x: 1.0, z: 11, yaw: Math.PI } },
   palace: { p1: { x: -1.0, z: 9, yaw: Math.PI }, p2: { x: 1.0, z: 9, yaw: Math.PI } },
   market: { p1: { x: -2.5, z: 11, yaw: Math.PI }, p2: { x: 0.5, z: 11, yaw: Math.PI } },
+  jawatha: { p1: { x: -1.0, z: 13, yaw: Math.PI }, p2: { x: 1.0, z: 13, yaw: Math.PI } },
 };
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -263,6 +266,55 @@ export function applyMarketAction(s: MarketDuoState, who: Slot, at: { x: number;
   return { state: s, error: 'غير متاح هنا.' };
 }
 
+/* ---------------- Level 5 duo: Jawatha Mosque (respectful: reading and reasoning only, outside the prayer hall) ---------------- */
+
+/** Events earliest first (Saudipedia / Okaz). p1 holds cards 0 and 2, p2 holds 1 and 3; nobody sees the other's cards. */
+export const JAWATHA_EVENTS = [
+  'إسلام بني عبد القيس طوعًا',
+  'بناء مسجد جواثا في السنة السابعة للهجرة',
+  'تجديد المسجد سنة ١٢١٠هـ على يد الشيخ أحمد بن عمر آل ملا',
+  'تطوير المسجد ضمن مشروع الأمير محمد بن سلمان لتطوير المساجد التاريخية',
+] as const;
+export const JAWATHA_CARDS: Record<Slot, number[]> = { p1: [0, 2], p2: [1, 3] };
+export const JAWATHA_BOARD = { x: -0.6, z: 7.6 };
+/** Each player reads one sign; the final question asks each about the sign only the partner read. */
+export const JAWATHA_SIGNS: Record<Slot, { x: number; z: number; text: string }> = {
+  p1: { x: -6.5, z: 5.2, text: 'بنى بنو عبد القيس، سكان الأحساء، مسجد جواثا في السنة السابعة للهجرة بعد أن أسلموا طوعًا.' },
+  p2: { x: 6.8, z: 4.9, text: 'مسجد جواثا ثاني مسجد صُلّيت فيه صلاة الجمعة في الإسلام، بعد مسجد رسول الله ﷺ في المدينة المنورة.' },
+};
+export const JAWATHA_QUESTIONS: Record<Slot, { q: string; options: string[]; correct: number }> = {
+  p1: { q: 'بعد أي مسجد صُلّيت الجمعة في جواثا؟', options: ['مسجد رسول الله ﷺ في المدينة المنورة', 'مسجد القبة في قصر إبراهيم', 'لا يوجد مسجد قبله'], correct: 0 },
+  p2: { q: 'من بنى مسجد جواثا؟', options: ['العثمانيون', 'بنو عبد القيس، سكان الأحساء', 'تجار قدموا من البحر'], correct: 1 },
+};
+export interface JawathaDuoState { placed: (number | null)[]; timeline: boolean; lastCorrect?: number; answered: Partial<Record<Slot, boolean>>; mistakes: number; done: boolean }
+export const newJawathaDuo = (): JawathaDuoState => ({ placed: [null, null, null, null], timeline: false, answered: {}, mistakes: 0, done: false });
+
+export function applyJawathaAction(s: JawathaDuoState, who: Slot, at: { x: number; z: number }, a: DuoAction):
+  { state: JawathaDuoState; event?: string; error?: string } {
+  if (s.done) return { state: s, error: 'المرحلة انتهت.' };
+  if (a.kind === 'place') {
+    if (s.timeline) return { state: s, error: 'الخط الزمني مكتمل.' };
+    if (!JAWATHA_CARDS[who].includes(a.card)) return { state: s, error: 'هذي البطاقة مع شريكك.' };
+    if (dist(at, JAWATHA_BOARD) > 3) return { state: s, error: 'روح للوحة الخط الزمني عند المرشد.' };
+    if (a.slot < 0 || a.slot > 3 || s.placed[a.slot] !== null) return { state: s, error: 'هذي الخانة مشغولة.' };
+    if (s.placed.includes(a.card)) return { state: s, error: 'حطيت هالبطاقة.' };
+    const placed = s.placed.map((v, i) => (i === a.slot ? a.card : v));
+    if (placed.some(v => v === null)) return { state: { ...s, placed }, event: 'انحطت البطاقة على اللوحة.' };
+    const correct = placed.filter((v, i) => v === i).length;
+    if (correct === 4) return { state: { ...s, placed, timeline: true, lastCorrect: 4 }, event: 'الخط الزمني صحيح! الحين كل واحد يجاوب عن لوحة شريكه.' };
+    return { state: { ...s, placed: [null, null, null, null], mistakes: s.mistakes + 1, lastCorrect: correct }, event: `${correct.toLocaleString('ar-SA')} من ٤ في مكانها الصحيح. رتبوا من جديد وتكلموا عن بطاقاتكم.` };
+  }
+  if (a.kind === 'answer') {
+    if (!s.timeline) return { state: s, error: 'رتبوا الخط الزمني أولًا.' };
+    if (s.answered[who]) return { state: s, error: 'جاوبت.' };
+    if (a.choice !== JAWATHA_QUESTIONS[who].correct) return { state: { ...s, mistakes: s.mistakes + 1 }, event: 'الجواب مو صحيح. اسأل شريكك وش مكتوب في لوحته.' };
+    const answered = { ...s.answered, [who]: true };
+    const done = !!answered.p1 && !!answered.p2;
+    return { state: { ...s, answered, done }, event: done ? 'جمعتوا الأدلة كلها: اكتملت قصة مسجد جواثا.' : 'جواب صحيح. بانتظار شريكك.' };
+  }
+  return { state: s, error: 'غير متاح هنا.' };
+}
+
 /* ---------------- Messages ---------------- */
 
 export type ClientMsg =
@@ -274,7 +326,7 @@ export type ClientMsg =
   | { t: 'lobby' }
   | { t: 'stage'; stage: DuoStage };
 
-export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState; market: MarketDuoState;
+export interface RoomView { code: string; phase: 'lobby' | 'play'; stage: DuoStage; players: PlayerView[]; oasis: OasisDuoState; qarah: QarahDuoState; palace: PalaceDuoState; market: MarketDuoState; jawatha: JawathaDuoState;
   /** your own whisper from the guide */
   palaceClue?: string;
   /** only the symbols on YOUR wall (the server never sends the full code before the end) */
@@ -302,7 +354,7 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case 'ready': return typeof o.ready === 'boolean' ? { t: 'ready', ready: o.ready } : null;
     case 'start': return { t: 'start' };
     case 'lobby': return { t: 'lobby' };
-    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' || o.stage === 'market' ? { t: 'stage', stage: o.stage } : null;
+    case 'stage': return o.stage === 'oasis' || o.stage === 'qarah' || o.stage === 'palace' || o.stage === 'market' || o.stage === 'jawatha' ? { t: 'stage', stage: o.stage } : null;
     case 'pos': return num(o.x, -60, 60) && num(o.z, -60, 60) && num(o.yaw, -100, 100) && typeof o.moving === 'boolean' ? { t: 'pos', x: o.x as number, z: o.z as number, yaw: o.yaw as number, moving: o.moving } : null;
     case 'act': {
       const a = o.a as Record<string, unknown> | undefined;
@@ -314,6 +366,8 @@ export function parseClientMsg(raw: string): ClientMsg | null {
       if (a.kind === 'approve') return { t: 'act', a: { kind: 'approve' } };
       if (a.kind === 'reject') return { t: 'act', a: { kind: 'reject' } };
       if (a.kind === 'motif' && Number.isInteger(a.motif) && (a.motif as number) >= 0 && (a.motif as number) < 3) return { t: 'act', a: { kind: 'motif', motif: a.motif as number } };
+      if (a.kind === 'place' && Number.isInteger(a.card) && Number.isInteger(a.slot)) return { t: 'act', a: { kind: 'place', card: a.card as number, slot: a.slot as number } };
+      if (a.kind === 'answer' && Number.isInteger(a.choice)) return { t: 'act', a: { kind: 'answer', choice: a.choice as number } };
       if (a.kind === 'mark' && str(a.place, 12)) return { t: 'act', a: { kind: 'mark', place: a.place as string } };
       if (a.kind === 'lever') return { t: 'act', a: { kind: 'lever' } };
       if (a.kind === 'press') return { t: 'act', a: { kind: 'press' } };

@@ -207,6 +207,30 @@ async function market() {
   a.ws.close(); b.ws.close();
 }
 
+async function jawatha() {
+  const code = await createRoom();
+  const a = client(code, 'أ'); await a.ready; await a.until(x => x.you);
+  const b = client(code, 'ب'); await b.ready; await b.until(x => x.you);
+  a.send({ t: 'stage', stage: 'jawatha' }); await b.until(x => x.room.stage === 'jawatha');
+  a.send({ t: 'ready', ready: true }); b.send({ t: 'ready', ready: true });
+  await a.until(x => x.room.players.every(p => p.ready)); a.send({ t: 'start' });
+  await a.until(x => x.room.phase === 'play'); await b.until(x => x.room.phase === 'play');
+  await walk(a, { x: -1, z: 13 }, { x: -0.6, z: 8 }); await walk(b, { x: 1, z: 13 }, { x: 0, z: 8 });
+  a.send({ t: 'act', a: { kind: 'place', card: 1, slot: 1 } }); await sleep(150);
+  check('jawatha: you can only place your own cards', a.errors.some(e => /شريكك/.test(e.text)));
+  a.send({ t: 'act', a: { kind: 'place', card: 0, slot: 1 } }); a.send({ t: 'act', a: { kind: 'place', card: 2, slot: 2 } });
+  b.send({ t: 'act', a: { kind: 'place', card: 1, slot: 0 } }); b.send({ t: 'act', a: { kind: 'place', card: 3, slot: 3 } });
+  await sleep(400);
+  check('jawatha: a wrong order clears with evidence feedback', a.room.jawatha.mistakes === 1 && a.room.jawatha.lastCorrect === 2 && a.room.jawatha.placed.every(v => v === null));
+  for (const [c, cl, sl] of [[a, 0, 0], [b, 1, 1], [a, 2, 2], [b, 3, 3]]) { c.send({ t: 'act', a: { kind: 'place', card: cl, slot: sl } }); await sleep(120); }
+  check('jawatha: the right order completes the timeline', await a.until(x => x.room.jawatha.timeline));
+  a.send({ t: 'act', a: { kind: 'answer', choice: 1 } }); await sleep(150);
+  check('jawatha: a wrong answer counts', a.room.jawatha.mistakes === 2);
+  a.send({ t: 'act', a: { kind: 'answer', choice: 0 } }); b.send({ t: 'act', a: { kind: 'answer', choice: 1 } });
+  check('jawatha: both answers about the partner\'s sign finish the stage', await a.until(x => x.room.jawatha.done));
+  a.ws.close(); b.ws.close();
+}
+
 async function browsers() {
   const puppeteer = (await import('puppeteer')).default;
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -286,6 +310,7 @@ try { await protocol(); } catch (e) { check('protocol test crashed', false, Stri
 try { await qarah(); } catch (e) { check('qarah test crashed', false, String(e)); }
 try { await palace(); } catch (e) { check('palace test crashed', false, String(e)); }
 try { await market(); } catch (e) { check('market test crashed', false, String(e)); }
+try { await jawatha(); } catch (e) { check('jawatha test crashed', false, String(e)); }
 try { await browsers(); } catch (e) { check('browser test crashed', false, String(e)); }
 fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 2));
 const failed = results.filter(r => !r.ok).length;

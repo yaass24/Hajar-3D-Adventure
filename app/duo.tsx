@@ -15,7 +15,7 @@ import { EnginePosition } from '@/components/oasis-3d/OasisScene';
 import { createDuoRoom, DuoStatus, useDuoRoom } from '@/hooks/useDuoRoom';
 import { choiceOf, DuoOasisProps, DuoPartner, DuoSelfRing, SLOT_COLOR } from '@/components/duo/DuoOasisProps';
 import {
-  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, MARKET_BUDGET, MARKET_ITEMS, MARKET_MOTIFS, MARKET_SHOPS, MarketItem, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
+  Bin, BIN_NAMES, DUO_BUNCHES, DUO_HANDLES, DUO_PALMS, DUO_STAGES, DUO_TABLE, DUO_TARGET, isRoomCode, JAWATHA_BOARD, JAWATHA_CARDS, JAWATHA_EVENTS, JAWATHA_QUESTIONS, JAWATHA_SIGNS, MARKET_BUDGET, MARKET_ITEMS, MARKET_MOTIFS, MARKET_SHOPS, MarketItem, PALACE_PLACES, QARAH_SPOTS, QARAH_SYMBOLS, REACH, RoomView, Slot,
 } from '@/shared/duo';
 import { WorldView } from '@/components/adventure-3d/WorldView';
 import { DuoPalaceProps, DuoQarahProps } from '@/components/duo/DuoQarahProps';
@@ -25,6 +25,7 @@ const ROLE: Record<Slot, string> = { p1: 'الحاصد', p2: 'الفارز' };
 const QARAH_ROLE: Record<Slot, string> = { p1: 'مستكشف الكهف الغربي', p2: 'مستكشف الشق الشرقي' };
 const PALACE_ROLE: Record<Slot, string> = { p1: 'يعرف بداية الجولة', p2: 'يعرف نهاية الجولة' };
 const MARKET_ROLE: Record<Slot, string> = { p1: 'مشتري الممرات الغربية', p2: 'مشتري الممرات الشرقية' };
+const JAWATHA_ROLE: Record<Slot, string> = { p1: 'قارئ لوحة البناء', p2: 'قارئ لوحة الجمعة' };
 const SYMBOL_COLORS = ['#3E6B4E', '#D99A2B', '#2F6F9A', '#A0643A', '#7A4E9A', '#A8432F'];
 const STATUS_TEXT: Record<DuoStatus, string> = {
   idle: '', connecting: 'جارٍ الاتصال…', online: 'متصل', reconnecting: 'انقطع الاتصال، نعيد المحاولة…',
@@ -44,7 +45,7 @@ export default function Duo() {
     setJoining(true);
     try { enter(await createDuoRoom()); } catch (e) { alert(String((e as Error).message)); } finally { setJoining(false); }
   }} onJoin={enter} busy={joining} />;
-  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'palace' ? <DuoPalace room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'market' ? <DuoMarket room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
+  if (duo.room?.phase === 'play' && duo.you) return duo.room.stage === 'qarah' ? <DuoQarah room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'palace' ? <DuoPalace room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'market' ? <DuoMarket room={duo.room} you={duo.you} duo={duo} /> : duo.room.stage === 'jawatha' ? <DuoJawatha room={duo.room} you={duo.you} duo={duo} /> : <DuoOasis room={duo.room} you={duo.you} duo={duo} />;
   return <Lobby code={code} duo={duo} onLeave={() => { setCode(null); if (Platform.OS === 'web') router.setParams({ room: '' }); }} />;
 }
 
@@ -101,7 +102,7 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
       return <View key={slot} style={[s.player, { borderColor: SLOT_COLOR[slot] }]} testID={`duo-seat-${slot}`}>
         <View style={[s.dot, { backgroundColor: SLOT_COLOR[slot] }]} />
         <View style={{ flex: 1 }}>
-          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : duo.room?.stage === 'palace' ? PALACE_ROLE : duo.room?.stage === 'market' ? MARKET_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
+          <T weight="bold" style={s.body}>{`${SLOT_NAME[slot]} · ${(duo.room?.stage === 'qarah' ? QARAH_ROLE : duo.room?.stage === 'palace' ? PALACE_ROLE : duo.room?.stage === 'market' ? MARKET_ROLE : duo.room?.stage === 'jawatha' ? JAWATHA_ROLE : ROLE)[slot]}${slot === duo.you ? ' (أنت)' : ''}`}</T>
           <T style={s.small}>{p ? `${p.name}${p.connected ? '' : ' · غير متصل'}` : 'بانتظار لاعب…'}</T>
         </View>
         <T weight="bold" style={{ color: p?.ready ? C.good : C.soft }}>{p ? (p.ready ? 'جاهز' : 'غير جاهز') : ''}</T>
@@ -110,7 +111,9 @@ function Lobby({ code, duo, onLeave }: { code: string; duo: ReturnType<typeof us
     <View style={s.card}>
       <T weight="black" style={s.h2}>اختيار المرحلة</T>
       <View style={{ gap: 8 }}>{DUO_STAGES.map(st => <GameButton key={st.key} testID={`duo-stage-${st.key}`} small variant="cream" icon={duo.room?.stage === st.key ? 'check' : 'map'} label={st.name} onPress={() => duo.send({ t: 'stage', stage: st.key })} />)}</View>
-      <T style={s.small}>{duo.room?.stage === 'market'
+      <T style={s.small}>{duo.room?.stage === 'jawatha'
+        ? 'تحقيق تاريخي باحترام حول المسجد: كل لاعب معه بطاقتين من قصة المسجد ولوحة يقرأها. رتبوا الخط الزمني معًا، وبعدها كل واحد يجاوب عن اللوحة اللي قرأها شريكه.'
+        : duo.room?.stage === 'market'
         ? `ميزانية مشتركة ${MARKET_BUDGET} ريال. كل لاعب يشتري من دكاكين ممراته بس، ويشوف أسعارها بس: قارنوا الأسعار بالكلام. الزجاجة شراء كبير يحتاج موافقة الثاني، وفي الأخير تتفقون على نقش الملصق.`
         : duo.room?.stage === 'palace'
         ? 'المرشد يهمس لكل لاعب بجزء من مسار الجولة: واحد يعرف البداية والثاني يعرف النهاية. تفاهموا على الترتيب، وكل محطة تنختم بس إذا كنتم الاثنين عندها.'
@@ -497,6 +500,86 @@ function DuoMarket({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnT
       <View style={{ flex: 1 }}>
         <GameButton testID="duo-interact" icon="shopping-bag" disabled={!active || !here} label={here ? `ادخل ${here.name}` : 'روح لدكان عليه حلقة صفراء'} onPress={interact} />
       </View>
+    </View>
+  </View>;
+}
+
+/** المرحلة ٥ الثنائية: split timeline cards, one sign each, and questions about the sign only the partner read. */
+function DuoJawatha({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnType<typeof useDuoRoom> }) {
+  const stage = STAGES[4];
+  const { state, setCameraMode } = useGame();
+  const { bottom } = useEdges();
+  const compact = useCompactLandscape();
+  const partner: Slot = you === 'p1' ? 'p2' : 'p1';
+  const mine = room.players.find(p => p.slot === you)!;
+  const engine = useRef<{ x: number; z: number; yaw: number }>({ x: mine.x, z: mine.z, yaw: mine.yaw });
+  const input = useRef<MoveInput>({ x: 0, y: 0 });
+  const orbit = useRef(0);
+  const [pos, setPos] = useState({ x: mine.x, z: mine.z });
+  const [ready, setReady] = useState(false);
+  const [card, setCard] = useState<number | null>(null);
+  const { notice, showNotice } = useTransientNotice();
+  const j = room.jawatha;
+  const partnerSeat = room.players.find(p => p.slot === partner);
+  const sent = useRef({ x: mine.x, z: mine.z, yaw: mine.yaw, moving: false });
+  useEffect(() => { if (duo.event) { showNotice(duo.event.text); if (!duo.event.error) tap('success'); } }, [duo.event]);
+  useEffect(() => {
+    const id = setInterval(() => {
+      const e = engine.current, last = sent.current, mv = Math.hypot(input.current.x, input.current.y) > 0.05;
+      if (Math.hypot(e.x - last.x, e.z - last.z) > 0.03 || Math.abs(e.yaw - last.yaw) > 0.05 || mv !== last.moving) {
+        duo.send({ t: 'pos', x: e.x, z: e.z, yaw: e.yaw, moving: mv }); sent.current = { x: e.x, z: e.z, yaw: e.yaw, moving: mv };
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, []);
+  const active = ready && duo.status === 'online';
+  if (Platform.OS === 'web' && typeof window !== 'undefined') (window as unknown as { __hajarDuoPlay: unknown }).__hajarDuoPlay = { active, ready, engine: engine.current };
+  const atBoard = Math.hypot(JAWATHA_BOARD.x - pos.x, JAWATHA_BOARD.z - pos.z) < 3;
+  const sign = JAWATHA_SIGNS[you];
+  const atSign = Math.hypot(sign.x - pos.x, sign.z - pos.z) < 2.6;
+  const { keyboard } = useKeyboardMovement(input, active, () => {});
+  const { gamepad } = useGamepadMovement(input, active, () => {}, () => {}, () => {});
+  const device = useInputProfile();
+  const showJoystick = !keyboard && !gamepad && (device.touch || !device.finePointer);
+  const myCards = JAWATHA_CARDS[you].filter(c => !j.placed.includes(c));
+  const q = JAWATHA_QUESTIONS[you];
+  if (j.done) return <View style={[s.page, s.pageInner, { justifyContent: 'center' }]} testID="duo-complete">
+    <T weight="black" style={[s.h1, { textAlign: 'center' }]}>اكتملت قصة مسجد جواثا</T>
+    {JAWATHA_EVENTS.map((e, i) => <T key={i} style={[s.body, { textAlign: 'center' }]}>{`${(i + 1).toLocaleString('ar-SA')}. ${e}`}</T>)}
+    <T style={[s.small, { textAlign: 'center' }]}>{`الأخطاء: ${j.mistakes.toLocaleString('ar-SA')} · المصادر: سعوديبيديا، عكاظ`}</T>
+    <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
+  </View>;
+  return <View style={s.root}>
+    <WorldView stage="jawatha" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+      completed={['guide']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
+      onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
+      extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={[JAWATHA_BOARD, sign]} stamped={j.timeline ? 1 : 0} /></>} />
+    <HUD stage={stage} cameraMode={state.cameraMode} onCameraModeChange={setCameraMode} counter={`${j.placed.filter(v => v !== null).length.toLocaleString('ar-SA')}/٤`}
+      objective={!j.timeline ? 'اقرأ لوحتك (حلقة صفراء)، وحط بطاقاتك على لوحة الخط الزمني عند المرشد بالترتيب.' : j.answered[you] ? 'بانتظار شريكك يجاوب.' : 'جاوب عن اللوحة اللي قرأها شريكك: اسأله.'} onPause={() => duo.send({ t: 'lobby' })} />
+    <View style={s.duoBar} testID="duo-hud">
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[you] }]} /><T weight="bold" style={s.barText}>{`أنت: ${JAWATHA_ROLE[you]}`}</T>
+      <View style={[s.dot, { backgroundColor: SLOT_COLOR[partner] }]} /><T style={s.barText}>{`${partnerSeat?.name ?? 'شريكك'}${partnerSeat?.connected ? '' : ' · غير متصل'}`}</T>
+      <T style={[s.barText, { opacity: 0.8 }]}>{`· الأخطاء ${j.mistakes.toLocaleString('ar-SA')}`}</T>
+    </View>
+    <View style={{ flex: 1 }} pointerEvents="none" />
+    {atSign ? <View style={[s.card, s.panel]} testID="duo-sign"><T weight="bold" style={s.body}>{sign.text}</T><T style={s.small}>هذي اللوحة تقرأها أنت بس. شريكك بيحتاجها في السؤال الأخير.</T></View> : null}
+    {atBoard && !j.timeline ? <View style={[s.card, s.panel]} testID="duo-board">
+      <T weight="bold" style={s.body}>الخط الزمني (من الأقدم)</T>
+      {j.placed.map((v, i) => <Pressable key={i} testID={`duo-slot-${i}`} disabled={v !== null || card === null} onPress={() => { if (card !== null) { duo.send({ t: 'act', a: { kind: 'place', card, slot: i } }); setCard(null); } }}
+        style={[s.row, { padding: 8, borderWidth: 1, borderColor: card !== null && v === null ? C.yellow : C.line, borderRadius: 6 }]}>
+        <T weight="black" style={{ color: C.yellow }}>{(i + 1).toLocaleString('ar-SA')}</T>
+        <T style={[s.body, { flex: 1 }]}>{v === null ? (card !== null ? 'حط البطاقة هنا' : '—') : JAWATHA_EVENTS[v]}</T>
+      </Pressable>)}
+      <T style={s.small}>بطاقاتك (اختر وحدة وبعدين خانتها):</T>
+      {myCards.map(c => <GameButton key={c} small variant={card === c ? undefined : 'cream'} testID={`duo-card-${c}`} label={JAWATHA_EVENTS[c]} onPress={() => setCard(c)} />)}
+    </View> : null}
+    {j.timeline && !j.answered[you] ? <View style={[s.card, s.panel]} testID="duo-question">
+      <T weight="bold" style={s.body}>{q.q}</T>
+      {q.options.map((o, i) => <GameButton key={i} small variant="cream" testID={`duo-answer-${i}`} label={o} onPress={() => duo.send({ t: 'act', a: { kind: 'answer', choice: i } })} />)}
+    </View> : null}
+    <GameNotice text={notice} offset={174} />
+    <View style={[s.controls, { paddingBottom: bottom + 8 }]}>
+      {showJoystick ? <Joystick size={compact ? 84 : 108} disabled={!active} onMove={(x, y) => { input.current = { x, y }; }} /> : <KeyboardHint controller={gamepad} />}
     </View>
   </View>;
 }
