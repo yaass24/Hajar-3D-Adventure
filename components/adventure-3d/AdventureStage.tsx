@@ -16,7 +16,6 @@ import { WorldHeartbeat, WorldView } from './WorldView';
 import { MissionTasks } from './MissionTasks';
 import { AchievementCard } from './AchievementCard';
 import { palette as P } from '@/constants/colors';
-import { LIGHT_SUCCESS } from '@/constants/qarahLight';
 import { UqairFishing } from './UqairFishing';
 import { UQAIR_FISH_SPOT } from './UqairLandmarks';
 import { ASFAR_INFO, FARMS_INFO, HARAH_INFO, JAWATHA_INFO } from '@/constants/newStagesInfo';
@@ -152,7 +151,6 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
   const availableMotifs: DesignMotif[] = ['none', ...(adv.patterns.includes('rock') ? ['rock' as const] : []), ...(adv.patterns.includes('arch') ? ['arch' as const] : []), ...(adv.patterns.length >= 2 ? ['both' as const] : [])];
   const commit = (newData: WorldProgress) => { live.current = newData; setData(newData); };
   const change = (name: string, value: MissionValues[string]) => {
-    if (world === 'qarah' && name === 'angle' && typeof value === 'number') orbit.current = (value - 4) * Math.PI / 12;
     commit({ ...live.current, values: { ...live.current.values, [name]: value } });
     if (world === 'uqair' && name === 'unloaded') { input.current = { x: 0, y: 0 }; setPanel(null); }
   };
@@ -293,7 +291,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     <View style={StyleSheet.absoluteFill}>
       {worldView}
     </View>
-    {layoutWorldSigns((heartbeat.signs ?? []).filter(sign => !(world === 'qarah' && sign.id === 'light' && data.done.includes('light'))), screenWidth).map(sign => {
+    {layoutWorldSigns((heartbeat.signs ?? []), screenWidth).map(sign => {
       const entrance = sign.id === 'exhibition-entrance';
       const finished = !entrance && data.done.includes(sign.id);
       return <View key={sign.id} pointerEvents="none" style={[s.worldSign, entrance && s.exhibitionWorldSign, finished && s.worldSignDone, { left: sign.left, top: sign.top, width: sign.w }]}>
@@ -304,7 +302,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
       objective={allDone ? 'اكتملت مهام المكان. احفظ إنجازك وانتقل.' : world === 'uqair' ? uqairObjective(data, nearby?.id) : world === 'palace' && next !== 'guide' ? 'امشِ خلف الجد، وانتظره عند القرينة قبل التفاعل.' : WORLD_NODES[world].find(n => n.id === next)?.name ?? stage.goal}
       counter={world === 'uqair' ? uqairCounter(data, panel) : `${data.done.length.toLocaleString('ar-SA')}/${MISSION_IDS[world].length.toLocaleString('ar-SA')}`} onPause={() => setPaused(true)} />
     <View style={{ flex: 1 }} pointerEvents="box-none">
-      {heartbeat.label.visible && ready && !(world === 'qarah' && selected === 'light') && !(heartbeat.signs ?? []).some(sg => sg.id === selected) ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
+      {heartbeat.label.visible && ready && !(heartbeat.signs ?? []).some(sg => sg.id === selected) ? <View pointerEvents="none" style={[s.marker, { left: Math.max(8, Math.min(heartbeat.label.x - 70, screenWidth - 168)), top: Math.max(8, heartbeat.label.y - 180) }]}><T weight="bold" style={{ fontSize: 12, color: P.cream }}>{WORLD_NODES[world].find(n => n.id === selected)?.name}</T></View> : null}
       {!ready && !failed ? <View style={s.loading}><View style={s.loadingCard}><ActivityIndicator color={P.cream} size="large" /><T weight="bold" style={{ color: P.cream, textAlign: 'center', fontSize: 16 }}>جاري تجهيز {stage.name}…</T><T style={{ color: 'rgba(255,250,241,0.8)', textAlign: 'center', fontSize: 13 }}>قد يستغرق ذلك لحظات على بعض الأجهزة</T></View></View> : null}
     </View>
     <GameNotice text={notice} />

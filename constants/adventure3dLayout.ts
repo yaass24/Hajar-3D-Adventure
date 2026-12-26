@@ -64,15 +64,15 @@ export const INTERACTION_RANGE = 2.3;
 
 export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
   qarah: [
-    { id: 'echo', name: 'كهف الصدى', kind: 'puzzle', x: -7, z: 5 },
-    { id: 'light', name: 'شق الضوء', kind: 'puzzle', x: 6, z: -2 },
-    { id: 'shadow', name: 'ساعة الظل', kind: 'puzzle', x: -5, z: -12 },
+    { id: 'echo', name: 'محرار المغارة', kind: 'puzzle', x: -7, z: 5 },
+    { id: 'light', name: 'عينات الصخر', kind: 'puzzle', x: 6, z: -2 },
+    { id: 'shadow', name: 'إطلالة الخريطة', kind: 'puzzle', x: -5, z: -12 },
   ],
   palace: [
     { id: 'guide', name: 'المرشد', kind: 'npc', x: 0, z: 7 },
-    { id: 'courtyard', name: 'بئر الفناء', kind: 'checkpoint', x: -5, z: 1 },
-    { id: 'corridor', name: 'الرواق الطويل', kind: 'checkpoint', x: 4, z: -6 },
-    { id: 'room', name: 'غرفة النوافذ', kind: 'checkpoint', x: 0, z: -14 },
+    { id: 'courtyard', name: 'جدار الفناء', kind: 'checkpoint', x: -5, z: 1 },
+    { id: 'corridor', name: 'أدلة الرواق', kind: 'checkpoint', x: 4, z: -6 },
+    { id: 'room', name: 'قصة القصر', kind: 'checkpoint', x: 0, z: -14 },
   ],
   market: [
     // the shops are inside the side alleys (ممرات), not out in the main nave

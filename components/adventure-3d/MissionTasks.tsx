@@ -10,7 +10,6 @@ import { BISHT_DESIGNS, DesignMotif, PACKAGING_STYLES } from '@/constants/advent
 import { WorldKey, WorldNode } from '@/constants/adventure3dLayout';
 import { MissionValues, UQAIR_SORT_MATCHES, uqairCargoSorted, WorldProgress } from '@/constants/worldProgress';
 import { palette as P } from '@/constants/colors';
-import { LIGHT_SUCCESS, lightAligned, lightRotations, rotateLightStone } from '@/constants/qarahLight';
 
 interface Props {
   stage: WorldKey; node: WorldNode; data: WorldProgress;
@@ -25,7 +24,7 @@ const nums = (v: unknown, fallback: number[] = []) => Array.isArray(v) ? v.filte
 const strings = (v: unknown) => Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 const MOTIF_NAMES: Record<DesignMotif, string> = { none: 'بلا نقش', rock: 'نقش القارة', arch: 'قوس القصر', both: 'القارة والقصر معًا' };
 export function MissionTasks(p: Props) {
-  if (p.data.done.includes(p.node.id)) return <T accessibilityRole="alert" style={s.text}>{p.stage === 'qarah' && p.node.id === 'light' ? LIGHT_SUCCESS : 'اكتشفت هذا الركن بالفعل. تابع العلامة التالية، أو أعد المرحلة من قائمة الاستراحة.'}</T>;
+  if (p.data.done.includes(p.node.id)) return <T accessibilityRole="alert" style={s.text}>{'اكتشفت هذا الركن بالفعل. تابع العلامة التالية، أو أعد المرحلة من قائمة الاستراحة.'}</T>;
   return p.stage === 'qarah' ? <QarahTask {...p} /> :
     p.stage === 'palace' ? <PalaceTask {...p} /> :
       p.stage === 'market' ? <MarketTask {...p} /> :
@@ -61,76 +60,127 @@ function CargoSymbol({ kind, size = 36 }: { kind: CargoSymbolKind; size?: number
     </> : null}
   </Svg>;
 }
+const QARAH_SRC = 'المصدر: سعوديبيديا — جبل القارة';
+/** Jabal Al-Qarah: three hands-on lessons, each from a verified Saudipedia fact. */
 function QarahTask({ node, data, change, solve, fail }: Props) {
-  const rotations = lightRotations(data.values.rotations);
-  const rotationRef = useRef(rotations);
-  rotationRef.current = rotations;
-  const lightReported = useRef(false);
-  const completeLight = (steps: number[]) => {
-    if (lightReported.current || !lightAligned(steps)) return;
-    lightReported.current = true;
-    solve('light', { rotations: steps });
-  };
-  useEffect(() => {
-    // Also recover a save made after alignment but before the completion callback.
-    if (node.id === 'light') completeLight(rotations);
-  }, [node.id, data.values.rotations, solve]);
   if (node.id === 'echo') {
-    const path = nums(data.values.path);
-    const route = [6, 3, 4, 1, 2];
+    // measure the cave: step in with the thermometer, read it, then say what you found
+    const step = number(data.values.step);
+    const temps = [44, 36, 27, 20];
+    const t = temps[Math.min(step, 3)];
+    const pct = (t - 15) / 35;
     return <View style={s.gap}>
-      <T style={s.text}>امشِ فوق الحجارة المتصلة من المدخل أسفل اليسار إلى المخرج أعلى اليمين.</T>
-      <View style={s.grid}>
-        {Array.from({ length: 9 }, (_, i) => <Pressable key={i} testID={`qarah-path-${i}`} accessibilityLabel={`الحجر ${i + 1}`} style={[s.tile, !route.includes(i) && s.blocked, path.includes(i) && s.selected]} onPress={() => {
-          if (path.includes(i)) return;
-          if (route[path.length] !== i) { change('path', []); fail('هذا المسار مقطوع. ابدأ من المدخل واتبع اتصال الحجارة.'); return; }
-          const next = [...path, i]; change('path', next);
-          if (next.length === route.length) solve(node.id);
-        }}>
-          <Feather name={i === 6 ? 'log-in' : i === 2 ? 'log-out' : path.includes(i) ? 'check' : 'minus'} size={22} color={P.date} />
-        </Pressable>)}
-      </View>
+      <T weight="bold" style={s.text}>قِس حرارة المغارة بالمحرار</T>
+      <T style={s.text}>برا الجبل الظهر حار. ادخل المغارة خطوة خطوة وراقب المحرار.</T>
+      <View style={s.thermo}><View style={[s.thermoFill, { height: `${Math.round(pct * 100)}%`, backgroundColor: t > 30 ? '#C8553D' : '#3D7EA6' }]} /></View>
+      <T weight="black" style={[s.text, { textAlign: 'center', fontSize: 22 }]}>{`${t.toLocaleString('ar-SA')}°`}</T>
+      <T style={[s.text, { textAlign: 'center' }]}>{['عند مدخل المغارة', 'خطوة للداخل', 'أعمق في الممر', 'في قلب المغارة'][Math.min(step, 3)]}</T>
+      {step < 3 ? <GameButton label="ادخل خطوة" icon="arrow-left" testID="qarah-step-in" onPress={() => change('step', step + 1)} /> : <>
+        <T style={s.text}>كم تبقى حرارة مغارات القارة تقريبًا في عز الصيف؟</T>
+        <View style={s.row}>{[['20', 'حوالي ٢٠°'], ['40', 'حوالي ٤٠°'], ['0', 'تحت الصفر']].map(([k, l]) => <Choice key={k} testID={`qarah-temp-${k}`} label={l} onPress={() => k === '20' ? solve(node.id) : fail(k === '40' ? 'هذي حرارة برا الجبل. شوف قراءة المحرار في قلب المغارة.' : 'المغارة باردة بس مو متجمدة. ارجع للمحرار.')} />)}</View>
+      </>}
+      <T style={s.note}>{`في الجبل ١٢ مغارة، وتبقى حرارتها حوالي ٢٠° حتى لما تتجاوز الحرارة برا ٤٠°. ${QARAH_SRC}`}</T>
     </View>;
   }
   if (node.id === 'light') {
+    // inspect three rock samples and pick the one the mountain is made of
+    const seen = strings(data.values.seen);
+    const SAMPLES = [
+      { id: 'sed', name: 'صخر رسوبي', look: 'طبقات فوق بعض، لونه يميل للأحمر، وينفرك بالإصبع.', colors: ['#B5643F', '#C98A5B', '#A9573A', '#D19A6A'] },
+      { id: 'bas', name: 'صخر بركاني (بازلت)', look: 'أسود ثقيل فيه فقاعات صغيرة، بلا طبقات.', colors: ['#2B2B2E', '#3A3A3E', '#2B2B2E', '#3A3A3E'] },
+      { id: 'gra', name: 'جرانيت', look: 'حبيبات بيضاء وسوداء ووردية متداخلة، صلب جدًا.', colors: ['#D8CFC8', '#6B6060', '#E2B9AE', '#D8CFC8'] },
+    ];
     return <View style={s.gap}>
-      <T style={s.text}>أدر القطع حتى تصطف الشقوق عموديًا. اتبع اتجاه الضوء.</T>
-      <View style={s.row}>{rotations.map((r, i) => <Pressable key={i} testID={`qarah-rotate-${i}`} accessibilityRole="button" accessibilityLabel={`أدر الحجر ${i + 1}`} accessibilityValue={{ text: lightAligned([r, 0, 0]) ? 'الخط عمودي' : 'الخط أفقي' }} onPress={() => {
-        if (lightReported.current) return;
-        const next = rotateLightStone(rotationRef.current, i);
-        rotationRef.current = next;
-        change('rotations', next); completeLight(next);
-      }} style={s.stone}>
-        <View style={{ height: 44, width: 7, backgroundColor: P.gold, transform: [{ rotate: `${r * 90}deg` }] }} />
-        <T style={{ fontSize: 11 }}>أدر الحجر</T>
-      </Pressable>)}</View>
+      <T weight="bold" style={s.text}>افحص عينات الصخر</T>
+      <T style={s.text}>المرشد جاب ثلاث عينات. اضغط على كل وحدة وتفحّصها، بعدين اختر الصخر اللي يتكوّن منه جبل القارة.</T>
+      {SAMPLES.map(x => <Pressable key={x.id} testID={`qarah-rock-${x.id}`} accessibilityRole="button" onPress={() => { if (!seen.includes(x.id)) change('seen', [...seen, x.id]); }} style={[s.choice, { justifyContent: 'flex-start' }]}>
+        <View style={{ width: 40, height: 40, borderRadius: 8, overflow: 'hidden' }}>{x.colors.map((c, i) => <View key={i} style={{ flex: 1, backgroundColor: c }} />)}</View>
+        <T style={[s.text, { flex: 1 }]}>{seen.includes(x.id) ? `${x.name}: ${x.look}` : 'اضغط لتفحص العينة'}</T>
+      </Pressable>)}
+      {seen.length === 3 ? <View style={s.row}>{SAMPLES.map(x => <Choice key={x.id} testID={`qarah-pick-${x.id}`} label={x.name} onPress={() => x.id === 'sed' ? solve(node.id) : fail('قارن لون صخور الجبل حولك: طبقات تميل للأحمر.')} />)}</View> : null}
+      <T style={s.note}>{`جبل القارة من صخور رسوبية تميل للون الأحمر. ${QARAH_SRC}`}</T>
     </View>;
   }
-  const angle = number(data.values.angle);
+  // the lookout: place the mountain on the map, then name the villages around it
+  const spot = typeof data.values.spot === 'string' ? data.values.spot : '';
+  const villages = strings(data.values.villages);
+  const OK_V = ['القارة', 'الدالوة', 'التهيمية', 'التويثير'];
+  const ALL_V = ['القارة', 'العقير', 'الدالوة', 'التهيمية', 'جواثا', 'التويثير'];
   return <View style={s.gap}>
-    <T style={s.text}>طابق الظل مع العلامة بتحريك موضع المشاهدة. هذا لغز خيالي، لا حقيقة أثرية.</T>
-    <View style={s.shadowTrack}><View style={[s.target, { left: '66.666%' }]} /><View style={[s.shadowDot, { left: `${angle / 6 * 100}%` }]} /></View>
-    <View style={s.row}>
-      <GameButton small label="يسار" icon="arrow-left" onPress={() => change('angle', Math.max(0, angle - 1))} />
-      <GameButton small label="يمين" icon="arrow-right" testID="qarah-shadow-right" onPress={() => change('angle', Math.min(6, angle + 1))} />
-    </View>
-    <GameButton label="ثبّت موضع النظر" testID="qarah-shadow-check" onPress={() => angle === 4 ? solve(node.id) : fail('الظل لم يتطابق بعد؛ قرّب موضعه من إطار العلامة.')} />
+    <T weight="bold" style={s.text}>من الإطلالة: وين الجبل على الخريطة؟</T>
+    {spot !== 'e' ? <>
+      <T style={s.text}>جبل القارة على بُعد حوالي ١٥ كم من مدينة الهفوف. في أي اتجاه منها؟</T>
+      <Svg width="100%" height={150} viewBox="0 0 200 150">
+        <Rect x={0} y={0} width={200} height={150} rx={12} fill="#E9DFC8" />
+        <Path d="M100 75 m-9 0 a9 9 0 1 0 18 0 a9 9 0 1 0 -18 0" fill="#7A5A3A" />
+        <Line x1={100} y1={10} x2={100} y2={30} stroke="#5A4A37" strokeWidth={2} />
+        <Path d="M100 6 l-5 8 h10 z" fill="#5A4A37" />
+      </Svg>
+      <T style={[s.text, { textAlign: 'center', marginTop: -8 }]}>الهفوف في الوسط · السهم للشمال</T>
+      <View style={s.row}>{[['n', 'شمالها'], ['e', 'شرقها'], ['s', 'جنوبها'], ['w', 'غربها']].map(([k, l]) => <Choice key={k} testID={`qarah-dir-${k}`} label={l} onPress={() => k === 'e' ? change('spot', 'e') : fail('مو هذا الاتجاه. الجبل وسط الواحة جهة شروق الشمس من الهفوف.')} />)}</View>
+    </> : <>
+      <T style={s.text}>صح، شرق الهفوف. الحين اختر القرى اللي يطل عليها الجبل (أربع قرى).</T>
+      <View style={s.row}>{ALL_V.map(v => <Choice key={v} testID={`qarah-v-${v}`} label={v} selected={villages.includes(v)} mark={villages.includes(v) ? 'check' : undefined} onPress={() => {
+        if (!OK_V.includes(v)) { fail(v === 'العقير' ? 'العقير على ساحل الخليج، بعيد عن الجبل.' : 'جواثا في شمال الواحة، مو حول جبل القارة.'); return; }
+        const next = villages.includes(v) ? villages : [...villages, v]; change('villages', next);
+        if (next.length === OK_V.length) solve(node.id);
+      }} />)}</View>
+    </>}
+    <T style={s.note}>{`يقع الجبل وسط الواحة على بُعد نحو ١٥ كم شرق الهفوف، ويطل على قرى القارة والدالوة والتهيمية والتويثير. ${QARAH_SRC}`}</T>
   </View>;
 }
-function PalaceTask({ node, solve, fail }: Props) {
+function PalaceTask({ node, data, change, solve, fail }: Props) {
   if (node.id === 'guide') return <View style={s.gap}>
     <T weight="bold" style={s.text}>الجد · مرشد خيالي</T>
     <T style={s.text}>«إذا تبي تعرف سر هجر، اتبعني!»</T>
     <T style={s.text}>اتبع الجد إلى علامات الاكتشاف الثلاث. إذا ابتعدت، ينتظرك.</T>
     <GameButton label="أتبع الجد" testID="palace-follow-guide" onPress={() => solve(node.id)} />
   </View>;
-  const clues: Record<string, { text: string; options: string[]; correct: number }> = {
-    courtyard: { text: 'تأمّل الفناء المفتوح: أي وصف يشرح ارتباطه بالممرات المحيطة؟', options: ['يسمح بالضوء والهواء وتلتف حوله الأروقة', 'غرفة مغلقة بلا منافذ', 'جدار مصمت يفصل كل أجزاء القصر'], correct: 0 },
-    corridor: { text: 'لتصميم ملصق العبوة، أي تفصيل يستلهم إيقاع هذا الرواق؟', options: ['خط عشوائي لا يتكرر', 'تتابع الأقواس المتصلة فوق الأعمدة', 'دوائر معدنية معلقة في الهواء'], correct: 1 },
-    room: { text: 'القبة البيضاء والمئذنة من ملامح مسجد القصر. أي وصف أدق لجولتنا؟', options: ['مخطط أثري دقيق لكل غرفة', 'إثبات أن كل أبواب القصر متطابقة', 'مشهد فني مستلهم من المعلم وصوره، وليس مخططًا تاريخيًا دقيقًا'], correct: 2 },
+  const SRC = 'المصدر: سعوديبيديا — قصر إبراهيم الأثري ومسجد القبة';
+  const picked = strings(data.values[`${node.id}Picked`]);
+  const pick = (v: string, ok: string[], wrong: string) => {
+    if (!ok.includes(v)) { fail(wrong); return; }
+    const next = picked.includes(v) ? picked : [...picked, v];
+    change(`${node.id}Picked`, next);
+    if (next.length === ok.length) solve(node.id);
   };
-  const clue = clues[node.id];
-  return <View style={s.gap}><T style={s.text}>{clue.text}</T>{clue.options.map((o, i) => <Choice key={i} testID={`palace-answer-${i}`} label={o} onPress={() => i === clue.correct ? solve(node.id) : fail('تأمّل المشهد مع الجد مرة أخرى قبل اختيار القرينة.')} />)}</View>;
+  if (node.id === 'courtyard') {
+    // inspect the walls and the roof: what was the palace built from?
+    const OK = ['طين مخلوط بالقش', 'جذوع النخيل', 'خشب الشندل'];
+    return <View style={s.gap}>
+      <T weight="bold" style={s.text}>افحص الجدار والسقف</T>
+      <T style={s.text}>المس الجدار وارفع عينك للسقف. اختر المواد الثلاث اللي انبنى منها القصر.</T>
+      <View style={s.row}>{['طين مخلوط بالقش', 'إسمنت مسلّح', 'جذوع النخيل', 'حديد', 'خشب الشندل', 'زجاج'].map(v => <Choice key={v} testID={`palace-mat-${v}`} label={v} selected={picked.includes(v)} mark={picked.includes(v) ? 'check' : undefined} onPress={() => pick(v, OK, `${v} ما كان من مواد البناء وقتها. شوف لون الجدار وخشب السقف.`)} />)}</View>
+      <T style={s.note}>{`جدران القصر من الطين المخلوط بالقش، والأسقف من جذوع النخيل وخشب الشندل والحجارة. ${SRC}`}</T>
+    </View>;
+  }
+  if (node.id === 'corridor') {
+    // collect evidence of what stands inside the walls
+    const OK = ['مبنى الديوان', 'مسجد القبة', 'حمّام تركي'];
+    return <View style={s.gap}>
+      <T weight="bold" style={s.text}>اجمع أدلة: وش داخل أسوار القصر؟</T>
+      <T style={s.text}>امشِ مع الرواق وتعرّف على المباني. اختر الثلاثة الموجودة داخل القصر.</T>
+      <View style={s.row}>{['مبنى الديوان', 'ميناء', 'مسجد القبة', 'سوق التمور', 'حمّام تركي'].map(v => <Choice key={v} testID={`palace-part-${v}`} label={v} selected={picked.includes(v)} mark={picked.includes(v) ? 'check' : undefined} onPress={() => pick(v, OK, `${v} مو داخل القصر.`)} />)}</View>
+      <T style={s.note}>{`يضم القصر مبنى الديوان ومسجدًا ذا قبة وحمّامًا تركيًا، وهو أبرز تراث عمراني من الفترة العثمانية في الهفوف. ${SRC}`}</T>
+    </View>;
+  }
+  // order the palace's story on a timeline
+  const ORDER = ['qubba', 'afaisan', 'abdulaziz'];
+  const EV: Record<string, string> = {
+    abdulaziz: 'الملك عبدالعزيز يستعيد الأحساء (1331هـ / 1913م)',
+    qubba: 'بناء مسجد القبة داخل الأسوار (974–979هـ / 1566–1571م)',
+    afaisan: 'إبراهيم بن عفيصان حاكمًا على الأحساء في الدولة السعودية الأولى، ومنه اسم القصر',
+  };
+  return <View style={s.gap}>
+    <T weight="bold" style={s.text}>رتّب قصة القصر من الأقدم للأحدث</T>
+    {picked.length ? <View style={s.gap}>{picked.map((k, i) => <T key={k} style={s.text}>{`${(i + 1).toLocaleString('ar-SA')}. ${EV[k]}`}</T>)}</View> : null}
+    <View style={s.gap}>{['abdulaziz', 'qubba', 'afaisan'].filter(k => !picked.includes(k)).map(k => <Choice key={k} testID={`palace-ev-${k}`} label={EV[k]} onPress={() => {
+      if (ORDER[picked.length] !== k) { change(`${node.id}Picked`, []); fail('الترتيب مو صحيح. انتبه للسنوات وابدأ من الأقدم.'); return; }
+      const next = [...picked, k]; change(`${node.id}Picked`, next);
+      if (next.length === ORDER.length) solve(node.id);
+    }} />)}</View>
+    <T style={s.note}>{SRC}</T>
+  </View>;
 }
 function MarketTask({ node, data, change, solve, fail, availableMotifs }: Props) {
   if (node.id === 'bisht') {
@@ -143,17 +193,60 @@ function MarketTask({ node, data, change, solve, fail, availableMotifs }: Props)
       {BISHT_DESIGNS.map(d => <Choice key={d.key} testID={`bisht-design-${d.key}`} label={d.name} selected={data.values.embroidery === d.key} onPress={() => examined.length >= 3 ? solve(node.id, { embroidery: d.key }) : fail('تفحّص تفاصيل التطريز الثلاثة أولًا.')} />)}
     </View>;
   }
-  if (node.id === 'packaging') return <View style={s.gap}>
-    <T style={s.text}>الدبس سائل كثيف؛ اخترنا له زجاجة محكمة. اختر النقش الذي جمعته لملصق المنتج.</T>
-    {availableMotifs.map(m => <Choice key={m} testID={`market-motif-${m}`} label={MOTIF_NAMES[m]} selected={(data.values.motif ?? 'both') === m} onPress={() => change('motif', m)} />)}
-    <GameButton label="احفظ الزجاجة وهوية المنتج" testID="market-save-container" onPress={() => solve(node.id, { motif: String(data.values.motif ?? availableMotifs.at(-1) ?? 'none'), container: 'glass' })} />
+  if (node.id === 'packaging') {
+    // a real budget: buy what a liquid needs, stay within 30 riyals
+    const ITEMS = [
+      { k: 'glass', n: 'زجاجة', price: 12, why: 'تحفظ السائل ولا تتفاعل معه' },
+      { k: 'cap', n: 'غطاء محكم', price: 4, why: 'يمنع التسرب والتلوث' },
+      { k: 'bag', n: 'كيس بلاستيك', price: 3, why: 'ما يناسب سائل كثيف' },
+      { k: 'box', n: 'علبة كرتون', price: 6, why: 'تتشرب السائل' },
+      { k: 'label', n: 'ملصق بالاسم والمكونات', price: 5, why: 'هوية المنتج ومعلومات المستهلك' },
+    ];
+    const BUDGET = 30, cart = strings(data.values.cart);
+    const spent = cart.reduce((t, k) => t + (ITEMS.find(i => i.k === k)?.price ?? 0), 0);
+    return <View style={s.gap}>
+      <T weight="bold" style={s.text}>{`ميزانيتك ${BUDGET.toLocaleString('ar-SA')} ريال · صرفت ${spent.toLocaleString('ar-SA')} · باقي ${(BUDGET - spent).toLocaleString('ar-SA')}`}</T>
+      <T style={s.text}>منتجك دبس، سائل كثيف. اشترِ اللي يحتاجه فعلًا وخلك داخل الميزانية.</T>
+      <View style={s.row}>{ITEMS.map(i => <Choice key={i.k} testID={`market-buy-${i.k}`} label={`${i.n} · ${i.price.toLocaleString('ar-SA')} ر`} selected={cart.includes(i.k)} mark={cart.includes(i.k) ? 'check' : undefined} onPress={() => {
+        if (cart.includes(i.k)) { change('cart', cart.filter(c => c !== i.k)); return; }
+        if (i.k === 'bag' || i.k === 'box') { fail(`${i.n}: ${i.why}.`); return; }
+        if (spent + i.price > BUDGET) { fail('تعديت الميزانية.'); return; }
+        change('cart', [...cart, i.k]);
+      }} />)}</View>
+      <T weight="bold" style={s.text}>النقش على الملصق</T>
+      {availableMotifs.map(m => <Choice key={m} testID={`market-motif-${m}`} label={MOTIF_NAMES[m]} selected={(data.values.motif ?? 'both') === m} onPress={() => change('motif', m)} />)}
+      <GameButton label="ادفع واحفظ هوية المنتج" testID="market-save-container" onPress={() => ['glass', 'cap', 'label'].every(k => cart.includes(k)) ? solve(node.id, { motif: String(data.values.motif ?? availableMotifs.at(-1) ?? 'none'), container: 'glass', budgetLeft: BUDGET - spent }) : fail('ناقصك شي: الدبس يحتاج زجاجة وغطاء محكم وملصق.')} />
+    </View>;
+  }
+  if (node.id === 'dates') {
+    // Hasawi date varieties: find the one the oasis grows most of
+    const seen = strings(data.values.seenDates);
+    const TRAYS = [
+      { k: 'khalas', n: 'الخلاص', look: 'متوسط الحجم بيضاوي، لونه كهرماني محمر وقشرته رقيقة لامعة.' },
+      { k: 'shishi', n: 'الشيشي', look: 'صنف أحسائي معروف، من أبرز أصناف رطب الأحساء.' },
+      { k: 'ruzeiz', n: 'الرزيز', look: 'من أصناف الأحساء المشهورة اللي تتصدر أسواق المنطقة.' },
+    ];
+    return <View style={s.gap}>
+      <T weight="bold" style={s.text}>تفحّص صواني التمر الحساوي</T>
+      <T style={s.text}>التاجر: «عندي أشهر أصناف الأحساء. افحص كل صينية، وبعدين قل لي: أي صنف هو الأعلى إنتاجًا في الأحساء؟»</T>
+      {TRAYS.map(t => <Choice key={t.k} testID={`market-tray-${t.k}`} label={seen.includes(t.k) ? `${t.n}: ${t.look}` : `صينية ${t.n}`} selected={seen.includes(t.k)} onPress={() => { if (!seen.includes(t.k)) change('seenDates', [...seen, t.k]); }} />)}
+      {seen.length === 3 ? <View style={s.row}>{TRAYS.map(t => <Choice key={t.k} testID={`market-best-${t.k}`} label={t.n} onPress={() => t.k === 'khalas' ? solve(node.id) : fail('صنف مشهور، بس مو الأعلى إنتاجًا. فكّر في التمر اللي ارتبط اسمه بالأحساء.')} />)}</View> : null}
+      <T style={s.note}>من أصناف تمور الأحساء الغر والطيار والخلاص والشيشي والخنيزي والشهل والهلالي، ويشتهر الخلاص بأنه الأعلى إنتاجًا. المصدر: سعوديبيديا — تمور الأحساء وتمر الخلاص</T>
+    </View>;
+  }
+  // paste or syrup: tell the products apart by inspecting their texture
+  const isPaste = node.id === 'paste';
+  const tipped = data.values[`${node.id}Tipped`] === true;
+  return <View style={s.gap}>
+    <T weight="bold" style={s.text}>{isPaste ? 'افحص منتج دكان العجوة' : 'افحص منتج دكان الدبس'}</T>
+    <T style={s.text}>اقلب الجرة شوي وشوف كيف يتحرك المنتج.</T>
+    {!tipped ? <GameButton label="اقلب الجرة" icon="rotate-ccw" testID={`market-tip-${node.id}`} onPress={() => change(`${node.id}Tipped`, true)} /> : <>
+      <T style={s.text}>{isPaste ? 'ما تحرك! كتلة مهروسة متماسكة تنقطع بالسكين.' : 'انساب ببطء! سائل كثيف لونه بني غامق لامع.'}</T>
+      <T style={s.text}>وش هذا المنتج؟</T>
+      <View style={s.row}>{[['paste', 'عجينة تمر (عجوة)'], ['syrup', 'دبس تمر'], ['raw', 'تمر كامل']].map(([k, l]) => <Choice key={k} testID={`market-id-${node.id}-${k}`} label={l} onPress={() => k === node.id ? solve(node.id) : fail(isPaste ? 'المنتج متماسك ما يسيل، فمو دبس. وما فيه حبات كاملة.' : 'المنتج يسيل، فهو مستخلص سائل مو عجينة.')} />)}</View>
+    </>}
+    <T style={s.note}>{isPaste ? 'عجينة التمر تمر منزوع النوى مهروس ومكبوس، أما الدبس فسائل مستخلص من التمر.' : 'دبس التمر مستخلص سائل مركّز من التمر، وبنمر بخطوات صنعه في المصنع.'}</T>
   </View>;
-  const descriptions: Record<string, string> = {
-    dates: 'التمور الناضجة التي جمعناها هي المادة الخام. تبقى سلة اللومي اكتشافًا مستقلًا، وليست مكوّنًا للدبس.',
-    paste: 'عجينة التمر منتج مهروس ومتماسك، وليست دبسًا سائلًا. نميز المنتجات قبل اختيار العبوة.',
-    syrup: 'دبس التمر مستخلص سائل مركز. سنمر بالاستخلاص والترشيح والتركيز في المصنع لصنع منتج المعرض.',
-  };
-  return <View style={s.gap}><T style={s.text}>{descriptions[node.id]}</T><GameButton testID={`market-examine-${node.id}`} label="تفحّصت المنتج · نكمل السوق" onPress={() => solve(node.id)} /></View>;
 }
 /** Hold and release is real timed input, stops on unmount/background via parent pause. */
 function Pump({ value, onChange, onComplete, label, testID }: { value: number; onChange: (n: number) => void; onComplete?: () => void; label: string; testID: string }) {
@@ -361,6 +454,32 @@ function UqairTask({ node, data, change, solve, fail, announce }: Props) {
 
 interface DialogueLine { speaker: string; text: string }
 /* ---------------- Stage 8: Jawatha Mosque ---------------- */
+/** Read the sign, then show you understood it: one question from what the sign says. */
+const READ_CHECKS: Record<string, { q: string; options: string[]; correct: number }> = {
+  info1: { q: 'من بنى مسجد جواثا؟', options: ['بنو عبد القيس، سكان الأحساء', 'تجار قدموا من البحر', 'العثمانيون'], correct: 0 },
+  info2: { q: 'بعد أي مسجد صُلّيت الجمعة في جواثا؟', options: ['مسجد رسول الله ﷺ في المدينة المنورة', 'مسجد القبة في قصر إبراهيم', 'لا يوجد مسجد قبله'], correct: 0 },
+  info3: { q: 'كم رواقًا في بيت الصلاة، وكيف تتجه؟', options: ['ثلاثة أروقة موازية لجدار القبلة', 'رواق واحد دائري', 'خمسة أروقة متعامدة على القبلة'], correct: 0 },
+  spring: { q: 'كيف يوصف ماء عين الحارة؟', options: ['حار عذب صافٍ', 'مالح بارد', 'عكر لا يُشرب'], correct: 0 },
+  rivers: { q: 'أي نخيل كانت تسقيه أنهار عين الحارة؟', options: ['المبرز والشعبة والبطالية', 'العقير وسلوى', 'نخيل القصيم'], correct: 0 },
+  rice: { q: 'في أي تربة ينمو الأرز الحساوي؟', options: ['تربة طينية تحتفظ بالماء', 'رمل جاف', 'صخر رسوبي'], correct: 0 },
+  jameed: { q: 'كيف يُجهّز الجميد (اللومي المجفف)؟', options: ['يجفّ تحت الشمس ويُحفظ في جرار ليتعتّق', 'يُطبخ بالماء ويُشرب فورًا', 'يُخزَّن أخضر في الثلاجة'], correct: 0 },
+  reserve: { q: 'متى صارت بحيرة الأصفر محمية، وكم نوعًا من الطيور رُصد فيها؟', options: ['٢٠١٩م، ونحو ١٠٠ نوع', '١٩٥٠م، ونوعان فقط', 'ما صارت محمية'], correct: 0 },
+  drain: { q: 'وش دور بحيرة الأصفر لماء الواحة؟', options: ['منطقة تصريف تتجمع فيها مياه الواحة', 'مصدر ماء البحر للنخيل', 'سد يحبس ماء المطر في الجبل'], correct: 0 },
+};
+function ReadCheck({ id, text, solve, fail, testPrefix }: { id: string; text: string; testPrefix: string } & Pick<Props, 'solve' | 'fail'>) {
+  const [read, setRead] = useState(false);
+  const c = READ_CHECKS[id];
+  // the options are shown in a fixed shuffled order so the right answer isn't always first
+  const order = [[1, 0, 2], [2, 1, 0], [0, 2, 1]][id.length % 3];
+  return <View style={s.gap}>
+    <T style={s.text}>{text}</T>
+    {!read || !c ? <GameButton label="قرأت اللوحة" testID={`${testPrefix}-read-${id}`} icon="book-open" onPress={() => c ? setRead(true) : solve(id)} /> : <>
+      <T weight="bold" style={s.text}>{`تأكد من فهمك: ${c.q}`}</T>
+      {order.map(i => <Choice key={i} testID={`${testPrefix}-check-${id}-${i}`} label={c.options[i]} onPress={() => i === c.correct ? solve(id) : fail('ارجع للوحة واقرأها مرة ثانية.')} />)}
+    </>}
+  </View>;
+}
+
 function JawathaTask({ node, data, change, solve, fail }: Props) {
   if (node.id === 'guide') return <DialogueSequence testPrefix="jawatha-guide" finalLabel="ابدأ الجولة"
     lines={[
@@ -368,10 +487,7 @@ function JawathaTask({ node, data, change, solve, fail }: Props) {
       { speaker: 'نخول', text: 'وش يميّز هالمسجد؟' },
       { speaker: 'المرشد', text: JAWATHA_INFO.guide[1] },
     ]} onComplete={() => solve('guide')} />;
-  if (node.id.startsWith('info')) return <View style={s.gap}>
-    <T style={s.text}>{JAWATHA_INFO[node.id as 'info1' | 'info2' | 'info3']}</T>
-    <GameButton label="اقرأ اللوحة" testID={`jawatha-read-${node.id}`} icon="book-open" onPress={() => solve(node.id)} />
-  </View>;
+  if (node.id.startsWith('info')) return <ReadCheck key={node.id} id={node.id} text={JAWATHA_INFO[node.id as 'info1' | 'info2' | 'info3']} testPrefix="jawatha" solve={solve} fail={fail} />;
   // Timeline: tap the events from earliest to latest. A wrong pick clears the order.
   const picked = nums(data.values.timeline);
   const pick = (i: number) => {
@@ -401,10 +517,7 @@ function FarmsTask({ node, data, change, solve, fail }: Props) {
       { speaker: 'الفلاح', text: FARMS_INFO.farmer[1] },
       { speaker: 'نخول', text: FARMS_INFO.note },
     ]} onComplete={() => solve('farmer')} />;
-  if (node.id === 'rice' || node.id === 'jameed') return <View style={s.gap}>
-    <T style={s.text}>{FARMS_INFO[node.id]}</T>
-    <GameButton label="سجّل الاكتشاف" testID={`farms-discover-${node.id}`} icon="search" onPress={() => solve(node.id)} />
-  </View>;
+  if (node.id === 'rice' || node.id === 'jameed') return <ReadCheck key={node.id} id={node.id} text={FARMS_INFO[node.id]} testPrefix="farms" solve={solve} fail={fail} />;
   return <FarmPicking kind={node.id === 'roses' ? 'roses' : 'lemon'} data={data} change={change} solve={solve} fail={fail} />;
 }
 
@@ -454,10 +567,7 @@ function AsfarTask({ node, solve, fail }: Props) {
       { speaker: 'نخول', text: 'يعني الماء اللي سقى النخل يجي هنا بعدين؟' },
       { speaker: 'المرشد البيئي', text: ASFAR_INFO.guide[1] },
     ]} onComplete={() => solve('guide')} />;
-  if (node.id === 'reserve' || node.id === 'drain') return <View style={s.gap}>
-    <T style={s.text}>{ASFAR_INFO[node.id]}</T>
-    <GameButton label="سجّل الاكتشاف" testID={`asfar-discover-${node.id}`} icon="book-open" onPress={() => solve(node.id)} />
-  </View>;
+  if (node.id === 'reserve' || node.id === 'drain') return <ReadCheck key={node.id} id={node.id} text={ASFAR_INFO[node.id]} testPrefix="asfar" solve={solve} fail={fail} />;
   return <AsfarBinoculars solve={solve} fail={fail} />;
 }
 
@@ -488,10 +598,7 @@ function HarahTask({ node, data, change, solve, fail }: Props) {
       { speaker: 'نخول', text: 'يعني أنا وأهلي النخل نشرب من هالعين؟' },
       { speaker: 'الفلاح', text: HARAH_INFO.farmer[1] },
     ]} onComplete={() => solve('farmer')} />;
-  if (node.id === 'spring' || node.id === 'rivers') return <View style={s.gap}>
-    <T style={s.text}>{HARAH_INFO[node.id]}</T>
-    <GameButton label="سجّل الاكتشاف" testID={`harah-discover-${node.id}`} icon="droplet" onPress={() => solve(node.id)} />
-  </View>;
+  if (node.id === 'spring' || node.id === 'rivers') return <ReadCheck key={node.id} id={node.id} text={HARAH_INFO[node.id]} testPrefix="harah" solve={solve} fail={fail} />;
   return <HarahGates data={data} change={change} solve={solve} fail={fail} />;
 }
 
@@ -574,7 +681,10 @@ const s = StyleSheet.create({
   pickCell: { width: 64, height: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F3EBDD', borderWidth: 1.5, borderColor: '#D9C7A2' },
   pickCellDone: { backgroundColor: '#E4EDD8', borderColor: P.palm },
   pickTick: { position: 'absolute', top: 4, right: 4, width: 18, height: 18, borderRadius: 9, backgroundColor: P.palm, alignItems: 'center', justifyContent: 'center' },
-  text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
+  text: { fontFamily: F.medium, fontSize: 15, lineHeight: 25 },
+  note: { fontFamily: F.medium, fontSize: 12, lineHeight: 19, color: '#6B5A45' },
+  thermo: { alignSelf: 'center', width: 26, height: 120, borderRadius: 13, borderWidth: 2, borderColor: '#5A4A37', justifyContent: 'flex-end', overflow: 'hidden', backgroundColor: '#FFF8EC' },
+  thermoFill: { width: '100%' }, gap: { gap: 10 }, row: { flexDirection: 'row', gap: 8, justifyContent: 'center', flexWrap: 'wrap' },
   dialogue: { gap: 12, padding: 12, backgroundColor: P.sand, borderRadius: 18, borderWidth: 1, borderColor: P.dune },
   speaker: { flexDirection: 'row-reverse', alignItems: 'center', gap: 8 },
   speakerName: { color: P.palmDeep, fontSize: 16 },
