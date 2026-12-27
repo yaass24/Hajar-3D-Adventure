@@ -157,12 +157,15 @@ export default function Oasis() {
       objective={phase === 'intro' ? 'مهمتك: اجمع ٦ عذوق خلاص ناضجة.' : 'اقترب من النخيل، ثم اقطف العذوق الناضجة.'}
       onPause={() => { persist(); setPaused(true); }} />
     <View style={{ flex: 1 }} pointerEvents="none" />
-    {phase === 'intro' ? <View style={[s.card, { marginBottom: bottom + 12 }]} testID="oasis-3d-intro">
+    {phase === 'intro' ? <View style={[s.card, s.introCard, { marginBottom: bottom + 12 }]} testID="oasis-3d-intro">
+      {/* The text scrolls when the screen is short, so the start button is always in sight. */}
+      <ScrollView style={s.introText} contentContainerStyle={{ gap: 10 }}>
       <T weight="black" style={s.title}>امشِ في واحة الأحساء</T>
       <T style={s.body}>{OASIS_LINES.start}</T>
       <LearnList stageKey="oasis" mode="intro" />
-      <T style={s.small}>عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة (أو اضغط E). ويد البلايستيشن: العصا للمشي و✕ للتفاعل، و△ ينهي المرحلة لما تكتمل السلة.</T>
+      <T style={s.small}>{device.touch && !device.finePointer ? 'عصا التحكم للمشي، وزر التفاعل يظهر قرب النخلة.' : 'عصا التحكم للمشي (أو الأسهم وW A S D على الكمبيوتر)، وزر التفاعل يظهر قرب النخلة (أو اضغط E). ويد البلايستيشن: العصا للمشي و✕ للتفاعل، و△ ينهي المرحلة لما تكتمل السلة.'}</T>
       <T style={[s.small, { fontSize: 10, lineHeight: 16 }]}>{OASIS_LINES.sceneNote}</T>
+      </ScrollView>
       <GameButton label={ready ? done ? 'استكشف وأعد اللعب' : 'ادخل الواحة' : 'بانتظار المشهد ثلاثي الأبعاد'} disabled={!ready} testID="start-stage" icon="play" onPress={() => { started.current = true; setPhase('play'); persist(); }} />
     </View> : <>
       {panel ? <View style={[s.card, s.interaction]} testID={`oasis-panel-${panel.kind}`}>
@@ -247,6 +250,8 @@ const s = StyleSheet.create({
   farmLabel: { position: 'absolute', backgroundColor: C.raised, borderWidth: 1, borderColor: C.line, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8, maxWidth: 184 },
   root: { flex: 1, backgroundColor: C.ground },
   card: { backgroundColor: C.panel, marginHorizontal: 12, borderRadius: 8, padding: 16, borderWidth: 1, borderColor: C.line, gap: 10 },
+  introCard: { flexShrink: 1 },
+  introText: { flexGrow: 0, flexShrink: 1 },
   interaction: { marginBottom: 6 },
   title: { fontSize: 19, lineHeight: 30 }, body: { fontSize: 14, lineHeight: 24 },
   small: { fontSize: 12, lineHeight: 20, color: C.soft },

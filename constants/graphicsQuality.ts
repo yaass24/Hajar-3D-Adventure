@@ -75,6 +75,14 @@ export const GRAPHICS_PROFILES: Record<GraphicsTier, GraphicsProfile> = {
   },
 };
 
+/** Phone screens are small but very dense: at a ratio of 1 the picture is visibly blurred. */
+const TOUCH_PROFILES: Record<GraphicsTier, GraphicsProfile> = {
+  low: { ...GRAPHICS_PROFILES.low, dpr: [1, 1.5] },
+  medium: { ...GRAPHICS_PROFILES.medium, dpr: [1, 2] },
+  high: { ...GRAPHICS_PROFILES.high, dpr: [1, 2] },
+  ultra: { ...GRAPHICS_PROFILES.ultra, dpr: [1, 2.5] },
+};
+
 const ORDER: GraphicsTier[] = ['low', 'medium', 'high', 'ultra'];
 
 export function isGraphicsSetting(value: unknown): value is GraphicsSetting {
@@ -97,7 +105,12 @@ export function autoTier(h: DeviceHints): GraphicsTier {
   if (h.native) return 'medium';
   const lowMemory = h.memoryGB !== undefined && h.memoryGB <= 3;
   const fewCores = h.cores !== undefined && h.cores <= 4;
-  if (h.coarsePointer) return lowMemory || fewCores ? 'low' : 'medium';
+  // iPhones report few cores and no memory at all, however fast they are. Without a memory figure
+  // only a very low core count means a weak phone; the frame-rate governor catches the rest.
+  if (h.coarsePointer) {
+    const weak = h.memoryGB === undefined ? h.cores !== undefined && h.cores <= 2 : lowMemory || fewCores;
+    return weak ? 'low' : 'medium';
+  }
   if (lowMemory || fewCores) return 'medium';
   const strong = (h.cores ?? 0) >= 8 && (h.memoryGB === undefined || h.memoryGB >= 8);
   return strong ? 'high' : 'medium';
@@ -114,7 +127,9 @@ export function stepDown(tier: GraphicsTier, steps = 1): GraphicsTier {
 export function resolveGraphics(setting: GraphicsSetting, hints: DeviceHints, downgrades = 0): GraphicsProfile {
   const base = setting === 'auto' ? autoTier(hints) : setting;
   const tier = setting === 'auto' ? stepDown(base, downgrades) : base;
-  return GRAPHICS_PROFILES[tier];
+  // Still slow on the lowest tier: give up the extra phone sharpness too.
+  const exhausted = setting === 'auto' && downgrades > ORDER.indexOf(base);
+  return hints.coarsePointer && !exhausted ? TOUCH_PROFILES[tier] : GRAPHICS_PROFILES[tier];
 }
 
 /* ---------- frame-rate governor ---------- */
