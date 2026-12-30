@@ -7,6 +7,7 @@ import { createPalms } from '../core/palms.js';
 import { createWater, createDust, createBirds, createCloth } from '../core/life.js';
 import { createPerson, walker } from '../core/people.js';
 import * as prop from '../core/props.js';
+import { grove } from '../core/farm.js';
 
 export const SOURCES = [
   { id: 'unesco', title: 'اليونسكو 1563، خريطة المكونات', url: 'https://whc.unesco.org/en/list/1563/maps/', used: 'الإحداثيات' },
@@ -137,7 +138,9 @@ export function buildQasrIbrahim({ data = null, quality = 'mobile', createCharac
   walls(k); towers(k); gate(k); mosque(k); interior(k); daily(k); group.add(k.finish(), createGround(quality, SITE.radius));
   const c = Math.cos(angle), s = Math.sin(angle), exclude = (x, n) => Math.abs(x * c + n * s) < S + 7 && Math.abs(-x * s + n * c) < S + 7, around = createSurroundings(osm, { colliders, exclude, quality });
   const inner = [[31, -50], [33.5, -48], [-22, 40], [-25, 43], [38, 40]].map((p) => k.world(...p)); inner.forEach(([x, n]) => k.col.add([Array.from({ length: 6 }, (_, i) => [x + Math.cos(i * 1.047) * 0.35, n + Math.sin(i * 1.047) * 0.35])])); // نخيل الساحة: تقديري
-  const palms = createPalms([...around.palms, ...inner], { quality }); group.add(around.group, palms.group);
+  // palm groves beyond the town around the palace (the town itself is the game's)
+  const ring = grove(0, 0, 150, 340, quality === 'desktop' ? 900 : 480, 79).map(([x, n, o]) => [...k.world(x, n), o]);
+  const palms = createPalms([...around.palms, ...inner, ...ring], { quality }); group.add(around.group, palms.group);
   const V = (x, n, y = 0) => { const p = k.world(x, n); return [p[0], y, -p[1]]; };
   // الماء: حوض الوضوء وقاع البئر
   const flat = (p, w, d, y) => new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(p[0], y, -p[1]), water = createWater(), pools = new THREE.Group(); pools.rotation.y = angle; for (const g of [flat(BASIN, 1.8, 6.4, 0.86), new THREE.CircleGeometry(1.03, 20).rotateX(-Math.PI / 2).translate(-S + 6, 0.45, -17)]) { const m = new THREE.Mesh(g, water.material); m.receiveShadow = true; pools.add(m); } group.add(pools);
