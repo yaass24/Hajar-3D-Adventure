@@ -30,6 +30,18 @@ export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
     nodes: { dates: { x: -8, z: 10.7 }, paste: { x: -8, z: 16.1 }, syrup: { x: 5, z: 5.4 }, bisht: { x: 5, z: 11 }, packaging: { x: 5, z: 21 } },
     roam: { x0: -60, x1: 30, z0: -140, z1: 140 },
   },
+  factory: {
+    site: 'factory', start: { x: -25, z: 0, yaw: 1.66 },
+    // the hall's own line: washing tank, then the press (extraction), the sorting belt (filtering), the cooking tank (concentrating), packing
+    nodes: { wash: { x: -10.6, z: -0.2 }, extract: { x: 11.4, z: -0.2 }, filter: { x: 0.4, z: -0.2 }, concentrate: { x: 14.6, z: -1.4 }, fill: { x: 22.4, z: -0.2 } },
+    roam: { x0: -29, x1: 29, z0: -11, z1: 11 },
+  },
+  exhibition: {
+    site: 'expo', start: { x: 0, z: 15, yaw: Math.PI },
+    // the Hajar booth in the middle of the hall; three visitors wait in the aisle in front of it
+    nodes: { booth: { x: 0, z: -0.6 }, visitor0: { x: -6, z: 3 }, visitor1: { x: 6, z: 3 }, visitor2: { x: 0, z: 9 } },
+    roam: { x0: -27, x1: 27, z0: -19, z1: 19 },
+  },
   jawatha: {
     site: 'jawatha', start: { x: 3, z: 32, yaw: -3.105 },
     // the guide at the gate in the low stone wall; every reading point stays outside the mosque itself

@@ -149,7 +149,7 @@ function WorldScene(props: WorldViewProps) {
     const npc: Collider3D[] = stage === 'palace' ? [{ x: g.x, z: g.z, rx: 0.24, rz: 0.24 }]
       : stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map(n => ({ x: n.x, z: n.z, rx: 0.25, rz: 0.25 }))
         : stage === 'market' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }, { x: -8.3, z: 7.2, rx: 0.25, rz: 0.25 }, { x: -8.3, z: -3.8, rx: 0.25, rz: 0.25 }]
-          : stage === 'factory' ? [{ x: -8.3, z: 7.3, rx: 0.25, rz: 0.25 }, { x: 8.3, z: 3.3, rx: 0.25, rz: 0.25 }]
+          : stage === 'factory' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: -8.3, z: 7.3, rx: 0.25, rz: 0.25 }, { x: 8.3, z: 3.3, rx: 0.25, rz: 0.25 }]
           : stage === 'jawatha' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
           : stage === 'harah' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
           : stage === 'farms' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: -1.8, z: 3.5, rx: 0.28, rz: 0.28 }]
@@ -323,7 +323,7 @@ function WorldScene(props: WorldViewProps) {
         const y = (1 - v.y) * size.height / 2;
         return v.z > -1 && v.z < 1 && Math.abs(v.x) < 0.85 && y > 150 && y < size.height - 200 ? [{ id: n.id, name: n.name, x: (v.x + 1) * size.width / 2, y }] : [];
       });
-      if (stage === 'exhibition' && Math.hypot(p.x, p.z - OUTDOOR_GATE_Z.exhibition) < 22) {
+      if (stage === 'exhibition' && !(isSiteStage(stage) && !props.legacyPalace) && Math.hypot(p.x, p.z - OUTDOOR_GATE_Z.exhibition) < 22) {
         const plaque = new THREE.Vector3(0, 6.02, OUTDOOR_GATE_Z.exhibition + 0.48).project(camera);
         const x = (plaque.x + 1) * size.width / 2, y = (1 - plaque.y) * size.height / 2;
         if (plaque.z > -1 && plaque.z < 1 && Math.abs(plaque.x) < 0.95 && y > 72 && y < size.height - 150) {
@@ -345,7 +345,7 @@ function WorldScene(props: WorldViewProps) {
         <Npc3D kind={q.id === 'bisht' ? 'tailor' : 'merchant'} action={q.id === 'bisht' && selected !== 'bisht' ? 'craft' : selected === q.id ? 'talk' : 'idle'} />
       </group>; })}
     </> : null}
-    {stage === 'factory' ? <>
+    {stage === 'factory' && !(isSiteStage(stage) && !props.legacyPalace) ? <>
       <group position={[-8.3, 0, 7.3]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'wash' ? 'talk' : 'idle'} /></group>
       <group position={[8.3, 0, 3.3]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'extract' ? 'talk' : 'idle'} /></group>
     </> : null}
