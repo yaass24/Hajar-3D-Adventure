@@ -296,6 +296,11 @@ async function browsers() {
         try { await A.setViewport({ width: w, height: h }); await A.goto(`${base}/env-preview?site=${id}&shot=auto`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(13000); await A.screenshot({ path: `${out}/${kind}-${id}.png` }); } catch (e) { console.log('pic', id, e.message); }
       }
     }
+    try {
+      await A.setViewport({ width: 900, height: 1100 }); await A.goto(`${base}/poster-cast`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(14000);
+      await A.evaluate(() => { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; for (const e of document.querySelectorAll('div')) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)') e.style.background = 'transparent'; } });
+      await A.screenshot({ path: `${out}/poster-cast.png`, omitBackground: true });
+    } catch (e) { console.log('poster', e.message); }
     await A.setViewport({ width: 960, height: 420 });
     await A.goto(`${base}/env-preview?shot=map`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(16000);
     await A.screenshot({ path: `${out}/shot-map.png` });
