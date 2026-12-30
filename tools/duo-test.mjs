@@ -294,14 +294,15 @@ async function browsers() {
     await B.screenshot({ path: `${out}/env-phone.png` });
   } catch (e) { console.log('env-preview', e.message); }
   try {
-    await A.goto(`${base}/stage/palace`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(20000);
+    // a profile that has finished the oasis and Qarah, so the palace is open
+    await A.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2], points: 0 })));
+    await A.goto(`${base}/stage/palace`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(12000);
     await A.screenshot({ path: `${out}/palace-stage.png` });
-    for (const label of ['ابدأ', 'يلا', 'تخطي', 'متابعة', 'ابدأ المهمة']) {
-      const hit = await A.$$eval('[role=button],button', (els, l) => { const e = els.find(x => (x.textContent || '').includes(l)); if (e) { e.click(); return true; } return false; }, label).catch(() => false);
-      if (hit) { await sleep(2500); }
-    }
-    await sleep(8000);
+    await A.click('[data-testid="start-stage"]').catch(() => {});
+    await sleep(20000);
     await A.screenshot({ path: `${out}/palace-stage-2.png` });
+    await A.keyboard.down('KeyW'); await sleep(9000); await A.keyboard.up('KeyW'); await sleep(2000);
+    await A.screenshot({ path: `${out}/palace-stage-3.png` });
     check('palace stage loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
   } catch (e) { console.log('palace-stage', e.message); }
   check('env-preview no page errors', envErrors.length === 0, envErrors.slice(0, 3).join(' | '));
