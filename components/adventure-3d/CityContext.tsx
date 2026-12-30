@@ -111,7 +111,7 @@ function streetLight(k: Kit, x: number, z: number, rot: number) {
   });
 }
 
-export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [], clear = [], shops = true, noCars = [] }: CityOptions) {
+export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7, noRoad = [], clear = [], shops = true, noCars = [], far = 95 }: CityOptions & { far?: number }) {
   const ring: Rect = { x0: site.x0 - road - 3, x1: site.x1 + road + 3, z0: site.z0 - road - 3, z1: site.z1 + road + 3 };
   const palmsRef = useRef<Placement[]>([]);
   const carsRef = useRef<CarPlacement[]>([]);
@@ -124,7 +124,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
     carsRef.current = cars;
     // paved town ground out to the horizon (no desert around the stage)
     const lot = (x0: number, x1: number, z0: number, z1: number, c: string, y = 0.006) => k.box(x1 - x0, 0.02, z1 - z0, c, [(x0 + x1) / 2, y, (z0 + z1) / 2]);
-    const F = 95;
+    const F = far;
     lot(-F, F, ring.z1, F, '#CFC5B2'); lot(-F, F, -F, ring.z0, '#CFC5B2');
     lot(-F, ring.x0, ring.z0, ring.z1, '#CFC5B2'); lot(ring.x1, F, ring.z0, ring.z1, '#CFC5B2');
     // the ring road: asphalt, kerbs, pavements, lane dashes
@@ -198,7 +198,7 @@ export function CityContext({ site, road = 8, reserve = [], farms = [], seed = 7
         }
       }
     });
-  }, [site.x0, site.x1, site.z0, site.z1, road, seed, shops]);
+  }, [site.x0, site.x1, site.z0, site.z1, road, seed, shops, far]);
   const palmModel = MODELS['oasis.palm-mature'];
   const palms = palmsRef.current;
   return <group>

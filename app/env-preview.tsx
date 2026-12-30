@@ -9,11 +9,16 @@ import { C } from '@/components/home/kit';
 import { T, useEdges } from '@/components/ui';
 import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { useGraphics } from '@/hooks/useGraphics';
+import { CityContext } from '@/components/adventure-3d/CityContext';
 // @ts-ignore plain JS module from the environments pack
 import { HajarSite, ATTRIBUTION } from '@/environments/src/r3f/HajarSite.jsx';
 import data from '@/environments/data/qasr-ibrahim.json';
 
 type Site = { spawn: { position: number[]; lookAt: number[] }; colliders: { move(x: number, z: number, dx: number, dz: number, r?: number): [number, number] }; missions: { id: string; title: string; position: number[] }[] };
+
+/** The palace and its west forecourt (three.js x/z). The town starts beyond the ring road. */
+const PALACE_LOT = { x0: -110, x1: 79, z0: -79, z1: 79 };
+const ROAM = { x0: PALACE_LOT.x0 - 12, x1: PALACE_LOT.x1 + 12, z0: PALACE_LOT.z0 - 12, z1: PALACE_LOT.z1 + 12 };
 
 /** Walk the player around the site: joystick / WASD, third-person camera behind them, walls block. */
 function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefObject<{ x: number; y: number }>; onPlace: (t: string) => void }) {
@@ -33,6 +38,7 @@ function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefO
     s.yaw += turn * dt * 2.2;
     const v = fwd * dt * (k.ShiftLeft ? 6.5 : 3.6);
     [s.x, s.z] = site.colliders.move(s.x, s.z, Math.sin(s.yaw) * v, Math.cos(s.yaw) * v, 0.4);
+    s.x = Math.max(ROAM.x0, Math.min(ROAM.x1, s.x)); s.z = Math.max(ROAM.z0, Math.min(ROAM.z1, s.z));
     s.moving = Math.abs(fwd) > 0.1;
     if (me.current) { me.current.position.set(s.x, 0, s.z); me.current.rotation.y = s.yaw; }
     const back = 5.2, tx = s.x - Math.sin(s.yaw) * back, tz = s.z - Math.cos(s.yaw) * back;
@@ -59,6 +65,8 @@ export default function EnvPreview() {
   return <View style={s.page} testID="env-preview">
     <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55 }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}>
       <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
+      {/* the game's own town around the palace: ring road, houses, shops, cars, palm farm; no open desert */}
+      <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} />
       {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
     </Canvas>
     <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
