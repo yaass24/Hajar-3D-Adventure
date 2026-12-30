@@ -48,7 +48,7 @@ const srgb = (hex: string) => new THREE.Color(hex);
  */
 export function OasisGround({ profile, warm = false }: { profile: GraphicsProfile; warm?: boolean }) {
   const geometry = useMemo(() => {
-    const g = new THREE.PlaneGeometry(100, 100, 96, 96);
+    const g = new THREE.PlaneGeometry(200, 200, 120, 120);
     const pos = g.getAttribute('position'), colors = new Float32Array(pos.count * 3);
     const dry = srgb(warm ? '#E2C48E' : '#FFF9F0'), damp = srgb(warm ? '#93714A' : '#9C8468'), green = srgb(warm ? '#A3A062' : '#B9B485'), c = new THREE.Color();
     const palms = [...HARVEST_PALMS, ...DECORATIVE_PALMS];

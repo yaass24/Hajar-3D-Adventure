@@ -101,7 +101,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   }, []);
   // The dense grove (instanced): how many of the nearest palms to draw depends on the graphics tier.
   const vegetation = useMemo(() => scatterVegetation({
-    x0: -40, x1: 40, z0: -92, z1: 30, step: graphics.textureSize >= 512 ? 1.5 : graphics.textureSize >= 256 ? 1.9 : 2.6, shrubEvery: 9,
+    x0: -40, x1: 40, z0: -92, z1: 30, step: graphics.textureSize >= 512 ? 1.1 : graphics.textureSize >= 256 ? 1.4 : 2.0, shrubEvery: 7,
     blocked: (x, z) => {
       const inside = x > BOUNDS.minX && x < BOUNDS.maxX && z > BOUNDS.minZ && z < BOUNDS.maxZ;
       if (Math.abs(x + 0.6) < 2.2 && z > 4) return true; // entrance path
@@ -111,7 +111,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       return collides({ x, z }, 0.6);
     },
   }), [graphics.textureSize]);
-  const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 360 : graphics.textureSize >= 256 ? 250 : 150), [graphics.textureSize]);
+  const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 520 : graphics.textureSize >= 256 ? 360 : 220), [graphics.textureSize]);
   useEffect(() => () => sand.dispose(), [sand]);
   useEffect(() => {
     // Everything solid casts a shadow, except surfaces flagged `noCast` (ground, water, grass):
