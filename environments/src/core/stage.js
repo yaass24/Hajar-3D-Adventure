@@ -12,7 +12,7 @@ export const EST = 'تقديري';
  * site: { id, name, lat, lon, radius }، o: { data, quality, createCharacter }
  * cfg: { size: ضلع المعلم للمحاذاة، exclude(x,n), indoor, ground }
  */
-export function createStage(site, { data = null, quality = 'mobile', createCharacter = null } = {}, { size = 0, exclude = () => false, indoor = false, ground = true, water: wopt, groveFrom = 40 } = {}) {
+export function createStage(site, { data = null, quality = 'mobile', createCharacter = null } = {}, { size = 0, exclude = () => false, indoor = false, ground = true, water: wopt, groveFrom = 40, groundKind = 'grass' } = {}) {
   const osm = data || { meta: { radius: site.radius } }, angle = size ? orientation(osm, size) : 0, colliders = new Colliders(), materials = createMaterials(quality), k = new Kit({ materials, colliders, angle, quality }), group = new THREE.Group(), water = createWater(wopt), pools = new Pools(k), ticks = [], people = [], palmPts = []; group.name = site.id;
   const c = Math.cos(angle), s = Math.sin(angle), local = (x, n) => [x * c + n * s, -x * s + n * c], V = (x, n, y = 0) => { const p = k.world(x, n); return [p[0], y, -p[1]]; }, xz = (p) => { const v = V(p[0], p[1]); return [v[0], v[2]]; };
   const S = { k, group, V, xz, osm, quality, colliders, pools, water, ticks, hi: quality === 'desktop', materials,
@@ -24,7 +24,7 @@ export function createStage(site, { data = null, quality = 'mobile', createChara
     plants(p) { k.group.add(p.mesh); ticks.push((x, z, t) => p.update(t)); },
     birds(o) { const b = createBirds(o); group.add(b.group); ticks.push(b.update); }, cloth(items) { const b = createCloth(items.map((i) => ({ ...i, position: V(...i.at, i.y), yaw: (i.yaw || 0) + angle }))); group.add(b.group); ticks.push((x, z, t) => b.update(t)); },
     finish({ spawn, missions, sounds = [], sources, dimensions = {}, groundHeight = () => 0, extra = {} }) {
-      group.add(k.finish()); if (pools.b.p.length) pools.finish(water.material); if (ground) group.add(createGround(quality, site.radius)); let around = null;
+      group.add(k.finish()); if (pools.b.p.length) pools.finish(water.material); if (ground) group.add(createGround(quality, site.radius, groundKind)); let around = null;
       if (!indoor) { around = createSurroundings(osm, { colliders, quality, exclude: (x, n) => exclude(...local(x, n)) }); group.add(around.group); palmPts.push(...around.palms); const d = createDust(quality); group.add(d.group); ticks.push(d.update); }
       // Al-Ahsa is the city of palms: a grove all around every outdoor site that has none of its own (local x/n, kept off the site and its walls)
       if (!indoor && palmPts.length < 300 && groveFrom !== null) for (const [x, n, o] of grove(0, 0, groveFrom, Math.max(groveFrom + 130, site.radius * 0.5), quality === 'desktop' ? 1800 : 1000, 77, (x, n) => { if (exclude(x, n)) return true; if (Math.hypot(x - spawn.at[0], n - spawn.at[1]) < 28 || missions.some((m) => Math.hypot(x - m.at[0], n - m.at[1]) < 12)) return true; const w = k.world(x, n); return colliders.blocked(w[0], -w[1], 1.5); })) { const w = k.world(x, n); palmPts.push([w[0], w[1], o]); }

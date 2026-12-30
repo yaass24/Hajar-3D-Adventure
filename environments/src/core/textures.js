@@ -24,6 +24,8 @@ export const lattice = (s) => make(s, (u, v) => { const x = Math.abs(u - 0.5) * 
 /** خريطة ميول للموج */
 export const waves = (s) => { const h = (u, v) => fb(u, v, 6); const t = make(s, (u, v) => { const e = 1 / s, x = (h(u + e, v) - h(u - e, v)) * 2.2, y = (h(u, v + e) - h(u, v - e)) * 2.2; return [128 - x * 800, 128 - y * 800, 235].map((k) => Math.max(0, Math.min(255, k))); }); t.colorSpace = THREE.NoColorSpace; return t; };
 export const sand = (s) => make(s, (u, v) => { const a = fb(u, v, 7), g = noise(u * 90, v * 90, 90) - 0.5; return mix([211, 178, 124], [238, 212, 162], a).map((k) => k + g * 20 - (g > 0.36 ? 26 : 0)); });
+/** Short oasis grass over damp soil: the ground of the palm groves */
+export const grass = (s) => make(s, (u, v) => { const a = fb(u, v, 6), b = noise(u * 60, v * 60, 60), blade = noise(u * 160, v * 40, 0) > 0.62 ? 14 : 0, bare = fb(u + 0.4, v + 0.2, 3) > 0.7 ? 1 : 0; const g = mix([86, 118, 52], [128, 152, 70], a).map((k) => k + (b - 0.5) * 22 + blade); return bare ? mix(g, [150, 126, 86], 0.55) : g; });
 export const wood = (s) => make(s, (u, v) => { const p = Math.floor(u * 8), e = u * 8 - p, gr = noise(u * 60 + p * 9, v * 5 + p * 3) * 0.6 + noise(u * 120, v * 9) * 0.4, k = e < 0.07 ? 0.38 : 0.72 + gr * 0.3 - (p % 3) * 0.05; return [226 * k, 196 * k, 160 * k]; });
 export const soil = (s) => make(s, (u, v) => { const a = fb(u, v, 9), g = noise(u * 50, v * 50, 50); return g > 0.8 ? [112, 126, 62] : mix([126, 96, 58], [166, 134, 86], a); });
 /** سعفة على اليسار (شفافة الأطراف)، ولون صافٍ على اليمين للجذع */

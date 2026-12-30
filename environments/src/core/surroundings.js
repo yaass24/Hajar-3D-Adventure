@@ -2,11 +2,11 @@
 import * as THREE from 'three';
 import { Buffer, color } from './kit.js';
 import { area, centroid, inside, segDist } from './geo2d.js';
-import { house, soil, sand } from './textures.js';
+import { house, soil, sand, grass } from './textures.js';
 import { hash } from './noise.js';
 import { createWater } from './life.js';
 const WALLS = [0xead9b8, 0xdfc9a1, 0xf1e8d6, 0xd6b993, 0xe7d2b2].map(color), ASPHALT = color(0x5b5c60), PAVE = color(0xc9bda9), DIRT = color(0xb99a6b), GRASS = color(0x93a463), WHITE = color(0xffffff);
-export function createGround(quality, radius) { const t = sand(quality === 'desktop' ? 512 : 256); t.repeat.set(radius / 3, radius / 3); const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4, radius * 4).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })); m.position.y = -0.04; m.receiveShadow = true; m.name = 'ground'; return m; }
+export function createGround(quality, radius, kind = 'grass') { const t = (kind === 'sand' ? sand : grass)(quality === 'desktop' ? 512 : 256); t.repeat.set(radius / (kind === 'sand' ? 3 : 4), radius / (kind === 'sand' ? 3 : 4)); const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4, radius * 4).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })); m.position.y = -0.04; m.receiveShadow = true; m.name = 'ground'; return m; }
 /** exclude(x,n): يحذف ما يقع داخل المعلم لأننا نبنيه بأنفسنا */
 export function createSurroundings(data, { colliders, exclude = () => false, quality = 'mobile' }) {
   const group = new THREE.Group(), wall = new Buffer(), flat = new Buffer(), field = new Buffer(), water = new Buffer(), palms = (data.trees || []).filter((p) => !exclude(...p)); group.name = 'surroundings';
