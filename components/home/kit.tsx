@@ -12,7 +12,7 @@ const FONT = { regular: 'Changa_400Regular', semi: 'Changa_600SemiBold', black: 
 export const ar = (n: number) => n.toLocaleString('ar-SA');
 
 export const LANDSCAPE = require('@/assets/images/home-game-landscape.jpg');
-export const ART_LABEL = 'سعود ونخول يرحبان بك في الأحساء';
+export const ART_LABEL = 'سعود وسارة ونخول يرحبون بك في الأحساء';
 
 export type HomeStage = { info: StageInfo; index: number; done: boolean; locked: boolean };
 export type HomeProps = {

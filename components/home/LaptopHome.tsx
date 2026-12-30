@@ -39,8 +39,10 @@ export function LaptopHome(p: HomeProps) {
       {width >= 1000 ? <ModeSwitch playstation={false} setMode={p.setMode} /> : null}
     </View>
     <View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'center', paddingRight: side, alignItems: 'flex-end' }}>
-      <X w="black" testID="home-title" accessibilityRole="header" style={{ fontSize: Math.min(180, height * 0.22), lineHeight: Math.min(215, height * 0.26) }}>هجر</X>
-      <X style={{ fontSize: 19, lineHeight: 31, maxWidth: 380, marginBottom: 22 }}>ساعد سعود ونخول يجهّزون دبس الأحساء ويوصلونه لمعرض التمور.</X>
+      <View style={{ width: 78, height: 5, borderRadius: 3, backgroundColor: C.yellow, marginBottom: 6 }} />
+      <X w="black" testID="home-title" accessibilityRole="header" style={{ fontSize: Math.min(168, height * 0.2), lineHeight: Math.min(196, height * 0.235) }}>هجر</X>
+      <X w="black" style={{ fontSize: Math.min(34, height * 0.042), lineHeight: Math.min(48, height * 0.06), color: C.yellow, marginBottom: 10 }}>الإصدار الثاني</X>
+      <X style={{ fontSize: 18, lineHeight: 29, maxWidth: Math.min(400, width * 0.34), marginBottom: 20, color: C.soft }}>ساعد سعود وسارة ونخول يجهّزون دبس الأحساء ويوصلونه لمعرض التمور.</X>
       <View style={{ width: Math.min(400, width * 0.34), gap: 8 }}>
         <Btn testID="continue-button" label={cta} icon="play" primary size={24} onPress={p.onContinue} style={{ minHeight: 64 }} />
         {p.hasSave ? <X style={{ fontSize: 14, lineHeight: 22, color: C.soft, marginBottom: 4 }}>{`وقفت عند ${p.stages[p.current].info.name}`}</X> : null}
