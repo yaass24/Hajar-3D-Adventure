@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+// @ts-ignore plain JS module from the environments pack
+import { grass as grassTexture } from '@/environments/src/core/textures.js';
 import { useFrame } from './runtime';
 import { GraphicsProfile } from '@/constants/graphicsQuality';
 import { BRIDGE, CHANNEL, DECORATIVE_PALMS, ENTRANCE_BRIDGE, HARVEST_PALMS, LAKE_CENTER, LAKE_TRAIL, NAME_STONE, mulberry32 } from '@/constants/oasisWorld';
@@ -76,6 +78,8 @@ export function OasisGround({ profile, warm = false }: { profile: GraphicsProfil
   const material = useMemo(() => {
     // Scanned sand averages #90857A: neutral but dark, so it gets an albedo gain, not a tint.
     if (scanned?.map) return scannedMaterial(scanned, { normalScale: 0.8, gain: warm ? GRASS_GAIN : SAND_GAIN });
+    // the grove floor is grass even before (or without) the scanned set: never fall back to sand there
+    if (warm) { const t = grassTexture(profile.textureSize >= 1024 ? 512 : 256); t.repeat.set(26, 26); return new THREE.MeshStandardMaterial({ map: t, roughness: 1, metalness: 0 }); }
     const set = surfaceTextures('sand', profile.textureSize);
     return new THREE.MeshStandardMaterial({
       vertexColors: true, map: withRepeat(set.map, 16), normalMap: withRepeat(set.normalMap, 16),
@@ -373,6 +377,6 @@ export function LakeDunes({ profile }: { profile: GraphicsProfile }) {
 /** A real-grass ground sheet (same scanned grass as the oasis floor) for other stages' open ground. */
 export function GrassGround({ size = [140, 140], position = [0, 0.003, -10], repeat = 46 }: { size?: [number, number]; position?: [number, number, number]; repeat?: number }) {
   const set = useTextureSet(ENVIRONMENT_ASSETS.ground_grass, repeat, 4);
-  const mat = useMemo(() => set?.map ? scannedMaterial(set, { normalScale: 0.8, gain: GRASS_GAIN }) : new THREE.MeshStandardMaterial({ color: '#6F8F45', roughness: 1 }), [set]);
+  const mat = useMemo(() => { if (set?.map) return scannedMaterial(set, { normalScale: 0.8, gain: GRASS_GAIN }); const t = grassTexture(256); t.repeat.set(size[0] / 4, size[1] / 4); return new THREE.MeshStandardMaterial({ map: t, roughness: 1 }); }, [set, size[0], size[1]]);
   return <mesh rotation={[-Math.PI / 2, 0, 0]} position={position} receiveShadow material={mat}><planeGeometry args={size} /></mesh>;
 }
