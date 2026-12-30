@@ -74,10 +74,10 @@ export function WorldView(props: WorldViewProps) {
           onCreated={props.onReady}>
           {/* Phase 1 renderer foundation only: explicit tone mapping, shadow filtering, texture filtering,
               resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
-          <RendererSetup profile={graphics} environment={null} />
+          {/* the v2 palace keeps the look of its own preview: ACES at 1.08, its own sun and sky, no extra grading */}
+          <RendererSetup profile={graphics} environment={null} exposure={props.stage === 'palace' && PALACE_V2 && !props.legacyPalace ? 1.08 : 1} />
           <QualityGovernor enabled={props.active} />
-          <RenderedLook smoothOnly />
-          <SkyMood />
+          {props.stage === 'palace' && PALACE_V2 && !props.legacyPalace ? null : <><RenderedLook smoothOnly /><SkyMood /></>}
           <WorldScene {...props} />
           {props.extra}
         </Canvas>

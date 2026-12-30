@@ -28,6 +28,14 @@ function Forecourt() {
   return <group>{[slab(L.x0, -W, L.z0, L.z1, 'w'), slab(W, L.x1, L.z0, L.z1, 'e'), slab(-W, W, L.z0, -W, 's'), slab(-W, W, W, L.z1, 'n')]}</group>;
 }
 
+/** ?shot=map|card: fixed camera for the stage pictures (map strip and stage card), no HUD. */
+const SHOT_NAME = Platform.OS === 'web' && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('shot') : null;
+const SHOTS: Record<string, { pos: [number, number, number]; at: [number, number, number] }> = {
+  map: { pos: [-138, 30, -46], at: [-20, 4, 8] },
+  card: { pos: [-118, 20, -30], at: [-35, 9, 10] },
+};
+const SHOT = SHOT_NAME ? SHOTS[SHOT_NAME] ?? null : null;
+
 /** Walk the player around the site: joystick / WASD, third-person camera behind them, walls block. */
 function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefObject<{ x: number; y: number }>; onPlace: (t: string) => void }) {
   const me = useRef<THREE.Group>(null), cam = useThree((s) => s.camera);
@@ -50,8 +58,11 @@ function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefO
     s.moving = Math.abs(fwd) > 0.1;
     if (me.current) { me.current.position.set(s.x, 0, s.z); me.current.rotation.y = s.yaw; }
     const back = 5.2, tx = s.x - Math.sin(s.yaw) * back, tz = s.z - Math.cos(s.yaw) * back;
-    cam.position.lerp(new THREE.Vector3(tx, 2.6, tz), Math.min(1, dt * 5));
-    cam.lookAt(s.x + Math.sin(s.yaw) * 2, 1.3, s.z + Math.cos(s.yaw) * 2);
+    if (SHOT) { cam.position.set(...SHOT.pos); cam.lookAt(...SHOT.at); }
+    else {
+      cam.position.lerp(new THREE.Vector3(tx, 2.6, tz), Math.min(1, dt * 5));
+      cam.lookAt(s.x + Math.sin(s.yaw) * 2, 1.3, s.z + Math.cos(s.yaw) * 2);
+    }
     let near = '';
     for (const m of site.missions) if (Math.hypot(m.position[0] - s.x, m.position[2] - s.z) < 6) near = m.title;
     if (near !== s.last) { s.last = near; onPlace(near); }
@@ -71,20 +82,21 @@ export default function EnvPreview() {
   const input = useRef({ x: 0, y: 0 });
   const onReady = useMemo(() => (s: Site) => setSite(s), []);
   return <View style={s.page} testID="env-preview">
-    <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55, position: [-104, 2.6, -14] }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}>
+    <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55, position: [-104, 2.6, -14] }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08, preserveDrawingBuffer: true }}>
       <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
       {/* the game's own town around the palace: ring road, houses, shops, cars, palm farm; no open desert */}
       <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} />
-      <Forecourt />
       {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
     </Canvas>
     {!site ? <View style={s.loading} pointerEvents="none"><T weight="bold" style={{ color: C.white, fontSize: 18 }}>جاري تجهيز القصر…</T></View> : null}
+    {SHOT ? null : <>
     <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
       <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} style={s.back}><Feather name="arrow-right" size={22} color={C.white} /></Pressable>
       <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
     </View>
     <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
     <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><Text style={{ fontSize: 11, color: '#2b2118' }}>© OpenStreetMap contributors</Text></View>
+    </>}
   </View>;
 }
 

@@ -9,7 +9,7 @@ import data from '@/environments/data/qasr-ibrahim.json';
 
 type Site = { colliders: { blocked(x: number, z: number, r?: number): boolean }; people: { id: string; group: { visible: boolean } }[] };
 
-/** Paved square between the palace walls (±66 m) and the ring road; the courtyard inside stays earth. */
+/** (unused now: the site's own ground shows around the walls, as in its preview) Paved square between the palace walls (±66 m) and the ring road; the courtyard inside stays earth. */
 function Forecourt() {
   const W = 66.5, L = PALACE_LOT, y = 0.012, c = '#D3C7B1';
   const slab = (x0: number, x1: number, z0: number, z1: number, k: string) =>
@@ -31,6 +31,5 @@ export function PalaceSiteV2() {
   return <group>
     <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
     <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} />
-    <Forecourt />
   </group>;
 }
