@@ -66,7 +66,7 @@ export default function EnvPreview() {
       <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
     </View>
     <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
-    <T style={[s.credit, { bottom: bottom + 4 }]}>{ATTRIBUTION}</T>
+    <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><T style={{ fontSize: 11, color: '#2b2118' }}>{ATTRIBUTION}</T></View>
   </View>;
 }
 
@@ -76,5 +76,5 @@ const s = StyleSheet.create({
   back: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' },
   title: { backgroundColor: C.panel, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
   joy: { position: 'absolute', left: 18 },
-  credit: { position: 'absolute', left: 8, fontSize: 11, color: '#2b2118', backgroundColor: '#fffaf0cc', paddingHorizontal: 6, borderRadius: 4 },
+  credit: { position: 'absolute', right: 10, zIndex: 5, backgroundColor: '#fffaf0dd', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
 });
