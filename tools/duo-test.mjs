@@ -304,9 +304,11 @@ async function browsers() {
     await A.keyboard.down('KeyW'); await sleep(9000); await A.keyboard.up('KeyW'); await sleep(2000);
     await A.screenshot({ path: `${out}/palace-stage-3.png` });
     check('palace stage loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
+    await A.evaluate(() => localStorage.removeItem('hajar.progress.v1'));
+    await A.goto('about:blank'); await sleep(1500);
   } catch (e) { console.log('palace-stage', e.message); }
   check('env-preview no page errors', envErrors.length === 0, envErrors.slice(0, 3).join(' | '));
-  await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
+  await A.goto(`${base}/duo`, { waitUntil: 'networkidle0', timeout: 90000 });
   await A.type('[data-testid="duo-name"]', 'ياسمين');
   await A.click('[data-testid="duo-create"]');
   const sa = await waitFor(A, s => s.room && s.you);

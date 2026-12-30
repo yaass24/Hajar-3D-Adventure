@@ -43,9 +43,10 @@ export function RenderedLook({ envIntensity = 0.35, exposure = 1.05, smoothOnly 
     sweep.current -= delta;
     if (sweep.current > 0) return;
     sweep.current = 1;
-    if (scene.fog instanceof THREE.Fog && !scene.fog.userData.rendered) {
-      scene.fog.near = Math.max(scene.fog.near, 40); scene.fog.far = Math.max(scene.fog.far, 120);
-      scene.fog.userData.rendered = true;
+    if (scene.fog instanceof THREE.Fog) {
+      // a Fog made outside the game (the environments pack) may come without userData
+      const fog = scene.fog as THREE.Fog & { userData?: Record<string, unknown> }, ud = fog.userData ?? (fog.userData = {});
+      if (!ud.rendered) { fog.near = Math.max(fog.near, 40); fog.far = Math.max(fog.far, 120); ud.rendered = true; }
     }
     scene.traverse(object => {
       if (!(object instanceof THREE.Mesh) || object.userData.renderedLook) return;
