@@ -25,10 +25,10 @@ export const SCENES: Record<StageKey, ImageSourcePropType | null> = {
   uqair: null,
   factory: require('@/assets/images/stage-renders/factory.jpg'),
   exhibition: require('@/assets/images/stage-renders/exhibition.jpg'),
-  jawatha: null,
-  harah: null,
-  farms: null,
-  asfar: null,
+  jawatha: require('@/assets/images/stage-renders/jawatha.jpg'),
+  harah: require('@/assets/images/stage-renders/harah.jpg'),
+  farms: require('@/assets/images/stage-renders/farms.jpg'),
+  asfar: require('@/assets/images/stage-renders/asfar.jpg'),
 };
 
 /** Independent landscape captures from the matching playable 3D scenes, framed for the map cards. */
