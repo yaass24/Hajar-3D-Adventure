@@ -18,6 +18,12 @@ export interface SiteStageSpec {
 }
 
 export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
+  qarah: {
+    site: 'qarah', start: { x: 2, z: 440, yaw: -3.105 },
+    // up the canyon: rock samples at the pillar with a cap, the cave thermometer at the cave mouth, the map overlook at the carving
+    nodes: { light: { x: -10, z: 334 }, echo: { x: 1, z: 229 }, shadow: { x: -4, z: 140.5 } },
+    roam: { x0: -70, x1: 70, z0: 100, z1: 480 },
+  },
   jawatha: {
     site: 'jawatha', start: { x: 3, z: 32, yaw: -3.105 },
     // the guide at the gate in the low stone wall; every reading point stays outside the mosque itself
