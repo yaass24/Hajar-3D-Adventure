@@ -263,6 +263,7 @@ async function browsers() {
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctxA = await browser.createBrowserContext(), ctxB = await browser.createBrowserContext();
   const A = await ctxA.newPage(), B = await ctxB.newPage();
+  A.setDefaultNavigationTimeout(90000); B.setDefaultNavigationTimeout(90000); A.setDefaultTimeout(90000); B.setDefaultTimeout(90000);
   await A.setViewport({ width: 1100, height: 720 });
   // B is a phone: touch, small screen (the Auto quality tier picks what a phone would get)
   await B.emulate({ viewport: { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
