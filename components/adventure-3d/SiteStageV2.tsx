@@ -1,0 +1,24 @@
+import React, { useEffect, useMemo } from 'react';
+import { setWorldBlocker } from '@/constants/worldPhysics';
+import { setSurfaceOverride, type WorldKey } from '@/constants/adventure3dLayout';
+import { SITE_STAGES } from '@/constants/siteStages';
+import { useGraphics } from '@/hooks/useGraphics';
+// @ts-ignore plain JS module from the environments pack
+import { HajarSite } from '@/environments/src/r3f/HajarSite.jsx';
+import { SITE_DATA } from '@/environments/data';
+
+type Site = { colliders: { blocked(x: number, z: number, r?: number): boolean }; groundHeight?: (x: number, z: number) => number };
+
+/** A stage built on the environments pack: the site's own scene, light, people, walls and ground height. */
+export function SiteStageV2({ stage }: { stage: WorldKey }) {
+  const spec = SITE_STAGES[stage]!;
+  const gfx = useGraphics();
+  const quality = gfx.tier === 'high' || gfx.tier === 'ultra' ? 'desktop' : 'mobile';
+  const onReady = useMemo(() => (site: Site) => {
+    const R = spec.roam;
+    setWorldBlocker((x, z, r) => x < R.x0 || x > R.x1 || z < R.z0 || z > R.z1 || site.colliders.blocked(x, z, r));
+    if (site.groundHeight) setSurfaceOverride(stage, site.groundHeight);
+  }, [spec, stage]);
+  useEffect(() => () => { setWorldBlocker(null); setSurfaceOverride(stage, null); }, [stage]);
+  return <HajarSite id={spec.site} data={SITE_DATA[spec.site] ?? null} quality={quality} onReady={onReady} />;
+}

@@ -314,6 +314,15 @@ async function browsers() {
     await A.keyboard.down('KeyW'); await sleep(9000); await A.keyboard.up('KeyW'); await sleep(2000);
     await A.screenshot({ path: `${out}/palace-stage-3.png` });
     check('palace stage loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
+    for (const [st, id] of [['jawatha', 8], ['harah', 9], ['farms', 10], ['asfar', 11]]) {
+      try {
+        await A.evaluate(() => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], points: 0 })));
+        await A.goto(`${base}/stage/${st}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(10000);
+        await A.click('[data-testid="start-stage"]').catch(() => {}); await sleep(16000);
+        await A.screenshot({ path: `${out}/stage-${st}.png` });
+        check(`${st} stage loads`, !(await A.content()).includes('حدث خطأ غير متوقع'));
+      } catch (e) { console.log('stage', st, e.message); }
+    }
     await A.evaluate(() => localStorage.removeItem('hajar.progress.v1'));
     await A.goto('about:blank'); await sleep(1500);
   } catch (e) { console.log('palace-stage', e.message); }

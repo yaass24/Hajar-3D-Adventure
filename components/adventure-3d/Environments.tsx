@@ -14,6 +14,8 @@ import { FarmsPreview } from './ExpansionPreview';
 import { AsfarLake } from './AsfarLake';
 import { CityContext, IbrahimPalaceNeighbour } from './CityContext';
 import { PalaceSiteV2 } from './PalaceSiteV2';
+import { SiteStageV2 } from './SiteStageV2';
+import { isSiteStage } from '@/constants/siteStages';
 import { PALACE_V2 } from '@/constants/palaceSite';
 import { CityBusRoute } from './CityBus';
 import { FactoryLine } from './FactoryLine';
@@ -1219,6 +1221,8 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     scene.background = new THREE.Color(stage === 'jawatha' || stage === 'harah' || stage === 'farms' || stage === 'asfar' ? '#78B9F3' : stage === 'market' || stage === 'factory' || stage === 'exhibition' ? '#65B5F7' : outdoor ? '#C7DEEF' : '#E9E2D4');
     return () => { scene.background = original; };
   }, [scene, stage]);
+  // stages rebuilt on the environments pack: the site is the whole scene (its own light, sky, people)
+  if (isSiteStage(stage)) return <group><SiteStageV2 stage={stage} /><SelectionRing stage={stage} selected={selected} /></group>;
   return <group>
     {!disableLights && !(stage === 'palace' && v2) ? <StageLights stage={stage} /> : null}
     {stage === 'qarah' ? <QarahFinishWorld completed={completed} /> : null}

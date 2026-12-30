@@ -1,5 +1,6 @@
 import { GameState } from './progress';
 import { PALACE_ROAM, PALACE_V2 } from './palaceSite';
+import { SITE_STAGES } from './siteStages';
 import { Position3D, validPosition } from './worldPhysics';
 import { WORLD_STARTS } from './adventure3dLayout';
 import { StageKey } from './content';
@@ -98,7 +99,12 @@ export function readWorldProgress(stage: Exclude<StageKey, 'oasis'>, state: Game
       ? (current.position && typeof current.position === 'object' && Math.abs((current.position as { x?: number }).x ?? 0) > 13
         ? validPosition(current.position, WORLD_STARTS[stage], { minX: PALACE_ROAM.x0, maxX: PALACE_ROAM.x1, minZ: PALACE_ROAM.z0, maxZ: PALACE_ROAM.z1 })
         : { ...WORLD_STARTS[stage] })
-      : validPosition(current.position, WORLD_STARTS[stage]),
+      : SITE_STAGES[stage]
+        // stage rebuilt on its site: a spot from the old compact layout means nothing there, start at the site's spawn
+        ? (() => { const v = current.position as { x?: number; z?: number } | undefined, R = SITE_STAGES[stage]!.roam;
+            return v && typeof v.x === 'number' && typeof v.z === 'number' && (Math.abs(v.x) > 13 || Math.abs(v.z) > 20)
+              ? validPosition(current.position, WORLD_STARTS[stage], { minX: R.x0, maxX: R.x1, minZ: R.z0, maxZ: R.z1 }) : { ...WORLD_STARTS[stage] }; })()
+        : validPosition(current.position, WORLD_STARTS[stage]),
     done: [...new Set(done)].filter(x => MISSION_IDS[stage].includes(x)),
     values,
     mistakes: typeof (current.version === 1 ? current.mistakes : legacy.mistakes) === 'number' && Number.isFinite(current.version === 1 ? current.mistakes : legacy.mistakes) ? Math.max(0, Math.min(1000, Math.floor(Number(current.version === 1 ? current.mistakes : legacy.mistakes)))) : 0,

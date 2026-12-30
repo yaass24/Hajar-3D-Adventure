@@ -1,5 +1,6 @@
 import type { StageKey } from './content';
 import { PALACE_V2, PALACE_V2_NODES, PALACE_V2_START } from './palaceSite';
+import { SITE_STAGES } from './siteStages';
 
 /** Pure layout data for the post-oasis 3D worlds. No React / Three imports. */
 export type WorldKey = Exclude<StageKey, 'oasis'>;
@@ -287,7 +288,11 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
  * Walkable elevations for the Port's exterior stairs and ship gangway/deck.
  * All saved positions remain XZ-only; height is safely re-derived on load.
  */
+/** Ground height from a site of the environments pack (set while that stage's site is on screen). */
+const SURFACE_OVERRIDE: Partial<Record<WorldKey, (x: number, z: number) => number>> = {};
+export function setSurfaceOverride(stage: WorldKey, fn: ((x: number, z: number) => number) | null) { if (fn) SURFACE_OVERRIDE[stage] = fn; else delete SURFACE_OVERRIDE[stage]; }
 export function worldSurfaceHeight(stage: WorldKey, x: number, z: number): number {
+  const own = SURFACE_OVERRIDE[stage]; if (own) return own(x, z);
   if (stage !== 'uqair') return 0;
   if (x >= -8.72 && x <= -7.48 && z >= -2.9 && z <= 1.05) {
     return Math.max(0, Math.min(2.88, (1.05 - z) / 3.95 * 2.88));
@@ -306,4 +311,11 @@ export function isWalkable(stage: WorldKey, x: number, z: number, margin = COLLI
   const alley = stage === 'market' && SOUK_ALLEY_WALK.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
   if (!alley && (x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ)) return false;
   return !WORLD_COLLIDERS[stage].some(c => Math.abs(x - c.x) < c.rx + margin && Math.abs(z - c.z) < c.rz + margin);
+}
+
+/* Stages rebuilt on the environments pack take their start, mission spots and collision from the site. */
+for (const [stage, spec] of Object.entries(SITE_STAGES) as [WorldKey, NonNullable<(typeof SITE_STAGES)[WorldKey]>][]) {
+  WORLD_STARTS[stage] = spec.start;
+  WORLD_NODES[stage] = WORLD_NODES[stage].map(n => spec.nodes[n.id] ? { ...n, ...spec.nodes[n.id] } : n);
+  WORLD_COLLIDERS[stage] = [];
 }

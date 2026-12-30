@@ -1,0 +1,45 @@
+/**
+ * Stages rebuilt on the environments pack (environments/src/sites): the site is the whole stage,
+ * its own walls are the collision, its own people stand where the stage's NPC stood, and each
+ * game mission is placed on one of the site's mission spots. Remove a stage from SITE_STAGES to get
+ * its original environment back unchanged. Positions are three.js x/z of the site as built with the
+ * bundled (placeholder) map data (tools/site-positions.mjs prints them).
+ */
+import type { WorldKey } from './adventure3dLayout';
+
+export interface SiteStageSpec {
+  /** environments pack id */
+  site: string;
+  start: { x: number; z: number; yaw: number };
+  /** game mission id -> where it is in the site */
+  nodes: Record<string, { x: number; z: number }>;
+  /** walkable box around the site */
+  roam: { x0: number; x1: number; z0: number; z1: number };
+}
+
+export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
+  jawatha: {
+    site: 'jawatha', start: { x: 3, z: 32, yaw: -3.105 },
+    // the guide at the gate in the low stone wall; every reading point stays outside the mosque itself
+    nodes: { guide: { x: 6.6, z: 21 }, info1: { x: 48, z: 13 }, info2: { x: 3, z: 20.5 }, info3: { x: 10, z: 13 }, timeline: { x: 66, z: 8.4 } },
+    roam: { x0: -60, x1: 90, z0: -50, z1: 50 },
+  },
+  harah: {
+    site: 'ain-alharrah', start: { x: 0, z: 30, yaw: Math.PI },
+    nodes: { farmer: { x: 28, z: -3.9 }, spring: { x: 0, z: 15.2 }, rivers: { x: 14.5, z: 12.5 }, water: { x: 23, z: 3 } },
+    roam: { x0: -70, x1: 70, z0: -70, z1: 60 },
+  },
+  farms: {
+    site: 'farms', start: { x: 0, z: 26, yaw: -2.856 },
+    nodes: { farmer: { x: 14, z: -5 }, roses: { x: -6, z: 13 }, lemon: { x: 7.2, z: -12.4 }, rice: { x: -11.2, z: -9 }, jameed: { x: 14.8, z: 20 } },
+    roam: { x0: -70, x1: 70, z0: -50, z1: 50 },
+  },
+  asfar: {
+    site: 'asfar', start: { x: -0.39, z: 219.78, yaw: -2.84 },
+    // the guide waits on the watching hill beside the binoculars
+    nodes: { guide: { x: -7.48, z: 202.94 }, reserve: { x: -0.39, z: 213.5 }, drain: { x: 4.72, z: 180.82 }, birds: { x: -4.84, z: 201.49 } },
+    roam: { x0: -150, x1: 150, z0: 100, z1: 300 },
+  },
+};
+
+export const isSiteStage = (stage: string): stage is WorldKey => stage in SITE_STAGES;
