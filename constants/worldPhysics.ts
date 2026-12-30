@@ -46,7 +46,7 @@ export function moveActor(
 }
 /** Small deterministic A* grid for guide/companion routes, never teleporting across walls. */
 export function findPath(start: { x: number; z: number }, end: { x: number; z: number }, colliders: readonly Collider3D[]) {
-  const size = CUSTOM_BLOCK ? 1 : 0.5, limit = CUSTOM_BLOCK ? 14000 : 4500;
+  const size = CUSTOM_BLOCK ? 1 : 0.5, limit = CUSTOM_BLOCK ? 30000 : 4500;
   const key = (x: number, z: number) => `${x},${z}`;
   const from = { x: Math.round(start.x / size), z: Math.round(start.z / size) };
   const goal = { x: Math.round(end.x / size), z: Math.round(end.z / size) };

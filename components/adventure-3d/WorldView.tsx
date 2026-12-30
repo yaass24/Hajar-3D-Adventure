@@ -139,6 +139,8 @@ function WorldScene(props: WorldViewProps) {
     if (at) { guidePosition.current.x = at.x; guidePosition.current.z = at.z; }
     // Rebuild only when the checkpoint changes; guide walks rather than teleporting to the next.
     path.current = target ? findPath(guidePosition.current, target, fixed) : [];
+    // No route found within the search budget (the big v2 palace): never leave the tour stuck, place the guide at the stop.
+    if (target && !path.current.length) { guidePosition.current.x = target.x; guidePosition.current.z = target.z; }
   }, [goalId, stage]);
   const project = useRef(new THREE.Vector3());
   useFrame((_, delta) => {
