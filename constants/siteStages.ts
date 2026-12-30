@@ -31,7 +31,7 @@ export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
     roam: { x0: -60, x1: 30, z0: -140, z1: 140 },
   },
   factory: {
-    site: 'factory', start: { x: -25, z: 0, yaw: 1.66 },
+    site: 'factory', start: { x: -19, z: -0.8, yaw: 1.571 },
     // the hall's own line: washing tank, then the press (extraction), the sorting belt (filtering), the cooking tank (concentrating), packing
     nodes: { wash: { x: -10.6, z: -0.2 }, extract: { x: 11.4, z: -0.2 }, filter: { x: 0.4, z: -0.2 }, concentrate: { x: 14.6, z: -1.4 }, fill: { x: 22.4, z: -0.2 } },
     roam: { x0: -29, x1: 29, z0: -11, z1: 11 },

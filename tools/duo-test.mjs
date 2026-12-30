@@ -291,7 +291,7 @@ async function browsers() {
     await A.screenshot({ path: `${out}/env-gate.png` });
     await A.keyboard.down('KeyW'); await sleep(7000); await A.keyboard.up('KeyW'); await sleep(1500);
     await A.screenshot({ path: `${out}/env-inside.png` });
-    for (const id of ['qarah', 'qaisariya', 'jawatha', 'ain-alharrah', 'farms', 'asfar']) {
+    for (const id of ['qarah', 'qaisariya', 'jawatha', 'ain-alharrah', 'farms', 'asfar', 'factory', 'expo']) {
       for (const [kind, w, h] of [['map', 960, 420], ['card', 800, 1000]]) {
         try { await A.setViewport({ width: w, height: h }); await A.goto(`${base}/env-preview?site=${id}&shot=auto`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(13000); await A.screenshot({ path: `${out}/${kind}-${id}.png` }); } catch (e) { console.log('pic', id, e.message); }
       }

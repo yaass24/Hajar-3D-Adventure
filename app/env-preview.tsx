@@ -97,7 +97,7 @@ export default function EnvPreview() {
       {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
     </Canvas>
     {!site ? <View style={s.loading} pointerEvents="none"><T weight="bold" style={{ color: C.white, fontSize: 18 }}>جاري تجهيز القصر…</T></View> : null}
-    {SHOT ? null : <>
+    {SHOT || AUTO_SHOT ? null : <>
     <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
       <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} style={s.back}><Feather name="arrow-right" size={22} color={C.white} /></Pressable>
       <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>{site ? (site as unknown as { name?: string }).name ?? 'قصر إبراهيم الأثري' : ''}</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
