@@ -1222,7 +1222,7 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     return () => { scene.background = original; };
   }, [scene, stage]);
   // stages rebuilt on the environments pack: the site is the whole scene (its own light, sky, people)
-  if (isSiteStage(stage)) return <group><SiteStageV2 stage={stage} /><SelectionRing stage={stage} selected={selected} /></group>;
+  if (isSiteStage(stage) && !legacyPalace) return <group><SiteStageV2 stage={stage} /><SelectionRing stage={stage} selected={selected} /></group>;
   return <group>
     {!disableLights && !(stage === 'palace' && v2) ? <StageLights stage={stage} /> : null}
     {stage === 'qarah' ? <QarahFinishWorld completed={completed} /> : null}

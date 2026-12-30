@@ -1,4 +1,5 @@
 import { C, shade } from '@/components/home/kit';
+import { isSiteStage } from '@/constants/siteStages';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -271,8 +272,9 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
     <View style={StyleSheet.absoluteFill} pointerEvents="none">{worldView}</View>
     <SceneIntro live stage={stage} done={done} onStart={() => {
       // Al-Qaisariya always opens with the bus ride, on a first visit and on a replay.
-      if (done) { reset(); if (world === 'market') { phaseRef.current = 'bus'; setPhase('bus'); } }
-      else if (world === 'market') { phaseRef.current = 'bus'; setPhase('bus'); }
+      // (the bus ride belongs to the original souk street; the rebuilt souk starts on foot at its gate)
+      if (done) { reset(); if (world === 'market' && !isSiteStage(world)) { phaseRef.current = 'bus'; setPhase('bus'); } }
+      else if (world === 'market' && !isSiteStage(world)) { phaseRef.current = 'bus'; setPhase('bus'); }
       else { phaseRef.current = 'play'; setPhase('play'); }
     }} />
   </View>;
@@ -315,7 +317,7 @@ export function AdventureStage({ id }: { id: Exclude<StageId, 1> }) {
         </View>
       <View style={[{ flex: 1, gap: 6 }, compact && s.actionsCompact, wideScreen && !compact && [s.actionsWide, { bottom: bottom + 10, right: 16 + insetRight }]]}>
         {(nearby || world !== 'uqair') ? <GameButton variant="action" label={nearby ? nearby.name : 'اقترب من علامة للتفاعل'} icon="mouse-pointer" testID="world-interact" disabled={!active || !nearby} onPress={interactNearby} /> : null}
-        {world === 'market' && active && heartbeat.z > 16.5 ? <GameButton small label="اركب الحافلة" icon="truck" variant="cream" testID="market-bus" onPress={() => { input.current = { x: 0, y: 0 }; phaseRef.current = 'bus'; setPhase('bus'); }} /> : null}
+        {world === 'market' && !isSiteStage(world) && active && heartbeat.z > 16.5 ? <GameButton small label="اركب الحافلة" icon="truck" variant="cream" testID="market-bus" onPress={() => { input.current = { x: 0, y: 0 }; phaseRef.current = 'bus'; setPhase('bus'); }} /> : null}
         {world === 'uqair' && active && Math.hypot(heartbeat.x - UQAIR_FISH_SPOT.x, heartbeat.z - UQAIR_FISH_SPOT.z) < 2.4 ? <GameButton small label="صيد السمك" icon="anchor" variant="cream" testID="uqair-fishing" onPress={() => { input.current = { x: 0, y: 0 }; setFishing(true); }} /> : null}
         {allDone ? <GameButton variant="action" label={world === 'exhibition' ? 'اعرض نتيجة رحلتك' : 'احفظ إنجاز المحطة'} testID="world-finish" onPress={finish} disabled={!finishReady} /> : null}
       </View>

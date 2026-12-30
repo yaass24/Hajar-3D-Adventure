@@ -24,6 +24,12 @@ export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
     nodes: { light: { x: -10, z: 334 }, echo: { x: 1, z: 229 }, shadow: { x: -4, z: 140.5 } },
     roam: { x0: -70, x1: 70, z0: 100, z1: 480 },
   },
+  market: {
+    site: 'qaisariya', start: { x: -34, z: 36, yaw: 2.356 },
+    // the quest shops are date, date-paste and date-syrup shops in the two covered corridors, then the bisht shop and packaging
+    nodes: { dates: { x: -8, z: 10.7 }, paste: { x: -8, z: 16.1 }, syrup: { x: 5, z: 5.4 }, bisht: { x: 5, z: 11 }, packaging: { x: 5, z: 21 } },
+    roam: { x0: -60, x1: 30, z0: -140, z1: 140 },
+  },
   jawatha: {
     site: 'jawatha', start: { x: 3, z: 32, yaw: -3.105 },
     // the guide at the gate in the low stone wall; every reading point stays outside the mosque itself

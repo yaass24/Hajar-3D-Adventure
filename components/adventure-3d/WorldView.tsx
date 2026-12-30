@@ -9,7 +9,7 @@ import { cameraObstructionDistance, collectCameraOccluders } from '@/components/
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
-import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, PALACE_LEGACY_COLLIDERS, PALACE_LEGACY_NODES, WORLD_NODES, worldSurfaceHeight, WorldKey, QUEST_SHOPS, questShopKeeper } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, PALACE_LEGACY_COLLIDERS, PALACE_LEGACY_NODES, LEGACY_NODES, LEGACY_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey, QUEST_SHOPS, questShopKeeper } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D, setExtraWalk } from '@/constants/worldPhysics';
 import { SOUK_ALLEY_WALK } from '@/constants/adventure3dLayout';
 import { costumeForLevel } from '@/constants/playerCostumes';
@@ -71,14 +71,14 @@ export function WorldView(props: WorldViewProps) {
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Canvas dpr={graphics.dpr} shadows gl={{ antialias }} frameloop={props.active || props.animateSailing || props.intro || props.busRide ? 'always' : 'demand'}
-          camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: (props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || isSiteStage(props.stage) ? 1500 : 110 }}
+          camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: (props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || (isSiteStage(props.stage) && !props.legacyPalace) ? 1500 : 110 }}
           onCreated={props.onReady}>
           {/* Phase 1 renderer foundation only: explicit tone mapping, shadow filtering, texture filtering,
               resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
           {/* the v2 palace keeps the look of its own preview: ACES at 1.08, its own sun and sky, no extra grading */}
-          <RendererSetup profile={graphics} environment={null} exposure={(props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || isSiteStage(props.stage) ? 1.08 : 1} />
+          <RendererSetup profile={graphics} environment={null} exposure={(props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || (isSiteStage(props.stage) && !props.legacyPalace) ? 1.08 : 1} />
           <QualityGovernor enabled={props.active} />
-          {(props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || isSiteStage(props.stage) ? null : <><RenderedLook smoothOnly /><SkyMood /></>}
+          {(props.stage === 'palace' && PALACE_V2 && !props.legacyPalace) || (isSiteStage(props.stage) && !props.legacyPalace) ? null : <><RenderedLook smoothOnly /><SkyMood /></>}
           <WorldScene {...props} />
           {props.extra}
         </Canvas>
@@ -119,11 +119,11 @@ function WorldScene(props: WorldViewProps) {
   const heartbeat = useRef(1);
   const { camera, size, gl } = useThree();
   useEffect(() => { resetLook(); if (typeof window === 'undefined' || !gl?.domElement) return; return attachLookDrag(gl.domElement); }, [gl, stage]);
-  const objects = stage === 'palace' && (!PALACE_V2 || props.legacyPalace) ? PALACE_LEGACY_NODES : WORLD_NODES[stage];
+  const objects = stage === 'palace' && (!PALACE_V2 || props.legacyPalace) ? PALACE_LEGACY_NODES : props.legacyPalace && LEGACY_NODES[stage] ? LEGACY_NODES[stage]! : WORLD_NODES[stage];
   const activeTargets = stage === 'uqair' ? uqairTargetsFor(completed) : objects.map(n => n.id);
   const visibleObjects = stage === 'uqair' ? objects.filter(n => activeTargets.includes(n.id)) : objects;
   const legacyPalace = stage === 'palace' && (!PALACE_V2 || !!props.legacyPalace);
-  const fixed = legacyPalace ? PALACE_LEGACY_COLLIDERS : WORLD_COLLIDERS[stage];
+  const fixed = legacyPalace ? PALACE_LEGACY_COLLIDERS : props.legacyPalace && LEGACY_COLLIDERS[stage] ? LEGACY_COLLIDERS[stage]! : WORLD_COLLIDERS[stage];
   const goalId = stage === 'palace' && completed.includes('guide')
     ? ['courtyard', 'corridor', 'room'].find(id => !completed.includes(id)) : undefined;
   const target = objects.find(n => n.id === goalId);
@@ -148,12 +148,12 @@ function WorldScene(props: WorldViewProps) {
     const dt = Math.min(delta, 0.045), p = engine.current, g = guidePosition.current;
     const npc: Collider3D[] = stage === 'palace' ? [{ x: g.x, z: g.z, rx: 0.24, rz: 0.24 }]
       : stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map(n => ({ x: n.x, z: n.z, rx: 0.25, rz: 0.25 }))
-        : stage === 'market' ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }, { x: -8.3, z: 7.2, rx: 0.25, rz: 0.25 }, { x: -8.3, z: -3.8, rx: 0.25, rz: 0.25 }]
+        : stage === 'market' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: 8, z: -10.5, rx: 0.25, rz: 0.25 }, { x: -8.3, z: 7.2, rx: 0.25, rz: 0.25 }, { x: -8.3, z: -3.8, rx: 0.25, rz: 0.25 }]
           : stage === 'factory' ? [{ x: -8.3, z: 7.3, rx: 0.25, rz: 0.25 }, { x: 8.3, z: 3.3, rx: 0.25, rz: 0.25 }]
-          : stage === 'jawatha' && !isSiteStage(stage) ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
-          : stage === 'harah' && !isSiteStage(stage) ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
-          : stage === 'farms' && !isSiteStage(stage) ? [{ x: -1.8, z: 3.5, rx: 0.28, rz: 0.28 }]
-          : stage === 'asfar' && !isSiteStage(stage) ? [{ x: 2.6, z: 7.4, rx: 0.28, rz: 0.28 }]
+          : stage === 'jawatha' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: -1.6, z: 5.4, rx: 0.28, rz: 0.28 }]
+          : stage === 'harah' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: 1.5, z: 6.7, rx: 0.28, rz: 0.28 }]
+          : stage === 'farms' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: -1.8, z: 3.5, rx: 0.28, rz: 0.28 }]
+          : stage === 'asfar' && !(isSiteStage(stage) && !props.legacyPalace) ? [{ x: 2.6, z: 7.4, rx: 0.28, rz: 0.28 }]
           : stage === 'uqair' ? objects.filter(n => n.id === 'meet').map(n => ({ x: n.x, z: n.z, rx: 0.28, rz: 0.28 })) : [];
     const move = input.current;
     motion.current.player = false;
@@ -339,7 +339,7 @@ function WorldScene(props: WorldViewProps) {
     <group ref={companion}><CompanionActor moving={motion} celebrating={stage === 'uqair' ? completed.includes('return') : completed.length >= objects.length} pointing={!!selected} /></group>
     {stage === 'palace' ? <group ref={guide}><GuideActor moving={motion} /></group> : null}
     {captain ? <group position={[captain.x, 0, captain.z]} rotation={[0, Math.atan2(props.engine.current.x - captain.x, props.engine.current.z - captain.z), 0]}><NakhudaActor talking={selected === 'meet' || selected === 'return'} /></group> : null}
-    {stage === 'market' ? <>
+    {stage === 'market' && !(isSiteStage(stage) && !props.legacyPalace) ? <>
       {/* shopkeepers inside their shops in the side alleys */}
       {QUEST_SHOPS.map(q => { const k = questShopKeeper(q); return <group key={q.id} position={[k.x, 0, k.z]} rotation={[0, k.rot, 0]}>
         <Npc3D kind={q.id === 'bisht' ? 'tailor' : 'merchant'} action={q.id === 'bisht' && selected !== 'bisht' ? 'craft' : selected === q.id ? 'talk' : 'idle'} />
@@ -349,10 +349,10 @@ function WorldScene(props: WorldViewProps) {
       <group position={[-8.3, 0, 7.3]} rotation={[0, Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'wash' ? 'talk' : 'idle'} /></group>
       <group position={[8.3, 0, 3.3]} rotation={[0, -Math.PI / 2, 0]}><Npc3D kind="worker" action={selected === 'extract' ? 'talk' : 'idle'} /></group>
     </> : null}
-    {stage === 'jawatha' && !isSiteStage(stage) ? <group position={[-1.6, 0, 5.4]} rotation={[0, 0.15, 0]}><Npc3D kind="elder" action={selected === 'guide' || selected === 'timeline' ? 'talk' : 'idle'} /></group> : null}
-    {stage === 'harah' && !isSiteStage(stage) ? <group position={[1.5, 0, 6.7]} rotation={[0, 0.5, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
-    {stage === 'asfar' && !isSiteStage(stage) ? <group position={[2.6, 0, 7.4]} rotation={[0, -0.4, 0]}><Npc3D kind="host" action={selected === 'guide' ? 'talk' : 'idle'} /></group> : null}
-    {stage === 'farms' && !isSiteStage(stage) ? <group position={[-1.8, 0, 3.5]} rotation={[0, 0.4, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'jawatha' && !(isSiteStage(stage) && !props.legacyPalace) ? <group position={[-1.6, 0, 5.4]} rotation={[0, 0.15, 0]}><Npc3D kind="elder" action={selected === 'guide' || selected === 'timeline' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'harah' && !(isSiteStage(stage) && !props.legacyPalace) ? <group position={[1.5, 0, 6.7]} rotation={[0, 0.5, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'asfar' && !(isSiteStage(stage) && !props.legacyPalace) ? <group position={[2.6, 0, 7.4]} rotation={[0, -0.4, 0]}><Npc3D kind="host" action={selected === 'guide' ? 'talk' : 'idle'} /></group> : null}
+    {stage === 'farms' && !(isSiteStage(stage) && !props.legacyPalace) ? <group position={[-1.8, 0, 3.5]} rotation={[0, 0.4, 0]}><Npc3D kind="farmer" action={selected === 'farmer' ? 'talk' : 'idle'} /></group> : null}
     {stage === 'exhibition' ? objects.filter(n => n.id.startsWith('visitor')).map((n, i) => <group key={n.id} position={[n.x, 0, n.z]} rotation={[0, i % 2 ? 0.5 : -0.5, 0]}>
       <Npc3D kind={(['mother', 'girl', 'friend'] as const)[i % 3]} action="talk" />
     </group>) : null}

@@ -314,7 +314,7 @@ async function browsers() {
     await A.keyboard.down('KeyW'); await sleep(9000); await A.keyboard.up('KeyW'); await sleep(2000);
     await A.screenshot({ path: `${out}/palace-stage-3.png` });
     check('palace stage loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
-    for (const [st, id] of [['qarah', 2], ['jawatha', 8], ['harah', 9], ['farms', 10], ['asfar', 11]]) {
+    for (const [st, id] of [['qarah', 2], ['market', 4], ['jawatha', 8], ['harah', 9], ['farms', 10], ['asfar', 11]]) {
       try {
         await A.evaluate((done) => localStorage.setItem('hajar.progress.v1', JSON.stringify({ started: true, completed: done, points: 0 })), [1, 2, 3, 4, 8, 9, 10, 11, 5, 7, 6].slice(0, [1, 2, 3, 4, 8, 9, 10, 11, 5, 7, 6].indexOf(id)));
         await A.goto(`${base}/stage/${st}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(10000);

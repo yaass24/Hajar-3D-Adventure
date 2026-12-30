@@ -314,7 +314,11 @@ export function isWalkable(stage: WorldKey, x: number, z: number, margin = COLLI
 }
 
 /* Stages rebuilt on the environments pack take their start, mission spots and collision from the site. */
+/** The original compact layouts, kept for duo mode (its shared rules are laid out there). */
+export const LEGACY_NODES: Partial<Record<WorldKey, WorldNode[]>> = {};
+export const LEGACY_COLLIDERS: Partial<Record<WorldKey, WorldCollider[]>> = {};
 for (const [stage, spec] of Object.entries(SITE_STAGES) as [WorldKey, NonNullable<(typeof SITE_STAGES)[WorldKey]>][]) {
+  LEGACY_NODES[stage] = WORLD_NODES[stage]; LEGACY_COLLIDERS[stage] = WORLD_COLLIDERS[stage];
   WORLD_STARTS[stage] = spec.start;
   WORLD_NODES[stage] = WORLD_NODES[stage].map(n => spec.nodes[n.id] ? { ...n, ...spec.nodes[n.id] } : n);
   WORLD_COLLIDERS[stage] = [];

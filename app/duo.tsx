@@ -312,7 +312,7 @@ function DuoQarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
     <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
   </View>;
   return <View style={s.root}>
-    <WorldView stage="qarah" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+    <WorldView stage="qarah" legacyPalace engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={[]} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
       extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoQarahProps q={q} /></>} />
@@ -466,7 +466,7 @@ function DuoMarket({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnT
   </View>;
   const shop = panel ? MARKET_SHOPS.find(x => x.id === panel) : undefined;
   return <View style={s.root}>
-    <WorldView stage="market" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+    <WorldView stage="market" legacyPalace engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={[]} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
       extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={myShops} stamped={0} /></>} />
@@ -553,7 +553,7 @@ function DuoJawatha({ room, you, duo }: { room: RoomView; you: Slot; duo: Return
     <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
   </View>;
   return <View style={s.root}>
-    <WorldView stage="jawatha" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+    <WorldView stage="jawatha" legacyPalace engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={['guide']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
       extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={[JAWATHA_BOARD, sign]} stamped={j.timeline ? 1 : 0} /></>} />
@@ -634,7 +634,7 @@ function DuoHarah({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnTy
   </View>;
   const places = [...myValves, HARAH_GATES[you]];
   return <View style={s.root}>
-    <WorldView stage="harah" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+    <WorldView stage="harah" legacyPalace engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={['farmer']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
       extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={places} stamped={0} /></>} />
