@@ -281,6 +281,19 @@ async function browsers() {
   await B.click('[data-testid="hero-save"]'); await sleep(500);
   await A.goto(`${base}/cast`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(9000);
   await A.screenshot({ path: `${out}/cast.png` });
+  const envErrors = []; A.on('pageerror', (e) => envErrors.push(String(e.message || e).slice(0, 300)));
+  try {
+    await A.goto(`${base}/env-preview`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(15000);
+    await A.screenshot({ path: `${out}/env-spawn.png` });
+    check('env-preview loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
+    await A.keyboard.down('KeyW'); await sleep(6000); await A.keyboard.up('KeyW'); await sleep(1500);
+    await A.screenshot({ path: `${out}/env-gate.png` });
+    await A.keyboard.down('KeyW'); await sleep(7000); await A.keyboard.up('KeyW'); await sleep(1500);
+    await A.screenshot({ path: `${out}/env-inside.png` });
+    await B.goto(`${base}/env-preview`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(15000);
+    await B.screenshot({ path: `${out}/env-phone.png` });
+  } catch (e) { console.log('env-preview', e.message); }
+  check('env-preview no page errors', envErrors.length === 0, envErrors.slice(0, 3).join(' | '));
   await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
   await A.type('[data-testid="duo-name"]', 'ياسمين');
   await A.click('[data-testid="duo-create"]');

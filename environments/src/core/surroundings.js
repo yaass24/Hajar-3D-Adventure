@@ -1,0 +1,29 @@
+// يبني محيط الموقع من ملف JSON المحفوظ (مباني وشوارع ومزارع). لا يتصل بالإنترنت
+import * as THREE from 'three';
+import { Buffer, color } from './kit.js';
+import { area, centroid, inside, segDist } from './geo2d.js';
+import { house, soil, sand } from './textures.js';
+import { hash } from './noise.js';
+import { createWater } from './life.js';
+const WALLS = [0xead9b8, 0xdfc9a1, 0xf1e8d6, 0xd6b993, 0xe7d2b2].map(color), ASPHALT = color(0x5b5c60), PAVE = color(0xc9bda9), DIRT = color(0xb99a6b), GRASS = color(0x93a463), WHITE = color(0xffffff);
+export function createGround(quality, radius) { const t = sand(quality === 'desktop' ? 512 : 256); t.repeat.set(radius / 3, radius / 3); const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 4, radius * 4).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: t })); m.position.y = -0.04; m.receiveShadow = true; m.name = 'ground'; return m; }
+/** exclude(x,n): يحذف ما يقع داخل المعلم لأننا نبنيه بأنفسنا */
+export function createSurroundings(data, { colliders, exclude = () => false, quality = 'mobile' }) {
+  const group = new THREE.Group(), wall = new Buffer(), flat = new Buffer(), field = new Buffer(), water = new Buffer(), palms = (data.trees || []).filter((p) => !exclude(...p)); group.name = 'surroundings';
+  (data.buildings || []).forEach((B, id) => {
+    const o = B.outer, c = centroid(o); if (exclude(...c) || inside(o, 0, 0)) return; const rings = [o, ...(B.holes || [])], A = area(o), col = WALLS[Math.floor(hash(id + 3) * WALLS.length)], roof = col.clone().multiplyScalar(0.86);
+    const h = B.height || (B.levels ? B.levels * 3.3 : A < 25 ? 3 : A > 1500 ? 7 : 3.3 * (1 + Math.floor(hash(id + 7) * 3)) + 0.8); // بلا ارتفاع مسجل: تقديري
+    for (const r of rings) for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.05) continue; const nx = (b[1] - a[1]) / L, nz = (b[0] - a[0]) / L, U = L < 2 ? 0.05 : Math.max(1, Math.round(L / 4)), V = Math.max(1, Math.round(h / 3.3)); for (const [p, y, u, v] of [[a, 0, 0, 0], [b, 0, U, 0], [b, h, U, V], [a, 0, 0, 0], [b, h, U, V], [a, h, 0, V]]) wall.v(p[0], y, -p[1], nx, 0, nz, col, u, v); }
+    const v2 = (r) => r.map((p) => new THREE.Vector2(...p)), all = rings.flat(); for (const f of THREE.ShapeUtils.triangulateShape(v2(o), rings.slice(1).map(v2))) for (const k of f) flat.v(all[k][0], h, -all[k][1], 0, 1, 0, roof); colliders.add(rings);
+  });
+  const ribbon = (pts, w, y, c) => { for (let i = 0; i + 1 < pts.length; i++) { const A = pts[i], B = pts[i + 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), k = Math.max(1, Math.ceil(L / 6)); if (L < 0.05) continue; const ox = ((-(B[1] - A[1]) / L) * w) / 2, on = (((B[0] - A[0]) / L) * w) / 2; for (let j = 0; j < k; j++) { const a = [A[0] + ((B[0] - A[0]) * j) / k, A[1] + ((B[1] - A[1]) * j) / k], b = [A[0] + ((B[0] - A[0]) * (j + 1)) / k, A[1] + ((B[1] - A[1]) * (j + 1)) / k]; if (exclude(...a) || exclude(...b)) continue; for (const [x, n] of [[a[0] - ox, a[1] - on], [b[0] - ox, b[1] - on], [b[0] + ox, b[1] + on], [a[0] - ox, a[1] - on], [b[0] + ox, b[1] + on], [a[0] + ox, a[1] + on]]) flat.v(x, y, -n, 0, 1, 0, c); } } for (const p of pts) if (!exclude(...p)) for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, b = a + Math.PI / 4; flat.v(p[0], y, -p[1], 0, 1, 0, c); flat.v(p[0] + (Math.cos(a) * w) / 2, y, -p[1] - (Math.sin(a) * w) / 2, 0, 1, 0, c); flat.v(p[0] + (Math.cos(b) * w) / 2, y, -p[1] - (Math.sin(b) * w) / 2, 0, 1, 0, c); } };
+  const roads = data.roads || []; for (const r of roads) { if (r.width >= 5) ribbon(r.points, r.width + 3, 0.05, PAVE); ribbon(r.points, r.width, 0.09 + r.width * 0.003, r.kind === 'track' ? DIRT : r.width <= 2.5 ? PAVE : ASPHALT); }
+  const poly = (b, r, y, c, t) => { for (const f of THREE.ShapeUtils.triangulateShape(r.map((p) => new THREE.Vector2(...p)), [])) for (const k of f) b.v(r[k][0], y, -r[k][1], 0, 1, 0, c, r[k][0] / t, r[k][1] / t); };
+  for (const g of data.green || []) { poly(g.farm ? field : flat, g.ring, 0.03, g.farm ? WHITE : GRASS, 7); const xs = g.ring.map((p) => p[0]), ns = g.ring.map((p) => p[1]), st = g.farm ? 7 : 14, R = data.meta.radius; for (let x = Math.max(-R, Math.min(...xs)); x < Math.min(R, Math.max(...xs)); x += st) for (let n = Math.max(-R, Math.min(...ns)); n < Math.min(R, Math.max(...ns)); n += st) { const s = Math.round(x * 79 + n * 1047), a = x + hash(s) * 3, b = n + hash(s + 1) * 3; if (inside(g.ring, a, b) && !exclude(a, b) && !colliders.blocked(a, -b, 1) && !roads.some((r) => r.points.some((p, i) => i && segDist(a, b, r.points[i - 1], p) < r.width / 2 + 1.5))) palms.push([a, b]); } } // توزيع النخل تقديري
+  for (const w of data.water || []) poly(water, w, 0.04, WHITE, 6);
+  const flow = createWater(), s = quality === 'desktop' ? 256 : 128, add = (b, m, cast) => { if (!b.p.length) return; const o = new THREE.Mesh(b.geometry(), m); o.castShadow = !!cast; o.receiveShadow = true; group.add(o); };
+  add(wall, new THREE.MeshLambertMaterial({ map: house(s), vertexColors: true }), quality === 'desktop'); add(flat, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); add(field, new THREE.MeshLambertMaterial({ map: soil(s * 2), side: THREE.DoubleSide })); add(water, flow.material);
+  return { group, palms, update: flow.update };
+}
+/** يحاذي المعلم مع أقرب مبنى أو سور مسجل حول المركز */
+export function orientation(data, size) { let best = null, m = Infinity; for (const r of [...(data.buildings || []).map((b) => b.outer), ...(data.outlines || [])]) { const A = Math.abs(area(r)); if (inside(r, 0, 0) && A > size * size * 0.35 && A < size * size * 2 && A < m) { m = A; best = r; } } if (!best) return 0; let L = 0, t = 0; best.forEach((p, i) => { const q = best[(i + 1) % best.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > L) { L = l; t = Math.atan2(q[1] - p[1], q[0] - p[0]); } }); return t - Math.round(t / (Math.PI / 2)) * (Math.PI / 2); }

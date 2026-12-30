@@ -1,0 +1,80 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Feather } from '@expo/vector-icons';
+import * as THREE from 'three';
+import { Canvas, useFrame, useThree } from '@/components/oasis-3d/runtime';
+import { Joystick } from '@/components/Game';
+import { C } from '@/components/home/kit';
+import { T, useEdges } from '@/components/ui';
+import { ToySaud3D } from '@/components/characters/ToySaud3D';
+import { useGraphics } from '@/hooks/useGraphics';
+// @ts-ignore plain JS module from the environments pack
+import { HajarSite, ATTRIBUTION } from '@/environments/src/r3f/HajarSite.jsx';
+import data from '@/environments/data/qasr-ibrahim.json';
+
+type Site = { spawn: { position: number[]; lookAt: number[] }; colliders: { move(x: number, z: number, dx: number, dz: number, r?: number): [number, number] }; missions: { id: string; title: string; position: number[] }[] };
+
+/** Walk the player around the site: joystick / WASD, third-person camera behind them, walls block. */
+function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefObject<{ x: number; y: number }>; onPlace: (t: string) => void }) {
+  const me = useRef<THREE.Group>(null), cam = useThree((s) => s.camera);
+  const st = useRef({ x: site.spawn.position[0], z: site.spawn.position[2], yaw: Math.atan2(site.spawn.lookAt[0] - site.spawn.position[0], site.spawn.lookAt[2] - site.spawn.position[2]), moving: false, last: '' });
+  const keys = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const d = (e: KeyboardEvent) => { keys.current[e.code] = true; }, u = (e: KeyboardEvent) => { keys.current[e.code] = false; };
+    addEventListener('keydown', d); addEventListener('keyup', u);
+    return () => { removeEventListener('keydown', d); removeEventListener('keyup', u); };
+  }, []);
+  useFrame((_, dtRaw) => {
+    const dt = Math.min(0.05, dtRaw), k = keys.current, s = st.current;
+    const turn = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0) - input.current.x * 0.9;
+    const fwd = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - input.current.y;
+    s.yaw += turn * dt * 2.2;
+    const v = fwd * dt * (k.ShiftLeft ? 6.5 : 3.6);
+    [s.x, s.z] = site.colliders.move(s.x, s.z, Math.sin(s.yaw) * v, Math.cos(s.yaw) * v, 0.4);
+    s.moving = Math.abs(fwd) > 0.1;
+    if (me.current) { me.current.position.set(s.x, 0, s.z); me.current.rotation.y = s.yaw; }
+    const back = 5.2, tx = s.x - Math.sin(s.yaw) * back, tz = s.z - Math.cos(s.yaw) * back;
+    cam.position.lerp(new THREE.Vector3(tx, 2.6, tz), Math.min(1, dt * 5));
+    cam.lookAt(s.x + Math.sin(s.yaw) * 2, 1.3, s.z + Math.cos(s.yaw) * 2);
+    let near = '';
+    for (const m of site.missions) if (Math.hypot(m.position[0] - s.x, m.position[2] - s.z) < 6) near = m.title;
+    if (near !== s.last) { s.last = near; onPlace(near); }
+  });
+  const walking = useRef(false);
+  useFrame(() => { walking.current = st.current.moving; });
+  return <group ref={me}><ToySaud3D walking={walking} costume="formal" /></group>;
+}
+
+/** معاينة بيئة قصر إبراهيم الجديدة قبل ما تدخل المرحلة. */
+export default function EnvPreview() {
+  const { top, bottom } = useEdges();
+  const gfx = useGraphics();
+  const quality = gfx.tier === 'high' ? 'desktop' : 'mobile';
+  const [site, setSite] = useState<Site | null>(null);
+  const [place, setPlace] = useState('');
+  const input = useRef({ x: 0, y: 0 });
+  const onReady = useMemo(() => (s: Site) => setSite(s), []);
+  return <View style={s.page} testID="env-preview">
+    <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55 }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}>
+      <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
+      {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
+    </Canvas>
+    <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
+      <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} style={s.back}><Feather name="arrow-right" size={22} color={C.white} /></Pressable>
+      <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
+    </View>
+    <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
+    <T style={[s.credit, { bottom: bottom + 4 }]}>{ATTRIBUTION}</T>
+  </View>;
+}
+
+const s = StyleSheet.create({
+  page: { flex: 1, backgroundColor: '#f0dcb2' },
+  top: { position: 'absolute', right: 12, left: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
+  back: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' },
+  title: { backgroundColor: C.panel, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  joy: { position: 'absolute', left: 18 },
+  credit: { position: 'absolute', left: 8, fontSize: 11, color: '#2b2118', backgroundColor: '#fffaf0cc', paddingHorizontal: 6, borderRadius: 4 },
+});

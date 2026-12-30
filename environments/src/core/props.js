@@ -1,0 +1,12 @@
+// أدوات الحياة اليومية. أشكال عامة لأدوات تراثية، وليست منقولة من صورة للقصر نفسه
+import * as THREE from 'three';
+import { PALETTE as P, color } from './kit.js';
+export const mat = (k, x, n, w, d, r = 0) => k.box(x, n, w, d, 0.03, 0.02, P.khous, 'weave', r);
+export const jar = (k, x, n, s = 1) => k.lathe(x, n, [[0.01, 0], [0.16, 0], [0.27, 0.22], [0.25, 0.42], [0.12, 0.58], [0.11, 0.64], [0.15, 0.68], [0.1, 0.67], [0.01, 0.5]].map((p) => p.map((v) => v * s)), 0, P.clay, 'plaster', 14);
+export const basket = (k, x, n, s = 1, fill) => { k.lathe(x, n, [[0.01, 0.01], [0.2, 0.01], [0.29, 0.3], [0.31, 0.32], [0.27, 0.3], [0.2, 0.2], [0.01, 0.2]].map((p) => p.map((v) => v * s)), 0, P.khous, 'weave', 14); if (fill) k.add(new THREE.SphereGeometry(0.255 * s, 12, 6).scale(1, 0.42, 1), k.at(x, 0.26 * s, n), color(fill), 'plain'); };
+export function dallah(k, x, n, y = 0, s = 1) { const q = (g, c = P.brass) => k.add(g, k.at(x, y, n), c, 'plain'); k.lathe(x, n, [[0.01, 0], [0.085, 0], [0.095, 0.05], [0.05, 0.14], [0.045, 0.18], [0.065, 0.24], [0.06, 0.25], [0.02, 0.31], [0.008, 0.36]].map((p) => p.map((v) => v * s)), y, P.brass, 'plain', 12); q(new THREE.ConeGeometry(0.028 * s, 0.17 * s, 6).rotateZ(-1.0).translate(0.1 * s, 0.215 * s, 0)); q(new THREE.TorusGeometry(0.07 * s, 0.01 * s, 5, 10, Math.PI).rotateZ(Math.PI / 2).translate(-0.055 * s, 0.15 * s, 0)); }
+export const finjan = (k, x, n, y = 0) => k.lathe(x, n, [[0.012, 0], [0.018, 0], [0.034, 0.045], [0.03, 0.045], [0.01, 0.01]], y, P.lime, 'plaster', 8);
+export const rope = (k, x, n, y = 0) => { for (let i = 0; i < 3; i++) k.add(new THREE.TorusGeometry(0.17 - i * 0.012, 0.022, 5, 16).rotateX(Math.PI / 2), k.at(x, y + 0.03 + i * 0.04, n), color(0xb8935c), 'plain'); };
+export const sack = (k, x, n, s = 1) => k.lathe(x, n, [[0.01, 0], [0.22, 0], [0.28, 0.18], [0.27, 0.42], [0.13, 0.56], [0.15, 0.64], [0.01, 0.6]].map((p) => p.map((v) => v * s)), 0, color(0xd9bd88), 'weave', 12);
+/** مجلس قهوة أرضي: مداد وصينية ودلال وفناجيل ومركى */
+export function coffee(k, x, n) { mat(k, x, n, 3, 2.4); k.box(x + 1.05, n, 0.35, 1, 0.34, 0.05, color(0x9a2f2a), 'weave'); k.cyl(x - 0.45, n, 0.3, 0.32, 0.03, 0.06, P.brass, 'plain', 18); dallah(k, x - 0.52, n + 0.1, 0.09); dallah(k, x - 0.55, n - 0.13, 0.09, 0.8); for (const [a, b] of [[-0.3, 0.08], [-0.28, -0.03], [-0.34, -0.13]]) finjan(k, x + a, n + b, 0.09); basket(k, x - 0.3, n + 0.75, 0.7, 0x6b3a1e); }
