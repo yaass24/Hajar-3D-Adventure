@@ -293,6 +293,17 @@ async function browsers() {
     await B.goto(`${base}/env-preview`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(30000);
     await B.screenshot({ path: `${out}/env-phone.png` });
   } catch (e) { console.log('env-preview', e.message); }
+  try {
+    await A.goto(`${base}/stage/palace`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(20000);
+    await A.screenshot({ path: `${out}/palace-stage.png` });
+    for (const label of ['ابدأ', 'يلا', 'تخطي', 'متابعة', 'ابدأ المهمة']) {
+      const hit = await A.$$eval('[role=button],button', (els, l) => { const e = els.find(x => (x.textContent || '').includes(l)); if (e) { e.click(); return true; } return false; }, label).catch(() => false);
+      if (hit) { await sleep(2500); }
+    }
+    await sleep(8000);
+    await A.screenshot({ path: `${out}/palace-stage-2.png` });
+    check('palace stage loads', !(await A.content()).includes('حدث خطأ غير متوقع'));
+  } catch (e) { console.log('palace-stage', e.message); }
   check('env-preview no page errors', envErrors.length === 0, envErrors.slice(0, 3).join(' | '));
   await A.goto(`${base}/duo`, { waitUntil: 'networkidle0' });
   await A.type('[data-testid="duo-name"]', 'ياسمين');

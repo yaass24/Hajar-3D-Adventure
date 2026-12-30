@@ -1,4 +1,5 @@
 import { GameState } from './progress';
+import { PALACE_ROAM, PALACE_V2 } from './palaceSite';
 import { Position3D, validPosition } from './worldPhysics';
 import { WORLD_STARTS } from './adventure3dLayout';
 import { StageKey } from './content';
@@ -92,7 +93,12 @@ export function readWorldProgress(stage: Exclude<StageKey, 'oasis'>, state: Game
   }
   return {
     version: 1,
-    position: validPosition(current.position, WORLD_STARTS[stage]),
+    position: stage === 'palace' && PALACE_V2
+      // the v2 palace is far larger; a spot saved in the old compact layout would land inside its walls, so start at the gate
+      ? (current.position && typeof current.position === 'object' && Math.abs((current.position as { x?: number }).x ?? 0) > 13
+        ? validPosition(current.position, WORLD_STARTS[stage], { minX: PALACE_ROAM.x0, maxX: PALACE_ROAM.x1, minZ: PALACE_ROAM.z0, maxZ: PALACE_ROAM.z1 })
+        : { ...WORLD_STARTS[stage] })
+      : validPosition(current.position, WORLD_STARTS[stage]),
     done: [...new Set(done)].filter(x => MISSION_IDS[stage].includes(x)),
     values,
     mistakes: typeof (current.version === 1 ? current.mistakes : legacy.mistakes) === 'number' && Number.isFinite(current.version === 1 ? current.mistakes : legacy.mistakes) ? Math.max(0, Math.min(1000, Math.floor(Number(current.version === 1 ? current.mistakes : legacy.mistakes)))) : 0,

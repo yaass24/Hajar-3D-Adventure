@@ -394,7 +394,7 @@ function DuoPalace({ room, you, duo }: { room: RoomView; you: Slot; duo: ReturnT
     <GameButton testID="duo-back-lobby" label="الرجوع للغرفة" icon="rotate-ccw" onPress={() => duo.send({ t: 'lobby' })} />
   </View>;
   return <View style={s.root}>
-    <WorldView stage="palace" engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
+    <WorldView stage="palace" legacyPalace engine={engine} input={input} orbit={orbit} cameraMode={state.cameraMode} active={active}
       completed={['guide']} selected={null} nearbyId={null} process={0} bottle={{ packaging: 'heritage', motif: 'none', bishtDesign: null }} placed={[]} layout={null}
       onPosition={p => setPos(old => (Math.abs(old.x - p.x) + Math.abs(old.z - p.z) > 0.05 ? { x: p.x, z: p.z } : old))} onReady={() => setReady(true)} onFailure={() => setReady(false)} onRetry={() => setReady(false)}
       extra={<><DuoPartner slot={partner} pose={duo.poses} choice={choiceOf(partnerSeat)} /><DuoSelfRing slot={you} engine={engine} /><DuoPalaceProps places={PALACE_PLACES} stamped={pal.step} /></>} />

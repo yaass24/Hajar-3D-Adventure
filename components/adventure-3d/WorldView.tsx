@@ -1,4 +1,5 @@
 import { C } from '@/components/home/kit';
+import { PALACE_V2 } from '@/constants/palaceSite';
 import React, { Component, useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import * as THREE from 'three';
@@ -7,7 +8,7 @@ import { cameraObstructionDistance, collectCameraOccluders } from '@/components/
 import { NakhoolChibi3D, Npc3D, Saud3D } from '@/components/characters/Chibi3D';
 import { GameButton, T } from '@/components/ui';
 import { EnvironmentsProps, StageEnvironment } from './worldEnvironment';
-import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, WORLD_NODES, worldSurfaceHeight, WorldKey, QUEST_SHOPS, questShopKeeper } from '@/constants/adventure3dLayout';
+import { OUTDOOR_GATE_Z, UQAIR_RETURN_VOYAGE_SECONDS, uqairVoyageOffset, WORLD_COLLIDERS, PALACE_LEGACY_COLLIDERS, PALACE_LEGACY_NODES, WORLD_NODES, worldSurfaceHeight, WorldKey, QUEST_SHOPS, questShopKeeper } from '@/constants/adventure3dLayout';
 import { findPath, moveActor, Position3D, Collider3D, setExtraWalk } from '@/constants/worldPhysics';
 import { SOUK_ALLEY_WALK } from '@/constants/adventure3dLayout';
 import { costumeForLevel } from '@/constants/playerCostumes';
@@ -69,7 +70,7 @@ export function WorldView(props: WorldViewProps) {
     <Boundary retry={props.onRetry} failed={props.onFailure}>
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Canvas dpr={graphics.dpr} shadows gl={{ antialias }} frameloop={props.active || props.animateSailing || props.intro || props.busRide ? 'always' : 'demand'}
-          camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: 110 }}
+          camera={{ position: initialPose.position, fov: props.stage === 'uqair' ? 70 : 54, near: 0.1, far: props.stage === 'palace' && PALACE_V2 && !props.legacyPalace ? 1500 : 110 }}
           onCreated={props.onReady}>
           {/* Phase 1 renderer foundation only: explicit tone mapping, shadow filtering, texture filtering,
               resolution and the Auto frame-rate governor. These stages keep their art until the oasis pilot is approved. */}
@@ -110,16 +111,18 @@ function WorldScene(props: WorldViewProps) {
   const cameraFollow = useRef<FollowCameraState>(createFollowCameraState(pos.yaw, orbit.current, profile));
   const path = useRef<{ x: number; z: number }[]>([]);
   const trail = useRef<{ x: number; z: number }[]>([]);
-  const guidePosition = useRef({ x: 0, z: 7, yaw: Math.PI });
+  const guideStart = (stage === 'palace' && (!PALACE_V2 || props.legacyPalace) ? PALACE_LEGACY_NODES : WORLD_NODES[stage]).find(n => n.id === 'guide');
+  const guidePosition = useRef({ x: guideStart?.x ?? 0, z: guideStart?.z ?? 7, yaw: Math.PI });
   const voyage = useRef({ elapsed: 0, startX: 0, startZ: 0, started: false, notified: false });
   const motion = useRef({ player: false, companion: false, guide: false });
   const heartbeat = useRef(1);
   const { camera, size, gl } = useThree();
   useEffect(() => { resetLook(); if (typeof window === 'undefined' || !gl?.domElement) return; return attachLookDrag(gl.domElement); }, [gl, stage]);
-  const objects = WORLD_NODES[stage];
+  const objects = stage === 'palace' && (!PALACE_V2 || props.legacyPalace) ? PALACE_LEGACY_NODES : WORLD_NODES[stage];
   const activeTargets = stage === 'uqair' ? uqairTargetsFor(completed) : objects.map(n => n.id);
   const visibleObjects = stage === 'uqair' ? objects.filter(n => activeTargets.includes(n.id)) : objects;
-  const fixed = WORLD_COLLIDERS[stage];
+  const legacyPalace = stage === 'palace' && (!PALACE_V2 || !!props.legacyPalace);
+  const fixed = legacyPalace ? PALACE_LEGACY_COLLIDERS : WORLD_COLLIDERS[stage];
   const goalId = stage === 'palace' && completed.includes('guide')
     ? ['courtyard', 'corridor', 'room'].find(id => !completed.includes(id)) : undefined;
   const target = objects.find(n => n.id === goalId);

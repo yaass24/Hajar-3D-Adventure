@@ -1,4 +1,5 @@
 import type { StageKey } from './content';
+import { PALACE_V2, PALACE_V2_NODES, PALACE_V2_START } from './palaceSite';
 
 /** Pure layout data for the post-oasis 3D worlds. No React / Three imports. */
 export type WorldKey = Exclude<StageKey, 'oasis'>;
@@ -49,7 +50,7 @@ export const QARAH_BOOK = { x: 0, z: 6.4, yaw: 0 } as const;
 export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number }> = {
   qarah: WORLD_START,
   // Start outside the palace so the dome, minaret and gate are seen together before entering.
-  palace: { x: -5.5, z: 18.3, yaw: -2.8 },
+  palace: PALACE_V2 ? PALACE_V2_START : { x: -5.5, z: 18.3, yaw: -2.8 },
   market: { x: -1.5, z: 18.6, yaw: Math.PI },
   uqair: { x: 3, z: 8, yaw: 2.85 },
   factory: { x: 0, z: 18.4, yaw: Math.PI },
@@ -62,18 +63,20 @@ export const WORLD_STARTS: Record<WorldKey, { x: number; z: number; yaw: number 
 export const COLLIDER_MARGIN = 0.4;
 export const INTERACTION_RANGE = 2.3;
 
+/** The original compact palace's tour (duo mode, and the fallback when PALACE_V2 is off). */
+export const PALACE_LEGACY_NODES: WorldNode[] = [
+    { id: 'guide', name: 'المرشد', kind: 'npc', x: 0, z: 7 },
+    { id: 'courtyard', name: 'جدار الفناء', kind: 'checkpoint', x: -5, z: 1 },
+    { id: 'corridor', name: 'أدلة الرواق', kind: 'checkpoint', x: 4, z: -6 },
+    { id: 'room', name: 'قصة القصر', kind: 'checkpoint', x: 0, z: -14 },
+  ];
 export const WORLD_NODES: Record<WorldKey, WorldNode[]> = {
   qarah: [
     { id: 'echo', name: 'محرار المغارة', kind: 'puzzle', x: -7, z: 5 },
     { id: 'light', name: 'عينات الصخر', kind: 'puzzle', x: 6, z: -2 },
     { id: 'shadow', name: 'إطلالة الخريطة', kind: 'puzzle', x: -5, z: -12 },
   ],
-  palace: [
-    { id: 'guide', name: 'المرشد', kind: 'npc', x: 0, z: 7 },
-    { id: 'courtyard', name: 'جدار الفناء', kind: 'checkpoint', x: -5, z: 1 },
-    { id: 'corridor', name: 'أدلة الرواق', kind: 'checkpoint', x: 4, z: -6 },
-    { id: 'room', name: 'قصة القصر', kind: 'checkpoint', x: 0, z: -14 },
-  ],
+  palace: PALACE_V2 ? PALACE_V2_NODES : PALACE_LEGACY_NODES,
   market: [
     // the shops are inside the side alleys (ممرات), not out in the main nave
     { id: 'dates', name: 'دكان التمور', kind: 'stall', ...questNode('dates') },
@@ -154,6 +157,17 @@ export const QARAH_ROCKS: { x: number; z: number; h: number; r: number; seed: nu
 const rocks = QARAH_ROCKS.map(r => ({ x: r.x, z: r.z, rx: r.r * 1.05, rz: r.r * 1.05 }));
 const sym = (x: number, z: number, rx: number, rz: number): WorldCollider[] => [{ x: -x, z, rx, rz }, { x, z, rx, rz }];
 
+/** The original compact palace's walls (duo mode, and the fallback when PALACE_V2 is off). */
+export const PALACE_LEGACY_COLLIDERS: WorldCollider[] = [
+    { x: -9.3, z: 7, rx: 2.35, rz: 3.05 }, { x: -10.6, z: 10.9, rx: 0.55, rz: 0.55 },
+    { x: -4.3, z: 3.4, rx: 2.7, rz: 0.75 }, { x: 6.8, z: 3.4, rx: 5.2, rz: 0.75 },
+    ...sym(4.6, 4.75, 1.4, 0.55),
+    { x: -5, z: -0.6, rx: 0.65, rz: 0.65 },
+    ...[0, -2.4, -4.8, -7.2, -9.6, -12].map(z => ({ x: 2.6, z, rx: 0.3, rz: 0.3 })),
+    { x: 8.6, z: -6.1, rx: 0.3, rz: 6.3 }, { x: 5.6, z: -12.2, rx: 3, rz: 0.3 },
+    { x: -11.1, z: -5.5, rx: 0.5, rz: 7.5 },
+    ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
+  ];
 export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
   qarah: [
     ...rocks,
@@ -166,16 +180,7 @@ export const WORLD_COLLIDERS: Record<WorldKey, WorldCollider[]> = {
     // shadow gnomon
     { x: -5, z: -13.4, rx: 0.5, rz: 0.5 },
   ],
-  palace: [
-    { x: -9.3, z: 7, rx: 2.35, rz: 3.05 }, { x: -10.6, z: 10.9, rx: 0.55, rz: 0.55 },
-    { x: -4.3, z: 3.4, rx: 2.7, rz: 0.75 }, { x: 6.8, z: 3.4, rx: 5.2, rz: 0.75 },
-    ...sym(4.6, 4.75, 1.4, 0.55),
-    { x: -5, z: -0.6, rx: 0.65, rz: 0.65 },
-    ...[0, -2.4, -4.8, -7.2, -9.6, -12].map(z => ({ x: 2.6, z, rx: 0.3, rz: 0.3 })),
-    { x: 8.6, z: -6.1, rx: 0.3, rz: 6.3 }, { x: 5.6, z: -12.2, rx: 3, rz: 0.3 },
-    { x: -11.1, z: -5.5, rx: 0.5, rz: 7.5 },
-    ...sym(2.4, -12.6, 1.2, 0.3), ...sym(3.6, -15.7, 0.3, 3.1),
-  ],
+  palace: PALACE_V2 ? [] : PALACE_LEGACY_COLLIDERS,
   market: [
     // Al-Amiriya School beside the gate
     { x: -10.6, z: 16.6, rx: 2.9, rz: 2.9 },

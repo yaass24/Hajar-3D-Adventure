@@ -3,19 +3,24 @@ export interface Position3D { x: number; z: number; yaw: number }
 export interface Collider3D { x: number; z: number; rx: number; rz: number }
 export const WORLD_BOUNDS = { minX: -11.6, maxX: 11.6, minZ: -18.6, maxZ: 18.6 };
 export const finite = (v: unknown, fallback = 0) => typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-export function validPosition(value: unknown, fallback: Position3D): Position3D {
+export function validPosition(value: unknown, fallback: Position3D, bounds: { minX: number; maxX: number; minZ: number; maxZ: number } = WORLD_BOUNDS): Position3D {
   const v = value && typeof value === 'object' ? value as Partial<Position3D> : {};
   return {
-    x: Math.max(WORLD_BOUNDS.minX, Math.min(WORLD_BOUNDS.maxX, finite(v.x, fallback.x))),
-    z: Math.max(WORLD_BOUNDS.minZ, Math.min(WORLD_BOUNDS.maxZ, finite(v.z, fallback.z))),
+    x: Math.max(bounds.minX, Math.min(bounds.maxX, finite(v.x, fallback.x))),
+    z: Math.max(bounds.minZ, Math.min(bounds.maxZ, finite(v.z, fallback.z))),
     yaw: finite(v.yaw, fallback.yaw),
   };
 }
+/** A stage with its own collision (the big palace site): replaces the small stage bounds and box colliders' bounds check. */
+let CUSTOM_BLOCK: ((x: number, z: number, r: number) => boolean) | null = null;
+export function setWorldBlocker(fn: ((x: number, z: number, r: number) => boolean) | null) { CUSTOM_BLOCK = fn; }
+export function hasWorldBlocker() { return CUSTOM_BLOCK !== null; }
 /** Extra walkable areas beyond the stage bounds (e.g. Al-Qaisariya's side alleys). Set by the world view. */
 let EXTRA_WALK: { x0: number; x1: number; z0: number; z1: number }[] = [];
 export function setExtraWalk(zones: { x0: number; x1: number; z0: number; z1: number }[]) { EXTRA_WALK = zones; }
 const inExtra = (x: number, z: number) => EXTRA_WALK.some(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
 export function blocked(x: number, z: number, colliders: readonly Collider3D[], radius = 0.36) {
+  if (CUSTOM_BLOCK) return CUSTOM_BLOCK(x, z, radius) || colliders.some(c => Math.abs(x - c.x) < c.rx + radius && Math.abs(z - c.z) < c.rz + radius);
   return ((x < WORLD_BOUNDS.minX || x > WORLD_BOUNDS.maxX || z < WORLD_BOUNDS.minZ || z > WORLD_BOUNDS.maxZ) && !inExtra(x, z)) ||
     colliders.some(c => Math.abs(x - c.x) < c.rx + radius && Math.abs(z - c.z) < c.rz + radius);
 }
@@ -41,7 +46,7 @@ export function moveActor(
 }
 /** Small deterministic A* grid for guide/companion routes, never teleporting across walls. */
 export function findPath(start: { x: number; z: number }, end: { x: number; z: number }, colliders: readonly Collider3D[]) {
-  const size = 0.5;
+  const size = CUSTOM_BLOCK ? 1 : 0.5, limit = CUSTOM_BLOCK ? 14000 : 4500;
   const key = (x: number, z: number) => `${x},${z}`;
   const from = { x: Math.round(start.x / size), z: Math.round(start.z / size) };
   const goal = { x: Math.round(end.x / size), z: Math.round(end.z / size) };
@@ -50,7 +55,7 @@ export function findPath(start: { x: number; z: number }, end: { x: number; z: n
   const costs = new Map<string, number>([[source, 0]]);
   const parents = new Map<string, string>();
   let steps = 0;
-  while (open.length && steps++ < 4500) {
+  while (open.length && steps++ < limit) {
     open.sort((a, b) => a.f - b.f || a.g - b.g);
     const current = open.shift()!;
     if (current.k === dest) {

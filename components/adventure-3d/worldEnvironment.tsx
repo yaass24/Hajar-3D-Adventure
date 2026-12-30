@@ -13,4 +13,6 @@ export interface EnvironmentsProps {
   nearbyId?: string | null;
   decoration?: string | null;
   sailing?: boolean;
+  /** Duo mode keeps the original compact palace. */
+  legacyPalace?: boolean;
 }

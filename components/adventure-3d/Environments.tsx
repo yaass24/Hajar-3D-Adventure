@@ -13,6 +13,8 @@ import { HarahPreview, JawathaPreview } from './NewStagesPreview';
 import { FarmsPreview } from './ExpansionPreview';
 import { AsfarLake } from './AsfarLake';
 import { CityContext, IbrahimPalaceNeighbour } from './CityContext';
+import { PalaceSiteV2 } from './PalaceSiteV2';
+import { PALACE_V2 } from '@/constants/palaceSite';
 import { CityBusRoute } from './CityBus';
 import { FactoryLine } from './FactoryLine';
 import { GrassField, Shrubs, type Tuft } from '@/components/oasis-3d/Vegetation';
@@ -32,6 +34,8 @@ type BottleSpec = { packaging: PackagingStyle; motif: DesignMotif; bishtDesign: 
 export interface StageEnvironmentProps {
   stage: WorldKey; completed: string[]; process: number; bottle: BottleSpec;
   placed: string[]; layout: string | null; selected: string | null; nearbyId?: string | null; sailing?: boolean; decoration?: string | null; skyPreset?: SkyPreset; captureFocus?: boolean; disableLights?: boolean;
+  /** Duo mode keeps the original compact palace (its shared route is laid out there). */
+  legacyPalace?: boolean;
 }
 
 /* ---------------- shared ---------------- */
@@ -1205,7 +1209,8 @@ function StageGreenery({ stage }: { stage: 'farms' | 'harah' }) {
 
 /* ---------------- entry ---------------- */
 
-export function StageEnvironment({ stage, completed, process, bottle, placed, layout, selected, nearbyId, sailing = false, decoration = null, skyPreset, captureFocus = false, disableLights = false }: StageEnvironmentProps) {
+export function StageEnvironment({ stage, completed, process, bottle, placed, layout, selected, nearbyId, sailing = false, decoration = null, skyPreset, captureFocus = false, disableLights = false, legacyPalace = false }: StageEnvironmentProps) {
+  const v2 = PALACE_V2 && !legacyPalace;
   const { scene } = useThree();
   useEffect(() => {
     const original = scene.background;
@@ -1215,9 +1220,9 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
     return () => { scene.background = original; };
   }, [scene, stage]);
   return <group>
-    {!disableLights ? <StageLights stage={stage} /> : null}
+    {!disableLights && !(stage === 'palace' && v2) ? <StageLights stage={stage} /> : null}
     {stage === 'qarah' ? <QarahFinishWorld completed={completed} /> : null}
-    {stage === 'palace' ? <PalaceWorld completed={completed} captureFocus={captureFocus} /> : null}
+    {stage === 'palace' ? (v2 ? <PalaceSiteV2 /> : <PalaceWorld completed={completed} captureFocus={captureFocus} />) : null}
     {stage === 'market' ? <RealFinish><MarketWorld completed={completed} /></RealFinish> : null}
     {stage === 'uqair' ? <UqairEnvironment completed={completed} process={process} nearbyId={nearbyId} sailing={sailing} /> : null}
     {stage === 'factory' ? <><FactoryWorld completed={completed} process={process} bottle={bottle} /><FactoryLine /></> : null}
@@ -1230,11 +1235,11 @@ export function StageEnvironment({ stage, completed, process, bottle, placed, la
       {/* Al-Ahsa city bus pulls up at the stop in front of the souk gate */}
       <CityBusRoute z={25} stopX={2} /></> : null}
     {stage === 'jawatha' ? <CityContext site={{ x0: -16, x1: 16, z0: -18, z1: 18 }} seed={23} farms={['e', 'w', 's']} /> : null}
-    {stage === 'palace' ? <CityContext site={{ x0: -21, x1: 21, z0: -24, z1: 23 }} seed={5} /> : null}
+    {stage === 'palace' && !v2 ? <CityContext site={{ x0: -21, x1: 21, z0: -24, z1: 23 }} seed={5} /> : null}
     {stage === 'harah' ? <CityContext site={{ x0: -19, x1: 19, z0: -22, z1: 20 }} seed={31} farms={['s']} /> : null}
     {stage === 'factory' ? <CityContext site={{ x0: -20, x1: 20, z0: -22, z1: 24 }} seed={41} /> : null}
     {stage === 'exhibition' ? <ExhibitionWorld bottle={bottle} placed={placed} layout={layout} decoration={decoration} /> : null}
-    {stage === 'palace' ? <SkyDome preset={skyPreset ?? 'day'} sunAz={skyPreset === 'welcome' ? 0.65 : 0.35} raysOpacity={skyPreset === 'welcome' ? 0.022 : captureFocus ? 0 : undefined} /> : null}
+    {stage === 'palace' && !v2 ? <SkyDome preset={skyPreset ?? 'day'} sunAz={skyPreset === 'welcome' ? 0.65 : 0.35} raysOpacity={skyPreset === 'welcome' ? 0.022 : captureFocus ? 0 : undefined} /> : null}
     {stage === 'qarah' ? <SkyDome preset="day" sunAz={-0.9} /> : null}
     {stage === 'uqair' ? <SkyDome preset="port" sunAz={-0.3} raysOpacity={captureFocus ? 0 : undefined} /> : null}
     {stage === 'market' ? <SkyDome preset="souk" sunAz={-0.15} /> : null}
