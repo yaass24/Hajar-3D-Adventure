@@ -19,6 +19,8 @@ jobs:
       - run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Typecheck (report only)
         run: mkdir -p duo-out && (npx tsc --noEmit -p tsconfig.json > duo-out/typecheck.txt 2>&1 || true)
+      - name: site positions
+        run: mkdir -p duo-out && (node tools/site-positions.mjs > duo-out/site-positions.txt 2>&1 || true)
       - name: environments pack tests
         run: mkdir -p duo-out && (node --test environments/test/ > duo-out/sites-test.txt 2>&1 || true)
       - name: palace tour reachability
