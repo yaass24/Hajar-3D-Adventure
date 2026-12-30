@@ -11,7 +11,7 @@ import { ToySaud3D } from '@/components/characters/ToySaud3D';
 import { useGraphics } from '@/hooks/useGraphics';
 import { CityContext } from '@/components/adventure-3d/CityContext';
 // @ts-ignore plain JS module from the environments pack
-import { HajarSite, ATTRIBUTION } from '@/environments/src/r3f/HajarSite.jsx';
+import { HajarSite } from '@/environments/src/r3f/HajarSite.jsx';
 import data from '@/environments/data/qasr-ibrahim.json';
 
 type Site = { spawn: { position: number[]; lookAt: number[] }; colliders: { move(x: number, z: number, dx: number, dz: number, r?: number): [number, number] }; missions: { id: string; title: string; position: number[] }[] };
@@ -84,7 +84,7 @@ export default function EnvPreview() {
       <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
     </View>
     <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
-    <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><Text style={{ fontSize: 11, color: '#2b2118' }}>{ATTRIBUTION}</Text></View>
+    <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><Text style={{ fontSize: 11, color: '#2b2118' }}>© OpenStreetMap contributors</Text></View>
   </View>;
 }
 
