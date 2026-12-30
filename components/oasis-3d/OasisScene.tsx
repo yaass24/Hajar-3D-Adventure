@@ -111,7 +111,7 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
       return collides({ x, z }, 0.6);
     },
   }), [graphics.textureSize]);
-  const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 520 : graphics.textureSize >= 256 ? 360 : 220), [graphics.textureSize]);
+  const grove = useMemo(() => GROVE_PALMS.slice(0, graphics.textureSize >= 512 ? 720 : graphics.textureSize >= 256 ? 480 : 300), [graphics.textureSize]);
   useEffect(() => () => sand.dispose(), [sand]);
   useEffect(() => {
     // Everything solid casts a shadow, except surfaces flagged `noCast` (ground, water, grass):
@@ -242,13 +242,11 @@ export function OasisScene({ engine, input, orbit, active, picked, limes, harves
   const landmarks = <>
     <OasisHeritageHouse />
     {/* The oasis is palms and dates only: Hasawi lemon, the farmer and the rice field live in the farms stage. */}
-    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
     <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
     <Fence />
   </>;
   const pilotLandmarks = <>
     <OasisHeritageHouse pilot={{ renderPalms: palms => <GrovePalms palms={palms} profile={graphics} /> }} />
-    <group position={[KANAR_TREE.x, 0, KANAR_TREE.z]}><Citrus3D seed={89} kanar fruitCount={16} /></group>
     <mesh position={[NAME_STONE.x, 0.25, NAME_STONE.z]} scale={[0.65, 0.4, 0.5]}><dodecahedronGeometry args={[1, 0]} /><meshStandardMaterial color="#B39A70" roughness={1} /></mesh>
     <Fence />
   </>;

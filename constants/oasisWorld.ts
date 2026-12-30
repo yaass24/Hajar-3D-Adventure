@@ -176,7 +176,6 @@ export interface Box { x0: number; x1: number; z0: number; z1: number }
 export const CIRCLE_COLLIDERS: Circle[] = [
   ...HARVEST_PALMS.map((p) => ({ x: p.x, z: p.z, r: 0.42 })),
   ...DECORATIVE_PALMS.map(p => ({ x: p.x, z: p.z, r: 0.4 })),
-  { x: KANAR_TREE.x, z: KANAR_TREE.z, r: 0.6 },
   { x: NAME_STONE.x, z: NAME_STONE.z, r: 0.5 },
 ];
 
@@ -207,14 +206,14 @@ export const GROVE_PALMS: { x: number; z: number; h: number; inside: boolean }[]
   const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
   const out: { x: number; z: number; h: number; inside: boolean; d: number }[] = [];
   const near = (p: Vec2, pts: Vec2[], r: number) => pts.some(q => (p.x - q.x) ** 2 + (p.z - q.z) ** 2 < r * r);
-  for (let gx = -46; gx <= 46; gx += 3.3) for (let gz = -96; gz <= 36; gz += 3.3) {
+  for (let gx = -46; gx <= 46; gx += 2.8) for (let gz = -96; gz <= 36; gz += 2.8) {
     const p = { x: gx + (rand() - 0.5) * 2.2, z: gz + (rand() - 0.5) * 2.2 };
     const h = 6 + rand() * 3.6;
     const inside = p.x > BOUNDS.minX - 1.2 && p.x < BOUNDS.maxX + 1.2 && p.z > BOUNDS.minZ - 1.2 && p.z < BOUNDS.maxZ + 1.2;
     if (inside) {
       if (p.x < BOUNDS.minX + 1 || p.x > BOUNDS.maxX - 1 || p.z < BOUNDS.minZ + 1 || p.z > BOUNDS.maxZ - 1) continue;
       if (Math.abs(p.x - 3.2) < 4.2) continue; // main path and channel
-      if (near(p, [...LAKE_TRAIL, PLAYER_START, FARMER, ...FARMER_ROUTE, RICE_PLOT, KANAR_TREE, NAME_STONE, LAKE_SIGN, ...LIME_TREES], 3.2)) continue;
+      if (near(p, [...LAKE_TRAIL, PLAYER_START, FARMER, ...FARMER_ROUTE, RICE_PLOT, NAME_STONE, LAKE_SIGN, ...LIME_TREES], 3.2)) continue;
       if (CIRCLE_COLLIDERS.some(c => (p.x - c.x) ** 2 + (p.z - c.z) ** 2 < (c.r + 2.2) ** 2)) continue;
       if (BOX_COLLIDERS.some(b => p.x > b.x0 - 2.2 && p.x < b.x1 + 2.2 && p.z > b.z0 - 2.2 && p.z < b.z1 + 2.2)) continue;
     }
@@ -313,7 +312,6 @@ export function nearestInteractable(p: Vec2, rt: OasisRuntime, radius = INTERACT
   };
   for (const palm of HARVEST_PALMS) if (palmBunches(palm.id, rt.picked).length) push('palm', palm.id, palm.x, palm.z);
   // Hasawi lemon and rice moved to their own stage (the farms); the oasis is about dates.
-  push('kanar', 'kanar', KANAR_TREE.x, KANAR_TREE.z, 0.6);
   if (rt.nameAvailable) push('name', 'name', NAME_STONE.x, NAME_STONE.z);
   cands.sort((a, b) => a.dist - b.dist);
   return cands[0] ?? null;
@@ -386,7 +384,7 @@ export const OASIS_LINES = {
   riceFact: 'ينمو في تربة طينية تحتفظ بالماء، في حقول مستوية بين النخيل، ويُروى على فترات. هذه الرقعة تمثّل الحقل بين الريّات؛ ولا يدخل الأرز أو اللومي في صناعة دبس التمر.',
   kanar: 'شوف شجرة الكنار! تعرف إن ثمرها يُسمّى النبق؟',
   kanarFact: 'الكنار اسم محلي لشجرة السدر، وثمرها النبق: حبات صغيرة مستديرة.',
-  lakeGuide: 'استكشاف اختياري مع نخول: اتبع الدرب الرملي خلف أشجار الكنار إلى بحيرة الأصفر. للعودة، ارجع مع الدرب نفسه.',
+  lakeGuide: 'استكشاف اختياري مع نخول: اتبع الدرب الرملي بين النخيل إلى بحيرة الأصفر. للعودة، ارجع مع الدرب نفسه.',
   lakeSpot: 'وصلنا بحيرة الأصفر! خلّنا نتأمل حافتها حيث تلتقي الرمال بالماء.',
   lakeFact: 'الماء هنا يجاور كثبانًا رملية واسعة، وتظهر نباتات ساحلية خضراء على بعض أطراف الشاطئ.',
   lakeObserve: 'امشِ على الرمل بمحاذاة الماء، وشاهد تغيّر الشاطئ بين الكثبان والنباتات والماء المفتوح.',
