@@ -1,52 +1,53 @@
 # بيئات هجر
 
-مشاهد ثلاثية الأبعاد لمواقع لعبة هجر، مكتوبة كدوال three.js بلا أي اعتماد على صفحة HTML أو `document`.
+إحدى عشرة بيئة three.js للعبة هجر. مشاهد فقط: بلا هيدر أو فوتر أو أزرار أو نصوص على الشاشة، وبلا اعتماد على `document`.
 
-**الجاهز الآن:** قصر إبراهيم الأثري (الموقع 3). بقية المواقع مسجلة في `src/sites/index.js` بحالة `planned`.
-
-## التشغيل
-```bash
-npm run fetch:osm -- qasr-ibrahim   # مرة واحدة: يحفظ data/qasr-ibrahim.json
-npm test                            # بعد تثبيت three
-```
-ملف البيانات الحالي **فارغ** (`placeholder: true`). القصر يظهر بدونه، لكن البيوت والشوارع حوله لا تظهر إلا بعد التحميل. اللعبة لا تتصل بالخادم وقت اللعب.
-
-## داخل React Three Fiber
-```jsx
-import { HajarSite } from './hajar-environments/src/r3f/HajarSite.jsx';
-import data from './hajar-environments/data/qasr-ibrahim.json';
-
-<Canvas shadows camera={{ near: 0.15, far: 1500 }}>
-  <HajarSite id="qasr-ibrahim" data={data} quality="mobile" onReady={setSite} />
-</Canvas>
-```
-في React Native بدّل استيراد fiber داخل `HajarSite.jsx` إلى `@react-three/fiber/native`. لم نختبرها هناك بعد.
-
-| من `site` | الاستخدام |
-|---|---|
-| `spawn` | مكان البداية `position` واتجاه النظر `lookAt` |
-| `missions` | سبع نقاط لمهمة «اتبع المرشد»، وكلها يوصل لها مشيًا |
-| `colliders.move(x, z, dx, dz)` | حركة مع منع اختراق الجدران |
-| `people` | الشخصيات وأماكنها |
-| `sounds` | أماكن الأصوات ومداها. الملفات يضيفها الفريق |
-| `sources`، `dimensions` | المصادر، وكل مقاس ومصدره أو «تقديري» |
-| `dispose()` | يفرّغ الذاكرة (الغلاف يناديها تلقائيًا) |
-
-## استخدام مجسمات طاقم هجر
-الشخصيات هنا بديل بألوان شاشة الطاقم. لتركيب مجسماتكم مرّر دالة ثابتة (معرّفة خارج المكوّن):
+## الاستخدام
 ```js
-// role: grandfather | guide | farmer | worker | nukhatha | woman
-// pose: idle | explain | sit | pull | water | walk
-const createCharacter = (role, { pose }) => ({ group: myModel(role), update: (t) => {} });
+import { createSite, createLighting } from './dist/hajar-environments.js'; // ملف واحد، أو من src/index.js
+const site = createSite('qasr-ibrahim', { data, quality: 'mobile' }); // الاسم أو رقم الموقع 1-11
+scene.add(site.group);
+// كل إطار:
+site.update(camera.position.x, camera.position.z, elapsedSeconds);
 ```
-القدم عند `y = 0`، والوجه باتجاه `+z`، والارتفاع نحو 1.7. إذا رجعت `null` يظهر البديل. نخول وسعود وسارة يضيفهم كود اللعبة لأنهم مرافقون ولاعبون.
+داخل React Three Fiber:
+```jsx
+<HajarSite id="uqair" data={data} quality="mobile" createCharacter={createCharacter} onReady={setSite} />
+```
+في React Native بدّل استيراد fiber داخل `src/r3f/HajarSite.jsx` إلى `@react-three/fiber/native`. لم تُختبر هناك بعد.
 
-## قواعد
-- يظهر `ATTRIBUTION` («© OpenStreetMap contributors») على الشاشة.
-- لا مهام ولا نقاط داخل مسجد القبة. نقطته في الساحة أمامه (`quiet: true`).
-- الأذان تسجيل حقيقي مرخص فقط، ولا يُولَّد بالكود.
-- المجسمات والتكستشر كلها بالكود. الصور في `SOURCES` مراجع بصرية ولم تُنسخ.
-- خط المعاينة Changa برخصة SIL OFL 1.1.
+| # | id | الملف |
+|---|---|---|
+| 1 | `oasis` | واحة الأحساء |
+| 2 | `qarah` | جبل القارة |
+| 3 | `qasr-ibrahim` | قصر إبراهيم |
+| 4 | `qaisariya` | سوق القيصرية |
+| 5 | `jawatha` | مسجد جواثا |
+| 6 | `ain-alharrah` | عين الحارة |
+| 7 | `farms` | مزارع الأحساء |
+| 8 | `asfar` | بحيرة الأصفر |
+| 9 | `factory` | مصنع التمور |
+| 10 | `uqair` | ميناء العقير |
+| 11 | `expo` | معرض التمور |
 
-## تقديري ويحتاج مراجعة من أهل المكان
-ارتفاع السور والأبراج والبوابة، سماكة الجدران، بُعد المسجد عن السور، موضع مستودع الذخيرة وحوض الوضوء والإسطبلات، زخرفة البوابة الثانية، توزيع نقش الأبواب، ونخيل الساحة. أدوات القهوة والجرار والسلال أشكال عامة. المصطبة أوطى من الواقع حتى يمر اللاعب بلا درج.
+## كل موقع يرجع
+`group`، `spawn` (مكان واتجاه)، `missions` (كلها يوصل لها مشيًا)، `colliders.move(x, z, dx, dz)`، `groundHeight(x, z)` في بعض المواقع، `people`، `sounds`، `sources`، `dimensions` (المقاس ومصدره أو «تقديري»)، `dispose()`.
+
+إضافات: مهام القطف في `oasis` فيها `stage` ومكان العذق `bunch`. `asfar` مهمة المنظار فيها `birds` وأماكنها. `factory` فيها رقم المحطة `station`. `expo.displays` أماكن مقتنيات اللاعب. `jawatha.respectZone` منطقة بلا لعب.
+
+## مجسمات طاقم اللعبة
+```js
+// role: grandfather | guide | farmer | worker | nukhatha | woman ، pose: idle | explain | sit | pull | water | walk | staff
+const createCharacter = (role, { pose }) => ({ group: myModel(role), update: (t) => {} }); // null = البديل
+```
+عرّفها خارج المكوّن. القدم عند `y = 0` والوجه نحو `+z`.
+
+## بيانات الخريطة
+```bash
+npm run fetch:osm   # مرة واحدة، يحفظ data/*.json
+```
+الملفات الحالية فارغة (`placeholder`)، والمعالم تظهر بدونها. مع البيانات تظهر البيوت والشوارع الحقيقية حولها، ويجب إظهار `ATTRIBUTION` في مكان ما داخل اللعبة (صفحة «عن اللعبة» مثلًا) لأن رخصة OpenStreetMap تشترطه.
+`ain-alharrah` بلا إحداثيات مؤكدة: الأداة تبحث بالاسم وتعرض النتائج، ثم اكتبها في الملف. المصنع والمعرض داخليان بلا بيانات.
+
+## أصوات
+`sounds` فيها المكان والمدى فقط. الملفات يضيفها الفريق برخصة مكتوبة. الأذان تسجيل حقيقي مرخص فقط.

@@ -290,6 +290,9 @@ async function browsers() {
     await A.screenshot({ path: `${out}/env-gate.png` });
     await A.keyboard.down('KeyW'); await sleep(7000); await A.keyboard.up('KeyW'); await sleep(1500);
     await A.screenshot({ path: `${out}/env-inside.png` });
+    for (const id of ['oasis', 'qarah', 'qasr-ibrahim', 'qaisariya', 'jawatha', 'ain-alharrah', 'farms', 'asfar', 'factory', 'uqair', 'expo']) {
+      try { await A.goto(`${base}/env-preview?site=${id}&shot=auto`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(14000); await A.screenshot({ path: `${out}/site-${id}.png` }); } catch (e) { console.log('site', id, e.message); }
+    }
     await A.setViewport({ width: 960, height: 420 });
     await A.goto(`${base}/env-preview?shot=map`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(16000);
     await A.screenshot({ path: `${out}/shot-map.png` });

@@ -19,6 +19,8 @@ jobs:
       - run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Typecheck (report only)
         run: mkdir -p duo-out && (npx tsc --noEmit -p tsconfig.json > duo-out/typecheck.txt 2>&1 || true)
+      - name: environments pack tests
+        run: mkdir -p duo-out && (node --test environments/test/ > duo-out/sites-test.txt 2>&1 || true)
       - name: palace tour reachability
         run: mkdir -p duo-out && (node tools/palace-tour-test.mjs duo-out/palace-tour.json > duo-out/palace-tour.txt 2>&1 || true)
       - run: EXPO_BASE_URL='' npx expo export --platform web --output-dir dist

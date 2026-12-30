@@ -24,7 +24,7 @@ export const lattice = (s) => make(s, (u, v) => { const x = Math.abs(u - 0.5) * 
 /** خريطة ميول للموج */
 export const waves = (s) => { const h = (u, v) => fb(u, v, 6); const t = make(s, (u, v) => { const e = 1 / s, x = (h(u + e, v) - h(u - e, v)) * 2.2, y = (h(u, v + e) - h(u, v - e)) * 2.2; return [128 - x * 800, 128 - y * 800, 235].map((k) => Math.max(0, Math.min(255, k))); }); t.colorSpace = THREE.NoColorSpace; return t; };
 export const sand = (s) => make(s, (u, v) => { const a = fb(u, v, 7), g = noise(u * 90, v * 90, 90) - 0.5; return mix([211, 178, 124], [238, 212, 162], a).map((k) => k + g * 20 - (g > 0.36 ? 26 : 0)); });
-export const wood = (s) => make(s, (u, v) => { const p = Math.floor(u * 8), e = u * 8 - p, gr = noise(u * 60 + p * 9, v * 5 + p * 3) * 0.6 + noise(u * 120, v * 9) * 0.4, k = e < 0.07 ? 0.38 : 0.72 + gr * 0.3 - (p % 3) * 0.05; return [236 * k, 196 * k, 150 * k]; });
+export const wood = (s) => make(s, (u, v) => { const p = Math.floor(u * 8), e = u * 8 - p, gr = noise(u * 60 + p * 9, v * 5 + p * 3) * 0.6 + noise(u * 120, v * 9) * 0.4, k = e < 0.07 ? 0.38 : 0.72 + gr * 0.3 - (p % 3) * 0.05; return [226 * k, 196 * k, 160 * k]; });
 export const soil = (s) => make(s, (u, v) => { const a = fb(u, v, 9), g = noise(u * 50, v * 50, 50); return g > 0.8 ? [112, 126, 62] : mix([126, 96, 58], [166, 134, 86], a); });
 /** سعفة على اليسار (شفافة الأطراف)، ولون صافٍ على اليمين للجذع */
 export function frond(size) {
@@ -39,3 +39,5 @@ export function frond(size) {
 }
 /** جدار بيت حديث بنافذة، للمباني المحيطة */
 export const house = (s) => make(s, (u, v) => { const w = u > 0.33 && u < 0.67 && v > 0.27 && v < 0.73, f = w && !(u > 0.36 && u < 0.64 && v > 0.3 && v < 0.7), g = 236 + (noise(u * 40, v * 40, 40) - 0.5) * 14; return f ? [186, 168, 140] : w ? (Math.abs(u - 0.5) < 0.014 ? [186, 168, 140] : [76, 88, 94]) : v < 0.04 ? [205, 198, 186] : [g, g * 0.985, g * 0.96]; });
+/** صخر رسوبي بطبقات أفقية */
+export const rock = (s) => make(s, (u, v) => { const a = fb(u, v, 5), l = noise(0.5, v * 26 + a * 2.4), f = noise(u * 34, v * 34, 34), g = 184 + a * 46 + (l - 0.5) * 52 + (f - 0.5) * 22; return [g, g * 0.965, g * 0.91].map((q) => Math.max(0, Math.min(255, q))); });

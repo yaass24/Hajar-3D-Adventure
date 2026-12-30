@@ -12,7 +12,7 @@ import { useGraphics } from '@/hooks/useGraphics';
 import { CityContext } from '@/components/adventure-3d/CityContext';
 // @ts-ignore plain JS module from the environments pack
 import { HajarSite } from '@/environments/src/r3f/HajarSite.jsx';
-import data from '@/environments/data/qasr-ibrahim.json';
+import { SITE_DATA } from '@/environments/data';
 
 type Site = { spawn: { position: number[]; lookAt: number[] }; colliders: { move(x: number, z: number, dx: number, dz: number, r?: number): [number, number] }; missions: { id: string; title: string; position: number[] }[] };
 
@@ -34,7 +34,9 @@ const SHOTS: Record<string, { pos: [number, number, number]; at: [number, number
   map: { pos: [-138, 30, -46], at: [-20, 4, 8] },
   card: { pos: [-118, 20, -30], at: [-35, 9, 10] },
 };
-const SHOT = SHOT_NAME ? SHOTS[SHOT_NAME] ?? null : null;
+const SHOT = SHOT_NAME && SHOT_NAME !== 'auto' ? SHOTS[SHOT_NAME] ?? null : null;
+const AUTO_SHOT = SHOT_NAME === 'auto';
+const SITE_ID = (Platform.OS === 'web' && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('site') : null) || 'qasr-ibrahim';
 
 /** Walk the player around the site: joystick / WASD, third-person camera behind them, walls block. */
 function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefObject<{ x: number; y: number }>; onPlace: (t: string) => void }) {
@@ -54,11 +56,17 @@ function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefO
     s.yaw += turn * dt * 2.2;
     const v = fwd * dt * (k.ShiftLeft ? 6.5 : 3.6);
     [s.x, s.z] = site.colliders.move(s.x, s.z, Math.sin(s.yaw) * v, Math.cos(s.yaw) * v, 0.4);
-    s.x = Math.max(ROAM.x0, Math.min(ROAM.x1, s.x)); s.z = Math.max(ROAM.z0, Math.min(ROAM.z1, s.z));
+    if (SITE_ID === 'qasr-ibrahim') { s.x = Math.max(ROAM.x0, Math.min(ROAM.x1, s.x)); s.z = Math.max(ROAM.z0, Math.min(ROAM.z1, s.z)); }
     s.moving = Math.abs(fwd) > 0.1;
-    if (me.current) { me.current.position.set(s.x, 0, s.z); me.current.rotation.y = s.yaw; }
+    const gy = (site as unknown as { groundHeight?: (x: number, z: number) => number }).groundHeight?.(s.x, s.z) ?? 0;
+    if (me.current) { me.current.position.set(s.x, gy, s.z); me.current.rotation.y = s.yaw; }
     const back = 5.2, tx = s.x - Math.sin(s.yaw) * back, tz = s.z - Math.cos(s.yaw) * back;
     if (SHOT) { cam.position.set(...SHOT.pos); cam.lookAt(...SHOT.at); }
+    else if (AUTO_SHOT) {
+      // a raised view from behind the spawn, looking at what the spawn faces
+      const p = site.spawn.position, l = site.spawn.lookAt, dx = l[0] - p[0], dz = l[2] - p[2], d = Math.hypot(dx, dz) || 1;
+      cam.position.set(p[0] - dx / d * 16, (p[1] || 0) + 11, p[2] - dz / d * 16); cam.lookAt(l[0], (l[1] || 0) + 1, l[2]);
+    }
     else {
       cam.position.lerp(new THREE.Vector3(tx, 2.6, tz), Math.min(1, dt * 5));
       cam.lookAt(s.x + Math.sin(s.yaw) * 2, 1.3, s.z + Math.cos(s.yaw) * 2);
@@ -83,16 +91,16 @@ export default function EnvPreview() {
   const onReady = useMemo(() => (s: Site) => setSite(s), []);
   return <View style={s.page} testID="env-preview">
     <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55, position: [-104, 2.6, -14] }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08, preserveDrawingBuffer: true }}>
-      <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
+      <HajarSite id={SITE_ID} data={SITE_DATA[SITE_ID] ?? null} quality={quality} onReady={onReady} />
       {/* the game's own town around the palace: ring road, houses, shops, cars, palm farm; no open desert */}
-      <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} />
+      {SITE_ID === 'qasr-ibrahim' ? <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} /> : null}
       {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
     </Canvas>
     {!site ? <View style={s.loading} pointerEvents="none"><T weight="bold" style={{ color: C.white, fontSize: 18 }}>جاري تجهيز القصر…</T></View> : null}
     {SHOT ? null : <>
     <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
       <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} style={s.back}><Feather name="arrow-right" size={22} color={C.white} /></Pressable>
-      <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
+      <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>{site ? (site as unknown as { name?: string }).name ?? 'قصر إبراهيم الأثري' : ''}</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
     </View>
     <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
     <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><Text style={{ fontSize: 11, color: '#2b2118' }}>© OpenStreetMap contributors</Text></View>

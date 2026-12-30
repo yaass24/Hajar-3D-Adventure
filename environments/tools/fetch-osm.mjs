@@ -7,7 +7,7 @@ const args = process.argv.slice(2), force = args.includes('--force'), only = arg
 async function ask(query) { for (let i = 0; i < 4; i++) { const r = await fetch(API, { method: 'POST', headers: { 'User-Agent': 'hajar-environments/0.1 (educational game)' }, body: new URLSearchParams({ data: query }) }); if (r.ok) { const j = await r.json(); if (/error/i.test(j.remark || '')) throw new Error(j.remark); return j; } if (![429, 504].includes(r.status)) throw new Error('HTTP ' + r.status); console.log('  الخادم مشغول، إعادة بعد', 15 * (i + 1), 'ثانية'); await wait(15000 * (i + 1)); } throw new Error('الخادم ما استجاب'); }
 let failed = 0;
 for (const s of SITES) {
-  if (s.indoor || (only && s.id !== only)) continue;
+  if (s.indoor || (only && s.id !== only)) continue; if (s.id === 'farms') s.lat ??= null;
   if (s.lat == null) { if (s.find) { try { const j = await ask(`[out:json][timeout:60];nwr[name~"${s.find}"](25.25,49.45,25.70,49.90);out center tags;`); console.log(`${s.name}: ${j.elements.length} نتيجة. تأكد منها واكتب الإحداثيات في src/sites/index.js`); for (const e of j.elements) console.log('  ', e.tags.name, e.lat ?? e.center.lat, e.lon ?? e.center.lon, `https://www.openstreetmap.org/${e.type}/${e.id}`); } catch (e) { failed++; console.error(s.name, e.message); } await wait(3000); } else console.log(`${s.name}: بلا إحداثيات، تخطّيته`); continue; }
   const file = new URL(`../data/${s.id}.json`, import.meta.url);
   try { if (!force && !JSON.parse(await readFile(file, 'utf8')).meta.placeholder) { console.log(`${s.name}: محفوظ من قبل`); continue; } } catch { /* أول مرة */ }

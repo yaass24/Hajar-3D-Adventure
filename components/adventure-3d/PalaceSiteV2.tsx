@@ -5,7 +5,8 @@ import { PALACE_LOT, PALACE_ROAM } from '@/constants/palaceSite';
 import { useGraphics } from '@/hooks/useGraphics';
 // @ts-ignore plain JS module from the environments pack
 import { HajarSite } from '@/environments/src/r3f/HajarSite.jsx';
-import data from '@/environments/data/qasr-ibrahim.json';
+import { SITE_DATA } from '@/environments/data';
+const data = SITE_DATA['qasr-ibrahim'];
 
 type Site = { colliders: { blocked(x: number, z: number, r?: number): boolean }; people: { id: string; group: { visible: boolean } }[] };
 

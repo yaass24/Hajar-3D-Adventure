@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { area } from './geo2d.js';
 import * as TEX from './textures.js';
 export const color = (h) => new THREE.Color(h);
-export const PALETTE = { mud: color(0xe9c78c), mudDark: color(0xcfa86c), lime: color(0xfff6e4), pink: color(0xf3dcbd), wood: color(0xdb9d68), woodDark: color(0xa86f47), iron: color(0x3a332c), clay: color(0xc07a4a), brass: color(0xe0b040), khous: color(0xfff2d8), dark: color(0x2a1d14), teal: color(0x2f7d6e), stone: color(0xd8c9ae), lamp: color(0xffdf9a) };
+export const PALETTE = { mud: color(0xe9c78c), mudDark: color(0xcfa86c), lime: color(0xfff6e4), pink: color(0xf3dcbd), wood: color(0xf0bd8c), woodDark: color(0xc48d62), iron: color(0x3a332c), clay: color(0xc07a4a), brass: color(0xe0b040), khous: color(0xfff2d8), dark: color(0x2a1d14), teal: color(0x2f7d6e), stone: color(0xd8c9ae), lamp: color(0xffdf9a) };
 const Y = new THREE.Vector3(0, 1, 0), TILE = { plaster: 5, mud: 3.6, wood: 1.6, weave: 1.2, earth: 13 };
 export class Buffer {
   constructor() { this.p = []; this.n = []; this.c = []; this.u = []; }
