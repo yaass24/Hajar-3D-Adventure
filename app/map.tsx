@@ -16,6 +16,7 @@ const W_MAX = 480;
 
 export default function MapScreen() {
   const { width } = useWindowDimensions();
+  const [areaH, setAreaH] = useState(0);
   const { bottom } = useEdges();
   const { state, isUnlocked, isCompleted } = useGame();
   const [hint, setHint] = useState<string | null>(null);
@@ -24,19 +25,23 @@ export default function MapScreen() {
   // Wide screens (laptops, iPad landscape): the journey snakes across the full width in rows,
   // starting on the right like Arabic reading. Phones keep the vertical zigzag.
   const wideMap = width >= 900;
-  const cols = width >= 1500 ? 5 : width >= 1100 ? 4 : 3;
+  // Wide: four columns and three rows, sized so the whole journey fits on one screen without scrolling.
+  const cols = 4;
+  const rows = Math.ceil(n / cols);
   const W = wideMap ? width : Math.min(width, W_MAX);
   const colW = (W - 48) / cols;
-  const cardW = wideMap ? Math.min(330, colW - 40) : Math.min(W * 0.58, 250);
-  const imgH = wideMap ? Math.round(cardW * 0.52) : IMG_H;
-  const rowH = imgH + 170;
+  const fitRow = areaH > 0 ? (areaH - 36) / rows : 230;
+  const imgFit = Math.max(96, fitRow - 46);
+  const cardW = wideMap ? Math.min(colW - 36, imgFit * 2.15, 380) : Math.min(W * 0.58, 250);
+  const imgH = wideMap ? Math.round(Math.min(imgFit, cardW / 2.15)) : IMG_H;
+  const rowH = wideMap ? Math.max(imgH + 46, fitRow) : ROW;
   const xs = STAGES.map((_, i) => {
     if (!wideMap) return i % 2 === 0 ? W - cardW / 2 - 14 : cardW / 2 + 14;
     const r = Math.floor(i / cols), k = i % cols;
     return r % 2 === 0 ? W - 24 - colW * (k + 0.5) : 24 + colW * (k + 0.5);
   });
-  const ys = STAGES.map((_, i) => (wideMap ? 30 + Math.floor(i / cols) * rowH : 24 + i * ROW) + imgH / 2);
-  const totalH = ys[n - 1] + imgH / 2 + (wideMap ? 130 : 70);
+  const ys = STAGES.map((_, i) => (wideMap ? 14 + Math.floor(i / cols) * rowH : 24 + i * ROW) + imgH / 2);
+  const totalH = ys[n - 1] + imgH / 2 + (wideMap ? 30 : 70);
   // The road from the oasis to the given stop. The part already travelled is drawn over it in yellow.
   const route = (last: number) => {
   let d = `M ${xs[0]} ${ys[0]}`;
@@ -73,7 +78,7 @@ export default function MapScreen() {
     <View style={{ flex: 1, backgroundColor: C.ground }}>
       <TopBar title="خريطة الرحلة" section="/map" onBack={() => router.replace('/')}
         right={<View style={{ flexDirection: 'row-reverse', alignItems: 'center' }}><PointsPill points={state.points} /><IconBtn icon="briefcase" label="الحقيبة" testID="open-inventory" onPress={() => setInv(true)} /></View>} />
-      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scrollRef} onLayout={(e) => setAreaH(e.nativeEvent.layout.height)} contentContainerStyle={{ paddingBottom: 16, alignItems: 'center' }} showsVerticalScrollIndicator={false}>
         <View style={{ width: W, height: totalH }}>
           {/* a simple path linking the stages; the travelled part is yellow */}
           <Svg width={W} height={totalH} style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -102,7 +107,7 @@ export default function MapScreen() {
             );
           })}
         </View>
-        <T style={s.disclaimer}>خريطة توضيحية خيالية للمغامرة، وليست خريطة ملاحة.</T>
+        <T style={[s.disclaimer, wideMap && { marginTop: -8 }]}>خريطة توضيحية خيالية للمغامرة، وليست خريطة ملاحة.</T>
       </ScrollView>
       <View style={s.footer} testID="map-progress">
         <T weight="semi" numberOfLines={2} style={{ flex: 1, fontSize: wideMap ? 17 : 14, lineHeight: wideMap ? 27 : 22, color: hint ? C.yellow : C.white }}>{message}</T>

@@ -301,6 +301,18 @@ async function browsers() {
       await A.evaluate(() => { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; for (const e of document.querySelectorAll('div')) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)') e.style.background = 'transparent'; } });
       await A.screenshot({ path: `${out}/poster-cast.png`, omitBackground: true });
     } catch (e) { console.log('poster', e.message); }
+    try {
+      await A.setViewport({ width: 1366, height: 768 }); await A.goto(`${base}/map`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(8000);
+      await A.screenshot({ path: `${out}/map-laptop.png` });
+      await A.setViewport({ width: 390, height: 844 }); await A.goto(`${base}/map`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(6000);
+      await A.screenshot({ path: `${out}/map-phone.png` });
+    } catch (e) { console.log('map shot', e.message); }
+    for (const site of ['ain-alharrah', 'farms', 'qaisariya']) {
+      try {
+        await A.setViewport({ width: 1920, height: 1080 }); await A.goto(`${base}/home-art?site=${site}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(18000);
+        await A.screenshot({ path: `${out}/home-art-${site}.png` });
+      } catch (e) { console.log('home-art', site, e.message); }
+    }
     await A.setViewport({ width: 960, height: 420 });
     await A.goto(`${base}/env-preview?shot=map`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(16000);
     await A.screenshot({ path: `${out}/shot-map.png` });
