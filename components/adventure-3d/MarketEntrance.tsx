@@ -20,8 +20,8 @@ function SouqSignTexture() {
   </mesh>;
 }
 
-function SouqEntranceSign() {
-  return <group position={[-5.4, 0, FACADE_Z + 1.12]}>
+export function SouqEntranceSign({ position = [-5.4, 0, FACADE_Z + 1.12], rotationY = 0 }: { position?: [number, number, number]; rotationY?: number }) {
+  return <group position={position} rotation={[0, rotationY, 0]}>
     <mesh position={[0, 2.35, 0]} castShadow receiveShadow>
       <boxGeometry args={[2.65, 4.55, 0.36]} />
       <meshStandardMaterial color="#E8B98F" roughness={0.92} />

@@ -20,11 +20,42 @@ function bunchGeometry() { const b = new Buffer(), W = color(0xffffff), S = colo
 /** ألوان المراحل: الكمري أخضر (Shawati)، وبداية التلون بالأصفر أو الأحمر (اليوم وسعوديبيديا)، والتمر بني */
 export const STAGES = { kimri: { name: 'كمري', color: 0x7fa83a }, khalal: { name: 'خلال', color: 0xf0c02e }, rutab: { name: 'رطب', color: 0xb8702a }, tamr: { name: 'تمر', color: 0x5a2f18 } };
 /** points: [[شرق، شمال، { size, stage, base }]...]. ترجع { group, update(x,z,t) } */
+/** النخلة الواقعية (نموذج اللعبة): أجزاء { geometry, material } بارتفاع جذع 7م. تُضبط قبل بناء الموقع. */
+let MODEL = null;
+export function setPalmModel(scene) {
+  if (!scene) { MODEL = null; return; }
+  scene.updateMatrixWorld(true);
+  const parts = [], box = new THREE.Box3();
+  scene.traverse((o) => { if (o.isMesh) { const g = o.geometry.clone().applyMatrix4(o.matrixWorld); g.computeBoundingBox(); box.union(g.boundingBox); parts.push({ geometry: g, material: o.material }); } });
+  if (!parts.length) { MODEL = null; return; }
+  // the model's trunk is about 74% of its height; scale so the crown starts where the pack's trunk ends (7 m)
+  const k = 9.45 / (box.max.y - box.min.y);
+  for (const p of parts) { p.geometry.translate(0, -box.min.y, 0); p.geometry.scale(k, k, k); p.geometry.computeBoundingSphere(); }
+  MODEL = parts;
+}
+/** points: [[شرق، شمال، { size, stage, base }]...]. ترجع { group, update(x,z,t) } */
 export function createPalms(points, { quality = 'mobile' } = {}) {
-  const group = new THREE.Group(), cells = new Map(), size = 60, far = quality === 'desktop' ? 78 : 42, list = []; group.name = 'palms'; if (!points.length) return { group, update() {} };
+  const group = new THREE.Group(), cells = new Map(), size = 60, far = MODEL ? (quality === 'desktop' ? 64 : 36) : quality === 'desktop' ? 78 : 42, list = []; group.name = 'palms'; if (!points.length) return { group, update() {} };
   for (const p of points) { const k = Math.floor(p[0] / size) + ',' + Math.floor(p[1] / size); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
-  const G = [palmGeometry(true), palmGeometry(false), bunchGeometry()], tint = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ map: frond(quality === 'desktop' ? 256 : 128), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide }), time = { value: 0 }, o = new THREE.Object3D();
+  const tint = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ map: frond(quality === 'desktop' ? 256 : 128), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide }), time = { value: 0 }, o = new THREE.Object3D();
   mat.onBeforeCompile = (s) => { s.uniforms.uT = time; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat w = smoothstep(3.0, 9.0, position.y);\ntransformed.x += (sin(uT * 1.1 + instanceMatrix[3].x) * 0.14 + sin(uT * 2.7 + position.z * 2.0) * 0.05) * w;\ntransformed.y += sin(uT * 2.1 + position.x * 1.7 + instanceMatrix[3].z) * 0.05 * w;\n#endif'); };
-  for (const [k, l] of cells) { const [i, j] = k.split(',').map(Number), m = G.map((g) => new THREE.InstancedMesh(g, mat, l.length)); l.forEach((p, q) => { const h = hash(Math.round(p[0] * 311 + p[1] * 173)), w = 0.85 + hash(Math.round(p[0] * 97 - p[1] * 211)) * 0.3; const P = p[2] || {}, z = P.size; o.position.set(p[0], P.base || 0, -p[1]); o.rotation.y = h * 6.28; if (z) o.scale.set(Math.min(1, 0.55 + z * 0.4) * w, z, Math.min(1, 0.55 + z * 0.4) * w); else o.scale.set(w, 0.65 + h * 0.7, w); o.updateMatrix(); m[0].setMatrixAt(q, o.matrix); m[1].setMatrixAt(q, o.matrix); if (P.stage === null) o.scale.setScalar(0.0001); else if (z) { const b = Math.max(0.85, z); o.scale.set(Math.max(0.75, w * 0.9), b, Math.max(0.75, w * 0.9)); o.position.y += 7 * z - 7 * b + 0.05; } o.updateMatrix(); m[2].setMatrixAt(q, o.matrix); m[2].setColorAt(q, tint.set(STAGES[P.stage]?.color ?? (h > 0.5 ? 0xb0651f : 0x7a4320))); }); m[0].castShadow = true; m[0].visible = m[2].visible = false; group.add(...m); list.push({ x: (i + 0.5) * size, z: -(j + 0.5) * size, m }); }
-  return { group, update(x, z, t = 0) { time.value = t; for (const c of list) { const near = Math.hypot(c.x - x, c.z - z) < far; c.m[0].visible = c.m[2].visible = near; c.m[1].visible = !near; } } };
+  // near: the realistic model when it is loaded, else the pack's detailed palm; far: the simple palm; then the date bunches
+  const nearParts = MODEL ? MODEL.map((q) => [q.geometry, q.material]) : [[palmGeometry(true), mat]];
+  const farG = palmGeometry(false), bunchG = bunchGeometry(), ownG = [farG, bunchG, ...(MODEL ? [] : [nearParts[0][0]])];
+  for (const [k, l] of cells) {
+    const [i, j] = k.split(',').map(Number);
+    const near = nearParts.map(([g, m]) => new THREE.InstancedMesh(g, m, l.length)), farM = new THREE.InstancedMesh(farG, mat, l.length), bunch = new THREE.InstancedMesh(bunchG, mat, l.length);
+    l.forEach((p, q) => {
+      const h = hash(Math.round(p[0] * 311 + p[1] * 173)), w = 0.85 + hash(Math.round(p[0] * 97 - p[1] * 211)) * 0.3; const P = p[2] || {}, z = P.size;
+      o.position.set(p[0], P.base || 0, -p[1]); o.rotation.y = h * 6.28; if (z) o.scale.set(Math.min(1, 0.55 + z * 0.4) * w, z, Math.min(1, 0.55 + z * 0.4) * w); else o.scale.set(w, 0.65 + h * 0.7, w);
+      if (MODEL) { const y = o.scale.y; o.scale.set(Math.max(0.8, Math.min(1.1, y)) * w, y, Math.max(0.8, Math.min(1.1, y)) * w); }
+      o.updateMatrix(); for (const m of near) m.setMatrixAt(q, o.matrix); farM.setMatrixAt(q, o.matrix);
+      // the model carries its own dates: the pack's coloured bunches stay only on palms that show a ripening stage
+      if (P.stage === null || (MODEL && !P.stage)) o.scale.setScalar(0.0001); else if (z) { const b = Math.max(0.85, z); o.scale.set(Math.max(0.75, w * 0.9), b, Math.max(0.75, w * 0.9)); o.position.y += 7 * z - 7 * b + 0.05; }
+      o.updateMatrix(); bunch.setMatrixAt(q, o.matrix); bunch.setColorAt(q, tint.set(STAGES[P.stage]?.color ?? (h > 0.5 ? 0xb0651f : 0x7a4320)));
+    });
+    for (const m of near) { m.castShadow = true; m.receiveShadow = !!MODEL; m.visible = false; }
+    bunch.visible = false; group.add(...near, farM, bunch); list.push({ x: (i + 0.5) * size, z: -(j + 0.5) * size, near: [...near, bunch], farM });
+  }
+  return { group, ownG, update(x, z, t = 0) { time.value = t; for (const c of list) { const n = Math.hypot(c.x - x, c.z - z) < far; for (const m of c.near) m.visible = n; c.farM.visible = !n; } } };
 }

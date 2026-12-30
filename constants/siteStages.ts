@@ -15,6 +15,8 @@ export interface SiteStageSpec {
   nodes: Record<string, { x: number; z: number }>;
   /** walkable box around the site */
   roam: { x0: number; x1: number; z0: number; z1: number };
+  /** where the old souq entrance board stands (three x/z), facing rot */
+  souqSign?: { x: number; z: number; rot: number };
 }
 
 export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
@@ -29,6 +31,8 @@ export const SITE_STAGES: Partial<Record<WorldKey, SiteStageSpec>> = {
     // the quest shops are date, date-paste and date-syrup shops in the two covered corridors, then the bisht shop and packaging
     nodes: { dates: { x: -8, z: 10.7 }, paste: { x: -8, z: 16.1 }, syrup: { x: 5, z: 5.4 }, bisht: { x: 5, z: 11 }, packaging: { x: 5, z: 21 } },
     roam: { x0: -60, x1: 30, z0: -140, z1: 140 },
+    // the old stage's «سوق القيصرية» entrance board, beside the way in from the start
+    souqSign: { x: -30.4, z: 28.2, rot: -0.785 },
   },
   factory: {
     site: 'factory', start: { x: -19, z: -0.8, yaw: 1.571 },

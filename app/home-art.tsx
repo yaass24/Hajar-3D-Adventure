@@ -30,7 +30,7 @@ function Shot({ site }: { site: Site }) {
   const yaw = Math.atan2(-dx, -dz);
   useMemo(() => {
     const y = gh(cx, cz);
-    cam.position.set(cx - dx * 7, y + 1.25, cz - dz * 7);
+    cam.position.set(cx - dx * 5, y + 1.15, cz - dz * 5);
     cam.lookAt(cx, y + 0.96, cz);
     (cam as THREE.PerspectiveCamera).fov = 40; (cam as THREE.PerspectiveCamera).updateProjectionMatrix();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,9 +40,9 @@ function Shot({ site }: { site: Site }) {
     return [x, gh(x, z), z];
   };
   return <>
-    <group position={at(-1.55)} rotation={[0, yaw + 0.22, 0]}><ToySaud3D walking={false} costume="formal" action="wave" choice={{ hero: 'saud', outfit: 'bisht' }} /></group>
-    <group position={at(-0.45, -0.1)} rotation={[0, yaw - 0.12, 0]}><ToySaud3D walking={false} costume="formal" action="idle" choice={{ hero: 'girl', outfit: 'abaya' }} /></group>
-    <group position={at(0.6, -0.5)} rotation={[0, yaw - 0.35, 0]} scale={0.85}><NakhoolChibi3D pose="wave" /></group>
+    <group position={at(-1.25)} rotation={[0, yaw + 0.22, 0]}><ToySaud3D walking={false} costume="formal" action="wave" choice={{ hero: 'saud', outfit: 'bisht' }} /></group>
+    <group position={at(-0.35, -0.1)} rotation={[0, yaw - 0.12, 0]}><ToySaud3D walking={false} costume="formal" action="idle" choice={{ hero: 'girl', outfit: 'abaya' }} /></group>
+    <group position={at(0.55, -0.5)} rotation={[0, yaw - 0.35, 0]} scale={0.85}><NakhoolChibi3D pose="wave" /></group>
   </>;
 }
 
