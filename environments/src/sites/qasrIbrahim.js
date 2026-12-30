@@ -139,7 +139,7 @@ export function buildQasrIbrahim({ data = null, quality = 'mobile', createCharac
   const c = Math.cos(angle), s = Math.sin(angle), exclude = (x, n) => Math.abs(x * c + n * s) < S + 7 && Math.abs(-x * s + n * c) < S + 7, around = createSurroundings(osm, { colliders, exclude, quality });
   const inner = [[31, -50], [33.5, -48], [-22, 40], [-25, 43], [38, 40]].map((p) => k.world(...p)); inner.forEach(([x, n]) => k.col.add([Array.from({ length: 6 }, (_, i) => [x + Math.cos(i * 1.047) * 0.35, n + Math.sin(i * 1.047) * 0.35])])); // نخيل الساحة: تقديري
   // palm groves beyond the town around the palace (the town itself is the game's)
-  const ring = grove(0, 0, 150, 340, quality === 'desktop' ? 900 : 480, 79).map(([x, n, o]) => [...k.world(x, n), o]);
+  const ring = grove(0, 0, 150, 300, quality === 'desktop' ? 1800 : 1000, 79).map(([x, n, o]) => [...k.world(x, n), o]);
   const palms = createPalms([...around.palms, ...inner, ...ring], { quality }); group.add(around.group, palms.group);
   const V = (x, n, y = 0) => { const p = k.world(x, n); return [p[0], y, -p[1]]; };
   // الماء: حوض الوضوء وقاع البئر
