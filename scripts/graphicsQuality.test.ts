@@ -3,7 +3,11 @@ import { autoTier, resolveGraphics, stepGovernor, createGovernor, GOVERNOR, isGr
 const failures: string[] = [];
 const assert = (c: boolean, m: string) => { if (!c) { failures.push(m); console.error('FAIL', m); } else console.log('ok  ', m); };
 assert(autoTier({ native: true, coarsePointer: true }) === 'medium', 'native -> medium');
-assert(autoTier({ native: false, coarsePointer: true, cores: 4 }) === 'low', 'weak phone -> low');
+assert(autoTier({ native: false, coarsePointer: true, cores: 4 }) === 'medium', 'iPhone (4 cores reported, no memory figure) -> medium');
+assert(autoTier({ native: false, coarsePointer: true, cores: 2 }) === 'low', 'two-core phone -> low');
+assert(autoTier({ native: false, coarsePointer: true, cores: 4, memoryGB: 3 }) === 'low', 'weak Android phone -> low');
+assert(resolveGraphics('auto', { native: false, coarsePointer: true, cores: 4 }).dpr[1] === 2, 'phone picture is sharp');
+assert(resolveGraphics('auto', { native: false, coarsePointer: true, cores: 4 }, 2).dpr[1] === 1, 'a phone that stays slow gives up sharpness');
 assert(autoTier({ native: false, coarsePointer: true, cores: 8, memoryGB: 8 }) === 'medium', 'strong phone capped at medium');
 assert(autoTier({ native: false, coarsePointer: false, cores: 12, memoryGB: 16 }) === 'high', 'strong desktop -> high (never ultra)');
 assert(autoTier({ native: false, coarsePointer: false }) === 'medium', 'unknown desktop -> medium');

@@ -300,7 +300,9 @@ export function SceneIntro({ stage, done, onStart, live = false }: { stage: Stag
         <View style={[st.hudButton, { width: 'auto', paddingHorizontal: 14 }]}><T weight="bold" style={{ color: C.white, fontSize: 13 }}>{`المحطة ${stageNumber(stage.id).toLocaleString('ar-SA')} من ${STAGES.length.toLocaleString('ar-SA')}`}</T></View>
       </View>
       <View style={{ flex: 1 }} />
-      <View style={[st.introCard, wide && st.sideCard, { paddingBottom: wide ? 18 : bottom + 16, marginBottom: wide ? bottom + 24 : 0 }]}>
+      <View style={[st.introCard, wide && st.sideCard, { paddingBottom: wide ? 18 : bottom + 16, marginBottom: wide ? bottom + 24 : 0, flexShrink: 1 }]}>
+        {/* The text scrolls when the screen is short, so the start button is always in sight. */}
+        <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: 10 }}>
         <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-end', gap: 8 }}>
           <View style={{ flex: 1, paddingBottom: 8 }}>
             <T weight="semi" style={{ color: C.yellow, fontSize: 13 }}>{stage.short}</T>
@@ -322,6 +324,7 @@ export function SceneIntro({ stage, done, onStart, live = false }: { stage: Stag
           <T weight="bold" style={{ fontSize: 13, color: C.white }}>{`يضيف للمعرض: ${stage.contribution}`}</T>
         </View>
         {done ? <T style={{ fontSize: 13, color: C.soft }}>أكملت هذه المحطة سابقًا. العب مجددًا للمتعة؛ نتائج حملتك الأصلية ونقاطك محفوظة ولن تتغير.</T> : null}
+        </ScrollView>
         <GameButton testID="start-stage" label={done ? 'العب مجددًا' : 'ابدأ'} icon="play" onPress={onStart} />
       </View>
     </View>
