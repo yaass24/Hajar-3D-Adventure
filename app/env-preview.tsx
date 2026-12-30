@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import * as THREE from 'three';
@@ -20,10 +20,18 @@ type Site = { spawn: { position: number[]; lookAt: number[] }; colliders: { move
 const PALACE_LOT = { x0: -110, x1: 79, z0: -79, z1: 79 };
 const ROAM = { x0: PALACE_LOT.x0 - 12, x1: PALACE_LOT.x1 + 12, z0: PALACE_LOT.z0 - 12, z1: PALACE_LOT.z1 + 12 };
 
+/** Paved plaza between the palace walls (±66 m) and the ring road, like the square around the real palace; the courtyard inside stays earth. */
+function Forecourt() {
+  const W = 66.5, L = PALACE_LOT, y = 0.012, c = '#D3C7B1';
+  const slab = (x0: number, x1: number, z0: number, z1: number, k: string) =>
+    <mesh key={k} position={[(x0 + x1) / 2, y, (z0 + z1) / 2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[x1 - x0, z1 - z0]} /><meshLambertMaterial color={c} /></mesh>;
+  return <group>{[slab(L.x0, -W, L.z0, L.z1, 'w'), slab(W, L.x1, L.z0, L.z1, 'e'), slab(-W, W, L.z0, -W, 's'), slab(-W, W, W, L.z1, 'n')]}</group>;
+}
+
 /** Walk the player around the site: joystick / WASD, third-person camera behind them, walls block. */
 function Walker({ site, input, onPlace }: { site: Site; input: React.MutableRefObject<{ x: number; y: number }>; onPlace: (t: string) => void }) {
   const me = useRef<THREE.Group>(null), cam = useThree((s) => s.camera);
-  const st = useRef({ x: site.spawn.position[0], z: site.spawn.position[2], yaw: Math.atan2(site.spawn.lookAt[0] - site.spawn.position[0], site.spawn.lookAt[2] - site.spawn.position[2]), moving: false, last: '' });
+  const st = useRef({ x: site.spawn.position[0], z: site.spawn.position[2], yaw: Math.atan2(site.spawn.lookAt[0] - site.spawn.position[0], site.spawn.lookAt[2] - site.spawn.position[2]) + (Platform.OS === 'web' && typeof location !== 'undefined' && location.search.includes('look=back') ? Math.PI : 0), moving: false, last: '' });
   const keys = useRef<Record<string, boolean>>({});
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -63,18 +71,20 @@ export default function EnvPreview() {
   const input = useRef({ x: 0, y: 0 });
   const onReady = useMemo(() => (s: Site) => setSite(s), []);
   return <View style={s.page} testID="env-preview">
-    <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55 }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}>
+    <Canvas shadows camera={{ near: 0.15, far: 1500, fov: 55, position: [-104, 2.6, -14] }} gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}>
       <HajarSite id="qasr-ibrahim" data={data} quality={quality} onReady={onReady} />
       {/* the game's own town around the palace: ring road, houses, shops, cars, palm farm; no open desert */}
       <CityContext site={PALACE_LOT} road={9} farms={['n']} seed={5} far={320} />
+      <Forecourt />
       {site ? <Walker site={site} input={input} onPlace={setPlace} /> : null}
     </Canvas>
+    {!site ? <View style={s.loading} pointerEvents="none"><T weight="bold" style={{ color: C.white, fontSize: 18 }}>جاري تجهيز القصر…</T></View> : null}
     <View style={[s.top, { top: top + 10 }]} pointerEvents="box-none">
       <Pressable accessibilityRole="button" accessibilityLabel="رجوع" onPress={() => router.back()} style={s.back}><Feather name="arrow-right" size={22} color={C.white} /></Pressable>
       <View style={s.title}><T weight="black" style={{ color: C.white, fontSize: 17 }}>قصر إبراهيم الأثري</T>{place ? <T style={{ color: C.yellow, fontSize: 14 }}>{place}</T> : null}</View>
     </View>
     <View style={[s.joy, { bottom: bottom + 18 }]}><Joystick size={96} onMove={(x, y) => { input.current = { x, y }; }} /></View>
-    <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><T style={{ fontSize: 11, color: '#2b2118' }}>{ATTRIBUTION}</T></View>
+    <View style={[s.credit, { bottom: bottom + 6 }]} pointerEvents="none"><Text style={{ fontSize: 11, color: '#2b2118' }}>{ATTRIBUTION}</Text></View>
   </View>;
 }
 
@@ -83,6 +93,7 @@ const s = StyleSheet.create({
   top: { position: 'absolute', right: 12, left: 12, flexDirection: 'row-reverse', alignItems: 'center', gap: 10 },
   back: { width: 44, height: 44, borderRadius: 8, backgroundColor: C.panel, alignItems: 'center', justifyContent: 'center' },
   title: { backgroundColor: C.panel, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  loading: { ...StyleSheet.absoluteFillObject, backgroundColor: C.ground, alignItems: 'center', justifyContent: 'center' },
   joy: { position: 'absolute', left: 18 },
   credit: { position: 'absolute', right: 10, zIndex: 5, backgroundColor: '#fffaf0dd', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4 },
 });
