@@ -13,7 +13,7 @@ export const SOURCES = [
 ];
 export const DIMENSIONS = { area: { v: 205.5, src: 'spa' }, aisles: { v: 3, src: 'spa' }, plan: { v: 'توزيع المساحة 18 × 10.2 مع بروز 4.4 × 5', src: EST }, height: { v: 3.5, src: EST }, excavation: { v: 'شكل الحيطان المنقبة ومكان العين', src: EST } };
 export function buildJawatha(o) {
-  const S = createStage(SITE, o, { size: 0, exclude: (x, n) => Math.abs(x) < 34 && Math.abs(n) < 24 }), { k, pools, hi } = S, h = 3.5, L = color(0xf5ead2), r = rng(13), w = (a, b) => k.wall(a, b, h, 0.75, 0.6, L, 'plaster');
+  const S = createStage(SITE, o, { size: 0, groundKind: 'sand', exclude: (x, n) => Math.abs(x) < 34 && Math.abs(n) < 24 }), { k, pools, hi } = S, h = 3.5, L = color(0xf5ead2), r = rng(13), w = (a, b) => k.wall(a, b, h, 0.75, 0.6, L, 'plaster');
   // القاعة 18 × 10.2 والبروز 4.4 × 5 = 205.6 م²
   w([-9, -5.1], [2.4, -5.1]); w([4, -5.1], [9, -5.1]); w([9, -5.1], [9, 0.1]); w([9, 0.1], [13.4, 0.1]); w([13.4, 0.1], [13.4, 1.8]); w([13.4, 3.3], [13.4, 5.1]); w([13.4, 5.1], [-9, 5.1]); w([-9, 5.1], [-9, -5.1]); k.block(2.4, -5.45, 4, -4.75, 2.3, h, L, 'plaster'); k.block(13.05, 1.8, 13.75, 3.3, 2.3, h, L, 'plaster');
   k.door(2.5, -5.9, 1.3, 2.25, 0); k.door(13.9, 1.75, 1.2, 2.25, Math.PI / 2); k.block(-9.2, -5.3, 9.2, 5.3, h - 0.32, h - 0.08, P.pink, 'plaster'); k.block(9, 0, 13.5, 5.2, h - 0.32, h - 0.08, P.pink, 'plaster');

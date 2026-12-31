@@ -309,7 +309,7 @@ async function browsers() {
     } catch (e) { console.log('map shot', e.message); }
     for (const site of ['ain-alharrah', 'farms', 'qaisariya']) {
       try {
-        await A.setViewport({ width: 1920, height: 1080 }); await A.goto(`${base}/home-art?site=${site}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(18000);
+        await A.setViewport({ width: 1920, height: 1080 }); await A.goto(`${base}/home-art?site=${site}`, { waitUntil: 'domcontentloaded', timeout: 60000 }); await sleep(30000);
         await A.screenshot({ path: `${out}/home-art-${site}.png` });
       } catch (e) { console.log('home-art', site, e.message); }
     }

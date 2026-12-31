@@ -24,7 +24,7 @@ function shop(k, x, n, s, kind, id, hi) {
   else { bx(0.5, 0, 0.06, 2.9, 0.06, 2.42, K, 'wood'); for (let i = 0; i < 4; i++) { const u = -1.05 + i * 0.7, c = [0x3a2e2a, 0x7a4524, 0xf0dcb6, 0xa87a48][(i + id) % 4]; bx(0.52, u, 0.09, 0.58, 1.55, 0.84, color(c)); bx(0.575, u, 0.03, 0.09, 1.55, 0.84, P.brass); } }
 }
 export function buildQaisariya(o) {
-  const N = 125, PASS = [-104, -62, -21, 21, 62, 104], pw = 4.4, BE = color(0xefdab2), S = createStage(SITE, o, { size: 0, exclude: (x, n) => Math.abs(x) < 24 && Math.abs(n) < N + 3 }), { k, hi } = S, cuts = [-N]; for (const p of PASS) cuts.push(p - pw / 2, p + pw / 2); cuts.push(N);
+  const N = 125, PASS = [-104, -62, -21, 21, 62, 104], pw = 4.4, BE = color(0xefdab2), S = createStage(SITE, o, { size: 0, groundKind: 'sand', exclude: (x, n) => Math.abs(x) < 24 && Math.abs(n) < N + 3 }), { k, hi } = S, cuts = [-N]; for (const p of PASS) cuts.push(p - pw / 2, p + pw / 2); cuts.push(N);
   k.block(-20, -N - 1, 20, N + 1, -0.03, 0.03, color(0xc9bda8), 'plaster'); for (const x of [-8, 5]) for (let n = -N + 1; n < N; n += 2) k.box(x, n, 3.4, 0.9, 0.03, 0.02, color(n % 4 ? 0x8a827a : 0xe2d8c6), 'plain');
   for (let c = 0; c < cuts.length; c += 2) { const a = cuts[c], b = cuts[c + 1], m = (a + b) / 2, L = b - a, ns = Math.floor(L / 4.8), far = Math.abs(m) > 70;
     for (const [x0, x1] of [[-14.5, -10], [-6, 3], [7, 18.5]]) { k.block(x0, a, x1, b, 0, 6.4, BE, 'plaster', true); k.merlons([x0, a], [x0, b], 6.4, { w: 0.7, h: 0.55, gap: 0.6, th: 0.3, col: BE, mat: 'plaster' }); }

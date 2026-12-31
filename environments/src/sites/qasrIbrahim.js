@@ -135,7 +135,7 @@ function daily(k) {
  */
 export function buildQasrIbrahim({ data = null, quality = 'mobile', createCharacter = null } = {}) {
   const osm = data || { meta: { radius: SITE.radius } }, angle = orientation(osm, D.side), colliders = new Colliders(), materials = createMaterials(quality), k = new Kit({ materials, colliders, angle, quality }), group = new THREE.Group(); group.name = SITE.id;
-  walls(k); towers(k); gate(k); mosque(k); interior(k); daily(k); group.add(k.finish(), createGround(quality, SITE.radius));
+  walls(k); towers(k); gate(k); mosque(k); interior(k); daily(k); group.add(k.finish(), createGround(quality, SITE.radius, 'sand'));
   const c = Math.cos(angle), s = Math.sin(angle), exclude = (x, n) => Math.abs(x * c + n * s) < S + 7 && Math.abs(-x * s + n * c) < S + 7, around = createSurroundings(osm, { colliders, exclude, quality });
   const inner = [[31, -50], [33.5, -48], [-22, 40], [-25, 43], [38, 40]].map((p) => k.world(...p)); inner.forEach(([x, n]) => k.col.add([Array.from({ length: 6 }, (_, i) => [x + Math.cos(i * 1.047) * 0.35, n + Math.sin(i * 1.047) * 0.35])])); // نخيل الساحة: تقديري
   // palm groves beyond the town around the palace (the town itself is the game's)

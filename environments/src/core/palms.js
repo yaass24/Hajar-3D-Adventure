@@ -35,7 +35,7 @@ export function setPalmModel(scene) {
 }
 /** points: [[شرق، شمال، { size, stage, base }]...]. ترجع { group, update(x,z,t) } */
 export function createPalms(points, { quality = 'mobile' } = {}) {
-  const group = new THREE.Group(), cells = new Map(), size = 60, far = MODEL ? (quality === 'desktop' ? 64 : 36) : quality === 'desktop' ? 78 : 42, list = []; group.name = 'palms'; if (!points.length) return { group, update() {} };
+  const group = new THREE.Group(), cells = new Map(), size = 60, far = MODEL ? (quality === 'desktop' ? 115 : 62) : quality === 'desktop' ? 78 : 42, list = []; group.name = 'palms'; if (!points.length) return { group, update() {} };
   for (const p of points) { const k = Math.floor(p[0] / size) + ',' + Math.floor(p[1] / size); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); }
   const tint = new THREE.Color(), mat = new THREE.MeshLambertMaterial({ map: frond(quality === 'desktop' ? 256 : 128), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide }), time = { value: 0 }, o = new THREE.Object3D();
   mat.onBeforeCompile = (s) => { s.uniforms.uT = time; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat w = smoothstep(3.0, 9.0, position.y);\ntransformed.x += (sin(uT * 1.1 + instanceMatrix[3].x) * 0.14 + sin(uT * 2.7 + position.z * 2.0) * 0.05) * w;\ntransformed.y += sin(uT * 2.1 + position.x * 1.7 + instanceMatrix[3].z) * 0.05 * w;\n#endif'); };
@@ -55,6 +55,7 @@ export function createPalms(points, { quality = 'mobile' } = {}) {
       o.updateMatrix(); bunch.setMatrixAt(q, o.matrix); bunch.setColorAt(q, tint.set(STAGES[P.stage]?.color ?? (h > 0.5 ? 0xb0651f : 0x7a4320)));
     });
     for (const m of near) { m.castShadow = true; m.receiveShadow = !!MODEL; m.visible = false; }
+    for (const m of [...near, farM, bunch]) m.computeBoundingSphere?.(); // per-cell culling
     bunch.visible = false; group.add(...near, farM, bunch); list.push({ x: (i + 0.5) * size, z: -(j + 0.5) * size, near: [...near, bunch], farM });
   }
   return { group, ownG, update(x, z, t = 0) { time.value = t; for (const c of list) { const n = Math.hypot(c.x - x, c.z - z) < far; for (const m of c.near) m.visible = n; c.farM.visible = !n; } } };
