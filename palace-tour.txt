@@ -1,0 +1,13 @@
+PASS palace v2: start is free 
+PASS palace v2: guide stop is free (-74.5, -1.2)
+PASS palace v2: courtyard stop is free (-55.5, -17)
+PASS palace v2: corridor stop is free (-14, 30)
+PASS palace v2: room stop is free (46, 0)
+PASS palace v2: walk start → guide 37 m
+PASS palace v2: walk guide → courtyard 42 m
+PASS palace v2: walk courtyard → corridor 87 m
+PASS palace v2: walk corridor → room 89 m
+(node:2465) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/Hajar-3D-Adventure/Hajar-3D-Adventure/environments/src/sites/qasrIbrahim.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/Hajar-3D-Adventure/Hajar-3D-Adventure/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

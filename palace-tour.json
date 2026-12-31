@@ -1,0 +1,47 @@
+[
+ {
+  "name": "palace v2: start is free",
+  "ok": true,
+  "extra": ""
+ },
+ {
+  "name": "palace v2: guide stop is free",
+  "ok": true,
+  "extra": "(-74.5, -1.2)"
+ },
+ {
+  "name": "palace v2: courtyard stop is free",
+  "ok": true,
+  "extra": "(-55.5, -17)"
+ },
+ {
+  "name": "palace v2: corridor stop is free",
+  "ok": true,
+  "extra": "(-14, 30)"
+ },
+ {
+  "name": "palace v2: room stop is free",
+  "ok": true,
+  "extra": "(46, 0)"
+ },
+ {
+  "name": "palace v2: walk start → guide",
+  "ok": true,
+  "extra": "37 m"
+ },
+ {
+  "name": "palace v2: walk guide → courtyard",
+  "ok": true,
+  "extra": "42 m"
+ },
+ {
+  "name": "palace v2: walk courtyard → corridor",
+  "ok": true,
+  "extra": "87 m"
+ },
+ {
+  "name": "palace v2: walk corridor → room",
+  "ok": true,
+  "extra": "89 m"
+ }
+]

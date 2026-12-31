@@ -1,0 +1,47 @@
+PASS qarah: start free 
+PASS qarah: light reachable (-10, 334)
+PASS qarah: echo reachable (1, 229)
+PASS qarah: shadow reachable (-4, 140.5)
+PASS market: start free 
+PASS market: dates reachable (-8, 10.7)
+PASS market: paste reachable (-8, 16.1)
+PASS market: syrup reachable (5, 5.4)
+PASS market: bisht reachable (5, 11)
+PASS market: packaging reachable (5, 21)
+PASS factory: start free 
+PASS factory: wash reachable (-10.6, -0.2)
+PASS factory: extract reachable (11.4, -0.2)
+PASS factory: filter reachable (0.4, -0.2)
+PASS factory: concentrate reachable (14.6, -1.4)
+PASS factory: fill reachable (22.4, -0.2)
+PASS exhibition: start free 
+PASS exhibition: booth reachable (0, -0.6)
+PASS exhibition: visitor0 reachable (-6, 3)
+PASS exhibition: visitor1 reachable (6, 3)
+PASS exhibition: visitor2 reachable (0, 9)
+PASS jawatha: start free 
+PASS jawatha: guide reachable (6.6, 21)
+PASS jawatha: info1 reachable (48, 13)
+PASS jawatha: info2 reachable (3, 20.5)
+PASS jawatha: info3 reachable (10, 13)
+PASS jawatha: timeline reachable (66, 8.4)
+PASS harah: start free 
+PASS harah: farmer reachable (28, -3.9)
+PASS harah: spring reachable (0, 15.2)
+PASS harah: rivers reachable (14.5, 12.5)
+PASS harah: water reachable (23, 3)
+PASS farms: start free 
+PASS farms: farmer reachable (14, -5)
+PASS farms: roses reachable (-6, 13)
+PASS farms: lemon reachable (7.2, -12.4)
+PASS farms: rice reachable (-11.2, -9)
+PASS farms: jameed reachable (14.8, 20)
+PASS asfar: start free 
+PASS asfar: guide reachable (-7.48, 202.94)
+PASS asfar: reserve reachable (-0.39, 213.5)
+PASS asfar: drain reachable (4.72, 180.82)
+PASS asfar: birds reachable (-4.84, 201.49)
+(node:2425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/Hajar-3D-Adventure/Hajar-3D-Adventure/environments/src/index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/Hajar-3D-Adventure/Hajar-3D-Adventure/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
